@@ -15,6 +15,7 @@ public class MiniGitControllerFacade {
     // that is, all frontend models refer to this controller for their requests
 
     private static MiniGitControllerFacade myself;
+    private final PreferencesController preferencesController;
 
     protected MiniGitControllerFacade() {
         // loads the user preferences (the preferences file is created on the first start)
