@@ -1,4 +1,4 @@
-package ch.supsi.minigit.backend.business;
+package ch.supsi.minigit.backend.business.model;
 
 
 public class FooModel {

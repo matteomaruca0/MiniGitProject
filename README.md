@@ -99,7 +99,7 @@ Preferences are saved as a human-readable file in the user home directory and ar
 
 | Key | Values |
 |---|---|
-| `language` | `en`, `it` |
+| `language` | `en-US`, `it-CH` |
 | `persistence` | `filesystem`, `database` |
 
 ## Architecture

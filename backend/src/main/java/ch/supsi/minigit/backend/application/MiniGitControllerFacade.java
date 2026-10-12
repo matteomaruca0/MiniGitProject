@@ -1,8 +1,11 @@
 package ch.supsi.minigit.backend.application;
 
+import ch.supsi.minigit.backend.application.controller.PreferencesController;
 import ch.supsi.minigit.backend.business.entity.ExampleEntity;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 import ch.supsi.minigit.backend.dataaccess.db.repository.ExampleDao;
+
+import java.util.List;
 
 public class MiniGitControllerFacade {
 
@@ -13,7 +16,11 @@ public class MiniGitControllerFacade {
 
     private static MiniGitControllerFacade myself;
 
+    private final PreferencesController preferencesController;
+
     protected MiniGitControllerFacade() {
+        // loads the user preferences (the preferences file is created on the first start)
+        this.preferencesController = PreferencesController.getInstance();
         this.initPersistence();
     }
 
@@ -45,6 +52,38 @@ public class MiniGitControllerFacade {
         }
 
         return myself;
+    }
+
+    // PREFERENCES
+
+    public String getLanguage() {
+        return this.preferencesController.getLanguage();
+    }
+
+    public String getPersistence() {
+        return this.preferencesController.getPersistence();
+    }
+
+    public List<String> getSupportedLanguages() {
+        return this.preferencesController.getSupportedLanguages();
+    }
+
+    public List<String> getSupportedPersistences() {
+        return this.preferencesController.getSupportedPersistences();
+    }
+
+    /**
+     * @throws ch.supsi.minigit.backend.business.exceptions.PreferencesException if the language is not supported or cannot be saved
+     */
+    public void setLanguage(String language) {
+        this.preferencesController.setLanguage(language);
+    }
+
+    /**
+     * @throws ch.supsi.minigit.backend.business.exceptions.PreferencesException if the persistence is not supported or cannot be saved
+     */
+    public void setPersistence(String persistence) {
+        this.preferencesController.setPersistence(persistence);
     }
 
 }
