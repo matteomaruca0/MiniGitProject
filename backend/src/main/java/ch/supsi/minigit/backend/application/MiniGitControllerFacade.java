@@ -13,11 +13,16 @@ public class MiniGitControllerFacade {
 
     private static MiniGitControllerFacade myself;
 
+    //private PreferencesInterface preferencesModel; (Lo uso per sapere se )
+
     protected MiniGitControllerFacade() {
         this.initPersistence();
     }
 
     private void initPersistence() {
+
+        //Verifichiamo che la tipologia di persistenza data dal PreferencesInterface (estesa dal suo model) e se DB fa questo se no fa Altro
+
         try {
             // Initializes JPA and connects to PostgreSQL Docker container (applies hbm2ddl.auto = update)
             JpaManager.getInstance();

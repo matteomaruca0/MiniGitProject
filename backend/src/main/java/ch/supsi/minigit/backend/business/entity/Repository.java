@@ -12,7 +12,7 @@ import java.util.Objects;
 public class Repository implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
-    private long id;
+    private Long id;
     @Column(name = "name", nullable = false, length = 50)
     private String nameRepo;
     @OneToOne
