@@ -1,6 +1,7 @@
 package ch.supsi.minigit.backend.application;
 
 import ch.supsi.minigit.backend.application.controller.PreferencesController;
+import ch.supsi.minigit.backend.application.interfaces.PreferencesBusinessInterface;
 import ch.supsi.minigit.backend.business.entity.ExampleEntity;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 import ch.supsi.minigit.backend.dataaccess.db.repository.ExampleDao;
@@ -15,12 +16,15 @@ public class MiniGitControllerFacade {
     // that is, all frontend models refer to this controller for their requests
 
     private static MiniGitControllerFacade myself;
+
+    //Da vedere se bisogna usare l'interfaccia
     private final PreferencesController preferencesController;
 
     protected MiniGitControllerFacade() {
         // loads the user preferences (the preferences file is created on the first start)
         this.preferencesController = PreferencesController.getInstance();
-        this.initPersistence();
+        if (this.getPersistence().equals("database"))
+            this.initPersistence();
     }
 
     private void initPersistence() {
@@ -29,16 +33,16 @@ public class MiniGitControllerFacade {
             JpaManager.getInstance();
 
             // Demonstrative save example:
-            ExampleDao exampleDao = new ExampleDao();
-            if (exampleDao.findAll().isEmpty()) {
-                exampleDao.save(new ExampleEntity(
-                        "Initial Example",
-                        "Demonstrative record created at application startup"
-                ));
-                System.out.println("[Backend] PostgreSQL database connected and example record created successfully in 'examples' table.");
-            } else {
-                System.out.println("[Backend] PostgreSQL database connected. Table 'examples' already populated.");
-            }
+//            ExampleDao exampleDao = new ExampleDao();
+//            if (exampleDao.findAll().isEmpty()) {
+//                exampleDao.save(new ExampleEntity(
+//                        "Initial Example",
+//                        "Demonstrative record created at application startup"
+//                ));
+//                System.out.println("[Backend] PostgreSQL database connected and example record created successfully in 'examples' table.");
+//            } else {
+//                System.out.println("[Backend] PostgreSQL database connected. Table 'examples' already populated.");
+//            }
         } catch (Exception e) {
             System.err.println("[Backend] Unable to connect to PostgreSQL database: " + e.getMessage());
             System.err.println("[Backend] Ensure the Docker container is running with 'docker compose up -d'.");
@@ -54,7 +58,6 @@ public class MiniGitControllerFacade {
     }
 
     // PREFERENCES
-
     public String getLanguage() {
         return this.preferencesController.getLanguage();
     }
