@@ -1,0 +1,75 @@
+package ch.supsi.minigit.backend.business.entity;
+
+import jakarta.persistence.*;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+@Entity
+@Table(name = "repository")
+public class Repository implements Serializable {
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    private long id;
+    @Column(name = "name", nullable = false, length = 50)
+    private String nameRepo;
+    @OneToOne
+    private Branch currentBranch;
+
+    @OneToMany(mappedBy = "repository", cascade = CascadeType.ALL)
+    private List<Branch> branches;
+
+    public Repository() {
+
+    }
+
+    public Repository(String nameRepo, Branch currentBranch) {
+        this.nameRepo = nameRepo;
+        this.currentBranch = currentBranch;
+        branches = new ArrayList<>();
+    }
+
+    //Getter
+    public long getId() {
+        return id;
+    }
+
+    public String getNameRepo() {
+        return nameRepo;
+    }
+
+    public Branch getCurrentBranch() {
+        return currentBranch;
+    }
+
+    public List<Branch> getBranches() {
+        return branches;
+    }
+
+    //Setter
+    public void setCurrentBranch(Branch currentBranch) {
+        this.currentBranch = currentBranch;
+    }
+
+    //Methods
+    public boolean addBranch(Branch branch){
+        if (branch != null)
+            return this.branches.add(branch);
+        else
+            return false;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Repository that = (Repository) o;
+        return Objects.equals(nameRepo, that.nameRepo);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(nameRepo);
+    }
+}
