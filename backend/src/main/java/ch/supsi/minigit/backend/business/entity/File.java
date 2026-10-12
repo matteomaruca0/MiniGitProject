@@ -1,0 +1,84 @@
+package ch.supsi.minigit.backend.business.entity;
+
+import jakarta.persistence.*;
+
+import java.io.Serializable;
+import java.util.Objects;
+
+@Entity
+@Table(name = "files")
+public class File implements Serializable {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
+
+    @Column(name = "name", length = 50, nullable = false)
+    private String nameFile;
+
+    @Column(name = "content", columnDefinition = "TEXT", nullable = false)
+    private String contentFile;
+
+    @Column(name = "committed_content", columnDefinition = "TEXT")
+    private String committedContent;
+
+    @ManyToOne
+    @JoinColumn(name = "branch_id", nullable = false)
+    private Branch branch;
+
+    public File() {
+    }
+
+    public File(String nameFile, String contentFile, Branch branch) {
+        this.nameFile = nameFile;
+        this.contentFile = contentFile;
+        this.committedContent = "";
+        this.branch = branch;
+    }
+
+    //Getter
+    public long getId() {
+        return id;
+    }
+
+    public String getNameFile() {
+        return nameFile;
+    }
+
+    public String getContentFile() {
+        return contentFile;
+    }
+
+    public String getCommittedContent() {
+        return committedContent;
+    }
+
+    public Branch getBranch() {
+        return branch;
+    }
+
+    //Setter
+    public void setContentFile(String contentFile) {
+        this.contentFile = contentFile;
+    }
+
+    public void setCommittedContent(String committedContent) {
+        this.committedContent = committedContent;
+    }
+
+    public void setBranch(Branch branch) {
+        this.branch = branch;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        File file = (File) o;
+        return Objects.equals(nameFile, file.nameFile) && Objects.equals(branch, file.branch);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(nameFile, branch);
+    }
+}
