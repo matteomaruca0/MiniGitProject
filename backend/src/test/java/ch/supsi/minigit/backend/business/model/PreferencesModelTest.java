@@ -1,0 +1,234 @@
+package ch.supsi.minigit.backend.business.model;
+
+import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
+import ch.supsi.minigit.backend.business.interfaces.PreferencesDataAccessInterface;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Properties;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class PreferencesModelTest {
+
+    // in-memory data access: the model is tested without touching the file system
+    private static class PreferencesDataAccessFake implements PreferencesDataAccessInterface {
+
+        private final Properties storedPreferences;
+        private boolean readSucceeds = true;
+        private boolean saveSucceeds = true;
+
+        private Properties savedPreferences;
+        private int saveCount;
+
+        PreferencesDataAccessFake(Properties storedPreferences) {
+            this.storedPreferences = storedPreferences;
+        }
+
+        @Override
+        public Properties getPreferences() {
+            if (!this.readSucceeds) {
+                throw new PreferencesException("Unable to read the preferences file");
+            }
+            return this.storedPreferences;
+        }
+
+        @Override
+        public Properties getDefaultPreferences() {
+            return preferences("en-US", "filesystem");
+        }
+
+        @Override
+        public List<String> getSupportedLanguages() {
+            return List.of("en-US", "it-CH");
+        }
+
+        @Override
+        public List<String> getSupportedPersistences() {
+            return List.of("filesystem", "database");
+        }
+
+        @Override
+        public void savePreferences(Properties preferences) {
+            this.saveCount++;
+            if (!this.saveSucceeds) {
+                throw new PreferencesException("Unable to write the preferences file");
+            }
+            this.savedPreferences = preferences;
+        }
+    }
+
+    private static Properties preferences(String language, String persistence) {
+        Properties properties = new Properties();
+        if (language != null) properties.setProperty(PreferencesModel.LANGUAGE_KEY, language);
+        if (persistence != null) properties.setProperty(PreferencesModel.PERSISTENCE_KEY, persistence);
+        return properties;
+    }
+
+    @Test
+    void validStoredValuesAreLoaded() {
+        PreferencesModel model = new PreferencesModel(new PreferencesDataAccessFake(preferences("it-CH", "database")));
+
+        assertEquals("it-CH", model.getLanguage());
+        assertEquals("database", model.getPersistence());
+    }
+
+    @Test
+    void storedValuesAreTrimmed() {
+        PreferencesModel model = new PreferencesModel(new PreferencesDataAccessFake(preferences(" it-CH ", "database  ")));
+
+        assertEquals("it-CH", model.getLanguage());
+        assertEquals("database", model.getPersistence());
+    }
+
+    @Test
+    void invalidStoredValuesFallBackToDefaults() {
+        PreferencesModel model = new PreferencesModel(new PreferencesDataAccessFake(preferences("fr", "cloud")));
+
+        assertEquals("en-US", model.getLanguage());
+        assertEquals("filesystem", model.getPersistence());
+    }
+
+    @Test
+    void missingStoredValuesFallBackToDefaults() {
+        PreferencesModel model = new PreferencesModel(new PreferencesDataAccessFake(new Properties()));
+
+        assertEquals("en-US", model.getLanguage());
+        assertEquals("filesystem", model.getPersistence());
+    }
+
+    @Test
+    void nullStoredPreferencesFallBackToDefaults() {
+        PreferencesModel model = new PreferencesModel(new PreferencesDataAccessFake(null));
+
+        assertEquals("en-US", model.getLanguage());
+        assertEquals("filesystem", model.getPersistence());
+    }
+
+    @Test
+    void unreadablePreferencesFileFallsBackToDefaults() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(preferences("it-CH", "database"));
+        dao.readSucceeds = false;
+
+        PreferencesModel model = assertDoesNotThrow(() -> new PreferencesModel(dao));
+
+        assertEquals("en-US", model.getLanguage());
+        assertEquals("filesystem", model.getPersistence());
+    }
+
+    @Test
+    void validStoredValuesAreNotRewritten() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(preferences("it-CH", "database"));
+
+        new PreferencesModel(dao);
+
+        assertEquals(0, dao.saveCount);
+    }
+
+    @Test
+    void onlyTheCorruptedValueIsRepairedInTheFile() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(preferences("it-CH", "abcd"));
+
+        new PreferencesModel(dao);
+
+        assertEquals(1, dao.saveCount);
+        assertEquals(preferences("it-CH", "filesystem"), dao.savedPreferences);
+    }
+
+    @Test
+    void allCorruptedValuesAreRepairedInTheFile() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(preferences("euskbsk", "ciao"));
+
+        new PreferencesModel(dao);
+
+        assertEquals(preferences("en-US", "filesystem"), dao.savedPreferences);
+    }
+
+    @Test
+    void missingValuesAreAddedToTheFile() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(preferences("it-CH", null));
+
+        new PreferencesModel(dao);
+
+        assertEquals(preferences("it-CH", "filesystem"), dao.savedPreferences);
+    }
+
+    @Test
+    void unreadablePreferencesFileIsRewrittenWithDefaults() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(null);
+        dao.readSucceeds = false;
+
+        new PreferencesModel(dao);
+
+        assertEquals(preferences("en-US", "filesystem"), dao.savedPreferences);
+    }
+
+    @Test
+    void failedRepairDoesNotStopTheApplication() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(preferences("it-CH", "abcd"));
+        dao.saveSucceeds = false;
+
+        PreferencesModel model = assertDoesNotThrow(() -> new PreferencesModel(dao));
+
+        assertEquals("it-CH", model.getLanguage());
+        assertEquals("filesystem", model.getPersistence());
+    }
+
+    @Test
+    void supportedValuesAreExposed() {
+        PreferencesModel model = new PreferencesModel(new PreferencesDataAccessFake(new Properties()));
+
+        assertEquals(List.of("en-US", "it-CH"), model.getSupportedLanguages());
+        assertEquals(List.of("filesystem", "database"), model.getSupportedPersistences());
+    }
+
+    @Test
+    void setLanguageSavesAllPreferences() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(preferences("en-US", "database"));
+        PreferencesModel model = new PreferencesModel(dao);
+
+        assertDoesNotThrow(() -> model.setLanguage("it-CH"));
+
+        assertEquals(preferences("it-CH", "database"), dao.savedPreferences);
+        assertEquals("it-CH", model.getLanguage());
+    }
+
+    @Test
+    void setPersistenceSavesAllPreferences() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(preferences("it-CH", "filesystem"));
+        PreferencesModel model = new PreferencesModel(dao);
+
+        assertDoesNotThrow(() -> model.setPersistence("database"));
+
+        assertEquals(preferences("it-CH", "database"), dao.savedPreferences);
+        assertEquals("database", model.getPersistence());
+    }
+
+    @Test
+    void unsupportedValuesAreRejectedAndNotSaved() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(preferences("en-US", "filesystem"));
+        PreferencesModel model = new PreferencesModel(dao);
+
+        assertThrows(PreferencesException.class, () -> model.setLanguage("fr"));
+        assertThrows(PreferencesException.class, () -> model.setLanguage(null));
+        assertThrows(PreferencesException.class, () -> model.setPersistence("cloud"));
+        assertThrows(PreferencesException.class, () -> model.setPersistence(null));
+
+        assertEquals(0, dao.saveCount);
+        assertEquals("en-US", model.getLanguage());
+        assertEquals("filesystem", model.getPersistence());
+    }
+
+    @Test
+    void failedSaveKeepsCurrentValues() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(preferences("en-US", "filesystem"));
+        dao.saveSucceeds = false;
+        PreferencesModel model = new PreferencesModel(dao);
+
+        assertThrows(PreferencesException.class, () -> model.setLanguage("it-CH"));
+        assertThrows(PreferencesException.class, () -> model.setPersistence("database"));
+
+        assertEquals("en-US", model.getLanguage());
+        assertEquals("filesystem", model.getPersistence());
+    }
+}
