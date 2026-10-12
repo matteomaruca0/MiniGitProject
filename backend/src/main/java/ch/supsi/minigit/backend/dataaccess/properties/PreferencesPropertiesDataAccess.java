@@ -60,7 +60,7 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
             return preferences;
         } catch (IOException | IllegalArgumentException e) {
             // IllegalArgumentException: malformed unicode escape sequence in the file
-            throw new PreferencesException("Unable to read the preferences file " + this.preferencesFilePath, e);
+            throw new PreferencesException("preferences.error.fileRead", e, this.preferencesFilePath.toString());
         }
     }
 
@@ -89,7 +89,7 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
                 preferences.store(writer, this.buildFileComment());
             }
         } catch (IOException e) {
-            throw new PreferencesException("Unable to write the preferences file " + this.preferencesFilePath, e);
+            throw new PreferencesException("preferences.error.fileWrite", e, this.preferencesFilePath.toString());
         }
     }
 
@@ -102,14 +102,14 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
     private Properties loadResource(String resourcePath) {
         try (InputStream inputStream = this.getClass().getResourceAsStream(resourcePath)) {
             if (inputStream == null) {
-                throw new PreferencesException("Missing preferences resource " + resourcePath);
+                throw new PreferencesException("preferences.error.resourceMissing", resourcePath);
             }
 
             Properties properties = new Properties();
             properties.load(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
             return properties;
         } catch (IOException | IllegalArgumentException e) {
-            throw new PreferencesException("Unable to read the preferences resource " + resourcePath, e);
+            throw new PreferencesException("preferences.error.resourceRead", e, resourcePath);
         }
     }
 

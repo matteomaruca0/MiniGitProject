@@ -28,7 +28,7 @@ class PreferencesModelTest {
         @Override
         public Properties getPreferences() {
             if (!this.readSucceeds) {
-                throw new PreferencesException("Unable to read the preferences file");
+                throw new PreferencesException("preferences.error.fileRead", "preferences.properties");
             }
             return this.storedPreferences;
         }
@@ -52,7 +52,7 @@ class PreferencesModelTest {
         public void savePreferences(Properties preferences) {
             this.saveCount++;
             if (!this.saveSucceeds) {
-                throw new PreferencesException("Unable to write the preferences file");
+                throw new PreferencesException("preferences.error.fileWrite", "preferences.properties");
             }
             this.savedPreferences = preferences;
         }
@@ -217,6 +217,19 @@ class PreferencesModelTest {
         assertEquals(0, dao.saveCount);
         assertEquals("en-US", model.getLanguage());
         assertEquals("filesystem", model.getPersistence());
+    }
+
+    @Test
+    void unsupportedValuesCarryTheMessageKeyAndArguments() {
+        PreferencesModel model = new PreferencesModel(new PreferencesDataAccessFake(preferences("en-US", "filesystem")));
+
+        PreferencesException language = assertThrows(PreferencesException.class, () -> model.setLanguage("fr"));
+        PreferencesException persistence = assertThrows(PreferencesException.class, () -> model.setPersistence("cloud"));
+
+        assertEquals("preferences.error.unsupportedLanguage", language.getMessageKey());
+        assertArrayEquals(new Object[]{"fr", "en-US, it-CH"}, language.getMessageArguments());
+        assertEquals("preferences.error.unsupportedPersistence", persistence.getMessageKey());
+        assertArrayEquals(new Object[]{"cloud", "filesystem, database"}, persistence.getMessageArguments());
     }
 
     @Test

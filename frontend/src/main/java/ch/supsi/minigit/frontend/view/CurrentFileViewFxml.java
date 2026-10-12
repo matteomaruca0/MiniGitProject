@@ -38,7 +38,7 @@ public class CurrentFileViewFxml implements UncontrolledFxView {
             try {
                 URL fxmlUrl = CurrentFileViewFxml.class.getResource("/currentfileview.fxml");
                 if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = new FXMLLoader(fxmlUrl);
+                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
                     fxmlLoader.setController(myself);
                     fxmlLoader.load();
                 }

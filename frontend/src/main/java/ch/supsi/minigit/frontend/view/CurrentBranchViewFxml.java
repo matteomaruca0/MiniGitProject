@@ -40,7 +40,7 @@ public class CurrentBranchViewFxml implements UncontrolledFxView {
             try {
                 URL fxmlUrl = CurrentBranchViewFxml.class.getResource("/currentbranchview.fxml");
                 if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = new FXMLLoader(fxmlUrl);
+                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
                     fxmlLoader.setController(myself);
                     fxmlLoader.load();
                 }

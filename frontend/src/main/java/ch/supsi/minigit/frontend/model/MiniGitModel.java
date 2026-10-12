@@ -4,6 +4,7 @@ import ch.supsi.minigit.backend.application.MiniGitControllerFacade;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.ResourceBundle;
 
 public class MiniGitModel extends AbstractModel implements CommandEventHandler, ApplicationEventHandler {
 
@@ -49,6 +50,14 @@ public class MiniGitModel extends AbstractModel implements CommandEventHandler, 
 
     public void setCurrentCommand(String command) {
         this.currentCommand = command;
+    }
+
+    public String translate(String key, Object... arguments) {
+        return this.backend.translate(key, arguments);
+    }
+
+    public ResourceBundle getResourceBundle() {
+        return this.backend.getResourceBundle();
     }
 
     @Override

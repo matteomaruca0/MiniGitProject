@@ -71,12 +71,12 @@ public class PreferencesModel implements PreferencesBusinessInterface {
 
     @Override
     public void setLanguage(String language) {
-        this.setPreference(LANGUAGE_KEY, language, this.supportedLanguages);
+        this.setPreference(LANGUAGE_KEY, language, this.supportedLanguages, "preferences.error.unsupportedLanguage");
     }
 
     @Override
     public void setPersistence(String persistence) {
-        this.setPreference(PERSISTENCE_KEY, persistence, this.supportedPersistences);
+        this.setPreference(PERSISTENCE_KEY, persistence, this.supportedPersistences, "preferences.error.unsupportedPersistence");
     }
 
     // returns null if the preferences file cannot be read (e.g. corrupted)
@@ -113,9 +113,9 @@ public class PreferencesModel implements PreferencesBusinessInterface {
         return this.defaultPreferences.getProperty(key);
     }
 
-    private void setPreference(String key, String value, List<String> supportedValues) {
+    private void setPreference(String key, String value, List<String> supportedValues, String unsupportedValueMessageKey) {
         if (value == null || !supportedValues.contains(value)) {
-            throw new PreferencesException("Unsupported " + key + " '" + value + "'. Supported values: " + supportedValues);
+            throw new PreferencesException(unsupportedValueMessageKey, value, String.join(", ", supportedValues));
         }
 
         Properties updatedPreferences = new Properties();

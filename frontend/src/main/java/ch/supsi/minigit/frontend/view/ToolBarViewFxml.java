@@ -50,7 +50,7 @@ public class ToolBarViewFxml implements ControlledFxView {
             try {
                 URL fxmlUrl = ToolBarViewFxml.class.getResource("/toolbar.fxml");
                 if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = new FXMLLoader(fxmlUrl);
+                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
                     fxmlLoader.setController(myself);
                     fxmlLoader.load();
                 }
