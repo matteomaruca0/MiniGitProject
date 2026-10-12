@@ -36,6 +36,11 @@ cache:
 compile_test_package_and_publish:
   stage: compile_test_package_and_publish
   image: gitlab-edu.supsi.ch:5050/dti-isin/labingsw/common:maven3java21
+
+  before_script:
+    # Install Xvfb and required libraries for GUI tests
+    - apt-get update && apt-get install -y xvfb libx11-6 libxext6 libxrender1 libxtst6 libfreetype6
+
   script:
     - cd backend
     - 'JAVA_HOME=/root/.local/share/java mvn $MAVEN_CLI_OPTS clean'
