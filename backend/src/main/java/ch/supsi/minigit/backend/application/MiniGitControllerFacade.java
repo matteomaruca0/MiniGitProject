@@ -1,11 +1,16 @@
 package ch.supsi.minigit.backend.application;
 
 import ch.supsi.minigit.backend.application.controller.PreferencesController;
+import ch.supsi.minigit.backend.application.controller.TranslationsController;
+import ch.supsi.minigit.backend.application.interfaces.PreferencesControllerInterface;
+import ch.supsi.minigit.backend.application.interfaces.TranslationsControllerInterface;
 import ch.supsi.minigit.backend.business.entity.ExampleEntity;
+import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 import ch.supsi.minigit.backend.dataaccess.db.repository.ExampleDao;
 
 import java.util.List;
+import java.util.ResourceBundle;
 
 public class MiniGitControllerFacade {
 
@@ -16,7 +21,8 @@ public class MiniGitControllerFacade {
 
     private static MiniGitControllerFacade myself;
 
-    private final PreferencesController preferencesController;
+    private final PreferencesControllerInterface preferencesController;
+    private final TranslationsControllerInterface translationsController;
 
     protected MiniGitControllerFacade() {
         // loads the user preferences (the preferences file is created on the first start)
@@ -85,6 +91,20 @@ public class MiniGitControllerFacade {
      */
     public void setPersistence(String persistence) {
         this.preferencesController.setPersistence(persistence);
+    }
+
+    // TRANSLATIONS
+
+    public String translate(String key, Object... arguments) {
+        return this.translationsController.translate(key, arguments);
+    }
+
+    public String translate(MiniGitException exception) {
+        return this.translationsController.translate(exception);
+    }
+
+    public ResourceBundle getResourceBundle() {
+        return this.translationsController.getResourceBundle();
     }
 
 }

@@ -43,7 +43,7 @@ public class CommandLineViewFxml implements ControlledFxView {
             try {
                 URL fxmlUrl = CommandLineViewFxml.class.getResource("/commandlinebar.fxml");
                 if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = new FXMLLoader(fxmlUrl);
+                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
                     fxmlLoader.setController(myself);
                     fxmlLoader.load();
                 }

@@ -36,10 +36,11 @@ public class FileManagerViewFxml implements ControlledFxView {
     private MenuItem deleteMenuItem;
 
     private FileManagerViewFxml() {
-        this.editMenuItem = new MenuItem("Edit");
-        this.saveMenuItem = new MenuItem("Save");
-        this.resetMenuItem = new MenuItem("Reset");
-        this.deleteMenuItem = new MenuItem("Delete");
+        // the texts are set in initialize(), when the model with the translations is available
+        this.editMenuItem = new MenuItem();
+        this.saveMenuItem = new MenuItem();
+        this.resetMenuItem = new MenuItem();
+        this.deleteMenuItem = new MenuItem();
 
         this.contextMenu = new ContextMenu();
         this.contextMenu.getItems().addAll(
@@ -57,7 +58,7 @@ public class FileManagerViewFxml implements ControlledFxView {
             try {
                 URL fxmlUrl = FileManagerViewFxml.class.getResource("/filemanagerview.fxml");
                 if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = new FXMLLoader(fxmlUrl);
+                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
                     fxmlLoader.setController(myself);
                     fxmlLoader.load();
                 }
@@ -73,6 +74,14 @@ public class FileManagerViewFxml implements ControlledFxView {
     public void initialize(HashMap<String, Command> commands, AbstractModel model) {
         this.createBehaviour(commands);
         this.miniGitModel = (MiniGitModel) model;
+        this.translateContextMenu();
+    }
+
+    private void translateContextMenu() {
+        this.editMenuItem.setText(this.miniGitModel.translate("fileManager.edit"));
+        this.saveMenuItem.setText(this.miniGitModel.translate("fileManager.save"));
+        this.resetMenuItem.setText(this.miniGitModel.translate("fileManager.reset"));
+        this.deleteMenuItem.setText(this.miniGitModel.translate("fileManager.delete"));
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {

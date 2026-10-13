@@ -60,6 +60,8 @@ class PreferencesPropertiesDataAccessTest {
         PreferencesException exception = assertThrows(PreferencesException.class, () -> dao.getPreferences());
 
         assertNotNull(exception.getCause());
+        assertEquals("preferences.error.fileRead", exception.getMessageKey());
+        assertArrayEquals(new Object[]{preferencesFile.toString()}, exception.getMessageArguments());
     }
 
     @Test
@@ -109,6 +111,8 @@ class PreferencesPropertiesDataAccessTest {
         PreferencesException exception = assertThrows(PreferencesException.class, () -> dao.savePreferences(defaults));
 
         assertNotNull(exception.getCause());
+        assertEquals("preferences.error.fileWrite", exception.getMessageKey());
+        assertArrayEquals(new Object[]{preferencesFile.toString()}, exception.getMessageArguments());
     }
 
     @Test

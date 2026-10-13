@@ -34,7 +34,7 @@ public class TextEditorViewFxml implements ControlledFxView {
             try {
                 URL fxmlUrl = TextEditorViewFxml.class.getResource("/texteditorview.fxml");
                 if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = new FXMLLoader(fxmlUrl);
+                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
                     fxmlLoader.setController(myself);
                     fxmlLoader.load();
                 }
