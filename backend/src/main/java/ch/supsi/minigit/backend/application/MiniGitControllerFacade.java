@@ -1,7 +1,6 @@
 package ch.supsi.minigit.backend.application;
 
 import ch.supsi.minigit.backend.application.controller.PreferencesController;
-import ch.supsi.minigit.backend.application.interfaces.PreferencesBusinessInterface;
 import ch.supsi.minigit.backend.business.entity.ExampleEntity;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 import ch.supsi.minigit.backend.dataaccess.db.repository.ExampleDao;
@@ -17,7 +16,6 @@ public class MiniGitControllerFacade {
 
     private static MiniGitControllerFacade myself;
 
-    //Da vedere se bisogna usare l'interfaccia
     private final PreferencesController preferencesController;
 
     protected MiniGitControllerFacade() {
@@ -58,6 +56,7 @@ public class MiniGitControllerFacade {
     }
 
     // PREFERENCES
+
     public String getLanguage() {
         return this.preferencesController.getLanguage();
     }
