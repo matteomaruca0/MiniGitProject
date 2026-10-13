@@ -1,7 +1,17 @@
 package ch.supsi.minigit.backend.business.model;
 
+import ch.supsi.minigit.backend.business.exceptions.BranchAlreadyExistsException;
+import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
+import ch.supsi.minigit.backend.business.exceptions.FileAlreadyExistsException;
+import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
+import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
+import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
+import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
+import ch.supsi.minigit.backend.business.exceptions.NothingToCommitException;
+import ch.supsi.minigit.backend.business.exceptions.PersistenceException;
 import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
 import ch.supsi.minigit.backend.business.exceptions.TranslationsException;
+import ch.supsi.minigit.backend.business.exceptions.UncommittedChangesException;
 import ch.supsi.minigit.backend.business.interfaces.TranslationsDataAccessInterface;
 import ch.supsi.minigit.backend.dataaccess.properties.TranslationsPropertiesDataAccess;
 import org.junit.jupiter.api.Test;
@@ -10,6 +20,7 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.io.UncheckedIOException;
 import java.text.NumberFormat;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.PropertyResourceBundle;
@@ -116,5 +127,38 @@ class TranslationsModelTest {
 
         assertEquals("Unsupported language 'fr'. Supported languages: en-US, it-CH", english.translate(exception));
         assertEquals("Lingua 'fr' non supportata. Lingue supportate: en-US, it-CH", italian.translate(exception));
+    }
+
+    @Test
+    void realDomainExceptionsAreTranslated() {
+        // one instance of every domain exception: their keys must exist in the real bundles
+        List<MiniGitException> exceptions = List.of(
+                new NoRepositoryOpenException(),
+                new FileNotFoundException("a.txt"),
+                new FileAlreadyExistsException("a.txt"),
+                new BranchNotFoundException("dev"),
+                new BranchAlreadyExistsException("dev"),
+                new UncommittedChangesException(List.of("a.txt", "b.txt")),
+                new NothingToCommitException(),
+                new InvalidNameException("a/b"),
+                PersistenceException.saveFailed("demo", new IOException("disk full")),
+                PersistenceException.loadFailed("demo", new IOException("disk full"))
+        );
+
+        for (String language : List.of("en-US", "it-CH")) {
+            TranslationsModel model = new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), language);
+
+            for (MiniGitException exception : exceptions) {
+                String key = exception.getMessageKey();
+                String message = model.translate(exception);
+
+                assertTrue(model.getResourceBundle().containsKey(key), "missing key " + key + " in " + language);
+                // a wrong MessageFormat pattern (e.g. '{0}' instead of ''{0}'') would leave the placeholder in the message
+                assertFalse(message.contains("{"), "placeholder left in " + key + " for " + language + ": " + message);
+                for (Object argument : exception.getMessageArguments()) {
+                    assertTrue(message.contains(argument.toString()), "argument " + argument + " missing in " + key + " for " + language + ": " + message);
+                }
+            }
+        }
     }
 }
