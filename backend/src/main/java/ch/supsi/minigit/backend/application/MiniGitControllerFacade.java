@@ -27,6 +27,7 @@ public class MiniGitControllerFacade {
     protected MiniGitControllerFacade() {
         // loads the user preferences (the preferences file is created on the first start)
         this.preferencesController = PreferencesController.getInstance();
+        this.translationsController = TranslationsController.getInstance();
         if (this.getPersistence().equals("database"))
             this.initPersistence();
     }
