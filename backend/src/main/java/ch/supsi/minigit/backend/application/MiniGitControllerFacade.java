@@ -1,8 +1,10 @@
 package ch.supsi.minigit.backend.application;
 
 import ch.supsi.minigit.backend.application.controller.PreferencesController;
+import ch.supsi.minigit.backend.application.controller.RepositoryController;
 import ch.supsi.minigit.backend.application.controller.TranslationsController;
 import ch.supsi.minigit.backend.application.interfaces.PreferencesControllerInterface;
+import ch.supsi.minigit.backend.application.interfaces.RepositoryControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsControllerInterface;
 import ch.supsi.minigit.backend.business.entity.ExampleEntity;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
@@ -23,11 +25,14 @@ public class MiniGitControllerFacade {
 
     private final PreferencesControllerInterface preferencesController;
     private final TranslationsControllerInterface translationsController;
+    private final RepositoryControllerInterface repositoryController;
 
     protected MiniGitControllerFacade() {
         // loads the user preferences (the preferences file is created on the first start)
         this.preferencesController = PreferencesController.getInstance();
         this.translationsController = TranslationsController.getInstance();
+        this.repositoryController = RepositoryController.getInstance();
+
         if (this.getPersistence().equals("database"))
             this.initPersistence();
     }
@@ -106,6 +111,15 @@ public class MiniGitControllerFacade {
 
     public ResourceBundle getResourceBundle() {
         return this.translationsController.getResourceBundle();
+    }
+
+    // REPOSITORY
+    public void newRepository(String nameRepo){
+        this.repositoryController.newRepository(nameRepo);
+    }
+
+    public void saveRepository(){
+        this.repositoryController.saveRepository();
     }
 
 }
