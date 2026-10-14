@@ -6,12 +6,12 @@ import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 
 public class FileDao extends AbstractJpaDao<File, Long> {
 
-    protected FileDao(Class<File> entityClass) {
-        super(entityClass);
+    public FileDao() {
+        super(File.class);
     }
 
-    protected FileDao(Class<File> entityClass, JpaManager jpaManager) {
-        super(entityClass, jpaManager);
+    public FileDao(JpaManager jpaManager) {
+        super(File.class, jpaManager);
     }
 
     //Add search methods for the DB

@@ -5,12 +5,12 @@ import ch.supsi.minigit.backend.dataaccess.db.config.AbstractJpaDao;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 
 public class RepositoryDao extends AbstractJpaDao<Repository, Long> {
-    protected RepositoryDao(Class<Repository> entityClass) {
-        super(entityClass);
+    public RepositoryDao() {
+        super(Repository.class);
     }
 
-    protected RepositoryDao(Class<Repository> entityClass, JpaManager jpaManager) {
-        super(entityClass, jpaManager);
+    public RepositoryDao(JpaManager jpaManager) {
+        super(Repository.class, jpaManager);
     }
 
     //Add search methods for the DB

@@ -5,12 +5,12 @@ import ch.supsi.minigit.backend.dataaccess.db.config.AbstractJpaDao;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 
 public class BranchDao extends AbstractJpaDao<Branch, Long> {
-    protected BranchDao(Class<Branch> entityClass) {
-        super(entityClass);
+    public BranchDao() {
+        super(Branch.class);
     }
 
-    protected BranchDao(Class<Branch> entityClass, JpaManager jpaManager) {
-        super(entityClass, jpaManager);
+    public BranchDao(JpaManager jpaManager) {
+        super(Branch.class, jpaManager);
     }
 
     //Add search methods for the DB
