@@ -1,24 +1,38 @@
 package ch.supsi.minigit.frontend.model;
 
 import ch.supsi.minigit.backend.application.MiniGitControllerFacade;
+import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
+import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.ResourceBundle;
 
-public class MiniGitModel extends AbstractModel implements CommandEventHandler, ApplicationEventHandler {
+public class MiniGitModel extends AbstractModel implements CommandEventHandler, ApplicationEventHandler, PreferencesEventHandler,
+        TranslationsEventHandler, FeedbackEventHandler {
 
     private static MiniGitModel myself;
 
-    final private MiniGitControllerFacade backend;
+    final private MiniGitControllerFacadeInterface backend;
 
     private String currentCommand;
 
     private final Map<String, String> fileContents = new LinkedHashMap<>();
 
+    // messages for the user feedback area, in the order they were produced
+    private final List<String> feedbackMessages = new ArrayList<>();
+
     protected MiniGitModel() {
+        this(MiniGitControllerFacade.getInstance());
+    }
+
+    // allows tests to use a mocked backend
+    protected MiniGitModel(MiniGitControllerFacadeInterface backend) {
         super();
-        this.backend = MiniGitControllerFacade.getInstance();
+        this.backend = backend;
         this.initDefaultFiles();
     }
 
@@ -44,20 +58,76 @@ public class MiniGitModel extends AbstractModel implements CommandEventHandler, 
         return fileContents.getOrDefault(path, "");
     }
 
+    @Override
     public String getCurrentCommand() {
         return currentCommand;
     }
 
-    public void setCurrentCommand(String command) {
-        this.currentCommand = command;
-    }
+    // TRANSLATIONS
 
+    @Override
     public String translate(String key, Object... arguments) {
         return this.backend.translate(key, arguments);
     }
 
+    @Override
     public ResourceBundle getResourceBundle() {
         return this.backend.getResourceBundle();
+    }
+
+    // FEEDBACK
+
+    @Override
+    public List<String> getFeedbackMessages() {
+        return List.copyOf(this.feedbackMessages);
+    }
+
+    // PREFERENCES
+
+    @Override
+    public String getLanguage() {
+        return this.backend.getLanguage();
+    }
+
+    @Override
+    public String getPersistence() {
+        return this.backend.getPersistence();
+    }
+
+    @Override
+    public List<String> getSupportedLanguages() {
+        return this.backend.getSupportedLanguages();
+    }
+
+    @Override
+    public List<String> getSupportedPersistences() {
+        return this.backend.getSupportedPersistences();
+    }
+
+    @Override
+    public void savePreferences(String language, String persistence) {
+        boolean languageChanged = !Objects.equals(language, this.getLanguage());
+        boolean persistenceChanged = !Objects.equals(persistence, this.getPersistence());
+
+        if (!languageChanged && !persistenceChanged) {
+            this.feedbackMessages.add(this.translate("preferences.unchanged"));
+            return;
+        }
+
+        try {
+            // only the changed preferences are written to the preferences file
+            if (languageChanged) {
+                this.backend.setLanguage(language);
+            }
+            if (persistenceChanged) {
+                this.backend.setPersistence(persistence);
+            }
+
+            // the preferences are cold reloaded: the running application keeps using the old ones
+            this.feedbackMessages.add(this.translate("preferences.saved"));
+        } catch (PreferencesException e) {
+            this.feedbackMessages.add(this.backend.translate(e));
+        }
     }
 
     @Override

@@ -1,7 +1,7 @@
 package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.model.AbstractModel;
-import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -20,7 +20,7 @@ public class CurrentBranchViewFxml implements UncontrolledFxView {
 
     private static CurrentBranchViewFxml myself;
 
-    private MiniGitModel miniGitModel;
+    private ApplicationEventHandler applicationModel;
 
     @FXML
     private HBox currentBranchContainerPane;
@@ -56,7 +56,7 @@ public class CurrentBranchViewFxml implements UncontrolledFxView {
     @Override
     public void initialize(AbstractModel model) {
         this.currentBranchName.setText("current branch name");
-        this.miniGitModel = (MiniGitModel) model;
+        this.applicationModel = (ApplicationEventHandler) model;
     }
 
     @Override

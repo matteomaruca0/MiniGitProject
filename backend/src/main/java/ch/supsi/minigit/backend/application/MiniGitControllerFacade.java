@@ -2,6 +2,7 @@ package ch.supsi.minigit.backend.application;
 
 import ch.supsi.minigit.backend.application.controller.PreferencesController;
 import ch.supsi.minigit.backend.application.controller.TranslationsController;
+import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.backend.application.interfaces.PreferencesControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsControllerInterface;
 import ch.supsi.minigit.backend.business.entity.ExampleEntity;
@@ -12,7 +13,7 @@ import ch.supsi.minigit.backend.dataaccess.db.repository.ExampleDao;
 import java.util.List;
 import java.util.ResourceBundle;
 
-public class MiniGitControllerFacade {
+public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface {
 
     // this class implements the façade design pattern
     // it is the backend's façade
@@ -64,46 +65,49 @@ public class MiniGitControllerFacade {
 
     // PREFERENCES
 
+    @Override
     public String getLanguage() {
         return this.preferencesController.getLanguage();
     }
 
+    @Override
     public String getPersistence() {
         return this.preferencesController.getPersistence();
     }
 
+    @Override
     public List<String> getSupportedLanguages() {
         return this.preferencesController.getSupportedLanguages();
     }
 
+    @Override
     public List<String> getSupportedPersistences() {
         return this.preferencesController.getSupportedPersistences();
     }
 
-    /**
-     * @throws ch.supsi.minigit.backend.business.exceptions.PreferencesException if the language is not supported or cannot be saved
-     */
+    @Override
     public void setLanguage(String language) {
         this.preferencesController.setLanguage(language);
     }
 
-    /**
-     * @throws ch.supsi.minigit.backend.business.exceptions.PreferencesException if the persistence is not supported or cannot be saved
-     */
+    @Override
     public void setPersistence(String persistence) {
         this.preferencesController.setPersistence(persistence);
     }
 
     // TRANSLATIONS
 
+    @Override
     public String translate(String key, Object... arguments) {
         return this.translationsController.translate(key, arguments);
     }
 
+    @Override
     public String translate(MiniGitException exception) {
         return this.translationsController.translate(exception);
     }
 
+    @Override
     public ResourceBundle getResourceBundle() {
         return this.translationsController.getResourceBundle();
     }

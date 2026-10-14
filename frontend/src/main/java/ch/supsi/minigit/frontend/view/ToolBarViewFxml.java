@@ -2,7 +2,7 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.model.AbstractModel;
-import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -17,7 +17,7 @@ public class ToolBarViewFxml implements ControlledFxView {
 
     private static ToolBarViewFxml myself;
 
-    private MiniGitModel miniGitModel;
+    private ApplicationEventHandler applicationModel;
 
     @FXML
     private ToolBar toolBar;
@@ -66,7 +66,7 @@ public class ToolBarViewFxml implements ControlledFxView {
     @Override
     public void initialize(HashMap<String, Command> commands, AbstractModel model) {
         this.createBehaviour(commands);
-        this.miniGitModel = (MiniGitModel) model;
+        this.applicationModel = (ApplicationEventHandler) model;
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {

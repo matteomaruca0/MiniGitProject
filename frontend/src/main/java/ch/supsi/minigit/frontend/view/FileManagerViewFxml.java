@@ -2,7 +2,7 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.model.AbstractModel;
-import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -20,7 +20,7 @@ public class FileManagerViewFxml implements ControlledFxView {
 
     private static FileManagerViewFxml myself;
 
-    private MiniGitModel miniGitModel;
+    private TranslationsEventHandler translationsModel;
 
     @FXML
     private ListView<String> fileManagerView;
@@ -73,15 +73,15 @@ public class FileManagerViewFxml implements ControlledFxView {
     @Override
     public void initialize(HashMap<String, Command> commands, AbstractModel model) {
         this.createBehaviour(commands);
-        this.miniGitModel = (MiniGitModel) model;
+        this.translationsModel = (TranslationsEventHandler) model;
         this.translateContextMenu();
     }
 
     private void translateContextMenu() {
-        this.editMenuItem.setText(this.miniGitModel.translate("fileManager.edit"));
-        this.saveMenuItem.setText(this.miniGitModel.translate("fileManager.save"));
-        this.resetMenuItem.setText(this.miniGitModel.translate("fileManager.reset"));
-        this.deleteMenuItem.setText(this.miniGitModel.translate("fileManager.delete"));
+        this.editMenuItem.setText(this.translationsModel.translate("fileManager.edit"));
+        this.saveMenuItem.setText(this.translationsModel.translate("fileManager.save"));
+        this.resetMenuItem.setText(this.translationsModel.translate("fileManager.reset"));
+        this.deleteMenuItem.setText(this.translationsModel.translate("fileManager.delete"));
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {

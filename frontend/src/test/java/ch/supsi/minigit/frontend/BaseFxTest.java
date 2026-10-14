@@ -1,5 +1,8 @@
 package ch.supsi.minigit.frontend;
 
+import ch.supsi.minigit.frontend.controller.ApplicationController;
+import ch.supsi.minigit.frontend.controller.CommandExecutionController;
+import ch.supsi.minigit.frontend.controller.PreferencesController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import org.junit.jupiter.api.BeforeEach;
 import org.testfx.framework.junit5.ApplicationExtension;
@@ -15,10 +18,19 @@ public abstract class BaseFxTest {
     @BeforeEach
     void resetModel() throws Exception {
         // Porto il singleton MiniGitModel a null per farlo ricreare ad ogni test
+        // Anche i controller, perché tengono il MiniGitModel con cui sono stati creati
 
         // Se cambiamo nome del singleton MiniGitModel va cambiato anche qua
-        Field instanceField = MiniGitModel.class.getDeclaredField("myself");
+        setSingleton(MiniGitModel.class, null);
+        setSingleton(ApplicationController.class, null);
+        setSingleton(CommandExecutionController.class, null);
+        setSingleton(PreferencesController.class, null);
+    }
+
+    // Sostituisce l'istanza di un singleton (campo statico "myself")
+    protected static void setSingleton(Class<?> singletonClass, Object instance) throws Exception {
+        Field instanceField = singletonClass.getDeclaredField("myself");
         instanceField.setAccessible(true);
-        instanceField.set(null, null);
+        instanceField.set(null, instance);
     }
 }

@@ -3,7 +3,7 @@ package ch.supsi.minigit.frontend.view;
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.ExecuteUserCommandCommand;
 import ch.supsi.minigit.frontend.model.AbstractModel;
-import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.model.CommandEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -20,7 +20,7 @@ public class CommandLineViewFxml implements ControlledFxView {
 
     private static CommandLineViewFxml myself;
 
-    private MiniGitModel miniGitModel;
+    private CommandEventHandler commandModel;
 
     @FXML
     private HBox commandLineContainerPane;
@@ -61,7 +61,7 @@ public class CommandLineViewFxml implements ControlledFxView {
         this.createBehaviour(commands);
 
         // useful in case we need to fetch extra info from our filesystem model
-        this.miniGitModel = (MiniGitModel) model;
+        this.commandModel = (CommandEventHandler) model;
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
@@ -80,7 +80,7 @@ public class CommandLineViewFxml implements ControlledFxView {
     public void update() {
         // get your data from the model, if needed
         // then update this view here
-        System.out.println(this.getClass().getSimpleName() + " last command was..." + miniGitModel.getCurrentCommand());
+        System.out.println(this.getClass().getSimpleName() + " last command was..." + commandModel.getCurrentCommand());
     }
 
 }

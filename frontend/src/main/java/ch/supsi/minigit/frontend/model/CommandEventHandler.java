@@ -4,4 +4,6 @@ public interface CommandEventHandler extends EventHandler {
 
     void executeCommand(String command);
 
+    String getCurrentCommand();
+
 }

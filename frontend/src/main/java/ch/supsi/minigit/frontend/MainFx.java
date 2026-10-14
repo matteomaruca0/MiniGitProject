@@ -2,8 +2,12 @@ package ch.supsi.minigit.frontend;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.ExecuteUserCommandCommand;
+import ch.supsi.minigit.frontend.command.SavePreferencesCommand;
+import ch.supsi.minigit.frontend.command.ShowPreferencesCommand;
 import ch.supsi.minigit.frontend.controller.ApplicationController;
 import ch.supsi.minigit.frontend.controller.CommandExecutionController;
+import ch.supsi.minigit.frontend.controller.PreferencesController;
+import ch.supsi.minigit.frontend.model.AbstractModel;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.*;
 import javafx.application.Application;
@@ -22,7 +26,7 @@ public class MainFx extends Application {
 
     public static final String APP_TITLE = "MiniGit";
 
-    final private MiniGitModel miniGitModel;
+    final private AbstractModel miniGitModel;
     final private ControlledFxView menuBarView;
     final private ControlledFxView toolBarView;
     final private ControlledFxView commandLineView;
@@ -31,8 +35,10 @@ public class MainFx extends Application {
     final private UncontrolledFxView currentFileView;
     final private ControlledFxView textEditorView;
     final private UncontrolledFxView userFeedbackView;
+    final private DialogFxView preferencesView;
     final private ApplicationController applicationController;
     final private CommandExecutionController commandExecutionController;
+    final private PreferencesController preferencesController;
 
     public MainFx() {
         // MODELS
@@ -47,16 +53,24 @@ public class MainFx extends Application {
         this.currentFileView = CurrentFileViewFxml.getInstance();
         this.textEditorView = TextEditorViewFxml.getInstance();
         this.userFeedbackView = UserFeedbackViewFxml.getInstance();
+        this.preferencesView = PreferencesViewFxml.getInstance();
 
         // CONTROLLERS
         this.applicationController = ApplicationController.getInstance();
         this.commandExecutionController = CommandExecutionController.getInstance();
+        this.preferencesController = PreferencesController.getInstance();
 
         // COMMANDS
         HashMap<String, Command> commands = new HashMap<>();
 
         Command executeUserCommandCommand = new ExecuteUserCommandCommand(this.commandExecutionController);
         commands.put("executeUserCommandCommand", executeUserCommandCommand);
+
+        Command showPreferencesCommand = new ShowPreferencesCommand(this.preferencesController);
+        commands.put("showPreferencesCommand", showPreferencesCommand);
+
+        Command savePreferencesCommand = new SavePreferencesCommand(this.preferencesController);
+        commands.put("savePreferencesCommand", savePreferencesCommand);
 
         // SCAFFOLDING of M-V-C
         this.menuBarView.initialize(commands, this.miniGitModel);
@@ -65,6 +79,7 @@ public class MainFx extends Application {
         this.fileManagerView.initialize(commands, this.miniGitModel);
         this.textEditorView.initialize(commands, this.miniGitModel);
         this.userFeedbackView.initialize(this.miniGitModel);
+        this.preferencesView.initialize(commands, this.miniGitModel);
 
         this.applicationController.initialize(List.of(
                 this.menuBarView,
@@ -76,6 +91,10 @@ public class MainFx extends Application {
                 this.menuBarView,
                 this.toolBarView,
                 this.commandLineView,
+                this.userFeedbackView
+        ));
+
+        this.preferencesController.initialize(this.preferencesView, List.of(
                 this.userFeedbackView
         ));
     }
@@ -132,6 +151,10 @@ public class MainFx extends Application {
         primaryStage.setTitle(MainFx.APP_TITLE);
         primaryStage.setResizable(false);
         primaryStage.setScene(scene);
+
+        // DIALOGS are shown over the main window
+        this.preferencesView.initOwner(primaryStage);
+
         primaryStage.toFront();
         primaryStage.show();
     }

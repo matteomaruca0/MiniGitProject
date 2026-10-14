@@ -2,7 +2,7 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.model.AbstractModel;
-import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -18,7 +18,7 @@ public class MenuBarViewFxml implements ControlledFxView {
 
     private static MenuBarViewFxml myself;
 
-    private MiniGitModel miniGitModel;
+    private ApplicationEventHandler applicationModel;
 
     @FXML
     private MenuBar menuBar;
@@ -84,7 +84,7 @@ public class MenuBarViewFxml implements ControlledFxView {
     @Override
     public void initialize(HashMap<String, Command> commands, AbstractModel model) {
         this.createBehaviour(commands);
-        this.miniGitModel = (MiniGitModel) model;
+        this.applicationModel = (ApplicationEventHandler) model;
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
@@ -93,6 +93,9 @@ public class MenuBarViewFxml implements ControlledFxView {
 
         // save
         this.saveMenuItem.setOnAction(event -> commands.get("saveFileSystem").execute());
+
+        // preferences
+        this.preferencesMenuItem.setOnAction(event -> commands.get("showPreferencesCommand").execute());
 
         // add event handlers for all necessary menu items
         // ...

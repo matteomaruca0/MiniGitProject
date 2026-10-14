@@ -1,0 +1,42 @@
+package ch.supsi.minigit.backend.application.interfaces;
+
+import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
+import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
+
+import java.util.List;
+import java.util.ResourceBundle;
+
+public interface MiniGitControllerFacadeInterface {
+
+    // PREFERENCES
+
+    String getLanguage();
+
+    String getPersistence();
+
+    List<String> getSupportedLanguages();
+
+    List<String> getSupportedPersistences();
+
+    /**
+     * Saves the given language, applied at the next start.
+     *
+     * @throws PreferencesException if the language is not supported or cannot be saved
+     */
+    void setLanguage(String language);
+
+    /**
+     * Saves the given persistence layer, applied at the next start.
+     *
+     * @throws PreferencesException if the persistence is not supported or cannot be saved
+     */
+    void setPersistence(String persistence);
+
+    // TRANSLATIONS
+
+    String translate(String key, Object... arguments);
+
+    String translate(MiniGitException exception);
+
+    ResourceBundle getResourceBundle();
+}
