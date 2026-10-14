@@ -12,7 +12,7 @@ import java.util.Objects;
 public class Repository implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
-    private long id;
+    private Long id;
     @Column(name = "name", nullable = false, length = 50)
     private String nameRepo;
     @OneToOne
@@ -31,8 +31,19 @@ public class Repository implements Serializable {
         branches = new ArrayList<>();
     }
 
+    //Constructor used to create a new repo
+    public Repository(String nameRepo) {
+        this.nameRepo = nameRepo;
+        branches = new ArrayList<>();
+
+        Branch branchMain = new Branch("main", this);
+
+        branches.add(branchMain);
+        this.currentBranch = branchMain;
+    }
+
     //Getter
-    public long getId() {
+    public Long getId() {
         return id;
     }
 

@@ -1,9 +1,11 @@
 package ch.supsi.minigit.backend.application;
 
 import ch.supsi.minigit.backend.application.controller.PreferencesController;
+import ch.supsi.minigit.backend.application.controller.RepositoryController;
 import ch.supsi.minigit.backend.application.controller.TranslationsController;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.backend.application.interfaces.PreferencesControllerInterface;
+import ch.supsi.minigit.backend.application.interfaces.RepositoryControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsControllerInterface;
 import ch.supsi.minigit.backend.business.entity.ExampleEntity;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
@@ -24,13 +26,16 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
 
     private final PreferencesControllerInterface preferencesController;
     private final TranslationsControllerInterface translationsController;
+    private final RepositoryControllerInterface repositoryController;
 
     protected MiniGitControllerFacade() {
         // loads the user preferences (the preferences file is created on the first start)
         this.preferencesController = PreferencesController.getInstance();
-        // loads the translations of the language in the preferences
         this.translationsController = TranslationsController.getInstance();
-        this.initPersistence();
+        this.repositoryController = RepositoryController.getInstance();
+
+        if (this.getPersistence().equals("database"))
+            this.initPersistence();
     }
 
     private void initPersistence() {
@@ -39,16 +44,16 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
             JpaManager.getInstance();
 
             // Demonstrative save example:
-            ExampleDao exampleDao = new ExampleDao();
-            if (exampleDao.findAll().isEmpty()) {
-                exampleDao.save(new ExampleEntity(
-                        "Initial Example",
-                        "Demonstrative record created at application startup"
-                ));
-                System.out.println("[Backend] PostgreSQL database connected and example record created successfully in 'examples' table.");
-            } else {
-                System.out.println("[Backend] PostgreSQL database connected. Table 'examples' already populated.");
-            }
+//            ExampleDao exampleDao = new ExampleDao();
+//            if (exampleDao.findAll().isEmpty()) {
+//                exampleDao.save(new ExampleEntity(
+//                        "Initial Example",
+//                        "Demonstrative record created at application startup"
+//                ));
+//                System.out.println("[Backend] PostgreSQL database connected and example record created successfully in 'examples' table.");
+//            } else {
+//                System.out.println("[Backend] PostgreSQL database connected. Table 'examples' already populated.");
+//            }
         } catch (Exception e) {
             System.err.println("[Backend] Unable to connect to PostgreSQL database: " + e.getMessage());
             System.err.println("[Backend] Ensure the Docker container is running with 'docker compose up -d'.");
@@ -110,6 +115,15 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     @Override
     public ResourceBundle getResourceBundle() {
         return this.translationsController.getResourceBundle();
+    }
+
+    // REPOSITORY
+    public void newRepository(String nameRepo){
+        this.repositoryController.newRepository(nameRepo);
+    }
+
+    public void saveRepository(){
+        this.repositoryController.saveRepository();
     }
 
 }

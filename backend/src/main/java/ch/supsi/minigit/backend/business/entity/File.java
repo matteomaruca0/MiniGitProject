@@ -11,7 +11,7 @@ public class File implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
 
     @Column(name = "name", length = 50, nullable = false)
     private String nameFile;
@@ -37,7 +37,7 @@ public class File implements Serializable {
     }
 
     //Getter
-    public long getId() {
+    public Long getId() {
         return id;
     }
 
