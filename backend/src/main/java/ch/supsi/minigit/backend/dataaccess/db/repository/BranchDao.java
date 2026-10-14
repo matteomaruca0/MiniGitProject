@@ -9,6 +9,7 @@ public class BranchDao extends AbstractJpaDao<Branch, Long> {
         super(Branch.class);
     }
 
+    //Viene usato per i test
     public BranchDao(JpaManager jpaManager) {
         super(Branch.class, jpaManager);
     }

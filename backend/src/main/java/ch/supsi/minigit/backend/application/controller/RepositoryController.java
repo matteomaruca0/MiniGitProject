@@ -6,8 +6,8 @@ import ch.supsi.minigit.backend.business.model.RepositoryModel;
 
 public class RepositoryController implements RepositoryControllerInterface {
     private static RepositoryController myself;
-    private RepositoryBusinessInterface repositoryModel;
 
+    private final RepositoryBusinessInterface repositoryModel;
     protected RepositoryController() {
         repositoryModel = RepositoryModel.getInstance();
     }
@@ -26,6 +26,5 @@ public class RepositoryController implements RepositoryControllerInterface {
 
     @Override
     public void saveRepository(){ this.repositoryModel.saveRepository(); }
-    }
 
 }

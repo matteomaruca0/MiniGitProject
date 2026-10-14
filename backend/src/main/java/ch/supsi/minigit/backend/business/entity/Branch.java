@@ -37,7 +37,7 @@ public class Branch implements Serializable {
     }
 
     //Getter
-    public long getId() {
+    public Long getId() {
         return id;
     }
 

@@ -106,7 +106,7 @@ Preferences are saved as a human-readable file in the user home directory and ar
 
 - **MVC** with separated `backend` and `frontend` Maven modules
 - **Backend**, layered:
-    - `application`: `MiniGitControllerFacade`, the single entry point used by the frontend
+    - `application`: `MiniGitControllerFacadeTest`, the single entry point used by the frontend
     - `business`: entities and services
     - `dataaccess`: filesystem and JPA/Hibernate persistence
 - **Frontend**: JavaFX GUI (FXML views, models, controllers, commands) and CLI, sharing the same command interpreter
@@ -178,7 +178,7 @@ Example: `feature/35-touch-rm-ls`.
 - Do not merge your own MR without a review.
 - Do not merge an MR if the tests fail locally or the pipeline on `dev` is red.
 - Every user-visible text goes in `messages_en.properties` and `messages_it.properties`.
-- The frontend talks to the backend only through `MiniGitControllerFacade`.
+- The frontend talks to the backend only through `MiniGitControllerFacadeTest`.
 
 ## Authors
 

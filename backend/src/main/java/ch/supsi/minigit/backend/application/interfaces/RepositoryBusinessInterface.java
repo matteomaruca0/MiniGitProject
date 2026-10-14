@@ -6,7 +6,6 @@ public interface RepositoryBusinessInterface {
 
     void setCurrentRepository(Repository currentRepository);
     Repository getCurrentRepository();
-
     void newRepository(String nameRepository);
     void saveRepository();
 }

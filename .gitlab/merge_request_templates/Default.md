@@ -23,7 +23,7 @@ Closes #
 
 - [ ] The MR targets `dev` (only `dev` → `main` for releases)
 - [ ] The branch name follows the convention (`feature/<issue>-<short-name>`, `bugfix/<issue>-<short-name>`, ...)
-- [ ] Code follows the architecture (layered backend, MVC frontend, backend reached only through `MiniGitControllerFacade`)
+- [ ] Code follows the architecture (layered backend, MVC frontend, backend reached only through `MiniGitControllerFacadeTest`)
 - [ ] Unit tests added/updated (JUnit + Mockito)
 - [ ] E2E tests added/updated if the GUI changed (TestFX)
 - [ ] All tests pass locally (`mvn clean install` in `backend`, `mvn clean test` in `frontend`)

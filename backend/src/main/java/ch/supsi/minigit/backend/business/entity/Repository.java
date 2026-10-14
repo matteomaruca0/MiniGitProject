@@ -34,11 +34,16 @@ public class Repository implements Serializable {
     //Constructor used to create a new repo
     public Repository(String nameRepo) {
         this.nameRepo = nameRepo;
-        this.currentBranch = new Branch("main", this);
+        branches = new ArrayList<>();
+
+        Branch branchMain = new Branch("main", this);
+
+        branches.add(branchMain);
+        this.currentBranch = branchMain;
     }
 
     //Getter
-    public long getId() {
+    public Long getId() {
         return id;
     }
 
