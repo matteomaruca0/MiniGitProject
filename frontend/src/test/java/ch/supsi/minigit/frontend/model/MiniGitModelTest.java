@@ -2,6 +2,8 @@ package ch.supsi.minigit.frontend.model;
 
 import ch.supsi.minigit.backend.application.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
+import ch.supsi.minigit.backend.business.interpreter.Client;
+import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -9,6 +11,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 class MiniGitModelTest {
@@ -25,6 +28,7 @@ class MiniGitModelTest {
         when(this.backend.getPersistence()).thenReturn("filesystem");
         when(this.backend.translate("preferences.saved")).thenReturn("saved");
         when(this.backend.translate("preferences.unchanged")).thenReturn("unchanged");
+        when(this.backend.executeCommand(anyString(), eq(Client.GUI))).thenReturn(CommandResult.none());
 
         this.model = new MiniGitModel(this.backend);
     }
@@ -34,6 +38,41 @@ class MiniGitModelTest {
         this.model.executeCommand("branch -l");
 
         assertEquals("branch -l", this.model.getCurrentCommand());
+    }
+
+    @Test
+    void commandsAreExecutedByTheBackendAsGuiCommands() {
+        this.model.executeCommand("checkout -b dev");
+
+        verify(this.backend).executeCommand("checkout -b dev", Client.GUI);
+    }
+
+    @Test
+    void aSuccessfulCommandGivesNoFeedback() {
+        this.model.executeCommand("touch a.txt");
+
+        assertTrue(this.model.getFeedbackMessages().isEmpty());
+    }
+
+    @Test
+    void theOutputOfACommandIsShownAsFeedback() {
+        when(this.backend.executeCommand("push", Client.GUI)).thenReturn(CommandResult.of("push: command not found"));
+        when(this.backend.executeCommand("help", Client.GUI)).thenReturn(CommandResult.of(List.of("clear", "help")));
+
+        this.model.executeCommand("push");
+        this.model.executeCommand("help");
+
+        assertEquals(List.of("push: command not found", "clear", "help"), this.model.getFeedbackMessages());
+    }
+
+    @Test
+    void clearRemovesAllTheFeedback() {
+        when(this.backend.executeCommand("clear", Client.GUI)).thenReturn(CommandResult.clearOutput());
+        this.model.savePreferences("en-US", "filesystem");
+
+        this.model.executeCommand("clear");
+
+        assertTrue(this.model.getFeedbackMessages().isEmpty());
     }
 
     @Test

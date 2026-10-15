@@ -2,6 +2,8 @@ package ch.supsi.minigit.backend.application;
 
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
+import ch.supsi.minigit.backend.business.interpreter.Client;
+import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 
 import java.util.List;
 import java.util.ResourceBundle;
@@ -39,4 +41,15 @@ public interface MiniGitControllerFacadeInterface {
     String translate(MiniGitException exception);
 
     ResourceBundle getResourceBundle();
+
+    // COMMANDS
+
+    /**
+     * Executes a command line of the GUI command line or of the CLI.
+     *
+     * @return the translated output for the user: none after a successful command,
+     * {@code <command>: command not found} for an unknown command, {@code usage: <command synopsis>} for a wrong syntax,
+     * the translated message of the error otherwise
+     */
+    CommandResult executeCommand(String commandLine, Client client);
 }

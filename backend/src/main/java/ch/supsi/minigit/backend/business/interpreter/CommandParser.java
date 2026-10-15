@@ -4,6 +4,8 @@ import ch.supsi.minigit.backend.business.exceptions.CommandNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.CommandSyntaxException;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -37,20 +39,34 @@ public class CommandParser {
     }
 
     /**
-     * Parses a command line.
+     * Parses a command line, knowing all the commands.
      *
      * @return the parsed command, empty if the command line is blank
      * @throws CommandNotFoundException if the command does not exist
      * @throws CommandSyntaxException   if a quote is not closed or the command line does not follow any synopsis of its command
      */
     public Optional<ParsedCommand> parse(String commandLine) {
+        return this.parse(commandLine, EnumSet.allOf(CommandSynopsis.class));
+    }
+
+    /**
+     * Parses a command line, knowing only the given synopses: the other commands are not found,
+     * also when their syntax is wrong (e.g. {@code ls} in the GUI).
+     *
+     * @return the parsed command, empty if the command line is blank
+     * @throws CommandNotFoundException if the command does not exist or is not available
+     * @throws CommandSyntaxException   if a quote is not closed or the command line does not follow any synopsis of its command
+     */
+    public Optional<ParsedCommand> parse(String commandLine, Collection<CommandSynopsis> availableSynopses) {
         List<String> words = split(commandLine);
         if (words.isEmpty()) {
             return Optional.empty();
         }
 
         String command = words.getFirst();
-        List<CommandSynopsis> synopses = CommandSynopsis.of(command);
+        List<CommandSynopsis> synopses = CommandSynopsis.of(command).stream()
+                .filter(availableSynopses::contains)
+                .toList();
         if (synopses.isEmpty()) {
             throw new CommandNotFoundException(command);
         }

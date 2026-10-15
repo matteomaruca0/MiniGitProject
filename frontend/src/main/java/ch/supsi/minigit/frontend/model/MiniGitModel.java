@@ -3,6 +3,8 @@ package ch.supsi.minigit.frontend.model;
 import ch.supsi.minigit.backend.application.MiniGitControllerFacade;
 import ch.supsi.minigit.backend.application.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
+import ch.supsi.minigit.backend.business.interpreter.Client;
+import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -139,8 +141,12 @@ public class MiniGitModel extends AbstractModel implements CommandEventHandler, 
     public void executeCommand(String command) {
         this.currentCommand = command;
 
-        // do whatever is needed to parse, interpret, and execute the user command
-        // ...
+        // the backend parses and executes the command, its output (already translated) goes to the feedback area
+        CommandResult result = this.backend.executeCommand(command, Client.GUI);
+        if (result.clearsOutput()) {
+            this.feedbackMessages.clear();
+        }
+        this.feedbackMessages.addAll(result.output());
     }
 
 }

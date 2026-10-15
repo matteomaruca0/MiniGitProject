@@ -65,6 +65,24 @@ class CommandParserTest {
     }
 
     @Test
+    void aCommandThatIsNotAvailableIsNotFound() {
+        List<CommandSynopsis> withoutLs = List.of(CommandSynopsis.TOUCH, CommandSynopsis.HELP);
+
+        // also with a wrong syntax: its usage is not known
+        assertThrows(CommandNotFoundException.class, () -> this.parser.parse("ls a.txt", withoutLs));
+        assertThrows(CommandNotFoundException.class, () -> this.parser.parse("ls", withoutLs));
+        assertEquals(CommandSynopsis.TOUCH, this.parser.parse("touch a.txt", withoutLs).orElseThrow().synopsis());
+    }
+
+    @Test
+    void onlyTheAvailableSynopsesOfACommandAreUsed() {
+        CommandSyntaxException exception = assertThrows(CommandSyntaxException.class,
+                () -> this.parser.parse("checkout -b dev", List.of(CommandSynopsis.CHECKOUT)));
+
+        assertArrayEquals(new Object[]{"checkout BRANCH"}, exception.getMessageArguments());
+    }
+
+    @Test
     void commandNamesAreCaseSensitive() {
         assertThrows(CommandNotFoundException.class, () -> this.parser.parse("TOUCH a.txt"));
     }

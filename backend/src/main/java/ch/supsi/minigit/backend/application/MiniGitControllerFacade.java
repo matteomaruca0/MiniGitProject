@@ -1,12 +1,16 @@
 package ch.supsi.minigit.backend.application;
 
+import ch.supsi.minigit.backend.application.controller.CommandController;
 import ch.supsi.minigit.backend.application.controller.PreferencesController;
 import ch.supsi.minigit.backend.application.controller.RepositoryController;
 import ch.supsi.minigit.backend.application.controller.TranslationsController;
+import ch.supsi.minigit.backend.application.interfaces.CommandControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.PreferencesControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsControllerInterface;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
+import ch.supsi.minigit.backend.business.interpreter.Client;
+import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 
 import java.util.List;
@@ -24,6 +28,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     private final PreferencesControllerInterface preferencesController;
     private final TranslationsControllerInterface translationsController;
     private final RepositoryControllerInterface repositoryController;
+    private final CommandControllerInterface commandController;
     private final BackendVersionInfo versionInfo;
 
     protected MiniGitControllerFacade() {
@@ -31,6 +36,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         this.preferencesController = PreferencesController.getInstance();
         this.translationsController = TranslationsController.getInstance();
         this.repositoryController = RepositoryController.getInstance();
+        this.commandController = CommandController.getInstance();
         this.versionInfo = new BackendVersionInfo();
 
         if (this.getPersistence().equals("database"))
@@ -114,6 +120,13 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     @Override
     public ResourceBundle getResourceBundle() {
         return this.translationsController.getResourceBundle();
+    }
+
+    // COMMANDS
+
+    @Override
+    public CommandResult executeCommand(String commandLine, Client client) {
+        return this.commandController.executeCommand(commandLine, client);
     }
 
     // REPOSITORY
