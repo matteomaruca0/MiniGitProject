@@ -43,6 +43,19 @@ class DomainExceptionsTest {
     }
 
     @Test
+    void commandNotFoundCarriesTheCommand() {
+        assertKeyAndArguments(new CommandNotFoundException("push"), "command.error.notFound", "push");
+    }
+
+    @Test
+    void commandSyntaxExceptionsCarryTheUsage() {
+        assertKeyAndArguments(CommandSyntaxException.unterminatedQuote(), "command.error.unterminatedQuote");
+        assertKeyAndArguments(CommandSyntaxException.usage(List.of("merge BRANCH")), "command.error.usage", "merge BRANCH");
+        assertKeyAndArguments(CommandSyntaxException.usage(List.of("checkout BRANCH", "checkout -b BRANCH")),
+                "command.error.usage", "checkout BRANCH | checkout -b BRANCH");
+    }
+
+    @Test
     void persistenceExceptionsCarryTheRepositoryNameAndTheCause() {
         IOException cause = new IOException("disk full");
 

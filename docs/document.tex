@@ -91,7 +91,7 @@
     \begin{itemize}
         \item \texttt{touch FILE...} to add file(s) to the repository
         \item \texttt{rm FILE...} to remove file(s) from the repository
-        \item \texttt{ls [-l] FILE...} to list file(s) in the repository
+        \item \texttt{ls [-l] FILE...} to list file(s) in the repository (applicable to the CLI only, as the GUI already provides a file manager)
     \end{itemize}
 
     \subsection{VCS Commands}
@@ -99,6 +99,7 @@
         \item \texttt{commit -m "message" FILE...} to create a snapshot of the staged changes
         \item \texttt{branch -l} to list existing branches
         \item \texttt{branch -s} to view current branch status
+        \item \texttt{branch -d BRANCH} to delete the given branch
         \item \texttt{checkout BRANCH} to switch to an existing branch
         \item \texttt{checkout -b BRANCH} to create a new branch and switch to it
         \item \texttt{merge BRANCH} to merge the given branch into the current one
@@ -234,7 +235,7 @@
     \begin{itemize}
         \item \texttt{touch FILE...} to add file(s) to the repository.
         \item \texttt{rm FILE...} to remove file(s) from the repository.
-        \item \texttt{ls [-l] FILE...} to list repository file(s).
+        \item \texttt{ls [-l] FILE...} to list repository file(s) (CLI only, as the GUI already provides a file manager).
     \end{itemize}
 
     \subsubsection*{16. Execute VCS Commands via CLI and GUI Console}
@@ -246,6 +247,7 @@
         \item \texttt{commit -m "message" FILE...} to snapshot staged changes.
         \item \texttt{branch -l} to list existing branches.
         \item \texttt{branch -s} to view current branch status.
+        \item \texttt{branch -d BRANCH} to delete a branch.
         \item \texttt{checkout BRANCH} to switch to an existing branch.
         \item \texttt{checkout -b BRANCH} to create and switch to a new branch.
         \item \texttt{merge BRANCH} to merge a branch into the current one.

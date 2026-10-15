@@ -1,0 +1,81 @@
+package ch.supsi.minigit.backend.business.interpreter;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class CommandSynopsisTest {
+
+    @Test
+    void theSynopsesAreTheOnesOfTheRequirements() {
+        List<String> synopses = Arrays.stream(CommandSynopsis.values()).map(CommandSynopsis::toString).toList();
+
+        assertEquals(List.of(
+                "touch FILE...",
+                "rm FILE...",
+                "ls [-l] FILE...",
+                "commit -m \"message\" FILE...",
+                "branch -l",
+                "branch -s",
+                "branch -d BRANCH",
+                "checkout BRANCH",
+                "checkout -b BRANCH",
+                "merge BRANCH",
+                "clear",
+                "help"
+        ), synopses);
+    }
+
+    @Test
+    void aCommandCanHaveMoreSynopses() {
+        assertEquals(List.of(CommandSynopsis.BRANCH_LIST, CommandSynopsis.BRANCH_STATUS, CommandSynopsis.BRANCH_DELETE),
+                CommandSynopsis.of("branch"));
+        assertEquals(List.of(CommandSynopsis.CHECKOUT, CommandSynopsis.CHECKOUT_NEW_BRANCH), CommandSynopsis.of("checkout"));
+    }
+
+    @Test
+    void onlyLsIsForTheCliOnly() {
+        // the GUI already provides a file manager
+        List<CommandSynopsis> cliOnly = Arrays.stream(CommandSynopsis.values()).filter(CommandSynopsis::isCliOnly).toList();
+
+        assertEquals(List.of(CommandSynopsis.LS), cliOnly);
+    }
+
+    @Test
+    void anUnknownCommandHasNoSynopses() {
+        assertTrue(CommandSynopsis.of("push").isEmpty());
+    }
+
+    @Test
+    void variadicArgumentsAreOneOrMore() {
+        assertFalse(CommandSynopsis.TOUCH.acceptsArguments(0));
+        assertTrue(CommandSynopsis.TOUCH.acceptsArguments(1));
+        assertTrue(CommandSynopsis.TOUCH.acceptsArguments(3));
+    }
+
+    @Test
+    void aSingleArgumentIsExactlyOne() {
+        assertFalse(CommandSynopsis.MERGE.acceptsArguments(0));
+        assertTrue(CommandSynopsis.MERGE.acceptsArguments(1));
+        assertFalse(CommandSynopsis.MERGE.acceptsArguments(2));
+    }
+
+    @Test
+    void aCommandWithoutArgumentsAcceptsNone() {
+        assertTrue(CommandSynopsis.HELP.acceptsArguments(0));
+        assertFalse(CommandSynopsis.HELP.acceptsArguments(1));
+    }
+
+    @Test
+    void flagsAreFoundByName() {
+        CommandSynopsis.Flag message = CommandSynopsis.COMMIT.getFlag("-m").orElseThrow();
+
+        assertTrue(message.required());
+        assertTrue(message.hasValue());
+        assertFalse(CommandSynopsis.LS.getFlag("-l").orElseThrow().required());
+        assertTrue(CommandSynopsis.COMMIT.getFlag("-l").isEmpty());
+    }
+}

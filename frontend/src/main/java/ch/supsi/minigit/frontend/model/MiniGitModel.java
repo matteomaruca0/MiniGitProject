@@ -1,7 +1,7 @@
 package ch.supsi.minigit.frontend.model;
 
 import ch.supsi.minigit.backend.application.MiniGitControllerFacade;
-import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
+import ch.supsi.minigit.backend.application.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
 
 import java.util.ArrayList;

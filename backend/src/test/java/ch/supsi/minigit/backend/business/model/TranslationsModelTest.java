@@ -2,6 +2,8 @@ package ch.supsi.minigit.backend.business.model;
 
 import ch.supsi.minigit.backend.business.exceptions.BranchAlreadyExistsException;
 import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
+import ch.supsi.minigit.backend.business.exceptions.CommandNotFoundException;
+import ch.supsi.minigit.backend.business.exceptions.CommandSyntaxException;
 import ch.supsi.minigit.backend.business.exceptions.FileAlreadyExistsException;
 import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
@@ -130,6 +132,24 @@ class TranslationsModelTest {
     }
 
     @Test
+    void realCommandExceptionsAreTranslatedAsTheRequirementsSay() {
+        // <command>: command not found and usage: <command synopsis>, the command and the synopsis are never translated
+        TranslationsModel english = new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), "en-US");
+        TranslationsModel italian = new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), "it-CH");
+
+        CommandNotFoundException notFound = new CommandNotFoundException("push");
+        CommandSyntaxException usage = CommandSyntaxException.usage(List.of("commit -m \"message\" FILE..."));
+        CommandSyntaxException unterminatedQuote = CommandSyntaxException.unterminatedQuote();
+
+        assertEquals("push: command not found", english.translate(notFound));
+        assertEquals("push: comando non trovato", italian.translate(notFound));
+        assertEquals("usage: commit -m \"message\" FILE...", english.translate(usage));
+        assertEquals("uso: commit -m \"message\" FILE...", italian.translate(usage));
+        assertEquals("syntax error: unterminated quote", english.translate(unterminatedQuote));
+        assertEquals("errore di sintassi: virgolette non chiuse", italian.translate(unterminatedQuote));
+    }
+
+    @Test
     void realDomainExceptionsAreTranslated() {
         // one instance of every domain exception: their keys must exist in the real bundles
         List<MiniGitException> exceptions = List.of(
@@ -142,7 +162,10 @@ class TranslationsModelTest {
                 new NothingToCommitException(),
                 new InvalidNameException("a/b"),
                 PersistenceException.saveFailed("demo", new IOException("disk full")),
-                PersistenceException.loadFailed("demo", new IOException("disk full"))
+                PersistenceException.loadFailed("demo", new IOException("disk full")),
+                new CommandNotFoundException("push"),
+                CommandSyntaxException.unterminatedQuote(),
+                CommandSyntaxException.usage(List.of("merge BRANCH"))
         );
 
         for (String language : List.of("en-US", "it-CH")) {

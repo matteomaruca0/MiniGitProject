@@ -1,7 +1,7 @@
 package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.backend.application.MiniGitControllerFacade;
-import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
+import ch.supsi.minigit.backend.application.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.backend.dataaccess.properties.TranslationsPropertiesDataAccess;
 import ch.supsi.minigit.frontend.BaseFxTest;
 import ch.supsi.minigit.frontend.MainFx;

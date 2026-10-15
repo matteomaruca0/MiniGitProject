@@ -8,7 +8,7 @@ Project developed for the *Laboratorio di Ingegneria del Software 2* module at S
 ## Features
 
 - Create a new empty repository with a default `main` branch
-- Create, switch and merge branches
+- Create, switch, merge and delete branches
 - Add, remove, list, view and edit text files (editing is GUI only)
 - Commit snapshots of changed files
 - Save and load repositories to/from the local filesystem or a relational database (PostgreSQL)
@@ -64,16 +64,18 @@ Both clients start with all functionalities disabled: create a new repository or
 
 ### Commands
 
-Commands are the same in the CLI and in the GUI command line. Command names are never translated, their output is.
+Commands are the same in the CLI and in the GUI command line, except `ls` which is CLI only (the GUI already provides a file manager).
+Command names are never translated, their output is.
 
 | Command | Description |
 |---|---|
 | `touch FILE...` | Add file(s) to the repository |
 | `rm FILE...` | Remove file(s) from the repository |
-| `ls [-l] FILE...` | List file(s) in the repository |
+| `ls [-l] FILE...` | List file(s) in the repository (CLI only) |
 | `commit -m "message" FILE...` | Create a snapshot of the staged changes |
 | `branch -l` | List existing branches |
 | `branch -s` | Show the current branch status (files to commit) |
+| `branch -d BRANCH` | Delete the given branch |
 | `checkout BRANCH` | Switch to an existing branch |
 | `checkout -b BRANCH` | Create a new branch and switch to it |
 | `merge BRANCH` | Merge the given branch into the current one |
@@ -85,6 +87,8 @@ Command feedback:
 - no output after a successful command
 - `<command>: command not found` for unknown commands
 - `usage: <command synopsis>` for wrong syntax
+
+Arguments with spaces go between double quotes, e.g. `commit -m "my message" a.txt "my file.txt"`.
 
 Rules:
 
@@ -107,9 +111,9 @@ Preferences are saved as a human-readable file in the user home directory and ar
 - **MVC** with separated `backend` and `frontend` Maven modules
 - **Backend**, layered:
     - `application`: `MiniGitControllerFacadeTest`, the single entry point used by the frontend
-    - `business`: entities and services
+    - `business`: entities, services and the command interpreter shared by the CLI and the GUI command line
     - `dataaccess`: filesystem and JPA/Hibernate persistence
-- **Frontend**: JavaFX GUI (FXML views, models, controllers, commands) and CLI, sharing the same command interpreter
+- **Frontend**: JavaFX GUI (FXML views, models, controllers, commands) and CLI, both sending the command lines to the backend
 
 ## Testing
 

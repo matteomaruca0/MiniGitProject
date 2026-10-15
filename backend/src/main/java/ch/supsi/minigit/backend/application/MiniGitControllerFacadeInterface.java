@@ -1,4 +1,4 @@
-package ch.supsi.minigit.backend.application.interfaces;
+package ch.supsi.minigit.backend.application;
 
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import ch.supsi.minigit.backend.business.exceptions.PreferencesException;

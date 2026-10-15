@@ -3,14 +3,11 @@ package ch.supsi.minigit.backend.application;
 import ch.supsi.minigit.backend.application.controller.PreferencesController;
 import ch.supsi.minigit.backend.application.controller.RepositoryController;
 import ch.supsi.minigit.backend.application.controller.TranslationsController;
-import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.backend.application.interfaces.PreferencesControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsControllerInterface;
-import ch.supsi.minigit.backend.business.entity.ExampleEntity;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
-import ch.supsi.minigit.backend.dataaccess.db.repository.ExampleDao;
 
 import java.util.List;
 import java.util.ResourceBundle;
