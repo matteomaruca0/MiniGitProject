@@ -12,6 +12,7 @@ import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import ch.supsi.minigit.backend.business.interpreter.Client;
 import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
+import ch.supsi.minigit.backend.dataaccess.RepositoryDataAccess;
 
 import java.util.List;
 import java.util.ResourceBundle;
@@ -31,16 +32,19 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     private final CommandControllerInterface commandController;
     private final BackendVersionInfo versionInfo;
 
+
     protected MiniGitControllerFacade() {
-        // loads the user preferences (the preferences file is created on the first start)
         this.preferencesController = PreferencesController.getInstance();
         this.translationsController = TranslationsController.getInstance();
-        this.repositoryController = RepositoryController.getInstance();
         this.commandController = CommandController.getInstance();
         this.versionInfo = new BackendVersionInfo();
 
-        if (this.getPersistence().equals("database"))
+        String startupPersistence = this.preferencesController.getPersistence();
+        if (startupPersistence.equals("database"))
             this.initPersistence();
+
+        this.repositoryController = RepositoryController.getInstance(
+                new RepositoryDataAccess(startupPersistence));
     }
 
     private void initPersistence() {

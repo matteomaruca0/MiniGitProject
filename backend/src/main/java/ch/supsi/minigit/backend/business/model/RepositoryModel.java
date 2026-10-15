@@ -1,6 +1,5 @@
 package ch.supsi.minigit.backend.business.model;
 
-import ch.supsi.minigit.backend.application.interfaces.PreferencesBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.Repository;
@@ -17,17 +16,24 @@ public class RepositoryModel implements RepositoryBusinessInterface {
     private Repository currentRepository;
 
     //Da vedere se è ok
-    private final PreferencesBusinessInterface preferencesModel;
     private final RepositoryDataAccessInterface repositoryDataAccess;
 
     protected RepositoryModel() {
-        preferencesModel = PreferencesModel.getInstance();
         repositoryDataAccess = RepositoryDataAccess.getInstance();
+    }
+
+    public RepositoryModel(RepositoryDataAccessInterface repositoryDataAccess) {
+        this.repositoryDataAccess = repositoryDataAccess;
     }
 
     public static RepositoryModel getInstance(){
         if (myself == null)
             myself = new RepositoryModel();
+        return myself;
+    }
+
+    public static RepositoryModel getInstance(RepositoryDataAccessInterface repositoryDataAccess){
+        myself = new RepositoryModel(repositoryDataAccess);
         return myself;
     }
 
@@ -55,10 +61,8 @@ public class RepositoryModel implements RepositoryBusinessInterface {
         if (this.currentRepository == null)
             throw new NoRepositoryOpenException();
 
-        String persistence = this.preferencesModel.getPersistence();
-
         try {
-            this.repositoryDataAccess.save(this.currentRepository, persistence);
+            this.repositoryDataAccess.save(this.currentRepository);
         } catch (Exception e) {
             throw PersistenceException.saveFailed(this.currentRepository.getNameRepo(), e);
         }
