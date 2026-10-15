@@ -24,12 +24,14 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     private final PreferencesControllerInterface preferencesController;
     private final TranslationsControllerInterface translationsController;
     private final RepositoryControllerInterface repositoryController;
+    private final BackendVersionInfo versionInfo;
 
     protected MiniGitControllerFacade() {
         // loads the user preferences (the preferences file is created on the first start)
         this.preferencesController = PreferencesController.getInstance();
         this.translationsController = TranslationsController.getInstance();
         this.repositoryController = RepositoryController.getInstance();
+        this.versionInfo = new BackendVersionInfo();
 
         if (this.getPersistence().equals("database"))
             this.initPersistence();
@@ -121,6 +123,18 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
 
     public void saveRepository(){
         this.repositoryController.saveRepository();
+    }
+
+    public String getApplicationName() {
+        return this.versionInfo.getApplicationName();
+    }
+
+    public String getBackendVersion() {
+        return this.versionInfo.getVersion();
+    }
+
+    public String getBackendBuildDate() {
+        return this.versionInfo.getBuildDate();
     }
 
 }
