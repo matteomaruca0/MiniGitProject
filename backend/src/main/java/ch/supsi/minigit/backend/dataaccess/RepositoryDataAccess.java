@@ -4,6 +4,9 @@ import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.interfaces.RepositoryDataAccessInterface;
 import ch.supsi.minigit.backend.dataaccess.db.repository.RepositoryDao;
 
+import java.util.List;
+import java.util.Optional;
+
 
 // 3 Tipologie di salvataggio: 1. Save File - 2. Commit - 3. Save Repository
 
@@ -36,14 +39,46 @@ public class RepositoryDataAccess implements RepositoryDataAccessInterface {
 
     @Override
     public Repository load(String repositoryName, String persistenceMode) throws Exception {
-        return null;
+        if (persistenceMode.equals("database")){
+            return repositoryDao.findByName(repositoryName).orElseThrow();
+        } else {
+            return loadFromFile(repositoryName);
+        }
     }
 
-    private void saveToFile(Repository repository){
+    @Override
+    public boolean exists(String repositoryName, String persistenceMode) throws Exception {
+        if (persistenceMode.equals("database")){
+            return repositoryDao.findByName(repositoryName).isPresent();
+        } else {
+            return existsFromFilesystem(repositoryName);
+        }
+    }
+
+    @Override
+    public List<String> listNames(String persistenceMode) throws Exception {
+        if (persistenceMode.equals("database")){
+            return repositoryDao.findAll().stream()
+                    .map(Repository::getNameRepo)
+                    .toList();
+        } else {
+            return listNamesFromFilesystem();
+        }
+    }
+
+    private void saveToFile(Repository repository) throws Exception{
         //Save to file
     }
 
-    private Repository loadFromFile(String repositoryName){
+    private Repository loadFromFile(String repositoryName) throws Exception{
         return null;
+    }
+
+    private boolean existsFromFilesystem(String repositoryName) throws Exception{
+        return false;
+    }
+
+    private List<String> listNamesFromFilesystem() throws Exception{
+        return List.of();
     }
 }
