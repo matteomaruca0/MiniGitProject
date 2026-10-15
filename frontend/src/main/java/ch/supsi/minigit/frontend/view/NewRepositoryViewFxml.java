@@ -79,7 +79,6 @@ public class NewRepositoryViewFxml implements DialogFxView{
         this.createBehaviour(commands);
         this.repositoryModel = (RepositoryEventHandler) model;
         this.translationModel = (TranslationsEventHandler) model;
-        this.enterLabel.setText(translationModel.translate("create.new.repository"));
     }
 
     private void createBehaviour(HashMap<String, Command> commands){
