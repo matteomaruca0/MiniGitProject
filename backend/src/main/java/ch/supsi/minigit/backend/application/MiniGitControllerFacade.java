@@ -23,12 +23,14 @@ public class MiniGitControllerFacade {
 
     private final PreferencesControllerInterface preferencesController;
     private final TranslationsControllerInterface translationsController;
+    private final BackendVersionInfo versionInfo;
 
     protected MiniGitControllerFacade() {
         // loads the user preferences (the preferences file is created on the first start)
         this.preferencesController = PreferencesController.getInstance();
         // loads the translations of the language in the preferences
         this.translationsController = TranslationsController.getInstance();
+        this.versionInfo = new BackendVersionInfo();
         this.initPersistence();
     }
 
@@ -106,6 +108,18 @@ public class MiniGitControllerFacade {
 
     public ResourceBundle getResourceBundle() {
         return this.translationsController.getResourceBundle();
+    }
+
+    public String getApplicationName() {
+        return this.versionInfo.getApplicationName();
+    }
+
+    public String getBackendVersion() {
+        return this.versionInfo.getVersion();
+    }
+
+    public String getBackendBuildDate() {
+        return this.versionInfo.getBuildDate();
     }
 
 }
