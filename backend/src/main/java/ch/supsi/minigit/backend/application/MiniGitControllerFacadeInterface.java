@@ -39,4 +39,8 @@ public interface MiniGitControllerFacadeInterface {
     String translate(MiniGitException exception);
 
     ResourceBundle getResourceBundle();
+
+    // REPO
+
+    void newRepository(String nameRepo);
 }

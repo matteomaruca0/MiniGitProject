@@ -117,6 +117,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     // REPOSITORY
+    @Override
     public void newRepository(String nameRepo){
         this.repositoryController.newRepository(nameRepo);
     }
