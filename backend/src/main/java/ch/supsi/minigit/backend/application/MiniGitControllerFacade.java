@@ -41,7 +41,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     private void initPersistence() {
         try {
             // Initializes JPA and connects to PostgreSQL Docker container (applies hbm2ddl.auto = update)
-            JpaManager.getInstance();
+            JpaManager.getInstance().getEntityManagerFactory();
 
             // Demonstrative save example:
 //            ExampleDao exampleDao = new ExampleDao();
