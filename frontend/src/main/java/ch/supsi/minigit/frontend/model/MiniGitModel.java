@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.ResourceBundle;
 
 public class MiniGitModel extends AbstractModel implements CommandEventHandler, ApplicationEventHandler, PreferencesEventHandler,
-        TranslationsEventHandler, FeedbackEventHandler {
+        TranslationsEventHandler, FeedbackEventHandler, RepositoryEventHandler {
 
     private static MiniGitModel myself;
 
@@ -143,5 +143,9 @@ public class MiniGitModel extends AbstractModel implements CommandEventHandler, 
         // ...
     }
 
+    @Override
+    public void createNewRepository(String nameRepository) {
+        backend.newRepository(nameRepository);
+    }
 }
 

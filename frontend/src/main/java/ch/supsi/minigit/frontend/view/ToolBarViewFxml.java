@@ -71,7 +71,7 @@ public class ToolBarViewFxml implements ControlledFxView {
 
     private void createBehaviour(HashMap<String, Command> commands) {
         // new
-        this.newButton.setOnAction(event -> commands.get("newRepository").execute());
+        this.newButton.setOnAction(event -> commands.get("showNewRepoCommand").execute());
 
         // save
         this.saveButton.setOnAction(event -> commands.get("saveRepository").execute());

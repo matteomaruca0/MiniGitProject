@@ -1,12 +1,10 @@
 package ch.supsi.minigit.frontend;
 
-import ch.supsi.minigit.frontend.command.Command;
-import ch.supsi.minigit.frontend.command.ExecuteUserCommandCommand;
-import ch.supsi.minigit.frontend.command.SavePreferencesCommand;
-import ch.supsi.minigit.frontend.command.ShowPreferencesCommand;
+import ch.supsi.minigit.frontend.command.*;
 import ch.supsi.minigit.frontend.controller.ApplicationController;
 import ch.supsi.minigit.frontend.controller.CommandExecutionController;
 import ch.supsi.minigit.frontend.controller.PreferencesController;
+import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.model.AbstractModel;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.*;
@@ -36,9 +34,12 @@ public class MainFx extends Application {
     final private ControlledFxView textEditorView;
     final private UncontrolledFxView userFeedbackView;
     final private DialogFxView preferencesView;
+    final private DialogFxView newRepoview;
+
     final private ApplicationController applicationController;
     final private CommandExecutionController commandExecutionController;
     final private PreferencesController preferencesController;
+    final private RepositoryController repositoryController;
 
     public MainFx() {
         // MODELS
@@ -54,11 +55,13 @@ public class MainFx extends Application {
         this.textEditorView = TextEditorViewFxml.getInstance();
         this.userFeedbackView = UserFeedbackViewFxml.getInstance();
         this.preferencesView = PreferencesViewFxml.getInstance();
+        this.newRepoview = NewRepositoryViewFxml.getInstance();
 
         // CONTROLLERS
         this.applicationController = ApplicationController.getInstance();
         this.commandExecutionController = CommandExecutionController.getInstance();
         this.preferencesController = PreferencesController.getInstance();
+        this.repositoryController = RepositoryController.getInstance();
 
         // COMMANDS
         HashMap<String, Command> commands = new HashMap<>();
@@ -72,6 +75,15 @@ public class MainFx extends Application {
         Command savePreferencesCommand = new SavePreferencesCommand(this.preferencesController);
         commands.put("savePreferencesCommand", savePreferencesCommand);
 
+        //Show the dialog
+        Command showNewRepoCommand = new ShowNewRepoCommand(this.repositoryController);
+        commands.put("showNewRepoCommand", showNewRepoCommand);
+
+        //Create the repo
+        Command createNewRepoCommand = new CreateNewRepoCommand(this.repositoryController);
+        commands.put("createNewRepoCommand", createNewRepoCommand);
+
+
         // SCAFFOLDING of M-V-C
         this.menuBarView.initialize(commands, this.miniGitModel);
         this.toolBarView.initialize(commands, this.miniGitModel);
@@ -80,6 +92,7 @@ public class MainFx extends Application {
         this.textEditorView.initialize(commands, this.miniGitModel);
         this.userFeedbackView.initialize(this.miniGitModel);
         this.preferencesView.initialize(commands, this.miniGitModel);
+        this.newRepoview.initialize(commands, this.miniGitModel);
 
         this.applicationController.initialize(List.of(
                 this.menuBarView,
@@ -95,6 +108,10 @@ public class MainFx extends Application {
         ));
 
         this.preferencesController.initialize(this.preferencesView, List.of(
+                this.userFeedbackView
+        ));
+
+        this.repositoryController.initialize(this.newRepoview, List.of(
                 this.userFeedbackView
         ));
     }
