@@ -14,8 +14,14 @@ public class RepositoryDataAccess implements RepositoryDataAccessInterface {
     private static RepositoryDataAccess myself;
 
     private final RepositoryDao repositoryDao;
+    private final String persistenceMode;
 
     protected RepositoryDataAccess(){
+        this("filesystem");
+    }
+
+    public RepositoryDataAccess(String persistenceMode){
+        this.persistenceMode = persistenceMode;
         this.repositoryDao = new RepositoryDao();
     }
 
@@ -26,7 +32,7 @@ public class RepositoryDataAccess implements RepositoryDataAccessInterface {
     }
 
     @Override
-    public void save(Repository repository, String persistenceMode) throws Exception {
+    public void save(Repository repository) throws Exception {
         if (persistenceMode.equals("database")){
             this.repositoryDao.save(repository);
         } else {
@@ -35,7 +41,7 @@ public class RepositoryDataAccess implements RepositoryDataAccessInterface {
     }
 
     @Override
-    public Repository load(String repositoryName, String persistenceMode) throws Exception {
+    public Repository load(String repositoryName) throws Exception {
         return null;
     }
 
