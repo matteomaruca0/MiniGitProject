@@ -29,6 +29,25 @@ class PreferencesPropertiesDataAccessTest {
     }
 
     @Test
+    void testsRunWithATemporaryUserHome() {
+        // set by surefire (pom.xml): the singletons used by the other tests must not touch the real user home
+        assertTrue(Path.of(System.getProperty("user.home")).endsWith(Path.of("target", "test-home")));
+    }
+
+    @Test
+    void defaultPreferencesFileIsInTheMinigitFolderOfTheUserHome() {
+        String userHome = System.getProperty("user.home");
+        System.setProperty("user.home", tempDir.toString());
+        try {
+            new PreferencesPropertiesDataAccess().getPreferences();
+        } finally {
+            System.setProperty("user.home", userHome);
+        }
+
+        assertTrue(Files.isRegularFile(tempDir.resolve(".minigit").resolve("preferences.properties")));
+    }
+
+    @Test
     void getPreferencesCreatesFolderAndFileWithDefaultsWhenMissing() throws IOException {
         Properties preferences = dao.getPreferences();
 
@@ -94,6 +113,19 @@ class PreferencesPropertiesDataAccessTest {
         Properties reloaded = new PreferencesPropertiesDataAccess(preferencesFile).getPreferences();
         assertEquals("it-CH", reloaded.getProperty("language"));
         assertEquals("database", reloaded.getProperty("persistence"));
+    }
+
+    @Test
+    void savePreferencesOverwritesThePreviousPreferences() throws IOException {
+        Files.createDirectories(preferencesFile.getParent());
+        Files.writeString(preferencesFile, "language=en-US\npersistence=filesystem\n", StandardCharsets.UTF_8);
+        Properties preferences = new Properties();
+        preferences.setProperty("language", "it-CH");
+        preferences.setProperty("persistence", "database");
+
+        dao.savePreferences(preferences);
+
+        assertEquals(preferences, dao.getPreferences());
     }
 
     @Test
