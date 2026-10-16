@@ -10,6 +10,9 @@ public interface CommandResultInterface {
     // true if the output area must be cleared before showing the output (e.g. clear)
     boolean clearsOutput();
 
+    // true if the client must ask the user the new preferences (e.g. p)
+    boolean opensPreferences();
+
     // the lines to show, already translated: none after a successful command, unless it shows something (e.g. help)
     List<String> output();
 }

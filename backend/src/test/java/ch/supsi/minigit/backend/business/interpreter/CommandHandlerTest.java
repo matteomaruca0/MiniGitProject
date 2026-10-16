@@ -5,6 +5,9 @@ import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInter
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
+import ch.supsi.minigit.backend.business.interpreter.command.ClearCommand;
+import ch.supsi.minigit.backend.business.interpreter.command.HelpCommand;
+import ch.supsi.minigit.backend.business.interpreter.command.PreferencesCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.RepositoryCommand;
 import ch.supsi.minigit.backend.business.model.TranslationsModel;
 import ch.supsi.minigit.backend.dataaccess.properties.TranslationsPropertiesDataAccess;
@@ -97,7 +100,8 @@ class CommandHandlerTest {
         assertOutput("usage: branch -l | branch -s | branch -d BRANCH", "branch");
         assertOutput("usage: checkout -b BRANCH", "checkout -b");
         assertOutput("usage: clear", "clear now");
-        assertOutput("usage: help", "help touch");
+        assertEquals(List.of("usage: help"), output("help touch", Client.GUI));
+        assertEquals(List.of("usage: h"), output("h touch", Client.CLI));
     }
 
     @Test
@@ -194,6 +198,22 @@ class CommandHandlerTest {
         assertEquals(List.of("usage: ls [-l] FILE..."), output("ls", Client.CLI));
     }
 
+    @Test
+    void hAndPAreNotFoundInTheGui() {
+        // the GUI has help and the preferences dialog
+        assertEquals(List.of("h: command not found"), output("h", Client.GUI));
+        assertEquals(List.of("p: command not found"), output("p", Client.GUI));
+    }
+
+    // GUI ONLY
+
+    @Test
+    void helpIsNotFoundInTheCli() {
+        // the CLI has the shorter h
+        assertEquals(List.of("help: command not found"), output("help", Client.CLI));
+        assertEquals(List.of("help: command not found"), output("help touch", Client.CLI));
+    }
+
     // GENERAL PURPOSE COMMANDS
 
     @Test
@@ -204,15 +224,67 @@ class CommandHandlerTest {
         assertTrue(result.output().isEmpty());
     }
 
+    // the synopses at the start of the lines of the help, without the padding before the descriptions
+    private List<String> helpSynopses(String commandLine, Client client) {
+        return output(commandLine, client).stream()
+                .map(line -> line.substring(0, line.indexOf(" -> ")).stripTrailing())
+                .toList();
+    }
+
     @Test
-    void helpShowsTheSynopsesOfTheCommandsOfTheClient() {
+    void helpShowsTheCommandsOfTheClientExceptItself() {
         List<String> guiSynopses = List.of("touch FILE...", "rm FILE...", "commit -m \"message\" FILE...",
                 "branch -l", "branch -s", "branch -d BRANCH", "checkout BRANCH", "checkout -b BRANCH", "merge BRANCH",
-                "clear", "help");
+                "clear");
         List<String> cliSynopses = new ArrayList<>(guiSynopses);
         cliSynopses.add(2, "ls [-l] FILE...");
+        cliSynopses.add("p");
 
-        assertEquals(guiSynopses, output("help", Client.GUI));
-        assertEquals(cliSynopses, output("help", Client.CLI));
+        assertEquals(guiSynopses, helpSynopses("help", Client.GUI));
+        assertEquals(cliSynopses, helpSynopses("h", Client.CLI));
+    }
+
+    @Test
+    void helpDescribesEveryCommandInTheSameColumn() {
+        CommandRegistry registry = new CommandRegistry();
+        registry.register(new ClearCommand());
+        registry.register(new HelpCommand("h", registry, translations("en-US")));
+        registry.register(new PreferencesCommand());
+        CommandHandler handler = new CommandHandler(CommandParser.getInstance(), registry, this.repositoryModel, translations("en-US"));
+
+        assertEquals(List.of(
+                "clear -> Clear the output area",
+                "p     -> Change the preferences"
+        ), handler.execute("h", Client.CLI).output());
+    }
+
+    @Test
+    void everySynopsisHasADescriptionInEveryLanguage() {
+        for (String language : List.of("en-US", "it-CH")) {
+            TranslationsBusinessInterface translations = translations(language);
+
+            for (CommandSynopsis synopsis : CommandSynopsis.values()) {
+                // a missing translation is shown as its key
+                String key = synopsis.getDescriptionKey();
+                assertNotEquals(key, translations.translate(key), key + " in " + language);
+            }
+        }
+    }
+
+    // PREFERENCES
+
+    @Test
+    void pAsksTheClientToOpenThePreferencesWithoutARepository() {
+        CommandResult result = this.handler.execute("p", Client.CLI);
+
+        assertTrue(result.opensPreferences());
+        assertFalse(result.clearsOutput());
+        assertTrue(result.output().isEmpty());
+    }
+
+    @Test
+    void theOtherCommandsDoNotOpenThePreferences() {
+        assertFalse(this.handler.execute("clear", Client.CLI).opensPreferences());
+        assertFalse(this.handler.execute("h", Client.CLI).opensPreferences());
     }
 }

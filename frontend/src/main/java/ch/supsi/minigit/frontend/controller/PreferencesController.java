@@ -3,7 +3,7 @@ package ch.supsi.minigit.frontend.controller;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.model.PreferencesEventHandler;
 import ch.supsi.minigit.frontend.view.DataView;
-import ch.supsi.minigit.frontend.view.DialogFxView;
+import ch.supsi.minigit.frontend.view.DialogView;
 
 import java.util.List;
 
@@ -13,7 +13,8 @@ public class PreferencesController implements PreferencesEventController {
 
     private final PreferencesEventHandler preferencesModel;
 
-    private DialogFxView preferencesView;
+    // the dialog of the GUI or the questions of the CLI
+    private DialogView preferencesView;
 
     private List<DataView> views;
 
@@ -29,7 +30,8 @@ public class PreferencesController implements PreferencesEventController {
         return myself;
     }
 
-    public void initialize(DialogFxView preferencesView, List<DataView> views) {
+    @Override
+    public void initialize(DialogView preferencesView, List<DataView> views) {
         this.preferencesView = preferencesView;
         this.views = views;
     }

@@ -1,7 +1,7 @@
 package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
-import ch.supsi.minigit.frontend.model.AbstractModel;
+import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -71,9 +71,9 @@ public class FileManagerViewFxml implements ControlledFxView {
     }
 
     @Override
-    public void initialize(HashMap<String, Command> commands, AbstractModel model) {
+    public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
-        this.translationsModel = (TranslationsEventHandler) model;
+        this.translationsModel = model;
         this.translateContextMenu();
     }
 

@@ -5,9 +5,12 @@ import ch.supsi.minigit.frontend.command.ExecuteUserCommandCommand;
 import ch.supsi.minigit.frontend.command.SavePreferencesCommand;
 import ch.supsi.minigit.frontend.command.ShowPreferencesCommand;
 import ch.supsi.minigit.frontend.controller.ApplicationController;
+import ch.supsi.minigit.frontend.controller.ApplicationEventController;
+import ch.supsi.minigit.frontend.controller.CommandEventController;
 import ch.supsi.minigit.frontend.controller.CommandExecutionController;
 import ch.supsi.minigit.frontend.controller.PreferencesController;
-import ch.supsi.minigit.frontend.model.AbstractModel;
+import ch.supsi.minigit.frontend.controller.PreferencesEventController;
+import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.*;
 import javafx.application.Application;
@@ -26,7 +29,8 @@ public class MainFx extends Application {
 
     public static final String APP_TITLE = "MiniGit";
 
-    final private AbstractModel miniGitModel;
+    // the concrete classes appear only where the instances are created (getInstance): then they are used through their interfaces
+    final private MiniGitEventHandler miniGitModel;
     final private ControlledFxView menuBarView;
     final private ControlledFxView toolBarView;
     final private ControlledFxView commandLineView;
@@ -36,9 +40,9 @@ public class MainFx extends Application {
     final private ControlledFxView textEditorView;
     final private UncontrolledFxView userFeedbackView;
     final private DialogFxView preferencesView;
-    final private ApplicationController applicationController;
-    final private CommandExecutionController commandExecutionController;
-    final private PreferencesController preferencesController;
+    final private ApplicationEventController applicationController;
+    final private CommandEventController commandExecutionController;
+    final private PreferencesEventController preferencesController;
 
     public MainFx() {
         // MODELS

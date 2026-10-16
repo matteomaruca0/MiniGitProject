@@ -2,15 +2,16 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.ExecuteCliCommandCommand;
-import ch.supsi.minigit.frontend.model.AbstractModel;
+import ch.supsi.minigit.frontend.command.ShowPreferencesCommand;
+import ch.supsi.minigit.frontend.console.CliConsole;
+import ch.supsi.minigit.frontend.console.CliConsoleInterface;
 import ch.supsi.minigit.frontend.model.CommandEventHandler;
+import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
 
-import java.io.InputStream;
-import java.io.PrintStream;
 import java.util.HashMap;
-import java.util.Scanner;
+import java.util.Optional;
 
 // the terminal of the CLI: it reads the command lines of the user and shows their output
 public class TerminalViewCli implements ControlledCliView {
@@ -25,9 +26,7 @@ public class TerminalViewCli implements ControlledCliView {
 
     private static TerminalViewCli myself;
 
-    private final Scanner input;
-
-    private final PrintStream output;
+    private final CliConsoleInterface console;
 
     private CommandEventHandler commandModel;
 
@@ -37,53 +36,62 @@ public class TerminalViewCli implements ControlledCliView {
 
     private ExecuteCliCommandCommand executeCliCommandCommand;
 
-    // allows tests to use their own input and output
-    protected TerminalViewCli(InputStream input, PrintStream output) {
-        this.input = new Scanner(input);
-        this.output = output;
+    private ShowPreferencesCommand showPreferencesCommand;
+
+    // allows tests to use their own console
+    protected TerminalViewCli(CliConsoleInterface console) {
+        this.console = console;
     }
 
     public static TerminalViewCli getInstance() {
         if (myself == null) {
-            myself = new TerminalViewCli(System.in, System.out);
+            myself = new TerminalViewCli(CliConsole.getInstance());
         }
 
         return myself;
     }
 
     @Override
-    public void initialize(HashMap<String, Command> commands, AbstractModel model) {
+    public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.executeCliCommandCommand = (ExecuteCliCommandCommand) commands.get("executeCliCommandCommand");
-        this.commandModel = (CommandEventHandler) model;
-        this.repositoryModel = (RepositoryEventHandler) model;
-        this.translationsModel = (TranslationsEventHandler) model;
+        this.showPreferencesCommand = (ShowPreferencesCommand) commands.get("showPreferencesCommand");
+        this.commandModel = model;
+        this.repositoryModel = model;
+        this.translationsModel = model;
     }
 
     @Override
     public void run() {
         // in the language of the preferences, applied at startup
-        this.output.println(this.translationsModel.translate("cli.welcome"));
+        this.console.println(this.translationsModel.translate("cli.welcome"));
         this.printPrompt();
 
-        while (this.input.hasNextLine()) {
-            this.executeCliCommandCommand.setUserCommand(this.input.nextLine());
+        Optional<String> commandLine = this.console.readLine();
+        while (commandLine.isPresent()) {
+            this.executeCliCommandCommand.setUserCommand(commandLine.get());
             this.executeCliCommandCommand.execute();
+
+            // p: the preferences view asks the new preferences on this terminal, like the dialog of the GUI
+            if (this.commandModel.hasRequestedPreferences()) {
+                this.showPreferencesCommand.execute();
+            }
 
             // the prompt is printed after the output of the command, which can change the current branch (checkout)
             this.printPrompt();
+            commandLine = this.console.readLine();
         }
 
         // Ctrl+D does not end the line of the prompt: the shell of the user starts on a new line
-        this.output.println();
+        this.console.println();
     }
 
     @Override
     public void update() {
         // a terminal cannot be redrawn: the output of the current command follows the one of the previous commands
         if (this.commandModel.hasClearedOutput()) {
-            this.output.print(CLEAR_SCREEN);
+            this.console.print(CLEAR_SCREEN);
         }
-        this.commandModel.getCurrentCommandOutput().forEach(this.output::println);
+        this.commandModel.getCurrentCommandOutput().forEach(this.console::println);
     }
 
     // e.g. minigit> without an open repository, myrepo(main)> for the repository myrepo on the branch main
@@ -94,8 +102,7 @@ public class TerminalViewCli implements ControlledCliView {
                         .orElse(""))
                 .orElse(NO_REPOSITORY_PROMPT);
 
-        this.output.print(prompt + PROMPT_END);
-        this.output.flush();
+        this.console.print(prompt + PROMPT_END);
     }
 
 }

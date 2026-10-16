@@ -26,6 +26,7 @@ public class ApplicationController implements ApplicationEventController {
         return myself;
     }
 
+    @Override
     public void initialize(List<DataView> views) {
         this.views = views;
     }

@@ -1,7 +1,7 @@
 package ch.supsi.minigit.frontend.view;
 
-import ch.supsi.minigit.frontend.model.AbstractModel;
 import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
+import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -52,9 +52,9 @@ public class CurrentFileViewFxml implements UncontrolledFxView {
     }
 
     @Override
-    public void initialize(AbstractModel model) {
+    public void initialize(MiniGitEventHandler model) {
         this.currentFileName.setText("current file name");
-        this.applicationModel = (ApplicationEventHandler) model;
+        this.applicationModel = model;
     }
 
     @Override

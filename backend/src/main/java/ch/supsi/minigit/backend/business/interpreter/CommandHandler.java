@@ -17,12 +17,12 @@ public class CommandHandler implements CommandBusinessInterface {
 
     private static CommandHandler myself;
 
-    private final CommandParser parser;
-    private final CommandRegistry registry;
+    private final CommandParserInterface parser;
+    private final CommandRegistryInterface registry;
     private final RepositoryBusinessInterface repositoryModel;
     private final TranslationsBusinessInterface translationsModel;
 
-    protected CommandHandler(CommandParser parser, CommandRegistry registry,
+    protected CommandHandler(CommandParserInterface parser, CommandRegistryInterface registry,
                              RepositoryBusinessInterface repositoryModel, TranslationsBusinessInterface translationsModel) {
         this.parser = parser;
         this.registry = registry;

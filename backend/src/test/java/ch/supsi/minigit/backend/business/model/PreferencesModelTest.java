@@ -4,8 +4,9 @@ import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
 import ch.supsi.minigit.backend.business.interfaces.PreferencesDataAccessInterface;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
 import java.util.List;
-import java.util.Properties;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -14,19 +15,19 @@ class PreferencesModelTest {
     // in-memory data access: the model is tested without touching the file system
     private static class PreferencesDataAccessFake implements PreferencesDataAccessInterface {
 
-        private final Properties storedPreferences;
+        private final Map<String, String> storedPreferences;
         private boolean readSucceeds = true;
         private boolean saveSucceeds = true;
 
-        private Properties savedPreferences;
+        private Map<String, String> savedPreferences;
         private int saveCount;
 
-        PreferencesDataAccessFake(Properties storedPreferences) {
+        PreferencesDataAccessFake(Map<String, String> storedPreferences) {
             this.storedPreferences = storedPreferences;
         }
 
         @Override
-        public Properties getPreferences() {
+        public Map<String, String> getPreferences() {
             if (!this.readSucceeds) {
                 throw new PreferencesException("preferences.error.fileRead", "preferences.properties");
             }
@@ -34,7 +35,7 @@ class PreferencesModelTest {
         }
 
         @Override
-        public Properties getDefaultPreferences() {
+        public Map<String, String> getDefaultPreferences() {
             return preferences("en-US", "filesystem");
         }
 
@@ -49,7 +50,7 @@ class PreferencesModelTest {
         }
 
         @Override
-        public void savePreferences(Properties preferences) {
+        public void savePreferences(Map<String, String> preferences) {
             this.saveCount++;
             if (!this.saveSucceeds) {
                 throw new PreferencesException("preferences.error.fileWrite", "preferences.properties");
@@ -58,11 +59,11 @@ class PreferencesModelTest {
         }
     }
 
-    private static Properties preferences(String language, String persistence) {
-        Properties properties = new Properties();
-        if (language != null) properties.setProperty(PreferencesModel.LANGUAGE_KEY, language);
-        if (persistence != null) properties.setProperty(PreferencesModel.PERSISTENCE_KEY, persistence);
-        return properties;
+    private static Map<String, String> preferences(String language, String persistence) {
+        Map<String, String> preferences = new HashMap<>();
+        if (language != null) preferences.put(PreferencesModel.LANGUAGE_KEY, language);
+        if (persistence != null) preferences.put(PreferencesModel.PERSISTENCE_KEY, persistence);
+        return preferences;
     }
 
     @Test
@@ -91,7 +92,7 @@ class PreferencesModelTest {
 
     @Test
     void missingStoredValuesFallBackToDefaults() {
-        PreferencesModel model = new PreferencesModel(new PreferencesDataAccessFake(new Properties()));
+        PreferencesModel model = new PreferencesModel(new PreferencesDataAccessFake(Map.of()));
 
         assertEquals("en-US", model.getLanguage());
         assertEquals("filesystem", model.getPersistence());
@@ -176,7 +177,7 @@ class PreferencesModelTest {
 
     @Test
     void supportedValuesAreExposed() {
-        PreferencesModel model = new PreferencesModel(new PreferencesDataAccessFake(new Properties()));
+        PreferencesModel model = new PreferencesModel(new PreferencesDataAccessFake(Map.of()));
 
         assertEquals(List.of("en-US", "it-CH"), model.getSupportedLanguages());
         assertEquals(List.of("filesystem", "database"), model.getSupportedPersistences());

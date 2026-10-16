@@ -44,6 +44,8 @@ class CommandParserTest {
         examples.put("merge dev", CommandSynopsis.MERGE);
         examples.put("clear", CommandSynopsis.CLEAR);
         examples.put("help", CommandSynopsis.HELP);
+        examples.put("h", CommandSynopsis.H);
+        examples.put("p", CommandSynopsis.P);
 
         // a new synopsis needs an example here
         assertEquals(Set.of(CommandSynopsis.values()), Set.copyOf(examples.values()));
@@ -296,5 +298,15 @@ class CommandParserTest {
         assertUsage("clear all", "clear");
         assertUsage("help touch", "help");
         assertUsage("help -l", "help");
+        assertUsage("h touch", "h");
+    }
+
+    // PREFERENCES
+
+    @Test
+    void pTakesNothing() {
+        // the values of the preferences are asked by the client, not given on the command line
+        assertUsage("p language it-CH", "p");
+        assertUsage("p -l", "p");
     }
 }

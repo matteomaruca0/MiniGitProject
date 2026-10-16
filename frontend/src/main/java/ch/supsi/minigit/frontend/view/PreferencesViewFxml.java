@@ -2,7 +2,7 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.SavePreferencesCommand;
-import ch.supsi.minigit.frontend.model.AbstractModel;
+import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.PreferencesEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
 import javafx.fxml.FXML;
@@ -83,10 +83,10 @@ public class PreferencesViewFxml implements DialogFxView {
     }
 
     @Override
-    public void initialize(HashMap<String, Command> commands, AbstractModel model) {
+    public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
-        this.preferencesModel = (PreferencesEventHandler) model;
-        this.translationsModel = (TranslationsEventHandler) model;
+        this.preferencesModel = model;
+        this.translationsModel = model;
         this.showTranslatedNames(this.languageComboBox, LANGUAGE_NAME_KEY_PREFIX);
         this.showTranslatedNames(this.persistenceComboBox, PERSISTENCE_NAME_KEY_PREFIX);
     }

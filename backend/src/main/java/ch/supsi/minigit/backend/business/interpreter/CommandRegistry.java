@@ -3,6 +3,8 @@ package ch.supsi.minigit.backend.business.interpreter;
 import ch.supsi.minigit.backend.business.interpreter.command.ClearCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.HelpCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.NotImplementedCommand;
+import ch.supsi.minigit.backend.business.interpreter.command.PreferencesCommand;
+import ch.supsi.minigit.backend.business.model.TranslationsModel;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -11,9 +13,10 @@ import java.util.Optional;
 
 /**
  * The commands known by the {@link CommandHandler}, by name. There is a single registry for the GUI and the CLI:
- * the commands a client does not offer (e.g. {@code ls} in the GUI) are filtered out by {@link #getSynopses(Client)}.
+ * the commands a client does not offer (e.g. {@code ls} in the GUI, {@code help} in the CLI) are filtered out by
+ * {@link #getSynopses(Client)}.
  */
-public class CommandRegistry {
+public class CommandRegistry implements CommandRegistryInterface {
 
     private static CommandRegistry myself;
 
@@ -33,9 +36,7 @@ public class CommandRegistry {
         return myself;
     }
 
-    /**
-     * @throws IllegalArgumentException if the command has no synopsis or a command with the same name is already registered
-     */
+    @Override
     public void register(InterpreterCommand command) {
         if (command.getSynopses().isEmpty()) {
             throw new IllegalArgumentException("The command " + command.getName() + " has no synopsis");
@@ -47,11 +48,12 @@ public class CommandRegistry {
         this.commands.put(command.getName(), command);
     }
 
+    @Override
     public Optional<InterpreterCommand> get(String name) {
         return Optional.ofNullable(this.commands.get(name));
     }
 
-    // the synopses of the registered commands offered by the client, in the order of the commands
+    @Override
     public List<CommandSynopsis> getSynopses(Client client) {
         return this.commands.values().stream()
                 .flatMap(command -> command.getSynopses().stream())
@@ -66,6 +68,10 @@ public class CommandRegistry {
                 .forEach(name -> this.register(new NotImplementedCommand(name)));
 
         this.register(new ClearCommand());
-        this.register(new HelpCommand(this));
+        this.register(new HelpCommand("help", this, TranslationsModel.getInstance()));
+        this.register(new HelpCommand("h", this, TranslationsModel.getInstance()));
+
+        // the CLI way to change the preferences, the GUI has its dialog
+        this.register(new PreferencesCommand());
     }
 }

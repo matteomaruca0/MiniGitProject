@@ -2,7 +2,10 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.ExecuteCliCommandCommand;
+import ch.supsi.minigit.frontend.command.ShowPreferencesCommand;
+import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.controller.CommandEventController;
+import ch.supsi.minigit.frontend.controller.PreferencesEventController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +30,8 @@ class TerminalViewCliTest {
 
     private CommandEventController controller;
 
+    private PreferencesEventController preferencesController;
+
     @BeforeEach
     void setUp() {
         this.model = mock(MiniGitModel.class);
@@ -36,16 +41,19 @@ class TerminalViewCliTest {
         when(this.model.getCurrentCommandOutput()).thenReturn(List.of());
 
         this.controller = mock(CommandEventController.class);
+        this.preferencesController = mock(PreferencesEventController.class);
     }
 
     // runs the terminal on the given input lines and returns what it printed
     private String run(String... lines) {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         ByteArrayInputStream input = new ByteArrayInputStream(String.join("\n", lines).getBytes(StandardCharsets.UTF_8));
-        TerminalViewCli view = new TerminalViewCli(input, new PrintStream(output, true, StandardCharsets.UTF_8));
+        // the protected constructor of the console is reached through an anonymous subclass
+        TerminalViewCli view = new TerminalViewCli(new CliConsole(input, new PrintStream(output, true, StandardCharsets.UTF_8)) {});
 
         HashMap<String, Command> commands = new HashMap<>();
         commands.put("executeCliCommandCommand", new ExecuteCliCommandCommand(this.controller));
+        commands.put("showPreferencesCommand", new ShowPreferencesCommand(this.preferencesController));
         view.initialize(commands, this.model);
 
         // like the real controller, the mocked one updates the view after every command
@@ -103,6 +111,24 @@ class TerminalViewCliTest {
         when(this.model.hasClearedOutput()).thenReturn(true);
 
         assertEquals(lines("welcome", "minigit> \033[H\033[2Jminigit> ", ""), run("clear"));
+    }
+
+    @Test
+    void pShowsThePreferencesAfterTheCommand() {
+        when(this.model.hasRequestedPreferences()).thenReturn(true);
+
+        run("p");
+
+        InOrder inOrder = inOrder(this.controller, this.preferencesController);
+        inOrder.verify(this.controller).executeCliCommand("p");
+        inOrder.verify(this.preferencesController).showPreferences();
+    }
+
+    @Test
+    void theOtherCommandsDoNotShowThePreferences() {
+        run("touch a.txt", "h");
+
+        verifyNoInteractions(this.preferencesController);
     }
 
     @Test
