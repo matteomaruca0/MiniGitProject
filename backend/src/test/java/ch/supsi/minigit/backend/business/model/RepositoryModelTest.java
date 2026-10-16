@@ -13,7 +13,8 @@ public class RepositoryModelTest {
 
     // the data access is mocked: nothing is saved
     private static RepositoryModel newRepositoryModel() {
-        return new RepositoryModel(mock(RepositoryDataAccessInterface.class));
+        //return new RepositoryModel(mock(RepositoryDataAccessInterface.class));
+        return RepositoryModel.getInstance();
     }
 
     //Has to create a new Repo with the initial main branch
