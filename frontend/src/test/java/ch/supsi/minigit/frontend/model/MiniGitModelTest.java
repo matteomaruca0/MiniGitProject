@@ -1,11 +1,12 @@
 package ch.supsi.minigit.frontend.model;
 
+import ch.supsi.minigit.backend.application.CommandResultInterface;
 import ch.supsi.minigit.backend.application.MiniGitControllerFacadeInterface;
-import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -13,18 +14,25 @@ import static org.mockito.Mockito.*;
 
 class MiniGitModelTest {
 
-    // the backend is mocked: the preferences file of the user is never touched
+    // the backend is mocked through the interface of its facade: the preferences file of the user is never touched
     private MiniGitControllerFacadeInterface backend;
 
     private MiniGitModel model;
+
+    // a result of the backend, as the frontend sees it
+    private record Result(boolean clearsOutput, List<String> output) implements CommandResultInterface {}
+
+    private static CommandResultInterface output(String... lines) {
+        return new Result(false, List.of(lines));
+    }
 
     @BeforeEach
     void setUp() {
         this.backend = mock(MiniGitControllerFacadeInterface.class);
         when(this.backend.getLanguage()).thenReturn("en-US");
         when(this.backend.getPersistence()).thenReturn("filesystem");
-        when(this.backend.translate("preferences.saved")).thenReturn("saved");
-        when(this.backend.translate("preferences.unchanged")).thenReturn("unchanged");
+        when(this.backend.executeGuiCommand(anyString())).thenReturn(output());
+        when(this.backend.executeCliCommand(anyString())).thenReturn(output());
 
         this.model = new MiniGitModel(this.backend);
     }
@@ -34,6 +42,89 @@ class MiniGitModelTest {
         this.model.executeCommand("branch -l");
 
         assertEquals("branch -l", this.model.getCurrentCommand());
+    }
+
+    @Test
+    void theCommandsOfTheGuiCommandLineAreExecutedByTheBackendAsGuiCommands() {
+        this.model.executeCommand("checkout -b dev");
+
+        verify(this.backend).executeGuiCommand("checkout -b dev");
+        verify(this.backend, never()).executeCliCommand(anyString());
+    }
+
+    @Test
+    void theCommandsOfTheCliAreExecutedByTheBackendAsCliCommands() {
+        this.model.executeCliCommand("ls a.txt");
+
+        verify(this.backend).executeCliCommand("ls a.txt");
+        verify(this.backend, never()).executeGuiCommand(anyString());
+        assertEquals("ls a.txt", this.model.getCurrentCommand());
+    }
+
+    @Test
+    void thereIsNoCommandOutputAtStart() {
+        assertTrue(this.model.getCurrentCommandOutput().isEmpty());
+        assertFalse(this.model.hasClearedOutput());
+    }
+
+    @Test
+    void theCommandOutputIsTheOneOfTheCurrentCommandOnly() {
+        when(this.backend.executeCliCommand("push")).thenReturn(output("push: command not found"));
+        when(this.backend.executeCliCommand("help")).thenReturn(output("clear", "help"));
+
+        this.model.executeCliCommand("push");
+        this.model.executeCliCommand("help");
+
+        assertEquals(List.of("clear", "help"), this.model.getCurrentCommandOutput());
+    }
+
+    @Test
+    void onlyClearClearsTheOutput() {
+        when(this.backend.executeCliCommand("clear")).thenReturn(new Result(true, List.of()));
+
+        this.model.executeCliCommand("clear");
+        assertTrue(this.model.hasClearedOutput());
+
+        this.model.executeCliCommand("touch a.txt");
+        assertFalse(this.model.hasClearedOutput());
+    }
+
+    @Test
+    void theRepositoryAndTheBranchAreReadFromTheBackend() {
+        when(this.backend.getCurrentRepositoryName()).thenReturn(Optional.of("minigit"));
+        when(this.backend.getCurrentBranchName()).thenReturn(Optional.of("main"));
+
+        assertEquals(Optional.of("minigit"), this.model.getCurrentRepositoryName());
+        assertEquals(Optional.of("main"), this.model.getCurrentBranchName());
+    }
+
+    @Test
+    void aSuccessfulCommandGivesNoFeedback() {
+        this.model.executeCommand("touch a.txt");
+
+        assertTrue(this.model.getFeedbackMessages().isEmpty());
+    }
+
+    @Test
+    void theOutputOfACommandIsShownAsFeedback() {
+        when(this.backend.executeGuiCommand("push")).thenReturn(output("push: command not found"));
+        when(this.backend.executeGuiCommand("help")).thenReturn(output("clear", "help"));
+
+        this.model.executeCommand("push");
+        this.model.executeCommand("help");
+
+        assertEquals(List.of("push: command not found", "clear", "help"), this.model.getFeedbackMessages());
+    }
+
+    @Test
+    void clearRemovesAllTheFeedback() {
+        when(this.backend.executeGuiCommand("clear")).thenReturn(new Result(true, List.of()));
+        when(this.backend.savePreferences("en-US", "filesystem")).thenReturn("unchanged");
+        this.model.savePreferences("en-US", "filesystem");
+
+        this.model.executeCommand("clear");
+
+        assertTrue(this.model.getFeedbackMessages().isEmpty());
     }
 
     @Test
@@ -53,47 +144,20 @@ class MiniGitModelTest {
     }
 
     @Test
-    void changedPreferencesAreSavedAndTheFeedbackSaysTheyAreAppliedAfterARestart() {
-        this.model.savePreferences("it-CH", "database");
-
-        verify(this.backend).setLanguage("it-CH");
-        verify(this.backend).setPersistence("database");
-        assertEquals(List.of("saved"), this.model.getFeedbackMessages());
-    }
-
-    @Test
-    void onlyTheChangedPreferenceIsSaved() {
-        this.model.savePreferences("en-US", "database");
-
-        verify(this.backend, never()).setLanguage(anyString());
-        verify(this.backend).setPersistence("database");
-        assertEquals(List.of("saved"), this.model.getFeedbackMessages());
-    }
-
-    @Test
-    void unchangedPreferencesAreNotSaved() {
-        this.model.savePreferences("en-US", "filesystem");
-
-        verify(this.backend, never()).setLanguage(anyString());
-        verify(this.backend, never()).setPersistence(anyString());
-        assertEquals(List.of("unchanged"), this.model.getFeedbackMessages());
-    }
-
-    @Test
-    void aSaveErrorIsShownAsFeedback() {
-        PreferencesException error = new PreferencesException("preferences.error.fileWrite", "preferences.properties");
-        doThrow(error).when(this.backend).setLanguage("it-CH");
-        when(this.backend.translate(error)).thenReturn("write error");
+    void thePreferencesAreSavedByTheBackendWhichGivesTheFeedback() {
+        when(this.backend.savePreferences("it-CH", "database")).thenReturn("saved");
 
         this.model.savePreferences("it-CH", "database");
 
-        // the persistence is not saved after the error and no success message is given
-        verify(this.backend, never()).setPersistence(anyString());
-        assertEquals(List.of("write error"), this.model.getFeedbackMessages());
+        verify(this.backend).savePreferences("it-CH", "database");
+        assertEquals(List.of("saved"), this.model.getFeedbackMessages());
     }
 
     @Test
     void feedbackMessagesAreKeptInOrder() {
+        when(this.backend.savePreferences("en-US", "filesystem")).thenReturn("unchanged");
+        when(this.backend.savePreferences("it-CH", "filesystem")).thenReturn("saved");
+
         this.model.savePreferences("en-US", "filesystem");
         this.model.savePreferences("it-CH", "filesystem");
 

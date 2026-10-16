@@ -12,7 +12,6 @@ public interface PreferencesControllerInterface {
 
     List<String> getSupportedPersistences();
 
-    void setLanguage(String language);
-
-    void setPersistence(String persistence);
+    // saves the changed preferences and returns the translated feedback for the user, also in case of errors
+    String savePreferences(String language, String persistence);
 }

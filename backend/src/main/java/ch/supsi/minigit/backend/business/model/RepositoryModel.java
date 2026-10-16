@@ -9,6 +9,8 @@ import ch.supsi.minigit.backend.business.exceptions.PersistenceException;
 import ch.supsi.minigit.backend.business.interfaces.RepositoryDataAccessInterface;
 import ch.supsi.minigit.backend.dataaccess.RepositoryDataAccess;
 
+import java.util.Optional;
+
 // Keep Repo data
 public class RepositoryModel implements RepositoryBusinessInterface {
 
@@ -65,5 +67,15 @@ public class RepositoryModel implements RepositoryBusinessInterface {
         }
     }
 
+    @Override
+    public Optional<String> getCurrentRepositoryName() {
+        return Optional.ofNullable(this.currentRepository).map(Repository::getNameRepo);
+    }
 
+    @Override
+    public Optional<String> getCurrentBranchName() {
+        return Optional.ofNullable(this.currentRepository)
+                .map(Repository::getCurrentBranch)
+                .map(Branch::getNameBranch);
+    }
 }

@@ -1,15 +1,18 @@
 package ch.supsi.minigit.backend.application;
 
+import ch.supsi.minigit.backend.application.controller.CommandController;
 import ch.supsi.minigit.backend.application.controller.PreferencesController;
 import ch.supsi.minigit.backend.application.controller.RepositoryController;
 import ch.supsi.minigit.backend.application.controller.TranslationsController;
+import ch.supsi.minigit.backend.application.interfaces.CommandControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.PreferencesControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsControllerInterface;
-import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
+import ch.supsi.minigit.backend.business.interpreter.Client;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.ResourceBundle;
 
 public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface {
@@ -24,16 +27,21 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     private final PreferencesControllerInterface preferencesController;
     private final TranslationsControllerInterface translationsController;
     private final RepositoryControllerInterface repositoryController;
+    private final CommandControllerInterface commandController;
     private final BackendVersionInfo versionInfo;
 
+
     protected MiniGitControllerFacade() {
-        // loads the user preferences (the preferences file is created on the first start)
         this.preferencesController = PreferencesController.getInstance();
         this.translationsController = TranslationsController.getInstance();
+        // the repository controller and the command handler share the single repository model,
+        // which saves the repositories with the persistence of the preferences at startup
         this.repositoryController = RepositoryController.getInstance();
+        this.commandController = CommandController.getInstance();
         this.versionInfo = new BackendVersionInfo();
 
-        if (this.getPersistence().equals("database"))
+        String startupPersistence = this.preferencesController.getPersistence();
+        if (startupPersistence.equals("database"))
             this.initPersistence();
     }
 
@@ -41,18 +49,6 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         try {
             // Initializes JPA and connects to PostgreSQL Docker container (applies hbm2ddl.auto = update)
             JpaManager.getInstance().getEntityManagerFactory();
-
-            // Demonstrative save example:
-//            ExampleDao exampleDao = new ExampleDao();
-//            if (exampleDao.findAll().isEmpty()) {
-//                exampleDao.save(new ExampleEntity(
-//                        "Initial Example",
-//                        "Demonstrative record created at application startup"
-//                ));
-//                System.out.println("[Backend] PostgreSQL database connected and example record created successfully in 'examples' table.");
-//            } else {
-//                System.out.println("[Backend] PostgreSQL database connected. Table 'examples' already populated.");
-//            }
         } catch (Exception e) {
             System.err.println("[Backend] Unable to connect to PostgreSQL database: " + e.getMessage());
             System.err.println("[Backend] Ensure the Docker container is running with 'docker compose up -d'.");
@@ -90,13 +86,8 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public void setLanguage(String language) {
-        this.preferencesController.setLanguage(language);
-    }
-
-    @Override
-    public void setPersistence(String persistence) {
-        this.preferencesController.setPersistence(persistence);
+    public String savePreferences(String language, String persistence) {
+        return this.preferencesController.savePreferences(language, persistence);
     }
 
     // TRANSLATIONS
@@ -106,13 +97,22 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public String translate(MiniGitException exception) {
-        return this.translationsController.translate(exception);
+    public ResourceBundle getResourceBundle() {
+        return this.translationsController.getResourceBundle();
+    }
+
+    // COMMANDS
+
+    // the client of the command line stays in the backend: the frontend chooses the method of its client
+
+    @Override
+    public CommandResultInterface executeGuiCommand(String commandLine) {
+        return this.commandController.executeCommand(commandLine, Client.GUI);
     }
 
     @Override
-    public ResourceBundle getResourceBundle() {
-        return this.translationsController.getResourceBundle();
+    public CommandResultInterface executeCliCommand(String commandLine) {
+        return this.commandController.executeCommand(commandLine, Client.CLI);
     }
 
     // REPOSITORY
@@ -129,6 +129,16 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     @Override
     public boolean isOpenRepo() {
         return repositoryController.isOpenRepo();
+    }
+
+    @Override
+    public Optional<String> getCurrentRepositoryName() {
+        return this.repositoryController.getCurrentRepositoryName();
+    }
+
+    @Override
+    public Optional<String> getCurrentBranchName() {
+        return this.repositoryController.getCurrentBranchName();
     }
 
     public String getApplicationName() {

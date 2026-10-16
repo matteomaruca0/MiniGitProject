@@ -4,6 +4,8 @@ import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterfa
 import ch.supsi.minigit.backend.application.interfaces.RepositoryControllerInterface;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
 
+import java.util.Optional;
+
 public class RepositoryController implements RepositoryControllerInterface {
     private static RepositoryController myself;
 
@@ -33,4 +35,14 @@ public class RepositoryController implements RepositoryControllerInterface {
     public boolean isOpenRepo() {
         return repositoryModel.getCurrentRepository() != null;
     }
+    @Override
+    public Optional<String> getCurrentRepositoryName() {
+        return this.repositoryModel.getCurrentRepositoryName();
+    }
+
+    @Override
+    public Optional<String> getCurrentBranchName() {
+        return this.repositoryModel.getCurrentBranchName();
+    }
+
 }

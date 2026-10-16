@@ -1,5 +1,6 @@
 package ch.supsi.minigit.frontend.model;
 
+import ch.supsi.minigit.backend.application.CommandResultInterface;
 import ch.supsi.minigit.backend.application.MiniGitControllerFacade;
 import ch.supsi.minigit.backend.application.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.backend.business.entity.Repository;
@@ -9,7 +10,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.Optional;
 import java.util.ResourceBundle;
 
 public class MiniGitModel extends AbstractModel implements CommandEventHandler, ApplicationEventHandler, PreferencesEventHandler,
@@ -17,9 +18,14 @@ public class MiniGitModel extends AbstractModel implements CommandEventHandler, 
 
     private static MiniGitModel myself;
 
+    // the backend is used only through the interface of its facade
     final private MiniGitControllerFacadeInterface backend;
 
     private String currentCommand;
+
+    private List<String> currentCommandOutput = List.of();
+
+    private boolean outputCleared;
 
     private final Map<String, String> fileContents = new LinkedHashMap<>();
 
@@ -27,6 +33,7 @@ public class MiniGitModel extends AbstractModel implements CommandEventHandler, 
     private final List<String> feedbackMessages = new ArrayList<>();
 
     protected MiniGitModel() {
+        // the backend loads the preferences when it is created: the language and the persistence are applied at startup
         this(MiniGitControllerFacade.getInstance());
     }
 
@@ -62,6 +69,28 @@ public class MiniGitModel extends AbstractModel implements CommandEventHandler, 
     @Override
     public String getCurrentCommand() {
         return currentCommand;
+    }
+
+    @Override
+    public List<String> getCurrentCommandOutput() {
+        return this.currentCommandOutput;
+    }
+
+    @Override
+    public boolean hasClearedOutput() {
+        return this.outputCleared;
+    }
+
+    // REPOSITORY
+
+    @Override
+    public Optional<String> getCurrentRepositoryName() {
+        return this.backend.getCurrentRepositoryName();
+    }
+
+    @Override
+    public Optional<String> getCurrentBranchName() {
+        return this.backend.getCurrentBranchName();
     }
 
     // TRANSLATIONS
@@ -107,28 +136,8 @@ public class MiniGitModel extends AbstractModel implements CommandEventHandler, 
 
     @Override
     public void savePreferences(String language, String persistence) {
-        boolean languageChanged = !Objects.equals(language, this.getLanguage());
-        boolean persistenceChanged = !Objects.equals(persistence, this.getPersistence());
-
-        if (!languageChanged && !persistenceChanged) {
-            this.feedbackMessages.add(this.translate("preferences.unchanged"));
-            return;
-        }
-
-        try {
-            // only the changed preferences are written to the preferences file
-            if (languageChanged) {
-                this.backend.setLanguage(language);
-            }
-            if (persistenceChanged) {
-                this.backend.setPersistence(persistence);
-            }
-
-            // the preferences are cold reloaded: the running application keeps using the old ones
-            this.feedbackMessages.add(this.translate("preferences.saved"));
-        } catch (PreferencesException e) {
-            this.feedbackMessages.add(this.backend.translate(e));
-        }
+        // the backend saves only the changed preferences and gives the feedback for the user, also in case of errors
+        this.feedbackMessages.add(this.backend.savePreferences(language, persistence));
     }
 
     @Override
@@ -141,12 +150,27 @@ public class MiniGitModel extends AbstractModel implements CommandEventHandler, 
         return backend.isOpenRepo();
     }
 
+    // COMMANDS
     @Override
     public void executeCommand(String command) {
-        this.currentCommand = command;
+        this.showResult(command, this.backend.executeGuiCommand(command));
+    }
 
-        // do whatever is needed to parse, interpret, and execute the user command
-        // ...
+    @Override
+    public void executeCliCommand(String command) {
+        this.showResult(command, this.backend.executeCliCommand(command));
+    }
+
+    // the backend parses and executes the command, its output (already translated) goes to the feedback area
+    private void showResult(String command, CommandResultInterface result) {
+        this.currentCommand = command;
+        this.currentCommandOutput = result.output();
+        this.outputCleared = result.clearsOutput();
+
+        if (this.outputCleared) {
+            this.feedbackMessages.clear();
+        }
+        this.feedbackMessages.addAll(this.currentCommandOutput);
     }
 
     @Override

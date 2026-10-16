@@ -6,6 +6,7 @@ import ch.supsi.minigit.backend.business.interfaces.PreferencesDataAccessInterfa
 import ch.supsi.minigit.backend.dataaccess.properties.PreferencesPropertiesDataAccess;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Properties;
 
 public class PreferencesModel implements PreferencesBusinessInterface {
@@ -77,6 +78,22 @@ public class PreferencesModel implements PreferencesBusinessInterface {
     @Override
     public void setPersistence(String persistence) {
         this.setPreference(PERSISTENCE_KEY, persistence, this.supportedPersistences, "preferences.error.unsupportedPersistence");
+    }
+
+    @Override
+    public boolean savePreferences(String language, String persistence) {
+        boolean languageChanged = !Objects.equals(language, this.getLanguage());
+        boolean persistenceChanged = !Objects.equals(persistence, this.getPersistence());
+
+        // only the changed preferences are written to the preferences file
+        if (languageChanged) {
+            this.setLanguage(language);
+        }
+        if (persistenceChanged) {
+            this.setPersistence(persistence);
+        }
+
+        return languageChanged || persistenceChanged;
     }
 
     // returns null if the preferences file cannot be read (e.g. corrupted)

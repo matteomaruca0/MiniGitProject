@@ -136,6 +136,43 @@
     \section{Packaging and Distribution}
     Executable self-contained JAR file.
 
+    \section{Requirements Q\&A}
+    Answers given by the stakeholders to the questions about the requirements.
+    \begin{enumerate}
+        \item \textbf{Do the files that we manage in a repo actually exist on the filesystem?} \\
+        No. The directory that we manage in our repo is a custom structure that we keep in memory, made by custom objects.
+        \item \textbf{What does branch status mean exactly?} \\
+        This command must list the files in the current branch that were modified and need to be committed. It is equivalent to \texttt{git status} for the Git VCS, except that our VCS is local only and we do not have a remote.
+        \item \textbf{What is the logic behind a merge operation?} \\
+        We do not implement any diff algorithm. The last version always overwrites.
+        \item \textbf{Do we have to keep metadata about the files in our directory?} \\
+        No. The only metadata we must keep are those related to the modification of the files.
+        \item \textbf{When a file is modified, do we save the delta or do we save the whole file?} \\
+        We always save the entire file.
+        \item \textbf{About the merge operation, do we merge an entire branch or must we be able to merge single files?} \\
+        We always merge the entire branch.
+        \item \textbf{Does the application start with a default repo available?} \\
+        No, the clients always start with all the functionalities disabled. The user can start interacting with a repo either by explicitly creating a new one or by loading one from the persistence layer.
+        \item \textbf{How does the user choose which repo to load?} \\
+        It is the responsibility of the user to remember where a repository was saved with what name. The GUI will open a name/file chooser. The CLI command will require the user to specify a name/path.
+        \item \textbf{Do we have to translate the commands?} \\
+        Commands are not translated. Their output is.
+        \item \textbf{What happens if I have changes that I have not yet committed and I try to switch to another branch?} \\
+        The operation is aborted (i.e., all changes must be committed for a branch switch to be successful) and a coherent feedback message is displayed to the user.
+        \item \textbf{What is the exact meaning/behaviour of the RESET FILE operation?} \\
+        This operation simply cancels pending unsaved changes, taking the file back to its last saved version. The last saved version is NOT the last committed version.
+        \item \textbf{Should all artifacts (i.e., files, branches, repos) have a name?} \\
+        Yes.
+        \item \textbf{Should it be possible to rename a file or a branch?} \\
+        No. Should the name be wrong, the artifact can be deleted. No rename should be implemented for these artifacts.
+        \item \textbf{Should it be possible to delete a repository?} \\
+        No.
+        \item \textbf{Can changes to a file be left unsaved?} \\
+        No. When a file is edited, the changes must be saved or discarded (i.e., reset) before starting the editing of another file. This is to avoid having pending edits when we want to commit changes to a branch.
+        \item \textbf{What metadata should the \texttt{ls -l} command print alongside the filename?} \\
+        One file per line, with the date of the last commit of the file and an asterisk (\texttt{*}) next to the filename if the file is currently unsaved.
+    \end{enumerate}
+
     \newpage
 
     \section*{User Stories}
