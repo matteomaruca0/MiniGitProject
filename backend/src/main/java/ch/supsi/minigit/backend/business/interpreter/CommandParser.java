@@ -19,7 +19,7 @@ import java.util.Optional;
  * ({@code commit -m "my message" a.txt}). A word starting with {@code -} is a flag, the other words are arguments.
  * Flags can also follow the arguments ({@code ls a.txt -l}).
  */
-public class CommandParser {
+public class CommandParser implements CommandParserInterface {
 
     // only double quotes: an apostrophe is a normal character (touch l'indice.txt)
     private static final char QUOTE = '"';
@@ -38,25 +38,12 @@ public class CommandParser {
         return myself;
     }
 
-    /**
-     * Parses a command line, knowing all the commands.
-     *
-     * @return the parsed command, empty if the command line is blank
-     * @throws CommandNotFoundException if the command does not exist
-     * @throws CommandSyntaxException   if a quote is not closed or the command line does not follow any synopsis of its command
-     */
+    @Override
     public Optional<ParsedCommand> parse(String commandLine) {
         return this.parse(commandLine, EnumSet.allOf(CommandSynopsis.class));
     }
 
-    /**
-     * Parses a command line, knowing only the given synopses: the other commands are not found,
-     * also when their syntax is wrong (e.g. {@code ls} in the GUI).
-     *
-     * @return the parsed command, empty if the command line is blank
-     * @throws CommandNotFoundException if the command does not exist or is not available
-     * @throws CommandSyntaxException   if a quote is not closed or the command line does not follow any synopsis of its command
-     */
+    @Override
     public Optional<ParsedCommand> parse(String commandLine, Collection<CommandSynopsis> availableSynopses) {
         List<String> words = split(commandLine);
         if (words.isEmpty()) {

@@ -1,7 +1,7 @@
 package ch.supsi.minigit.frontend.view;
 
-import ch.supsi.minigit.frontend.model.AbstractModel;
 import ch.supsi.minigit.frontend.model.FeedbackEventHandler;
+import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -50,9 +50,9 @@ public class UserFeedbackViewFxml implements UncontrolledFxView {
     }
 
     @Override
-    public void initialize(AbstractModel model) {
-        this.feedbackModel = (FeedbackEventHandler) model;
-        this.translationsModel = (TranslationsEventHandler) model;
+    public void initialize(MiniGitEventHandler model) {
+        this.feedbackModel = model;
+        this.translationsModel = model;
         this.update();
     }
 

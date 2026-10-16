@@ -20,10 +20,10 @@ class MiniGitModelTest {
     private MiniGitModel model;
 
     // a result of the backend, as the frontend sees it
-    private record Result(boolean clearsOutput, List<String> output) implements CommandResultInterface {}
+    private record Result(boolean clearsOutput, boolean opensPreferences, List<String> output) implements CommandResultInterface {}
 
     private static CommandResultInterface output(String... lines) {
-        return new Result(false, List.of(lines));
+        return new Result(false, false, List.of(lines));
     }
 
     @BeforeEach
@@ -80,13 +80,25 @@ class MiniGitModelTest {
 
     @Test
     void onlyClearClearsTheOutput() {
-        when(this.backend.executeCliCommand("clear")).thenReturn(new Result(true, List.of()));
+        when(this.backend.executeCliCommand("clear")).thenReturn(new Result(true, false, List.of()));
 
         this.model.executeCliCommand("clear");
         assertTrue(this.model.hasClearedOutput());
 
         this.model.executeCliCommand("touch a.txt");
         assertFalse(this.model.hasClearedOutput());
+    }
+
+    @Test
+    void onlyPRequestsThePreferences() {
+        when(this.backend.executeCliCommand("p")).thenReturn(new Result(false, true, List.of()));
+        assertFalse(this.model.hasRequestedPreferences());
+
+        this.model.executeCliCommand("p");
+        assertTrue(this.model.hasRequestedPreferences());
+
+        this.model.executeCliCommand("touch a.txt");
+        assertFalse(this.model.hasRequestedPreferences());
     }
 
     @Test
@@ -118,7 +130,7 @@ class MiniGitModelTest {
 
     @Test
     void clearRemovesAllTheFeedback() {
-        when(this.backend.executeGuiCommand("clear")).thenReturn(new Result(true, List.of()));
+        when(this.backend.executeGuiCommand("clear")).thenReturn(new Result(true, false, List.of()));
         when(this.backend.savePreferences("en-US", "filesystem")).thenReturn("unchanged");
         this.model.savePreferences("en-US", "filesystem");
 

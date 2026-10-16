@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Properties;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -49,10 +49,10 @@ class PreferencesPropertiesDataAccessTest {
 
     @Test
     void getPreferencesCreatesFolderAndFileWithDefaultsWhenMissing() throws IOException {
-        Properties preferences = dao.getPreferences();
+        Map<String, String> preferences = dao.getPreferences();
 
-        assertEquals("en-US", preferences.getProperty("language"));
-        assertEquals("filesystem", preferences.getProperty("persistence"));
+        assertEquals("en-US", preferences.get("language"));
+        assertEquals("filesystem", preferences.get("persistence"));
         assertTrue(Files.isRegularFile(preferencesFile));
 
         String content = Files.readString(preferencesFile, StandardCharsets.UTF_8);
@@ -65,10 +65,10 @@ class PreferencesPropertiesDataAccessTest {
         Files.createDirectories(preferencesFile.getParent());
         Files.writeString(preferencesFile, "language=it-CH\npersistence=database\n", StandardCharsets.UTF_8);
 
-        Properties preferences = dao.getPreferences();
+        Map<String, String> preferences = dao.getPreferences();
 
-        assertEquals("it-CH", preferences.getProperty("language"));
-        assertEquals("database", preferences.getProperty("persistence"));
+        assertEquals("it-CH", preferences.get("language"));
+        assertEquals("database", preferences.get("persistence"));
     }
 
     @Test
@@ -104,24 +104,20 @@ class PreferencesPropertiesDataAccessTest {
 
     @Test
     void savePreferencesWritesFileThatCanBeReloaded() {
-        Properties preferences = new Properties();
-        preferences.setProperty("language", "it-CH");
-        preferences.setProperty("persistence", "database");
+        Map<String, String> preferences = Map.of("language", "it-CH", "persistence", "database");
 
         assertDoesNotThrow(() -> dao.savePreferences(preferences));
 
-        Properties reloaded = new PreferencesPropertiesDataAccess(preferencesFile).getPreferences();
-        assertEquals("it-CH", reloaded.getProperty("language"));
-        assertEquals("database", reloaded.getProperty("persistence"));
+        Map<String, String> reloaded = new PreferencesPropertiesDataAccess(preferencesFile).getPreferences();
+        assertEquals("it-CH", reloaded.get("language"));
+        assertEquals("database", reloaded.get("persistence"));
     }
 
     @Test
     void savePreferencesOverwritesThePreviousPreferences() throws IOException {
         Files.createDirectories(preferencesFile.getParent());
         Files.writeString(preferencesFile, "language=en-US\npersistence=filesystem\n", StandardCharsets.UTF_8);
-        Properties preferences = new Properties();
-        preferences.setProperty("language", "it-CH");
-        preferences.setProperty("persistence", "database");
+        Map<String, String> preferences = Map.of("language", "it-CH", "persistence", "database");
 
         dao.savePreferences(preferences);
 
@@ -138,7 +134,7 @@ class PreferencesPropertiesDataAccessTest {
     void savePreferencesThrowsWhenFolderCannotBeCreated() throws IOException {
         // a regular file where the preferences folder should be
         Files.writeString(preferencesFile.getParent(), "not a folder");
-        Properties defaults = dao.getDefaultPreferences();
+        Map<String, String> defaults = dao.getDefaultPreferences();
 
         PreferencesException exception = assertThrows(PreferencesException.class, () -> dao.savePreferences(defaults));
 
@@ -156,10 +152,10 @@ class PreferencesPropertiesDataAccessTest {
 
     @Test
     void getDefaultPreferencesReturnsDefaults() {
-        Properties defaults = dao.getDefaultPreferences();
+        Map<String, String> defaults = dao.getDefaultPreferences();
 
-        assertEquals("en-US", defaults.getProperty("language"));
-        assertEquals("filesystem", defaults.getProperty("persistence"));
+        assertEquals("en-US", defaults.get("language"));
+        assertEquals("filesystem", defaults.get("persistence"));
     }
 
     @Test

@@ -67,7 +67,12 @@ Press `Ctrl+D` to quit the CLI.
 
 ### Commands
 
-Commands are the same in the CLI and in the GUI command line, except `ls` which is CLI only (the GUI already provides a file manager).
+Commands are the same in the CLI and in the GUI command line, except:
+
+- `ls`, CLI only: the GUI already provides a file manager
+- `h`, the help of the CLI, which replaces `help` (GUI only)
+- `p`, CLI only: it asks the new preferences, which the GUI changes in its preferences dialog
+
 Command names are never translated, their output is.
 
 | Command | Description |
@@ -83,7 +88,9 @@ Command names are never translated, their output is.
 | `checkout -b BRANCH` | Create a new branch and switch to it |
 | `merge BRANCH` | Merge the given branch into the current one |
 | `clear` | Clear the output area |
-| `help` | Show the available commands with their synopsis |
+| `help` | Show the available commands with their synopsis and a short description (GUI only) |
+| `h` | Show the available commands with their synopsis and a short description (CLI only) |
+| `p` | Change the preferences (CLI only) |
 
 Command feedback:
 
@@ -108,6 +115,10 @@ Preferences are saved as a human-readable file in the user home directory and ar
 |---|---|
 | `language` | `en-US`, `it-CH` |
 | `persistence` | `filesystem`, `database` |
+
+They are changed in the GUI with *Edit > Preferences...*, in the CLI with `p`: it asks the language and then the persistence,
+showing the supported values numbered and the current one marked. Type the number of a value, or nothing to keep the current one;
+a wrong answer asks the question again.
 
 ## Architecture
 

@@ -2,10 +2,14 @@ package ch.supsi.minigit.frontend;
 
 import ch.supsi.minigit.frontend.command.*;
 import ch.supsi.minigit.frontend.controller.ApplicationController;
+import ch.supsi.minigit.frontend.controller.ApplicationEventController;
+import ch.supsi.minigit.frontend.controller.CommandEventController;
 import ch.supsi.minigit.frontend.controller.CommandExecutionController;
 import ch.supsi.minigit.frontend.controller.PreferencesController;
 import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.model.AbstractModel;
+import ch.supsi.minigit.frontend.controller.PreferencesEventController;
+import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.*;
 import javafx.application.Application;
@@ -24,7 +28,8 @@ public class MainFx extends Application {
 
     public static final String APP_TITLE = "MiniGit";
 
-    final private AbstractModel miniGitModel;
+    // the concrete classes appear only where the instances are created (getInstance): then they are used through their interfaces
+    final private MiniGitEventHandler miniGitModel;
     final private ControlledFxView menuBarView;
     final private ControlledFxView toolBarView;
     final private ControlledFxView commandLineView;
@@ -96,7 +101,6 @@ public class MainFx extends Application {
         this.textEditorView.initialize(commands, this.miniGitModel);
         this.userFeedbackView.initialize(this.miniGitModel);
         this.preferencesView.initialize(commands, this.miniGitModel);
-        this.newRepoview.initialize(commands, this.miniGitModel);
 
         this.applicationController.initialize(List.of(
                 this.menuBarView,

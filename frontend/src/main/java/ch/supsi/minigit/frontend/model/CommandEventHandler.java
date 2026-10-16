@@ -18,4 +18,7 @@ public interface CommandEventHandler extends EventHandler {
     // true if the current command cleared the output area (clear)
     boolean hasClearedOutput();
 
+    // true if the current command asks the user the new preferences (p)
+    boolean hasRequestedPreferences();
+
 }

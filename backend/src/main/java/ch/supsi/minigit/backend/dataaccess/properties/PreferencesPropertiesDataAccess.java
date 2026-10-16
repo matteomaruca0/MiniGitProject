@@ -12,8 +12,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.stream.Collectors;
 
 public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInterface {
 
@@ -46,10 +48,10 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
     }
 
     @Override
-    public Properties getPreferences() {
+    public Map<String, String> getPreferences() {
         if (Files.notExists(this.preferencesFilePath)) {
             // first start: create the file with the default preferences
-            Properties defaultPreferences = this.getDefaultPreferences();
+            Map<String, String> defaultPreferences = this.getDefaultPreferences();
             this.savePreferences(defaultPreferences);
             return defaultPreferences;
         }
@@ -57,7 +59,7 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
         try (Reader reader = Files.newBufferedReader(this.preferencesFilePath, StandardCharsets.UTF_8)) {
             Properties preferences = new Properties();
             preferences.load(reader);
-            return preferences;
+            return toMap(preferences);
         } catch (IOException | IllegalArgumentException e) {
             // IllegalArgumentException: malformed unicode escape sequence in the file
             throw new PreferencesException("preferences.error.fileRead", e, this.preferencesFilePath.toString());
@@ -65,8 +67,8 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
     }
 
     @Override
-    public Properties getDefaultPreferences() {
-        return this.loadResource(DEFAULT_PREFERENCES_RESOURCE);
+    public Map<String, String> getDefaultPreferences() {
+        return toMap(this.loadResource(DEFAULT_PREFERENCES_RESOURCE));
     }
 
     @Override
@@ -80,17 +82,26 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
     }
 
     @Override
-    public void savePreferences(Properties preferences) {
+    public void savePreferences(Map<String, String> preferences) {
         Objects.requireNonNull(preferences, "preferences must not be null");
+
+        Properties properties = new Properties();
+        properties.putAll(preferences);
 
         try {
             Files.createDirectories(this.preferencesFilePath.getParent());
             try (Writer writer = Files.newBufferedWriter(this.preferencesFilePath, StandardCharsets.UTF_8)) {
-                preferences.store(writer, this.buildFileComment());
+                properties.store(writer, this.buildFileComment());
             }
         } catch (IOException e) {
             throw new PreferencesException("preferences.error.fileWrite", e, this.preferencesFilePath.toString());
         }
+    }
+
+    // Properties is only the format of the files: the business layer gets the preferences as a map
+    private static Map<String, String> toMap(Properties properties) {
+        return properties.stringPropertyNames().stream()
+                .collect(Collectors.toUnmodifiableMap(key -> key, properties::getProperty));
     }
 
     private String buildFileComment() {

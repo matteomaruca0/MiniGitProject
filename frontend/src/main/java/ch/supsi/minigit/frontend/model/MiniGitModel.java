@@ -13,8 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
-public class MiniGitModel extends AbstractModel implements CommandEventHandler, ApplicationEventHandler, PreferencesEventHandler,
-        TranslationsEventHandler, FeedbackEventHandler, RepositoryEventHandler {
+public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     private static MiniGitModel myself;
 
@@ -26,6 +25,8 @@ public class MiniGitModel extends AbstractModel implements CommandEventHandler, 
     private List<String> currentCommandOutput = List.of();
 
     private boolean outputCleared;
+
+    private boolean preferencesRequested;
 
     private final Map<String, String> fileContents = new LinkedHashMap<>();
 
@@ -79,6 +80,11 @@ public class MiniGitModel extends AbstractModel implements CommandEventHandler, 
     @Override
     public boolean hasClearedOutput() {
         return this.outputCleared;
+    }
+
+    @Override
+    public boolean hasRequestedPreferences() {
+        return this.preferencesRequested;
     }
 
     // REPOSITORY
@@ -166,6 +172,7 @@ public class MiniGitModel extends AbstractModel implements CommandEventHandler, 
         this.currentCommand = command;
         this.currentCommandOutput = result.output();
         this.outputCleared = result.clearsOutput();
+        this.preferencesRequested = result.opensPreferences();
 
         if (this.outputCleared) {
             this.feedbackMessages.clear();

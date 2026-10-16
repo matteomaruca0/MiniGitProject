@@ -5,9 +5,10 @@ import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
 import ch.supsi.minigit.backend.business.interfaces.PreferencesDataAccessInterface;
 import ch.supsi.minigit.backend.dataaccess.properties.PreferencesPropertiesDataAccess;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
-import java.util.Properties;
 
 public class PreferencesModel implements PreferencesBusinessInterface {
 
@@ -18,11 +19,11 @@ public class PreferencesModel implements PreferencesBusinessInterface {
 
     private final PreferencesDataAccessInterface preferencesDao;
 
-    private final Properties defaultPreferences;
+    private final Map<String, String> defaultPreferences;
     private final List<String> supportedLanguages;
     private final List<String> supportedPersistences;
 
-    private Properties userPreferences;
+    private Map<String, String> userPreferences;
 
     protected PreferencesModel(PreferencesDataAccessInterface preferencesDao) {
         this.preferencesDao = preferencesDao;
@@ -31,10 +32,10 @@ public class PreferencesModel implements PreferencesBusinessInterface {
         this.supportedPersistences = List.copyOf(preferencesDao.getSupportedPersistences());
 
         // invalid or missing values fall back to the defaults
-        Properties storedPreferences = this.loadStoredPreferences();
-        this.userPreferences = new Properties();
-        this.userPreferences.setProperty(LANGUAGE_KEY, this.validOrDefault(storedPreferences, LANGUAGE_KEY, this.supportedLanguages));
-        this.userPreferences.setProperty(PERSISTENCE_KEY, this.validOrDefault(storedPreferences, PERSISTENCE_KEY, this.supportedPersistences));
+        Map<String, String> storedPreferences = this.loadStoredPreferences();
+        this.userPreferences = Map.of(
+                LANGUAGE_KEY, this.validOrDefault(storedPreferences, LANGUAGE_KEY, this.supportedLanguages),
+                PERSISTENCE_KEY, this.validOrDefault(storedPreferences, PERSISTENCE_KEY, this.supportedPersistences));
 
         // only the corrupted values are corrected in the file, the valid ones are kept
         if (this.isCorrupted(storedPreferences)) {
@@ -52,12 +53,12 @@ public class PreferencesModel implements PreferencesBusinessInterface {
 
     @Override
     public String getLanguage() {
-        return this.userPreferences.getProperty(LANGUAGE_KEY);
+        return this.userPreferences.get(LANGUAGE_KEY);
     }
 
     @Override
     public String getPersistence() {
-        return this.userPreferences.getProperty(PERSISTENCE_KEY);
+        return this.userPreferences.get(PERSISTENCE_KEY);
     }
 
     @Override
@@ -97,7 +98,7 @@ public class PreferencesModel implements PreferencesBusinessInterface {
     }
 
     // returns null if the preferences file cannot be read (e.g. corrupted)
-    private Properties loadStoredPreferences() {
+    private Map<String, String> loadStoredPreferences() {
         try {
             return this.preferencesDao.getPreferences();
         } catch (PreferencesException e) {
@@ -106,10 +107,10 @@ public class PreferencesModel implements PreferencesBusinessInterface {
         }
     }
 
-    private boolean isCorrupted(Properties storedPreferences) {
+    private boolean isCorrupted(Map<String, String> storedPreferences) {
         return storedPreferences == null
-                || !this.getLanguage().equals(storedPreferences.getProperty(LANGUAGE_KEY))
-                || !this.getPersistence().equals(storedPreferences.getProperty(PERSISTENCE_KEY));
+                || !this.getLanguage().equals(storedPreferences.get(LANGUAGE_KEY))
+                || !this.getPersistence().equals(storedPreferences.get(PERSISTENCE_KEY));
     }
 
     private void repairStoredPreferences() {
@@ -120,14 +121,14 @@ public class PreferencesModel implements PreferencesBusinessInterface {
         }
     }
 
-    private String validOrDefault(Properties preferences, String key, List<String> supportedValues) {
-        String value = preferences == null ? null : preferences.getProperty(key);
+    private String validOrDefault(Map<String, String> preferences, String key, List<String> supportedValues) {
+        String value = preferences == null ? null : preferences.get(key);
 
         if (value != null && supportedValues.contains(value.trim())) {
             return value.trim();
         }
 
-        return this.defaultPreferences.getProperty(key);
+        return this.defaultPreferences.get(key);
     }
 
     private void setPreference(String key, String value, List<String> supportedValues, String unsupportedValueMessageKey) {
@@ -135,9 +136,8 @@ public class PreferencesModel implements PreferencesBusinessInterface {
             throw new PreferencesException(unsupportedValueMessageKey, value, String.join(", ", supportedValues));
         }
 
-        Properties updatedPreferences = new Properties();
-        updatedPreferences.putAll(this.userPreferences);
-        updatedPreferences.setProperty(key, value);
+        Map<String, String> updatedPreferences = new HashMap<>(this.userPreferences);
+        updatedPreferences.put(key, value);
 
         // the current preferences are updated only if the new ones have been saved
         this.preferencesDao.savePreferences(updatedPreferences);
