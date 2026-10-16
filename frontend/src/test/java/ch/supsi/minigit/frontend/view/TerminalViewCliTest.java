@@ -1,0 +1,130 @@
+package ch.supsi.minigit.frontend.view;
+
+import ch.supsi.minigit.frontend.command.Command;
+import ch.supsi.minigit.frontend.command.ExecuteCliCommandCommand;
+import ch.supsi.minigit.frontend.controller.CommandEventController;
+import ch.supsi.minigit.frontend.model.MiniGitModel;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
+
+class TerminalViewCliTest {
+
+    // the model and the controller are mocked: the view is tested alone
+    private MiniGitModel model;
+
+    private CommandEventController controller;
+
+    @BeforeEach
+    void setUp() {
+        this.model = mock(MiniGitModel.class);
+        when(this.model.translate("cli.welcome")).thenReturn("welcome");
+        when(this.model.getCurrentRepositoryName()).thenReturn(Optional.empty());
+        when(this.model.getCurrentBranchName()).thenReturn(Optional.empty());
+        when(this.model.getCurrentCommandOutput()).thenReturn(List.of());
+
+        this.controller = mock(CommandEventController.class);
+    }
+
+    // runs the terminal on the given input lines and returns what it printed
+    private String run(String... lines) {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        ByteArrayInputStream input = new ByteArrayInputStream(String.join("\n", lines).getBytes(StandardCharsets.UTF_8));
+        TerminalViewCli view = new TerminalViewCli(input, new PrintStream(output, true, StandardCharsets.UTF_8));
+
+        HashMap<String, Command> commands = new HashMap<>();
+        commands.put("executeCliCommandCommand", new ExecuteCliCommandCommand(this.controller));
+        view.initialize(commands, this.model);
+
+        // like the real controller, the mocked one updates the view after every command
+        doAnswer(invocation -> {
+            view.update();
+            return null;
+        }).when(this.controller).executeCliCommand(anyString());
+
+        view.run();
+
+        return output.toString(StandardCharsets.UTF_8);
+    }
+
+    // the lines printed by println end with the line separator of the system (\r\n on Windows)
+    private static String lines(String... lines) {
+        return String.join(System.lineSeparator(), lines);
+    }
+
+    @Test
+    void theTerminalStartsWithTheWelcomeAndThePrompt() {
+        assertTrue(run().startsWith(lines("welcome", "minigit> ")));
+    }
+
+    @Test
+    void theEndOfTheInputEndsTheTerminalOnANewLine() {
+        // Ctrl+D: no command is executed
+        assertEquals(lines("welcome", "minigit> ", ""), run());
+        verifyNoInteractions(this.controller);
+    }
+
+    @Test
+    void everyLineIsSentToTheControllerInOrder() {
+        run("touch a.txt", "ls -l a.txt");
+
+        InOrder inOrder = inOrder(this.controller);
+        inOrder.verify(this.controller).executeCliCommand("touch a.txt");
+        inOrder.verify(this.controller).executeCliCommand("ls -l a.txt");
+    }
+
+    @Test
+    void aSuccessfulCommandPrintsOnlyTheNextPrompt() {
+        assertEquals(lines("welcome", "minigit> minigit> ", ""), run("touch a.txt"));
+    }
+
+    @Test
+    void theOutputOfACommandIsPrintedOneLinePerLineBeforeTheNextPrompt() {
+        when(this.model.getCurrentCommandOutput()).thenReturn(List.of("push: command not found"), List.of("clear", "help"));
+
+        assertEquals(lines("welcome", "minigit> push: command not found", "minigit> clear", "help", "minigit> ", ""),
+                run("push", "help"));
+    }
+
+    @Test
+    void clearClearsTheScreen() {
+        when(this.model.hasClearedOutput()).thenReturn(true);
+
+        assertEquals(lines("welcome", "minigit> \033[H\033[2Jminigit> ", ""), run("clear"));
+    }
+
+    @Test
+    void thePromptShowsTheOpenRepositoryAndItsCurrentBranch() {
+        when(this.model.getCurrentRepositoryName()).thenReturn(Optional.of("myrepo"));
+        when(this.model.getCurrentBranchName()).thenReturn(Optional.of("main"));
+
+        assertEquals(lines("welcome", "myrepo(main)> ", ""), run());
+    }
+
+    @Test
+    void thePromptFollowsTheCurrentBranch() {
+        when(this.model.getCurrentRepositoryName()).thenReturn(Optional.of("myrepo"));
+        when(this.model.getCurrentBranchName()).thenReturn(Optional.of("main"), Optional.of("dev"));
+
+        assertEquals(lines("welcome", "myrepo(main)> myrepo(dev)> ", ""), run("checkout dev"));
+    }
+
+    @Test
+    void thePromptShowsOnlyTheRepositoryWithoutACurrentBranch() {
+        when(this.model.getCurrentRepositoryName()).thenReturn(Optional.of("myrepo"));
+
+        assertEquals(lines("welcome", "myrepo> ", ""), run());
+    }
+}

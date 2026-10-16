@@ -7,6 +7,7 @@ import ch.supsi.minigit.backend.dataaccess.db.repository.RepositoryDao;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -36,5 +37,19 @@ public class MiniGitFacadeControllerTest {
         //Has to be created not stored
         Optional<Repository> notFound = repositoryDao.findByName("minigit");
         assertTrue(notFound.isEmpty());
+    }
+
+    // the command handler and the repository controller must share the same repository model
+    @Test
+    public void theCommandsSeeTheRepositoryCreatedThroughTheFacade(){
+        MiniGitControllerFacade miniGitControllerFacade = new MiniGitControllerFacade();
+
+        miniGitControllerFacade.newRepository("minigit");
+
+        // touch "" gets to the check of the file name only if the command handler sees the open repository
+        CommandResultInterface result = miniGitControllerFacade.executeCliCommand("touch \"\"");
+        assertEquals(List.of(miniGitControllerFacade.translate("name.error.invalid", "")), result.output());
+        assertEquals(Optional.of("minigit"), miniGitControllerFacade.getCurrentRepositoryName());
+        assertEquals(Optional.of("main"), miniGitControllerFacade.getCurrentBranchName());
     }
 }

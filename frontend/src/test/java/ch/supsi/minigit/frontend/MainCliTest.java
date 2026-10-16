@@ -1,72 +1,121 @@
 package ch.supsi.minigit.frontend;
 
-import ch.supsi.minigit.backend.application.MiniGitControllerFacadeInterface;
-import ch.supsi.minigit.backend.business.interpreter.Client;
-import ch.supsi.minigit.backend.business.interpreter.CommandResult;
+import ch.supsi.minigit.frontend.controller.CommandExecutionController;
+import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.view.TerminalViewCli;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
 
+// the CLI with the real backend, as the user starts it: the expected messages are in the language of the preferences
 class MainCliTest {
 
-    private MiniGitControllerFacadeInterface backend;
+    private final InputStream systemIn = System.in;
+
+    private final PrintStream systemOut = System.out;
 
     @BeforeEach
-    void setUp() {
-        this.backend = mock(MiniGitControllerFacadeInterface.class);
-        when(this.backend.executeCommand(anyString(), eq(Client.CLI))).thenReturn(CommandResult.none());
+    @AfterEach
+    void resetSingletons() throws Exception {
+        // every test starts a new CLI, whose terminal reads the System.in of the test
+        BaseFxTest.setSingleton(CliApplication.class, null);
+        BaseFxTest.setSingleton(TerminalViewCli.class, null);
+        BaseFxTest.setSingleton(CommandExecutionController.class, null);
+        BaseFxTest.setSingleton(MiniGitModel.class, null);
     }
 
-    // runs the CLI on the given input lines and returns what it printed
+    @AfterEach
+    void restoreSystemStreams() {
+        System.setIn(this.systemIn);
+        System.setOut(this.systemOut);
+    }
+
+    // starts the CLI with the given input lines and returns what it printed
     private String run(String... lines) {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
-        Scanner input = new Scanner(String.join("\n", lines));
+        System.setIn(new ByteArrayInputStream(String.join("\n", lines).getBytes(StandardCharsets.UTF_8)));
+        System.setOut(new PrintStream(output, true, StandardCharsets.UTF_8));
 
-        MainCli.run(this.backend, input, new PrintStream(output, true, StandardCharsets.UTF_8));
+        MainCli.main(new String[0]);
 
+        System.setOut(this.systemOut);
         return output.toString(StandardCharsets.UTF_8);
     }
 
-    @Test
-    void everyLineIsExecutedByTheBackendAsACliCommand() {
-        run("touch a.txt", "ls -l a.txt");
+    // what the CLI prints: the welcome, every prompt followed by the output of its command (each command has one),
+    // then the last prompt, ended by Ctrl+D
+    private static String session(String... commandOutputs) {
+        StringBuilder session = new StringBuilder(translate("cli.welcome")).append(System.lineSeparator());
+        for (String commandOutput : commandOutputs) {
+            session.append("minigit> ").append(commandOutput).append(System.lineSeparator());
+        }
 
-        verify(this.backend).executeCommand("touch a.txt", Client.CLI);
-        verify(this.backend).executeCommand("ls -l a.txt", Client.CLI);
+        return session.append("minigit> ").append(System.lineSeparator()).toString();
     }
 
-    // the lines printed by println end with the line separator of the system (\r\n on Windows)
-    private static String lines(String... lines) {
-        return String.join(System.lineSeparator(), lines);
-    }
-
-    @Test
-    void aSuccessfulCommandPrintsOnlyThePrompt() {
-        assertEquals(lines("minigit> minigit> ", ""), run("touch a.txt"));
+    private static String translate(String key, Object... arguments) {
+        return MiniGitModel.getInstance().translate(key, arguments);
     }
 
     @Test
-    void theOutputIsPrintedOneLinePerLine() {
-        when(this.backend.executeCommand("push", Client.CLI)).thenReturn(CommandResult.of("push: command not found"));
-        when(this.backend.executeCommand("help", Client.CLI)).thenReturn(CommandResult.of(List.of("clear", "help")));
+    void theCliStartsWithTheWelcomeInTheLanguageOfThePreferencesAndEndsWithCtrlD() {
+        String output = run();
 
-        assertEquals(lines("minigit> push: command not found", "minigit> clear", "help", "minigit> ", ""), run("push", "help"));
+        assertEquals(session(), output);
     }
 
     @Test
-    void clearClearsTheScreen() {
-        when(this.backend.executeCommand("clear", Client.CLI)).thenReturn(CommandResult.clearOutput());
+    void helpListsAllTheCommandsIncludingTheOnesOfTheCliOnly() {
+        String output = run("help");
 
-        assertEquals(lines("minigit> \033[H\033[2Jminigit> ", ""), run("clear"));
+        // the synopses of the requirements, never translated
+        List<String> synopses = List.of("touch FILE...", "rm FILE...", "ls [-l] FILE...", "commit -m \"message\" FILE...",
+                "branch -l", "branch -s", "branch -d BRANCH", "checkout BRANCH", "checkout -b BRANCH", "merge BRANCH",
+                "clear", "help");
+        assertEquals(session(String.join(System.lineSeparator(), synopses)), output);
+    }
+
+    @Test
+    void everyRequiredCommandIsKnownByTheCliAndNeedsAnOpenRepository() {
+        // Q&A 7: the CLI starts without a repository
+        String[] commandLines = {"touch a.txt", "rm a.txt", "ls a.txt", "ls -l a.txt", "commit -m \"message\" a.txt",
+                "branch -l", "branch -s", "branch -d dev", "checkout dev", "checkout -b dev", "merge dev"};
+
+        String output = run(commandLines);
+
+        String[] noRepositoryOpen = new String[commandLines.length];
+        Arrays.fill(noRepositoryOpen, translate("repository.error.notOpen"));
+        assertEquals(session(noRepositoryOpen), output);
+    }
+
+    @Test
+    void anUnknownCommandIsNotFound() {
+        String output = run("push origin main");
+
+        assertEquals(session(translate("command.error.notFound", "push")), output);
+    }
+
+    @Test
+    void aWrongSyntaxShowsTheUsage() {
+        String output = run("touch");
+
+        assertEquals(session(translate("command.error.usage", "touch FILE...")), output);
+    }
+
+    @Test
+    void clearClearsTheTerminal() {
+        String output = run("push", "clear");
+
+        assertTrue(output.endsWith("minigit> \033[H\033[2Jminigit> " + System.lineSeparator()));
     }
 }

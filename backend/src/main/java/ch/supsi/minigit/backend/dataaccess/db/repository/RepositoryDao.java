@@ -1,6 +1,5 @@
 package ch.supsi.minigit.backend.dataaccess.db.repository;
 
-import ch.supsi.minigit.backend.business.entity.ExampleEntity;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.dataaccess.db.config.AbstractJpaDao;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;

@@ -1,13 +1,11 @@
 package ch.supsi.minigit.backend.application;
 
-import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
-import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
-import ch.supsi.minigit.backend.business.interpreter.Client;
-import ch.supsi.minigit.backend.business.interpreter.CommandResult;
-
 import java.util.List;
+import java.util.Optional;
 import java.util.ResourceBundle;
 
+// the only API of the backend used by the frontend: its types are Java types or interfaces of this package,
+// never the classes of the business layer
 public interface MiniGitControllerFacadeInterface {
 
     // PREFERENCES
@@ -21,35 +19,42 @@ public interface MiniGitControllerFacadeInterface {
     List<String> getSupportedPersistences();
 
     /**
-     * Saves the given language, applied at the next start.
+     * Saves the given preferences, applied at the next start (cold reload): only the changed ones are written.
      *
-     * @throws PreferencesException if the language is not supported or cannot be saved
+     * @return the translated feedback for the user: the preferences have been saved, they have not changed,
+     * or the message of the error (e.g. an unsupported value or a preferences file that cannot be written)
      */
-    void setLanguage(String language);
-
-    /**
-     * Saves the given persistence layer, applied at the next start.
-     *
-     * @throws PreferencesException if the persistence is not supported or cannot be saved
-     */
-    void setPersistence(String persistence);
+    String savePreferences(String language, String persistence);
 
     // TRANSLATIONS
 
     String translate(String key, Object... arguments);
-
-    String translate(MiniGitException exception);
 
     ResourceBundle getResourceBundle();
 
     // COMMANDS
 
     /**
-     * Executes a command line of the GUI command line or of the CLI.
+     * Executes a command line of the GUI command line, which does not offer the commands for the CLI only (ls).
      *
      * @return the translated output for the user: none after a successful command,
      * {@code <command>: command not found} for an unknown command, {@code usage: <command synopsis>} for a wrong syntax,
      * the translated message of the error otherwise
      */
-    CommandResult executeCommand(String commandLine, Client client);
+    CommandResultInterface executeGuiCommand(String commandLine);
+
+    /**
+     * Executes a command line of the CLI, which offers all the commands.
+     *
+     * @return the translated output for the user, as for {@link #executeGuiCommand(String)}
+     */
+    CommandResultInterface executeCliCommand(String commandLine);
+
+    // REPOSITORY
+
+    // the name of the open repository, empty if none is open (Q&A 7: the clients start without one)
+    Optional<String> getCurrentRepositoryName();
+
+    // the name of the current branch of the open repository, empty if none is open
+    Optional<String> getCurrentBranchName();
 }

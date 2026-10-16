@@ -2,7 +2,10 @@ package ch.supsi.minigit.backend.application.controller;
 
 import ch.supsi.minigit.backend.application.interfaces.PreferencesBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.PreferencesControllerInterface;
+import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
+import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
 import ch.supsi.minigit.backend.business.model.PreferencesModel;
+import ch.supsi.minigit.backend.business.model.TranslationsModel;
 
 import java.util.List;
 
@@ -12,13 +15,17 @@ public class PreferencesController implements PreferencesControllerInterface {
 
     private final PreferencesBusinessInterface preferencesModel;
 
-    protected PreferencesController() {
-        this.preferencesModel = PreferencesModel.getInstance();
+    private final TranslationsBusinessInterface translationsModel;
+
+    // allows tests to use mocked models
+    protected PreferencesController(PreferencesBusinessInterface preferencesModel, TranslationsBusinessInterface translationsModel) {
+        this.preferencesModel = preferencesModel;
+        this.translationsModel = translationsModel;
     }
 
     public static PreferencesController getInstance() {
         if (myself == null) {
-            myself = new PreferencesController();
+            myself = new PreferencesController(PreferencesModel.getInstance(), TranslationsModel.getInstance());
         }
 
         return myself;
@@ -45,12 +52,13 @@ public class PreferencesController implements PreferencesControllerInterface {
     }
 
     @Override
-    public void setLanguage(String language) {
-        this.preferencesModel.setLanguage(language);
-    }
-
-    @Override
-    public void setPersistence(String persistence) {
-        this.preferencesModel.setPersistence(persistence);
+    public String savePreferences(String language, String persistence) {
+        try {
+            // the preferences are cold reloaded: the running application keeps using the old ones
+            boolean saved = this.preferencesModel.savePreferences(language, persistence);
+            return this.translationsModel.translate(saved ? "preferences.saved" : "preferences.unchanged");
+        } catch (PreferencesException e) {
+            return this.translationsModel.translate(e);
+        }
     }
 }

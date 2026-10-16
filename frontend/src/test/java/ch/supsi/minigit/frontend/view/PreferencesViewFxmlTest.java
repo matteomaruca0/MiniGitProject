@@ -35,10 +35,8 @@ class PreferencesViewFxmlTest extends BaseFxTest {
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
 
-        // the real backend, but the preferences are not written to the preferences file of the user
+        // the real backend: the tests that change the preferences stub savePreferences, so that nothing is written
         this.backend = spy(MiniGitControllerFacade.getInstance());
-        doNothing().when(this.backend).setLanguage(anyString());
-        doNothing().when(this.backend).setPersistence(anyString());
 
         this.model = new MiniGitModel(this.backend) {};
         setSingleton(MiniGitModel.class, this.model);
@@ -137,8 +135,7 @@ class PreferencesViewFxmlTest extends BaseFxTest {
         });
 
         assertFalse(dialogIsShowing());
-        verify(this.backend, never()).setLanguage(anyString());
-        verify(this.backend, never()).setPersistence(anyString());
+        verify(this.backend, never()).savePreferences(anyString(), anyString());
         assertEquals(feedbackBefore, feedbackArea(robot));
     }
 
@@ -165,6 +162,8 @@ class PreferencesViewFxmlTest extends BaseFxTest {
         ComboBox<String> persistence = comboBox(robot, "#persistenceComboBox");
         String newLanguage = anotherValue(language.getItems(), language.getValue());
         String newPersistence = anotherValue(persistence.getItems(), persistence.getValue());
+        String saved = this.model.translate("preferences.saved");
+        doReturn(saved).when(this.backend).savePreferences(newLanguage, newPersistence);
 
         robot.interact(() -> {
             language.setValue(newLanguage);
@@ -173,20 +172,23 @@ class PreferencesViewFxmlTest extends BaseFxTest {
         });
 
         assertFalse(dialogIsShowing());
-        verify(this.backend).setLanguage(newLanguage);
-        verify(this.backend).setPersistence(newPersistence);
-        assertTrue(feedbackArea(robot).contains(this.model.translate("preferences.saved")));
+        verify(this.backend).savePreferences(newLanguage, newPersistence);
+        assertTrue(feedbackArea(robot).contains(saved));
     }
 
     @Test
     void savingWithoutChangesSavesNothingAndSaysSoInTheFeedbackArea(FxRobot robot) {
+        String language = this.model.getLanguage();
+        String persistence = this.model.getPersistence();
         openPreferences(robot);
 
+        // the real backend: the preferences have not changed, so nothing is written
         robot.interact(() -> button(robot, "#saveButton").fire());
 
         assertFalse(dialogIsShowing());
-        verify(this.backend, never()).setLanguage(anyString());
-        verify(this.backend, never()).setPersistence(anyString());
+        verify(this.backend).savePreferences(language, persistence);
+        assertEquals(language, this.model.getLanguage());
+        assertEquals(persistence, this.model.getPersistence());
         assertTrue(feedbackArea(robot).contains(this.model.translate("preferences.unchanged")));
     }
 }

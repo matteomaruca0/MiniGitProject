@@ -3,7 +3,8 @@ package ch.supsi.minigit.backend.application.controller;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryControllerInterface;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
-import ch.supsi.minigit.backend.business.interfaces.RepositoryDataAccessInterface;
+
+import java.util.Optional;
 
 public class RepositoryController implements RepositoryControllerInterface {
     private static RepositoryController myself;
@@ -13,18 +14,9 @@ public class RepositoryController implements RepositoryControllerInterface {
         repositoryModel = RepositoryModel.getInstance();
     }
 
-    public RepositoryController(RepositoryDataAccessInterface repositoryDataAccess) {
-        repositoryModel = RepositoryModel.getInstance(repositoryDataAccess);
-    }
-
     public static RepositoryController getInstance(){
         if (myself == null)
             myself = new RepositoryController();
-        return myself;
-    }
-
-    public static RepositoryController getInstance(RepositoryDataAccessInterface repositoryDataAccess){
-        myself = new RepositoryController(repositoryDataAccess);
         return myself;
     }
 
@@ -36,5 +28,15 @@ public class RepositoryController implements RepositoryControllerInterface {
 
     @Override
     public void saveRepository(){ this.repositoryModel.saveRepository(); }
+
+    @Override
+    public Optional<String> getCurrentRepositoryName() {
+        return this.repositoryModel.getCurrentRepositoryName();
+    }
+
+    @Override
+    public Optional<String> getCurrentBranchName() {
+        return this.repositoryModel.getCurrentBranchName();
+    }
 
 }

@@ -8,6 +8,8 @@ import ch.supsi.minigit.backend.business.exceptions.PersistenceException;
 import ch.supsi.minigit.backend.business.interfaces.RepositoryDataAccessInterface;
 import ch.supsi.minigit.backend.dataaccess.RepositoryDataAccess;
 
+import java.util.Optional;
+
 // Keep Repo data
 public class RepositoryModel implements RepositoryBusinessInterface {
 
@@ -18,22 +20,17 @@ public class RepositoryModel implements RepositoryBusinessInterface {
     //Da vedere se è ok
     private final RepositoryDataAccessInterface repositoryDataAccess;
 
-    protected RepositoryModel() {
-        repositoryDataAccess = RepositoryDataAccess.getInstance();
-    }
-
-    public RepositoryModel(RepositoryDataAccessInterface repositoryDataAccess) {
+    // allows tests to use a mocked data access
+    protected RepositoryModel(RepositoryDataAccessInterface repositoryDataAccess) {
         this.repositoryDataAccess = repositoryDataAccess;
     }
 
+    // the single repository model, shared by the repository controller and the command handler
     public static RepositoryModel getInstance(){
-        if (myself == null)
-            myself = new RepositoryModel();
-        return myself;
-    }
-
-    public static RepositoryModel getInstance(RepositoryDataAccessInterface repositoryDataAccess){
-        myself = new RepositoryModel(repositoryDataAccess);
+        if (myself == null) {
+            // the persistence is read only at startup: a change of the preferences is applied at the next start (cold reload)
+            myself = new RepositoryModel(new RepositoryDataAccess(PreferencesModel.getInstance().getPersistence()));
+        }
         return myself;
     }
 
@@ -66,5 +63,17 @@ public class RepositoryModel implements RepositoryBusinessInterface {
         } catch (Exception e) {
             throw PersistenceException.saveFailed(this.currentRepository.getNameRepo(), e);
         }
+    }
+
+    @Override
+    public Optional<String> getCurrentRepositoryName() {
+        return Optional.ofNullable(this.currentRepository).map(Repository::getNameRepo);
+    }
+
+    @Override
+    public Optional<String> getCurrentBranchName() {
+        return Optional.ofNullable(this.currentRepository)
+                .map(Repository::getCurrentBranch)
+                .map(Branch::getNameBranch);
     }
 }

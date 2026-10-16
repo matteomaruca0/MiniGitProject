@@ -1,5 +1,7 @@
 package ch.supsi.minigit.backend.business.interpreter;
 
+import ch.supsi.minigit.backend.application.CommandResultInterface;
+
 import java.util.List;
 
 /**
@@ -9,7 +11,7 @@ import java.util.List;
  * @param output       the lines to show, already translated; none after a successful command, unless it shows something
  *                     (e.g. {@code help})
  */
-public record CommandResult(boolean clearsOutput, List<String> output) {
+public record CommandResult(boolean clearsOutput, List<String> output) implements CommandResultInterface {
 
     public CommandResult {
         output = List.copyOf(output);

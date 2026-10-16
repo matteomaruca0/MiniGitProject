@@ -62,6 +62,9 @@ java -jar frontend/target/minigit-cli-jar-with-dependencies.jar   # CLI
 
 Both clients start with all functionalities disabled: create a new repository or open a saved one to begin.
 
+The CLI prompt shows the open repository and its current branch (e.g. `myrepo(main)> `, or `minigit> ` without a repository).
+Press `Ctrl+D` to quit the CLI.
+
 ### Commands
 
 Commands are the same in the CLI and in the GUI command line, except `ls` which is CLI only (the GUI already provides a file manager).

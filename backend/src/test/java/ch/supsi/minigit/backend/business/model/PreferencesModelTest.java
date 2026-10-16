@@ -244,4 +244,49 @@ class PreferencesModelTest {
         assertEquals("en-US", model.getLanguage());
         assertEquals("filesystem", model.getPersistence());
     }
+
+    @Test
+    void changedPreferencesAreSaved() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(preferences("en-US", "filesystem"));
+        PreferencesModel model = new PreferencesModel(dao);
+
+        assertTrue(model.savePreferences("it-CH", "database"));
+
+        assertEquals(preferences("it-CH", "database"), dao.savedPreferences);
+        assertEquals("it-CH", model.getLanguage());
+        assertEquals("database", model.getPersistence());
+    }
+
+    @Test
+    void onlyTheChangedPreferenceIsSaved() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(preferences("en-US", "filesystem"));
+        PreferencesModel model = new PreferencesModel(dao);
+
+        assertTrue(model.savePreferences("en-US", "database"));
+
+        assertEquals(1, dao.saveCount);
+        assertEquals(preferences("en-US", "database"), dao.savedPreferences);
+    }
+
+    @Test
+    void unchangedPreferencesAreNotSaved() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(preferences("en-US", "filesystem"));
+        PreferencesModel model = new PreferencesModel(dao);
+
+        assertFalse(model.savePreferences("en-US", "filesystem"));
+
+        assertEquals(0, dao.saveCount);
+    }
+
+    @Test
+    void afterAnErrorTheFollowingPreferencesAreNotSaved() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(preferences("en-US", "filesystem"));
+        PreferencesModel model = new PreferencesModel(dao);
+
+        assertThrows(PreferencesException.class, () -> model.savePreferences("fr", "database"));
+
+        assertEquals(0, dao.saveCount);
+        assertEquals("en-US", model.getLanguage());
+        assertEquals("filesystem", model.getPersistence());
+    }
 }
