@@ -145,7 +145,7 @@ class TranslationsModelTest {
         assertEquals("push: comando non trovato", italian.translate(notFound));
         assertEquals("usage: commit -m \"message\" FILE...", english.translate(usage));
         assertEquals("uso: commit -m \"message\" FILE...", italian.translate(usage));
-        assertEquals("syntax error: unterminated quote", english.translate(unterminatedQuote));
+        assertEquals("syntax error: unclosed quotation marks", english.translate(unterminatedQuote));
         assertEquals("errore di sintassi: virgolette non chiuse", italian.translate(unterminatedQuote));
     }
 

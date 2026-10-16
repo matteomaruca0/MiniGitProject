@@ -102,7 +102,7 @@ class CommandHandlerTest {
 
     @Test
     void anUnterminatedQuoteIsASyntaxError() {
-        assertOutput("syntax error: unterminated quote", "commit -m \"my message a.txt");
+        assertOutput("syntax error: unclosed quotation marks", "commit -m \"my message a.txt");
     }
 
     @Test
