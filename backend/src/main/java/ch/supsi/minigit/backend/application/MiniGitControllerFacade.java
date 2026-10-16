@@ -117,12 +117,12 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
 
     // REPOSITORY
     @Override
-    public boolean newRepository(String nameRepo){
+    public String newRepository(String nameRepo){
         return this.repositoryController.newRepository(nameRepo);
     }
 
     @Override
-    public boolean saveRepository(){
+    public String saveRepository(){
         return this.repositoryController.saveRepository();
     }
 

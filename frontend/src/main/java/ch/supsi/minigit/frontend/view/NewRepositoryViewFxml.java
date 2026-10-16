@@ -2,7 +2,7 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.CreateNewRepoCommand;
-import ch.supsi.minigit.frontend.model.AbstractModel;
+import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
 import javafx.fxml.FXML;
@@ -57,27 +57,28 @@ public class NewRepositoryViewFxml implements DialogFxView{
     public static NewRepositoryViewFxml getInstance(){
         if (myself == null){
             myself = new NewRepositoryViewFxml();
-        }
 
-        try {
-            URL fxmlUrl = PreferencesViewFxml.class.getResource("/newrepositoryfxml.fxml");
-            if (fxmlUrl != null) {
-                FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
-                fxmlLoader.setController(myself);
-                fxmlLoader.load();
+            try {
+                URL fxmlUrl = NewRepositoryViewFxml.class.getResource("/newrepositoryfxml.fxml");
+                if (fxmlUrl != null) {
+                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
+                    fxmlLoader.setController(myself);
+                    fxmlLoader.load();
+                }
+
+            } catch (IOException e) {
+                throw new RuntimeException(e);
             }
-
-        } catch (IOException e) {
-            throw new RuntimeException(e);
         }
+
         return myself;
     }
 
     @Override
-    public void initialize(HashMap<String, Command> commands, AbstractModel model) {
+    public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
-        this.repositoryModel = (RepositoryEventHandler) model;
-        this.translationModel = (TranslationsEventHandler) model;
+        this.repositoryModel = model;
+        this.translationModel = model;
     }
 
     private void createBehaviour(HashMap<String, Command> commands){

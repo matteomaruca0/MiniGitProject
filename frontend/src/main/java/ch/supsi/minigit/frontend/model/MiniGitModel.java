@@ -3,8 +3,6 @@ package ch.supsi.minigit.frontend.model;
 import ch.supsi.minigit.backend.application.CommandResultInterface;
 import ch.supsi.minigit.backend.application.MiniGitControllerFacade;
 import ch.supsi.minigit.backend.application.MiniGitControllerFacadeInterface;
-import ch.supsi.minigit.backend.business.entity.Repository;
-import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -182,21 +180,13 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public void createNewRepository(String nameRepository) {
-        boolean result = backend.newRepository(nameRepository);
-
-        if (result)
-            this.feedbackMessages.add(this.translate("repository.new.created"));
-        else
-            this.feedbackMessages.add(this.translate(""));
+        // the backend creates the repository and gives the feedback for the user, also in case of errors
+        this.feedbackMessages.add(this.backend.newRepository(nameRepository));
     }
 
     @Override
     public void saveRepository() {
-        boolean result = backend.saveRepository();
-
-        if (result)
-            this.feedbackMessages.add(this.translate("repository.save"));
-        else
-            this.feedbackMessages.add(this.translate(""));
+        // the backend saves the repository and gives the feedback for the user, also in case of errors
+        this.feedbackMessages.add(this.backend.saveRepository());
     }
 }

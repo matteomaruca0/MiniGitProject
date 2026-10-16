@@ -36,8 +36,23 @@ public interface MiniGitControllerFacadeInterface {
     ResourceBundle getResourceBundle();
 
     // REPO
-    boolean newRepository(String nameRepo);
-    boolean saveRepository();
+
+    /**
+     * Creates a new empty repository, not saved.
+     *
+     * @return the translated feedback for the user: the repository has been created,
+     * or the message of the error (a repository is already open)
+     */
+    String newRepository(String nameRepo);
+
+    /**
+     * Saves the open repository with the persistence of the preferences.
+     *
+     * @return the translated feedback for the user: the repository has been saved,
+     * or the message of the error (no repository open, or the persistence cannot save it)
+     */
+    String saveRepository();
+
     boolean isOpenRepo();
 
     // COMMANDS

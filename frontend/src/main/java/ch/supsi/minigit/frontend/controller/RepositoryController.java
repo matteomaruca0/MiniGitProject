@@ -3,7 +3,7 @@ package ch.supsi.minigit.frontend.controller;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.view.DataView;
-import ch.supsi.minigit.frontend.view.DialogFxView;
+import ch.supsi.minigit.frontend.view.DialogView;
 
 import java.util.List;
 
@@ -12,7 +12,7 @@ public class RepositoryController implements RepositoryEventController {
 
     private final RepositoryEventHandler repositoryModel;
 
-    private DialogFxView newRepoView;
+    private DialogView newRepoView;
 
     private List<DataView> views;
 
@@ -27,7 +27,8 @@ public class RepositoryController implements RepositoryEventController {
         return myself;
     }
 
-    public void initialize(DialogFxView newRepoView, List<DataView> views){
+    @Override
+    public void initialize(DialogView newRepoView, List<DataView> views){
         this.newRepoView = newRepoView;
         this.views = views;
     }

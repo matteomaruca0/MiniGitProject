@@ -166,6 +166,26 @@ class MiniGitModelTest {
     }
 
     @Test
+    void theRepositoryIsCreatedByTheBackendWhichGivesTheFeedback() {
+        when(this.backend.newRepository("minigit")).thenReturn("already open");
+
+        this.model.createNewRepository("minigit");
+
+        verify(this.backend).newRepository("minigit");
+        assertEquals(List.of("already open"), this.model.getFeedbackMessages());
+    }
+
+    @Test
+    void theRepositoryIsSavedByTheBackendWhichGivesTheFeedback() {
+        when(this.backend.saveRepository()).thenReturn("not open");
+
+        this.model.saveRepository();
+
+        verify(this.backend).saveRepository();
+        assertEquals(List.of("not open"), this.model.getFeedbackMessages());
+    }
+
+    @Test
     void feedbackMessagesAreKeptInOrder() {
         when(this.backend.savePreferences("en-US", "filesystem")).thenReturn("unchanged");
         when(this.backend.savePreferences("it-CH", "filesystem")).thenReturn("saved");

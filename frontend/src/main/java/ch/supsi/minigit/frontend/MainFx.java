@@ -6,9 +6,9 @@ import ch.supsi.minigit.frontend.controller.ApplicationEventController;
 import ch.supsi.minigit.frontend.controller.CommandEventController;
 import ch.supsi.minigit.frontend.controller.CommandExecutionController;
 import ch.supsi.minigit.frontend.controller.PreferencesController;
-import ch.supsi.minigit.frontend.controller.RepositoryController;
-import ch.supsi.minigit.frontend.model.AbstractModel;
 import ch.supsi.minigit.frontend.controller.PreferencesEventController;
+import ch.supsi.minigit.frontend.controller.RepositoryController;
+import ch.supsi.minigit.frontend.controller.RepositoryEventController;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.*;
@@ -40,11 +40,10 @@ public class MainFx extends Application {
     final private UncontrolledFxView userFeedbackView;
     final private DialogFxView preferencesView;
     final private DialogFxView newRepoview;
-
-    final private ApplicationController applicationController;
-    final private CommandExecutionController commandExecutionController;
-    final private PreferencesController preferencesController;
-    final private RepositoryController repositoryController;
+    final private ApplicationEventController applicationController;
+    final private CommandEventController commandExecutionController;
+    final private PreferencesEventController preferencesController;
+    final private RepositoryEventController repositoryController;
 
     public MainFx() {
         // MODELS
@@ -101,6 +100,7 @@ public class MainFx extends Application {
         this.textEditorView.initialize(commands, this.miniGitModel);
         this.userFeedbackView.initialize(this.miniGitModel);
         this.preferencesView.initialize(commands, this.miniGitModel);
+        this.newRepoview.initialize(commands, this.miniGitModel);
 
         this.applicationController.initialize(List.of(
                 this.menuBarView,
@@ -181,6 +181,7 @@ public class MainFx extends Application {
 
         // DIALOGS are shown over the main window
         this.preferencesView.initOwner(primaryStage);
+        this.newRepoview.initOwner(primaryStage);
 
         primaryStage.toFront();
         primaryStage.show();

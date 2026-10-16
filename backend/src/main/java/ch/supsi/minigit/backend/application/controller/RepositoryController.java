@@ -2,7 +2,10 @@ package ch.supsi.minigit.backend.application.controller;
 
 import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryControllerInterface;
+import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
+import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
+import ch.supsi.minigit.backend.business.model.TranslationsModel;
 
 import java.util.Optional;
 
@@ -10,25 +13,41 @@ public class RepositoryController implements RepositoryControllerInterface {
     private static RepositoryController myself;
 
     private final RepositoryBusinessInterface repositoryModel;
-    protected RepositoryController() {
-        repositoryModel = RepositoryModel.getInstance();
+
+    private final TranslationsBusinessInterface translationsModel;
+
+    // allows tests to use mocked models
+    protected RepositoryController(RepositoryBusinessInterface repositoryModel, TranslationsBusinessInterface translationsModel) {
+        this.repositoryModel = repositoryModel;
+        this.translationsModel = translationsModel;
     }
 
     public static RepositoryController getInstance(){
         if (myself == null)
-            myself = new RepositoryController();
+            myself = new RepositoryController(RepositoryModel.getInstance(), TranslationsModel.getInstance());
         return myself;
     }
 
     //Method to create a new Repo
     @Override
-    public boolean newRepository(String nameRepo){
-        return this.repositoryModel.newRepository(nameRepo);
+    public String newRepository(String nameRepo){
+        // the model does not create a new repository over the open one
+        boolean created = this.repositoryModel.newRepository(nameRepo);
+        return this.translationsModel.translate(created ? "repository.new.created" : "repository.error.alreadyOpen");
     }
 
     @Override
-    public boolean saveRepository(){
-        return this.repositoryModel.saveRepository();
+    public String saveRepository(){
+        try {
+            if (this.repositoryModel.saveRepository())
+                return this.translationsModel.translate("repository.save");
+
+            // the persistence did not save the repository, without an error of its own
+            return this.translationsModel.translate("persistence.error.save", this.repositoryModel.getCurrentRepositoryName().orElse(""));
+        } catch (MiniGitException e) {
+            // no repository open, or an error of the persistence: the errors do not reach the frontend
+            return this.translationsModel.translate(e);
+        }
     }
 
     @Override
