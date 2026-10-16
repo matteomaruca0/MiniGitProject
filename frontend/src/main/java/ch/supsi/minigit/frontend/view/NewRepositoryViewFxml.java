@@ -70,7 +70,6 @@ public class NewRepositoryViewFxml implements DialogFxView{
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-
         return myself;
     }
 

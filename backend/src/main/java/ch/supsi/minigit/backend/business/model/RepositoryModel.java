@@ -42,23 +42,24 @@ public class RepositoryModel implements RepositoryBusinessInterface {
     }
 
     @Override
-    public void newRepository(String nameRepository) {
+    public boolean newRepository(String nameRepository) {
         if (this.currentRepository != null) {
-            System.out.println("Repo già aperta"); //TODO da cambiare
+            return false;
         } else {
             this.currentRepository = new Repository(nameRepository); //Use right constructor to create the repo
+            return true;
         }
     }
 
     @Override
-    public void saveRepository() {
+    public boolean saveRepository() {
         if (this.currentRepository == null)
             throw new NoRepositoryOpenException();
 
         String persistence = this.preferencesModel.getPersistence();
 
         try {
-            this.repositoryDataAccess.save(this.currentRepository, persistence);
+            return this.repositoryDataAccess.save(this.currentRepository, persistence);
         } catch (Exception e) {
             throw PersistenceException.saveFailed(this.currentRepository.getNameRepo(), e);
         }

@@ -20,11 +20,17 @@ public class RepositoryController implements RepositoryControllerInterface {
 
     //Method to create a new Repo
     @Override
-    public void newRepository(String nameRepo){
-        this.repositoryModel.newRepository(nameRepo);
+    public boolean newRepository(String nameRepo){
+        return this.repositoryModel.newRepository(nameRepo);
     }
 
     @Override
-    public void saveRepository(){ this.repositoryModel.saveRepository(); }
+    public boolean saveRepository(){
+        return this.repositoryModel.saveRepository();
+    }
 
+    @Override
+    public boolean isOpenRepo() {
+        return repositoryModel.getCurrentRepository() != null;
+    }
 }

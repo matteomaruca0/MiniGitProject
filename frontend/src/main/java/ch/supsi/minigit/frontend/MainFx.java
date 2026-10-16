@@ -83,6 +83,10 @@ public class MainFx extends Application {
         Command createNewRepoCommand = new CreateNewRepoCommand(this.repositoryController);
         commands.put("createNewRepoCommand", createNewRepoCommand);
 
+        //Save the current repo
+        Command saveRepositoryCommand = new SaveRepositoryCommand(this.repositoryController);
+        commands.put("saveRepositoryCommand", saveRepositoryCommand);
+
 
         // SCAFFOLDING of M-V-C
         this.menuBarView.initialize(commands, this.miniGitModel);
@@ -112,7 +116,9 @@ public class MainFx extends Application {
         ));
 
         this.repositoryController.initialize(this.newRepoview, List.of(
-                this.userFeedbackView
+                this.userFeedbackView,
+                this.toolBarView,
+                this.currentBranchView
         ));
     }
 

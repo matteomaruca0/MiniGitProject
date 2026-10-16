@@ -21,7 +21,6 @@ public class ToolBarViewFxml implements ControlledFxView {
 
     @FXML
     private ToolBar toolBar;
-
     @FXML
     private Button newButton;
     @FXML
@@ -74,7 +73,7 @@ public class ToolBarViewFxml implements ControlledFxView {
         this.newButton.setOnAction(event -> commands.get("showNewRepoCommand").execute());
 
         // save
-        this.saveButton.setOnAction(event -> commands.get("saveRepository").execute());
+        this.saveButton.setOnAction(event -> commands.get("saveRepositoryCommand").execute());
     }
 
     @Override
@@ -88,6 +87,13 @@ public class ToolBarViewFxml implements ControlledFxView {
         // get your data from the model
         // then update this view here
         System.out.println(this.getClass().getSimpleName() + " updated on..." + System.currentTimeMillis());
+        if (applicationModel.isOpenRepo()){
+            saveButton.setDisable(false);
+            saveAsButton.setDisable(false);
+        } else {
+            saveButton.setDisable(true);
+            saveAsButton.setDisable(true);
+        }
     }
 
 }

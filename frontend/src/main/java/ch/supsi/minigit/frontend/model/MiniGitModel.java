@@ -2,6 +2,7 @@ package ch.supsi.minigit.frontend.model;
 
 import ch.supsi.minigit.backend.application.MiniGitControllerFacade;
 import ch.supsi.minigit.backend.application.MiniGitControllerFacadeInterface;
+import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
 
 import java.util.ArrayList;
@@ -131,8 +132,13 @@ public class MiniGitModel extends AbstractModel implements CommandEventHandler, 
     }
 
     @Override
-    public boolean save() {
+    public boolean save() { //Dont know how to use
         return false;
+    }
+
+    @Override
+    public boolean isOpenRepo() {
+        return backend.isOpenRepo();
     }
 
     @Override
@@ -145,7 +151,21 @@ public class MiniGitModel extends AbstractModel implements CommandEventHandler, 
 
     @Override
     public void createNewRepository(String nameRepository) {
-        backend.newRepository(nameRepository);
+        boolean result = backend.newRepository(nameRepository);
+
+        if (result)
+            this.feedbackMessages.add(this.translate("repository.new.created"));
+        else
+            this.feedbackMessages.add(this.translate(""));
+    }
+
+    @Override
+    public void saveRepository() {
+        boolean result = backend.saveRepository();
+
+        if (result)
+            this.feedbackMessages.add(this.translate("repository.save"));
+        else
+            this.feedbackMessages.add(this.translate(""));
     }
 }
-

@@ -5,7 +5,6 @@ import ch.supsi.minigit.backend.business.interfaces.RepositoryDataAccessInterfac
 import ch.supsi.minigit.backend.dataaccess.db.repository.RepositoryDao;
 
 import java.util.List;
-import java.util.Optional;
 
 
 // 3 Tipologie di salvataggio: 1. Save File - 2. Commit - 3. Save Repository
@@ -29,11 +28,12 @@ public class RepositoryDataAccess implements RepositoryDataAccessInterface {
     }
 
     @Override
-    public void save(Repository repository, String persistenceMode) throws Exception {
+    public boolean save(Repository repository, String persistenceMode) throws Exception {
         if (persistenceMode.equals("database")){
-            this.repositoryDao.save(repository);
+            Repository saved = this.repositoryDao.save(repository);
+            return saved != null;
         } else {
-            saveToFile(repository);
+            return saveToFile(repository);
         }
     }
 
@@ -66,8 +66,9 @@ public class RepositoryDataAccess implements RepositoryDataAccessInterface {
         }
     }
 
-    private void saveToFile(Repository repository) throws Exception{
+    private boolean saveToFile(Repository repository) throws Exception{
         //Save to file
+        return false;
     }
 
     private Repository loadFromFile(String repositoryName) throws Exception{

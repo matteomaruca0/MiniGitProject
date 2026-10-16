@@ -41,6 +41,7 @@ public interface MiniGitControllerFacadeInterface {
     ResourceBundle getResourceBundle();
 
     // REPO
-
-    void newRepository(String nameRepo);
+    boolean newRepository(String nameRepo);
+    boolean saveRepository();
+    boolean isOpenRepo();
 }

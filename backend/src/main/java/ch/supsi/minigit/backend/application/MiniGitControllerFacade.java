@@ -100,7 +100,6 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     // TRANSLATIONS
-
     @Override
     public String translate(String key, Object... arguments) {
         return this.translationsController.translate(key, arguments);
@@ -118,12 +117,18 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
 
     // REPOSITORY
     @Override
-    public void newRepository(String nameRepo){
-        this.repositoryController.newRepository(nameRepo);
+    public boolean newRepository(String nameRepo){
+        return this.repositoryController.newRepository(nameRepo);
     }
 
-    public void saveRepository(){
-        this.repositoryController.saveRepository();
+    @Override
+    public boolean saveRepository(){
+        return this.repositoryController.saveRepository();
+    }
+
+    @Override
+    public boolean isOpenRepo() {
+        return repositoryController.isOpenRepo();
     }
 
     public String getApplicationName() {

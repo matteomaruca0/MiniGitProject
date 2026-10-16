@@ -46,4 +46,11 @@ public class RepositoryController implements RepositoryEventController {
 
         this.views.forEach(DataView::update);
     }
+
+    @Override
+    public void saveRepository() {
+        repositoryModel.saveRepository();
+
+        this.views.forEach(DataView::update);
+    }
 }
