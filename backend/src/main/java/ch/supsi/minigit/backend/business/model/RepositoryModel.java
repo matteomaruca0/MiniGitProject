@@ -7,7 +7,7 @@ import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.exceptions.PersistenceException;
 import ch.supsi.minigit.backend.business.interfaces.RepositoryDataAccessInterface;
-import ch.supsi.minigit.backend.dataaccess.RepositoryDataAccess;
+import ch.supsi.minigit.backend.dataaccess.RepositoryDataAccessFactory;
 
 import java.util.Optional;
 
@@ -22,9 +22,10 @@ public class RepositoryModel implements RepositoryBusinessInterface {
     private final PreferencesBusinessInterface preferencesModel;
     private final RepositoryDataAccessInterface repositoryDataAccess;
 
+
     protected RepositoryModel() {
         preferencesModel = PreferencesModel.getInstance();
-        repositoryDataAccess = RepositoryDataAccess.getInstance();
+        repositoryDataAccess = RepositoryDataAccessFactory.create(preferencesModel.getPersistence());
     }
 
     public static RepositoryModel getInstance(){
@@ -61,7 +62,7 @@ public class RepositoryModel implements RepositoryBusinessInterface {
         String persistence = this.preferencesModel.getPersistence();
 
         try {
-            return this.repositoryDataAccess.save(this.currentRepository, persistence);
+            return this.repositoryDataAccess.save(this.currentRepository);
         } catch (Exception e) {
             throw PersistenceException.saveFailed(this.currentRepository.getNameRepo(), e);
         }
