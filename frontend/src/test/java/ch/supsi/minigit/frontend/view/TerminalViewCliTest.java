@@ -114,19 +114,19 @@ class TerminalViewCliTest {
     }
 
     @Test
-    void pShowsThePreferencesAfterTheCommand() {
+    void preferencesShowsThePreferencesAfterTheCommand() {
         when(this.model.hasRequestedPreferences()).thenReturn(true);
 
-        run("p");
+        run("preferences");
 
         InOrder inOrder = inOrder(this.controller, this.preferencesController);
-        inOrder.verify(this.controller).executeCliCommand("p");
+        inOrder.verify(this.controller).executeCliCommand("preferences");
         inOrder.verify(this.preferencesController).showPreferences();
     }
 
     @Test
     void theOtherCommandsDoNotShowThePreferences() {
-        run("touch a.txt", "h");
+        run("touch a.txt", "help");
 
         verifyNoInteractions(this.preferencesController);
     }

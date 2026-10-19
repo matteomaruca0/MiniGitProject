@@ -8,7 +8,7 @@ import java.util.List;
  * What the user sees after a command line, in the GUI output area or in the CLI.
  *
  * @param clearsOutput      true if the output area must be cleared before showing the output (e.g. {@code clear})
- * @param opensPreferences  true if the client must ask the user the new preferences (e.g. {@code p})
+ * @param opensPreferences  true if the client must ask the user the new preferences (e.g. {@code preferences})
  * @param output            the lines to show, already translated; none after a successful command, unless it shows
  *                          something (e.g. {@code help})
  */

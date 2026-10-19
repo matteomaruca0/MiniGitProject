@@ -71,7 +71,7 @@ public class TerminalViewCli implements ControlledCliView {
             this.executeCliCommandCommand.setUserCommand(commandLine.get());
             this.executeCliCommandCommand.execute();
 
-            // p: the preferences view asks the new preferences on this terminal, like the dialog of the GUI
+            // preferences: the preferences view asks the new preferences on this terminal, like the dialog of the GUI
             if (this.commandModel.hasRequestedPreferences()) {
                 this.showPreferencesCommand.execute();
             }

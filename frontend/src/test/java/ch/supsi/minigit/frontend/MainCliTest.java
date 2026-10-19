@@ -81,7 +81,7 @@ class MainCliTest {
         return MiniGitModel.getInstance().translate(key, arguments);
     }
 
-    // the questions of p with the current preferences, each followed by the prompt of its answer
+    // the questions of preferences with the current preferences, each followed by the prompt of its answer
     private static String preferencesQuestions() {
         MiniGitModel model = MiniGitModel.getInstance();
 
@@ -116,36 +116,31 @@ class MainCliTest {
     }
 
     @Test
-    void hListsTheCommandsOfTheCliWithTheirDescriptionExceptItself() {
-        String output = run("h");
-
-        // the synopses of the requirements, never translated, with the key of their translated description
-        Map<String, String> descriptionKeys = new LinkedHashMap<>();
-        descriptionKeys.put("touch FILE...", "help.touch");
-        descriptionKeys.put("rm FILE...", "help.rm");
-        descriptionKeys.put("ls [-l] FILE...", "help.ls");
-        descriptionKeys.put("commit -m \"message\" FILE...", "help.commit");
-        descriptionKeys.put("branch -l", "help.branch.list");
-        descriptionKeys.put("branch -s", "help.branch.status");
-        descriptionKeys.put("branch -d BRANCH", "help.branch.delete");
-        descriptionKeys.put("checkout BRANCH", "help.checkout");
-        descriptionKeys.put("checkout -b BRANCH", "help.checkout.new.branch");
-        descriptionKeys.put("merge BRANCH", "help.merge");
-        descriptionKeys.put("clear", "help.clear");
-        descriptionKeys.put("p", "help.p");
-
-        // the descriptions start after the longest synopsis, commit -m "message" FILE... (27 characters)
-        List<String> lines = descriptionKeys.entrySet().stream()
-                .map(entry -> String.format("%-27s -> %s", entry.getKey(), translate(entry.getValue())))
-                .toList();
-        assertEquals(session(String.join(System.lineSeparator(), lines)), output);
-    }
-
-    @Test
-    void helpIsNotFoundInTheCli() {
+    void helpListsEveryCommandWithItsDescription() {
         String output = run("help");
 
-        assertEquals(session(translate("command.error.notFound", "help")), output);
+        // the synopses of the requirements, never translated, with their translated description
+        String cliOnly = " " + translate("help.cliOnly");
+        Map<String, String> descriptions = new LinkedHashMap<>();
+        descriptions.put("touch FILE...", translate("help.touch"));
+        descriptions.put("rm FILE...", translate("help.rm"));
+        descriptions.put("ls [-l] FILE...", translate("help.ls") + cliOnly);
+        descriptions.put("commit -m \"message\" FILE...", translate("help.commit"));
+        descriptions.put("branch -l", translate("help.branch.list"));
+        descriptions.put("branch -s", translate("help.branch.status"));
+        descriptions.put("branch -d BRANCH", translate("help.branch.delete"));
+        descriptions.put("checkout BRANCH", translate("help.checkout"));
+        descriptions.put("checkout -b BRANCH", translate("help.checkout.new.branch"));
+        descriptions.put("merge BRANCH", translate("help.merge"));
+        descriptions.put("clear", translate("help.clear"));
+        descriptions.put("help", translate("help.help"));
+        descriptions.put("preferences", translate("help.preferences") + cliOnly);
+
+        // the descriptions start after the longest synopsis, commit -m "message" FILE... (27 characters)
+        List<String> lines = descriptions.entrySet().stream()
+                .map(entry -> String.format("%-27s -> %s", entry.getKey(), entry.getValue()))
+                .toList();
+        assertEquals(session(String.join(System.lineSeparator(), lines)), output);
     }
 
     @Test
@@ -185,15 +180,15 @@ class MainCliTest {
     // PREFERENCES
 
     @Test
-    void pAsksTheLanguageAndThePersistenceAndNothingKeepsTheCurrentOnes() {
-        String output = run("p", "", "");
+    void preferencesAsksTheLanguageAndThePersistenceAndNothingKeepsTheCurrentOnes() {
+        String output = run("preferences", "", "");
 
         assertEquals(session(preferencesQuestions() + translate("preferences.unchanged")), output);
     }
 
     @Test
-    void pAsksAgainAfterAWrongAnswer() {
-        String output = run("p", "9", "", "");
+    void preferencesAsksAgainAfterAWrongAnswer() {
+        String output = run("preferences", "9", "", "");
 
         int languages = MiniGitModel.getInstance().getSupportedLanguages().size();
         assertEquals(1, count(output, translate("preferences.error.invalidChoice", languages)));
@@ -209,7 +204,7 @@ class MainCliTest {
         String other = persistences.indexOf(persistence) == 0 ? "2" : "1";
 
         // the persistence is changed, then changed back: the preferences of the test home stay the same
-        String output = run("p", "", other, "p", "", current);
+        String output = run("preferences", "", other, "preferences", "", current);
 
         assertEquals(2, count(output, translate("preferences.saved")));
         assertEquals(persistence, MiniGitModel.getInstance().getPersistence());

@@ -7,8 +7,11 @@ public interface CommandEventHandler extends EventHandler {
     // a command line of the GUI command line
     void executeCommand(String command);
 
-    // a command line of the CLI, which also offers the commands for the CLI only (ls)
+    // a command line of the CLI, which also offers the commands for the CLI only (ls, preferences)
     void executeCliCommand(String command);
+
+    // the help of the GUI menu, the same as the help command: its lines go to the feedback area
+    void showHelp();
 
     String getCurrentCommand();
 
@@ -18,7 +21,7 @@ public interface CommandEventHandler extends EventHandler {
     // true if the current command cleared the output area (clear)
     boolean hasClearedOutput();
 
-    // true if the current command asks the user the new preferences (p)
+    // true if the current command asks the user the new preferences (preferences)
     boolean hasRequestedPreferences();
 
 }

@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.Start;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class CommandLineViewFxmlTest extends BaseFxTest {
@@ -63,6 +65,26 @@ class CommandLineViewFxmlTest extends BaseFxTest {
         enter(robot, "ls a.txt");
 
         assertEquals(this.model.translate("command.error.notFound", "ls"), feedbackText(robot));
+    }
+
+    @Test
+    void preferencesIsNotACommandOfTheGui(FxRobot robot) {
+        enter(robot, "preferences");
+
+        assertEquals(this.model.translate("command.error.notFound", "preferences"), feedbackText(robot));
+    }
+
+    @Test
+    void helpShowsEveryCommandInTheFeedbackAreaAlsoTheOnesForTheCliOnly(FxRobot robot) {
+        enter(robot, "help");
+
+        // the synopses at the start of the lines, without the padding before the descriptions
+        List<String> synopses = feedbackText(robot).lines()
+                .map(line -> line.substring(0, line.indexOf(" -> ")).stripTrailing())
+                .toList();
+        assertEquals(List.of("touch FILE...", "rm FILE...", "ls [-l] FILE...", "commit -m \"message\" FILE...",
+                "branch -l", "branch -s", "branch -d BRANCH", "checkout BRANCH", "checkout -b BRANCH", "merge BRANCH",
+                "clear", "help", "preferences"), synopses);
     }
 
     @Test

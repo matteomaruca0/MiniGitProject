@@ -52,4 +52,13 @@ public class MiniGitFacadeControllerTest {
         assertEquals(Optional.of("minigit"), miniGitControllerFacade.getCurrentRepositoryName());
         assertEquals(Optional.of("main"), miniGitControllerFacade.getCurrentBranchName());
     }
+
+    // the help of the GUI menu is the help command of both clients
+    @Test
+    public void theHelpIsTheSameAsTheHelpCommand(){
+        MiniGitControllerFacade miniGitControllerFacade = new MiniGitControllerFacade();
+
+        assertEquals(miniGitControllerFacade.executeGuiCommand("help").output(), miniGitControllerFacade.getHelp());
+        assertEquals(miniGitControllerFacade.executeCliCommand("help").output(), miniGitControllerFacade.getHelp());
+    }
 }

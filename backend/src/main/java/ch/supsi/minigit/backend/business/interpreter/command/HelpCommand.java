@@ -10,27 +10,27 @@ import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 
 import java.util.List;
 
-// help (h in the CLI): shows the commands offered by the client, one per line: the synopsis (never translated)
-// and its translated description, e.g. touch FILE... -> Add file(s) to the repository
+// help: shows every command, the same in the GUI and in the CLI, one per line: the synopsis (never translated)
+// and its translated description, e.g. touch FILE... -> Add file(s) to the repository;
+// the commands for the CLI only are marked, e.g. ls [-l] FILE... -> List file(s) in the repository (CLI only)
 public class HelpCommand implements InterpreterCommand {
 
     private static final String SEPARATOR = " -> ";
 
-    private final String name;
+    private static final String CLI_ONLY_KEY = "help.cliOnly";
 
     private final CommandRegistryInterface registry;
 
     private final TranslationsBusinessInterface translationsModel;
 
-    public HelpCommand(String name, CommandRegistryInterface registry, TranslationsBusinessInterface translationsModel) {
-        this.name = name;
+    public HelpCommand(CommandRegistryInterface registry, TranslationsBusinessInterface translationsModel) {
         this.registry = registry;
         this.translationsModel = translationsModel;
     }
 
     @Override
     public String getName() {
-        return this.name;
+        return "help";
     }
 
     @Override
@@ -40,10 +40,8 @@ public class HelpCommand implements InterpreterCommand {
 
     @Override
     public CommandResult execute(ParsedCommand command, Client client) {
-        // the help does not list itself: the user has just typed it
-        List<CommandSynopsis> synopses = this.registry.getSynopses(client).stream()
-                .filter(synopsis -> !synopsis.getCommand().equals(this.name))
-                .toList();
+        // not filtered by the client: the GUI shows also the commands for the CLI only
+        List<CommandSynopsis> synopses = this.registry.getSynopses();
 
         // the descriptions start in the same column, after the longest synopsis
         int width = synopses.stream()
@@ -52,8 +50,13 @@ public class HelpCommand implements InterpreterCommand {
                 .orElse(0);
 
         return CommandResult.of(synopses.stream()
-                .map(synopsis -> String.format("%-" + width + "s", synopsis)
-                        + SEPARATOR + this.translationsModel.translate(synopsis.getDescriptionKey()))
+                .map(synopsis -> String.format("%-" + width + "s", synopsis) + SEPARATOR + this.describe(synopsis))
                 .toList());
+    }
+
+    private String describe(CommandSynopsis synopsis) {
+        String description = this.translationsModel.translate(synopsis.getDescriptionKey());
+
+        return synopsis.isCliOnly() ? description + " " + this.translationsModel.translate(CLI_ONLY_KEY) : description;
     }
 }

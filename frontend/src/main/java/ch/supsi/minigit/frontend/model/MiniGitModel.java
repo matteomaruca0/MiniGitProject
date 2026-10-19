@@ -179,6 +179,12 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     }
 
     @Override
+    public void showHelp() {
+        // the backend gives the same lines as the help command, already translated
+        this.feedbackMessages.addAll(this.backend.getHelp());
+    }
+
+    @Override
     public void createNewRepository(String nameRepository) {
         // the backend creates the repository and gives the feedback for the user, also in case of errors
         this.feedbackMessages.add(this.backend.newRepository(nameRepository));

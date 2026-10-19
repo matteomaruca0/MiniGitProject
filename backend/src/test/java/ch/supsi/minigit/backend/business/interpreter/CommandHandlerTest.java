@@ -100,8 +100,7 @@ class CommandHandlerTest {
         assertOutput("usage: branch -l | branch -s | branch -d BRANCH", "branch");
         assertOutput("usage: checkout -b BRANCH", "checkout -b");
         assertOutput("usage: clear", "clear now");
-        assertEquals(List.of("usage: help"), output("help touch", Client.GUI));
-        assertEquals(List.of("usage: h"), output("h touch", Client.CLI));
+        assertOutput("usage: help", "help touch");
     }
 
     @Test
@@ -170,8 +169,10 @@ class CommandHandlerTest {
 
     @Test
     void theGeneralPurposeCommandsDoNotNeedARepository() {
-        assertTrue(this.handler.execute("clear", Client.GUI).clearsOutput());
-        assertFalse(output("help", Client.GUI).isEmpty());
+        for (Client client : Client.values()) {
+            assertTrue(this.handler.execute("clear", client).clearsOutput(), "clear in the " + client);
+            assertFalse(output("help", client).isEmpty(), "help in the " + client);
+        }
     }
 
     // ARGUMENTS
@@ -199,19 +200,17 @@ class CommandHandlerTest {
     }
 
     @Test
-    void hAndPAreNotFoundInTheGui() {
-        // the GUI has help and the preferences dialog
-        assertEquals(List.of("h: command not found"), output("h", Client.GUI));
-        assertEquals(List.of("p: command not found"), output("p", Client.GUI));
+    void preferencesIsNotFoundInTheGui() {
+        // the GUI has the preferences dialog
+        assertEquals(List.of("preferences: command not found"), output("preferences", Client.GUI));
+        assertEquals(List.of("preferences: command not found"), output("preferences -l", Client.GUI));
     }
 
-    // GUI ONLY
-
     @Test
-    void helpIsNotFoundInTheCli() {
-        // the CLI has the shorter h
-        assertEquals(List.of("help: command not found"), output("help", Client.CLI));
-        assertEquals(List.of("help: command not found"), output("help touch", Client.CLI));
+    void theShortNamesHAndPAreNotCommands() {
+        // the CLI uses the full names, help and preferences
+        assertOutput("h: command not found", "h");
+        assertOutput("p: command not found", "p");
     }
 
     // GENERAL PURPOSE COMMANDS
@@ -232,30 +231,43 @@ class CommandHandlerTest {
     }
 
     @Test
-    void helpShowsTheCommandsOfTheClientExceptItself() {
-        List<String> guiSynopses = List.of("touch FILE...", "rm FILE...", "commit -m \"message\" FILE...",
+    void helpShowsEveryCommandAlsoTheOnesForTheCliOnly() {
+        assertEquals(List.of("touch FILE...", "rm FILE...", "ls [-l] FILE...", "commit -m \"message\" FILE...",
                 "branch -l", "branch -s", "branch -d BRANCH", "checkout BRANCH", "checkout -b BRANCH", "merge BRANCH",
-                "clear");
-        List<String> cliSynopses = new ArrayList<>(guiSynopses);
-        cliSynopses.add(2, "ls [-l] FILE...");
-        cliSynopses.add("p");
-
-        assertEquals(guiSynopses, helpSynopses("help", Client.GUI));
-        assertEquals(cliSynopses, helpSynopses("h", Client.CLI));
+                "clear", "help", "preferences"), helpSynopses("help", Client.GUI));
     }
 
     @Test
-    void helpDescribesEveryCommandInTheSameColumn() {
+    void helpIsTheSameInTheGuiAndInTheCli() {
+        assertEquals(output("help", Client.GUI), output("help", Client.CLI));
+    }
+
+    // a handler that knows only clear, help and preferences, in the given language
+    private CommandHandler generalPurposeHandler(String language) {
         CommandRegistry registry = new CommandRegistry();
         registry.register(new ClearCommand());
-        registry.register(new HelpCommand("h", registry, translations("en-US")));
+        registry.register(new HelpCommand(registry, translations(language)));
         registry.register(new PreferencesCommand());
-        CommandHandler handler = new CommandHandler(CommandParser.getInstance(), registry, this.repositoryModel, translations("en-US"));
 
+        return new CommandHandler(CommandParser.getInstance(), registry, this.repositoryModel, translations(language));
+    }
+
+    @Test
+    void helpDescribesEveryCommandInTheSameColumnAndMarksTheOnesForTheCliOnly() {
         assertEquals(List.of(
-                "clear -> Clear the output area",
-                "p     -> Change the preferences"
-        ), handler.execute("h", Client.CLI).output());
+                "clear       -> Clear the output area",
+                "help        -> Show the available commands",
+                "preferences -> Change the preferences (CLI only)"
+        ), generalPurposeHandler("en-US").execute("help", Client.GUI).output());
+    }
+
+    @Test
+    void theDescriptionsOfHelpAreTranslatedButTheSynopsesAreNot() {
+        assertEquals(List.of(
+                "clear       -> Pulisce l'area di output",
+                "help        -> Mostra i comandi disponibili",
+                "preferences -> Modifica le preferenze (solo CLI)"
+        ), generalPurposeHandler("it-CH").execute("help", Client.CLI).output());
     }
 
     @Test
@@ -274,8 +286,8 @@ class CommandHandlerTest {
     // PREFERENCES
 
     @Test
-    void pAsksTheClientToOpenThePreferencesWithoutARepository() {
-        CommandResult result = this.handler.execute("p", Client.CLI);
+    void preferencesAsksTheClientToOpenThePreferencesWithoutARepository() {
+        CommandResult result = this.handler.execute("preferences", Client.CLI);
 
         assertTrue(result.opensPreferences());
         assertFalse(result.clearsOutput());
@@ -285,6 +297,6 @@ class CommandHandlerTest {
     @Test
     void theOtherCommandsDoNotOpenThePreferences() {
         assertFalse(this.handler.execute("clear", Client.CLI).opensPreferences());
-        assertFalse(this.handler.execute("h", Client.CLI).opensPreferences());
+        assertFalse(this.handler.execute("help", Client.CLI).opensPreferences());
     }
 }

@@ -90,11 +90,11 @@ class MiniGitModelTest {
     }
 
     @Test
-    void onlyPRequestsThePreferences() {
-        when(this.backend.executeCliCommand("p")).thenReturn(new Result(false, true, List.of()));
+    void onlyPreferencesRequestsThePreferences() {
+        when(this.backend.executeCliCommand("preferences")).thenReturn(new Result(false, true, List.of()));
         assertFalse(this.model.hasRequestedPreferences());
 
-        this.model.executeCliCommand("p");
+        this.model.executeCliCommand("preferences");
         assertTrue(this.model.hasRequestedPreferences());
 
         this.model.executeCliCommand("touch a.txt");
@@ -124,6 +124,17 @@ class MiniGitModelTest {
 
         this.model.executeCommand("push");
         this.model.executeCommand("help");
+
+        assertEquals(List.of("push: command not found", "clear", "help"), this.model.getFeedbackMessages());
+    }
+
+    @Test
+    void theHelpOfTheMenuIsShownAsFeedback() {
+        when(this.backend.executeGuiCommand("push")).thenReturn(output("push: command not found"));
+        when(this.backend.getHelp()).thenReturn(List.of("clear", "help"));
+
+        this.model.executeCommand("push");
+        this.model.showHelp();
 
         assertEquals(List.of("push: command not found", "clear", "help"), this.model.getFeedbackMessages());
     }

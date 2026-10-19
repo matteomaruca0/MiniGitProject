@@ -13,8 +13,7 @@ import java.util.Optional;
 
 /**
  * The commands known by the {@link CommandHandler}, by name. There is a single registry for the GUI and the CLI:
- * the commands a client does not offer (e.g. {@code ls} in the GUI, {@code help} in the CLI) are filtered out by
- * {@link #getSynopses(Client)}.
+ * the commands a client does not offer (e.g. {@code ls} in the GUI) are filtered out by {@link #getSynopses(Client)}.
  */
 public class CommandRegistry implements CommandRegistryInterface {
 
@@ -54,9 +53,15 @@ public class CommandRegistry implements CommandRegistryInterface {
     }
 
     @Override
-    public List<CommandSynopsis> getSynopses(Client client) {
+    public List<CommandSynopsis> getSynopses() {
         return this.commands.values().stream()
                 .flatMap(command -> command.getSynopses().stream())
+                .toList();
+    }
+
+    @Override
+    public List<CommandSynopsis> getSynopses(Client client) {
+        return this.getSynopses().stream()
                 .filter(client::offers)
                 .toList();
     }
@@ -68,8 +73,7 @@ public class CommandRegistry implements CommandRegistryInterface {
                 .forEach(name -> this.register(new NotImplementedCommand(name)));
 
         this.register(new ClearCommand());
-        this.register(new HelpCommand("help", this, TranslationsModel.getInstance()));
-        this.register(new HelpCommand("h", this, TranslationsModel.getInstance()));
+        this.register(new HelpCommand(this, TranslationsModel.getInstance()));
 
         // the CLI way to change the preferences, the GUI has its dialog
         this.register(new PreferencesCommand());

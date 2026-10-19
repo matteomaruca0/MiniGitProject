@@ -26,8 +26,7 @@ class CommandSynopsisTest {
                 "merge BRANCH",
                 "clear",
                 "help",
-                "h",
-                "p"
+                "preferences"
         ), synopses);
     }
 
@@ -39,25 +38,18 @@ class CommandSynopsisTest {
     }
 
     @Test
-    void onlyLsHAndPAreForTheCliOnly() {
-        // the GUI already provides a file manager, its help is help and its preferences are in a dialog
+    void onlyLsAndPreferencesAreForTheCliOnly() {
+        // the GUI already provides a file manager and its preferences are in a dialog
         List<CommandSynopsis> cliOnly = Arrays.stream(CommandSynopsis.values()).filter(CommandSynopsis::isCliOnly).toList();
 
-        assertEquals(List.of(CommandSynopsis.LS, CommandSynopsis.H, CommandSynopsis.P), cliOnly);
-    }
-
-    @Test
-    void onlyHelpIsForTheGuiOnly() {
-        // the CLI has the shorter h
-        List<CommandSynopsis> guiOnly = Arrays.stream(CommandSynopsis.values()).filter(CommandSynopsis::isGuiOnly).toList();
-
-        assertEquals(List.of(CommandSynopsis.HELP), guiOnly);
+        assertEquals(List.of(CommandSynopsis.LS, CommandSynopsis.PREFERENCES), cliOnly);
     }
 
     @Test
     void theDescriptionOfASynopsisIsNamedAfterIt() {
         assertEquals("help.touch", CommandSynopsis.TOUCH.getDescriptionKey());
         assertEquals("help.checkout.new.branch", CommandSynopsis.CHECKOUT_NEW_BRANCH.getDescriptionKey());
+        assertEquals("help.preferences", CommandSynopsis.PREFERENCES.getDescriptionKey());
     }
 
     @Test

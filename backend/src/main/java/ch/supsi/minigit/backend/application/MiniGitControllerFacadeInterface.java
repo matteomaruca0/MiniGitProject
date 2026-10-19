@@ -58,7 +58,7 @@ public interface MiniGitControllerFacadeInterface {
     // COMMANDS
 
     /**
-     * Executes a command line of the GUI command line, which does not offer the commands for the CLI only (ls).
+     * Executes a command line of the GUI command line, which does not offer the commands for the CLI only (ls, preferences).
      *
      * @return the translated output for the user: none after a successful command,
      * {@code <command>: command not found} for an unknown command, {@code usage: <command synopsis>} for a wrong syntax,
@@ -72,6 +72,13 @@ public interface MiniGitControllerFacadeInterface {
      * @return the translated output for the user, as for {@link #executeGuiCommand(String)}
      */
     CommandResultInterface executeCliCommand(String commandLine);
+
+    /**
+     * The help of the GUI menu: the same lines as the help command in the GUI command line and in the CLI.
+     *
+     * @return every command, one per line: its synopsis and its translated description
+     */
+    List<String> getHelp();
 
     // REPOSITORY
 

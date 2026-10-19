@@ -47,4 +47,11 @@ public class CommandExecutionController implements CommandEventController {
         this.views.forEach(DataView::update);
     }
 
+    @Override
+    public void showHelp() {
+        this.commandModel.showHelp();
+
+        this.views.forEach(DataView::update);
+    }
+
 }

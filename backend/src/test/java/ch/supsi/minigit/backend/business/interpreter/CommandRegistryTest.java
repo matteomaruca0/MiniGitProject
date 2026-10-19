@@ -30,11 +30,15 @@ class CommandRegistryTest {
     }
 
     @Test
-    void theCliDoesNotOfferTheCommandsOfTheGuiOnly() {
-        List<CommandSynopsis> cliSynopses = CommandRegistry.getInstance().getSynopses(Client.CLI);
+    void theCliOffersEveryCommand() {
+        // in the order of the requirements
+        assertEquals(List.of(CommandSynopsis.values()), CommandRegistry.getInstance().getSynopses(Client.CLI));
+    }
 
-        assertTrue(cliSynopses.stream().noneMatch(CommandSynopsis::isGuiOnly));
-        assertTrue(cliSynopses.containsAll(List.of(CommandSynopsis.LS, CommandSynopsis.H, CommandSynopsis.P)));
+    @Test
+    void allTheSynopsesDoNotDependOnTheClient() {
+        // e.g. for help, which shows also the commands for the CLI only in the GUI
+        assertEquals(List.of(CommandSynopsis.values()), CommandRegistry.getInstance().getSynopses());
     }
 
     @Test

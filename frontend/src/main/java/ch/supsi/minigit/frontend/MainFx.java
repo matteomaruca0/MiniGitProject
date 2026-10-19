@@ -73,6 +73,9 @@ public class MainFx extends Application {
         Command executeUserCommandCommand = new ExecuteUserCommandCommand(this.commandExecutionController);
         commands.put("executeUserCommandCommand", executeUserCommandCommand);
 
+        Command showHelpCommand = new ShowHelpCommand(this.commandExecutionController);
+        commands.put("showHelpCommand", showHelpCommand);
+
         Command showPreferencesCommand = new ShowPreferencesCommand(this.preferencesController);
         commands.put("showPreferencesCommand", showPreferencesCommand);
 

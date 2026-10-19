@@ -9,8 +9,7 @@ import java.util.Optional;
  * <p>
  * A command can have more than one synopsis (e.g. {@code checkout BRANCH} and {@code checkout -b BRANCH}):
  * the parser picks the one followed by the command line.
- * The commands are the same for both clients, except the ones {@link #isCliOnly() for the CLI only}
- * and the ones {@link #isGuiOnly() for the GUI only}.
+ * The commands are the same for both clients, except the ones {@link #isCliOnly() for the CLI only}.
  */
 public enum CommandSynopsis {
 
@@ -31,10 +30,9 @@ public enum CommandSynopsis {
     // GENERAL PURPOSE
     CLEAR("clear", null),
     HELP("help", null),
-    H("h", null),
 
     // PREFERENCES
-    P("p", null);
+    PREFERENCES("preferences", null);
 
     private static final String VARIADIC = "...";
 
@@ -73,14 +71,9 @@ public enum CommandSynopsis {
     }
 
     // ls is for the CLI only: the GUI already provides a file manager;
-    // in the CLI the help is h, and p asks the preferences that the GUI shows in its dialog
+    // preferences asks the preferences that the GUI shows in its dialog
     public boolean isCliOnly() {
-        return this == LS || this == H || this == P;
-    }
-
-    // help is for the GUI only: the CLI has the shorter h
-    public boolean isGuiOnly() {
-        return this == HELP;
+        return this == LS || this == PREFERENCES;
     }
 
     // the key of the description shown by help, e.g. help.checkout.new.branch for checkout -b BRANCH

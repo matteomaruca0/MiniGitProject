@@ -5,7 +5,8 @@ import ch.supsi.minigit.backend.business.interpreter.InterpreterCommand;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 
 /**
- * A command that works on the open repository: every command except the general purpose ones ({@code clear} and {@code help}).
+ * A command that works on the open repository: every command except the general purpose ones ({@code clear} and {@code help})
+ * and {@code preferences}.
  * Without an open repository it is not executed (Q&A 7: the clients start without one).
  */
 public abstract class RepositoryCommand implements InterpreterCommand {

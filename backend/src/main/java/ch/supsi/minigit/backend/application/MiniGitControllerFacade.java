@@ -115,6 +115,11 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         return this.commandController.executeCommand(commandLine, Client.CLI);
     }
 
+    @Override
+    public List<String> getHelp() {
+        return this.commandController.getHelp();
+    }
+
     // REPOSITORY
     @Override
     public String newRepository(String nameRepo){

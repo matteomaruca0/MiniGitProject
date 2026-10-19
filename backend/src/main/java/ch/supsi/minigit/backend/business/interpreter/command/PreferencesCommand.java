@@ -5,12 +5,12 @@ import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 import ch.supsi.minigit.backend.business.interpreter.InterpreterCommand;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 
-// p: the client asks the user the new preferences, like the preferences dialog of the GUI, and saves them
+// preferences: the client asks the user the new preferences, like the preferences dialog of the GUI, and saves them
 public class PreferencesCommand implements InterpreterCommand {
 
     @Override
     public String getName() {
-        return "p";
+        return "preferences";
     }
 
     @Override

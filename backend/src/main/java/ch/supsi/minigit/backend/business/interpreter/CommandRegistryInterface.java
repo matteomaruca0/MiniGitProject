@@ -15,6 +15,9 @@ public interface CommandRegistryInterface {
 
     Optional<InterpreterCommand> get(String name);
 
+    // the synopses of all the registered commands, also the ones for the CLI only, in the order of the commands
+    List<CommandSynopsis> getSynopses();
+
     // the synopses of the registered commands offered by the client, in the order of the commands
     List<CommandSynopsis> getSynopses(Client client);
 }
