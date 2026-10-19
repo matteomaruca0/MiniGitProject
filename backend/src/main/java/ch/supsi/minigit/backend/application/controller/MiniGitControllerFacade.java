@@ -1,13 +1,7 @@
-package ch.supsi.minigit.backend.application;
+package ch.supsi.minigit.backend.application.controller;
 
-import ch.supsi.minigit.backend.application.controller.CommandController;
-import ch.supsi.minigit.backend.application.controller.PreferencesController;
-import ch.supsi.minigit.backend.application.controller.RepositoryController;
-import ch.supsi.minigit.backend.application.controller.TranslationsController;
-import ch.supsi.minigit.backend.application.interfaces.CommandControllerInterface;
-import ch.supsi.minigit.backend.application.interfaces.PreferencesControllerInterface;
-import ch.supsi.minigit.backend.application.interfaces.RepositoryControllerInterface;
-import ch.supsi.minigit.backend.application.interfaces.TranslationsControllerInterface;
+import ch.supsi.minigit.backend.application.BackendVersionInfo;
+import ch.supsi.minigit.backend.application.interfaces.*;
 import ch.supsi.minigit.backend.business.interpreter.Client;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 
@@ -28,6 +22,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     private final TranslationsControllerInterface translationsController;
     private final RepositoryControllerInterface repositoryController;
     private final CommandControllerInterface commandController;
+    private final HelpControllerInterface helpController;
     private final BackendVersionInfo versionInfo;
 
 
@@ -38,6 +33,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         // which saves the repositories with the persistence of the preferences at startup
         this.repositoryController = RepositoryController.getInstance();
         this.commandController = CommandController.getInstance();
+        this.helpController = HelpController.getInstance();
         this.versionInfo = new BackendVersionInfo();
 
         String startupPersistence = this.preferencesController.getPersistence();
@@ -115,9 +111,11 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         return this.commandController.executeCommand(commandLine, Client.CLI);
     }
 
+    // HELP
+
     @Override
     public List<String> getHelp() {
-        return this.commandController.getHelp();
+        return this.helpController.getHelp();
     }
 
     // REPOSITORY

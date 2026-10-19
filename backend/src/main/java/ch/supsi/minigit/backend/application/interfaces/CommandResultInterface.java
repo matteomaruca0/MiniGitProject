@@ -1,4 +1,4 @@
-package ch.supsi.minigit.backend.application;
+package ch.supsi.minigit.backend.application.interfaces;
 
 import java.util.List;
 
@@ -13,6 +13,12 @@ public interface CommandResultInterface {
     // true if the client must ask the user the new preferences (e.g. preferences)
     boolean opensPreferences();
 
-    // the lines to show, already translated: none after a successful command, unless it shows something (e.g. help)
+    // true if the client must show the help (e.g. help): the GUI in its dialog, the CLI on the terminal
+    boolean opensHelp();
+
+    // true if the client must show the application info (e.g. about): the GUI in its dialog, the CLI on the terminal
+    boolean opensAbout();
+
+    // the lines to show, already translated: none after a successful command
     List<String> output();
 }

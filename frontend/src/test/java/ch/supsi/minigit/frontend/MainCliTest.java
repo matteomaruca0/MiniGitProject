@@ -4,6 +4,8 @@ import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.controller.CommandExecutionController;
 import ch.supsi.minigit.frontend.controller.PreferencesController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.view.AboutViewCli;
+import ch.supsi.minigit.frontend.view.HelpViewCli;
 import ch.supsi.minigit.frontend.view.PreferencesViewCli;
 import ch.supsi.minigit.frontend.view.TerminalViewCli;
 import ch.supsi.minigit.frontend.view.UserFeedbackViewCli;
@@ -40,6 +42,8 @@ class MainCliTest {
         BaseFxTest.setSingleton(CliConsole.class, null);
         BaseFxTest.setSingleton(TerminalViewCli.class, null);
         BaseFxTest.setSingleton(PreferencesViewCli.class, null);
+        BaseFxTest.setSingleton(HelpViewCli.class, null);
+        BaseFxTest.setSingleton(AboutViewCli.class, null);
         BaseFxTest.setSingleton(UserFeedbackViewCli.class, null);
         BaseFxTest.setSingleton(CommandExecutionController.class, null);
         BaseFxTest.setSingleton(PreferencesController.class, null);
@@ -134,13 +138,21 @@ class MainCliTest {
         descriptions.put("merge BRANCH", translate("help.merge"));
         descriptions.put("clear", translate("help.clear"));
         descriptions.put("help", translate("help.help"));
-        descriptions.put("preferences", translate("help.preferences") + cliOnly);
+        descriptions.put("about", translate("help.about"));
+        descriptions.put("preferences", translate("help.preferences"));
 
         // the descriptions start after the longest synopsis, commit -m "message" FILE... (27 characters)
         List<String> lines = descriptions.entrySet().stream()
                 .map(entry -> String.format("%-27s -> %s", entry.getKey(), entry.getValue()))
                 .toList();
         assertEquals(session(String.join(System.lineSeparator(), lines)), output);
+    }
+
+    @Test
+    void aboutShowsTheApplicationInfo() {
+        String output = run("about");
+
+        assertEquals(session(translate("about.placeholder")), output);
     }
 
     @Test

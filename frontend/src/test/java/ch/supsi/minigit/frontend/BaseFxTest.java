@@ -4,6 +4,8 @@ import ch.supsi.minigit.frontend.controller.ApplicationController;
 import ch.supsi.minigit.frontend.controller.CommandExecutionController;
 import ch.supsi.minigit.frontend.controller.PreferencesController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.view.DialogFxView;
+import javafx.scene.Scene;
 import org.junit.jupiter.api.BeforeEach;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,5 +34,11 @@ public abstract class BaseFxTest {
         Field instanceField = singletonClass.getDeclaredField("myself");
         instanceField.setAccessible(true);
         instanceField.set(null, instance);
+    }
+
+    // Vero se la finestra del dialog è aperta (la scena esiste solo dopo la prima apertura)
+    protected static boolean isShowing(DialogFxView dialog) {
+        Scene scene = dialog.getNode().getScene();
+        return scene != null && scene.getWindow() != null && scene.getWindow().isShowing();
     }
 }

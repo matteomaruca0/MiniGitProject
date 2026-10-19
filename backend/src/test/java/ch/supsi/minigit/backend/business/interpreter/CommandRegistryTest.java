@@ -26,7 +26,7 @@ class CommandRegistryTest {
         List<CommandSynopsis> guiSynopses = CommandRegistry.getInstance().getSynopses(Client.GUI);
 
         assertTrue(guiSynopses.stream().noneMatch(CommandSynopsis::isCliOnly));
-        assertTrue(guiSynopses.contains(CommandSynopsis.HELP));
+        assertTrue(guiSynopses.containsAll(List.of(CommandSynopsis.HELP, CommandSynopsis.ABOUT, CommandSynopsis.PREFERENCES)));
     }
 
     @Test

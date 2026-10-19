@@ -5,9 +5,6 @@ import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInter
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
-import ch.supsi.minigit.backend.business.interpreter.command.ClearCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.HelpCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.PreferencesCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.RepositoryCommand;
 import ch.supsi.minigit.backend.business.model.TranslationsModel;
 import ch.supsi.minigit.backend.dataaccess.properties.TranslationsPropertiesDataAccess;
@@ -101,6 +98,8 @@ class CommandHandlerTest {
         assertOutput("usage: checkout -b BRANCH", "checkout -b");
         assertOutput("usage: clear", "clear now");
         assertOutput("usage: help", "help touch");
+        assertOutput("usage: about", "about now");
+        assertOutput("usage: preferences", "preferences -l");
     }
 
     @Test
@@ -168,10 +167,12 @@ class CommandHandlerTest {
     }
 
     @Test
-    void theGeneralPurposeCommandsDoNotNeedARepository() {
+    void theGeneralPurposeCommandsAndPreferencesDoNotNeedARepository() {
         for (Client client : Client.values()) {
             assertTrue(this.handler.execute("clear", client).clearsOutput(), "clear in the " + client);
-            assertFalse(output("help", client).isEmpty(), "help in the " + client);
+            assertTrue(this.handler.execute("help", client).opensHelp(), "help in the " + client);
+            assertTrue(this.handler.execute("about", client).opensAbout(), "about in the " + client);
+            assertTrue(this.handler.execute("preferences", client).opensPreferences(), "preferences in the " + client);
         }
     }
 
@@ -200,13 +201,6 @@ class CommandHandlerTest {
     }
 
     @Test
-    void preferencesIsNotFoundInTheGui() {
-        // the GUI has the preferences dialog
-        assertEquals(List.of("preferences: command not found"), output("preferences", Client.GUI));
-        assertEquals(List.of("preferences: command not found"), output("preferences -l", Client.GUI));
-    }
-
-    @Test
     void theShortNamesHAndPAreNotCommands() {
         // the CLI uses the full names, help and preferences
         assertOutput("h: command not found", "h");
@@ -223,80 +217,26 @@ class CommandHandlerTest {
         assertTrue(result.output().isEmpty());
     }
 
-    // the synopses at the start of the lines of the help, without the padding before the descriptions
-    private List<String> helpSynopses(String commandLine, Client client) {
-        return output(commandLine, client).stream()
-                .map(line -> line.substring(0, line.indexOf(" -> ")).stripTrailing())
-                .toList();
-    }
+    // DIALOGS: each client shows them in its own way, the GUI in a dialog, the CLI on the terminal
 
     @Test
-    void helpShowsEveryCommandAlsoTheOnesForTheCliOnly() {
-        assertEquals(List.of("touch FILE...", "rm FILE...", "ls [-l] FILE...", "commit -m \"message\" FILE...",
-                "branch -l", "branch -s", "branch -d BRANCH", "checkout BRANCH", "checkout -b BRANCH", "merge BRANCH",
-                "clear", "help", "preferences"), helpSynopses("help", Client.GUI));
-    }
-
-    @Test
-    void helpIsTheSameInTheGuiAndInTheCli() {
-        assertEquals(output("help", Client.GUI), output("help", Client.CLI));
-    }
-
-    // a handler that knows only clear, help and preferences, in the given language
-    private CommandHandler generalPurposeHandler(String language) {
-        CommandRegistry registry = new CommandRegistry();
-        registry.register(new ClearCommand());
-        registry.register(new HelpCommand(registry, translations(language)));
-        registry.register(new PreferencesCommand());
-
-        return new CommandHandler(CommandParser.getInstance(), registry, this.repositoryModel, translations(language));
-    }
-
-    @Test
-    void helpDescribesEveryCommandInTheSameColumnAndMarksTheOnesForTheCliOnly() {
-        assertEquals(List.of(
-                "clear       -> Clear the output area",
-                "help        -> Show the available commands",
-                "preferences -> Change the preferences (CLI only)"
-        ), generalPurposeHandler("en-US").execute("help", Client.GUI).output());
-    }
-
-    @Test
-    void theDescriptionsOfHelpAreTranslatedButTheSynopsesAreNot() {
-        assertEquals(List.of(
-                "clear       -> Pulisce l'area di output",
-                "help        -> Mostra i comandi disponibili",
-                "preferences -> Modifica le preferenze (solo CLI)"
-        ), generalPurposeHandler("it-CH").execute("help", Client.CLI).output());
-    }
-
-    @Test
-    void everySynopsisHasADescriptionInEveryLanguage() {
-        for (String language : List.of("en-US", "it-CH")) {
-            TranslationsBusinessInterface translations = translations(language);
-
-            for (CommandSynopsis synopsis : CommandSynopsis.values()) {
-                // a missing translation is shown as its key
-                String key = synopsis.getDescriptionKey();
-                assertNotEquals(key, translations.translate(key), key + " in " + language);
-            }
+    void helpAboutAndPreferencesOnlyAskTheClientToShowThemInBothClients() {
+        for (Client client : Client.values()) {
+            assertEquals(CommandResult.openHelp(), this.handler.execute("help", client), "help in the " + client);
+            assertEquals(CommandResult.openAbout(), this.handler.execute("about", client), "about in the " + client);
+            assertEquals(CommandResult.openPreferences(), this.handler.execute("preferences", client), "preferences in the " + client);
         }
     }
 
-    // PREFERENCES
-
     @Test
-    void preferencesAsksTheClientToOpenThePreferencesWithoutARepository() {
-        CommandResult result = this.handler.execute("preferences", Client.CLI);
+    void theOtherCommandsDoNotAskForADialog() {
+        CommandResult clear = this.handler.execute("clear", Client.GUI);
+        CommandResult wrongHelp = this.handler.execute("help touch", Client.GUI);
 
-        assertTrue(result.opensPreferences());
-        assertFalse(result.clearsOutput());
-        assertTrue(result.output().isEmpty());
-    }
-
-    @Test
-    void theOtherCommandsDoNotOpenThePreferences() {
-        assertFalse(this.handler.execute("clear", Client.CLI).opensPreferences());
-        assertFalse(this.handler.execute("help", Client.CLI).opensPreferences());
+        for (CommandResult result : List.of(clear, wrongHelp)) {
+            assertFalse(result.opensHelp());
+            assertFalse(result.opensAbout());
+            assertFalse(result.opensPreferences());
+        }
     }
 }

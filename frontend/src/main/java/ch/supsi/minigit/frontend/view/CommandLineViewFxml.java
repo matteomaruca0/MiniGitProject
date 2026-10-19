@@ -22,6 +22,12 @@ public class CommandLineViewFxml implements ControlledFxView {
 
     private CommandEventHandler commandModel;
 
+    private Command showPreferencesCommand;
+
+    private Command showHelpCommand;
+
+    private Command showAboutCommand;
+
     @FXML
     private HBox commandLineContainerPane;
 
@@ -66,9 +72,28 @@ public class CommandLineViewFxml implements ControlledFxView {
 
     private void createBehaviour(HashMap<String, Command> commands) {
         ExecuteUserCommandCommand command = (ExecuteUserCommandCommand) commands.get("executeUserCommandCommand");
+        this.showPreferencesCommand = commands.get("showPreferencesCommand");
+        this.showHelpCommand = commands.get("showHelpCommand");
+        this.showAboutCommand = commands.get("showAboutCommand");
 
-        this.enterButton.setOnAction(event -> { command.setUserCommand(commandTextField.getText()); command.execute(); });
-        this.commandTextField.setOnAction(event -> { command.setUserCommand(commandTextField.getText()); command.execute(); });
+        this.enterButton.setOnAction(event -> this.execute(command));
+        this.commandTextField.setOnAction(event -> this.execute(command));
+    }
+
+    private void execute(ExecuteUserCommandCommand command) {
+        command.setUserCommand(this.commandTextField.getText());
+        command.execute();
+
+        // preferences, help and about open their dialog, like the menu
+        if (this.commandModel.hasRequestedPreferences()) {
+            this.showPreferencesCommand.execute();
+        }
+        if (this.commandModel.hasRequestedHelp()) {
+            this.showHelpCommand.execute();
+        }
+        if (this.commandModel.hasRequestedAbout()) {
+            this.showAboutCommand.execute();
+        }
     }
 
     @Override

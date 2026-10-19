@@ -1,5 +1,6 @@
-package ch.supsi.minigit.backend.application;
+package ch.supsi.minigit.backend.application.controller;
 
+import ch.supsi.minigit.backend.application.interfaces.CommandResultInterface;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
@@ -53,12 +54,13 @@ public class MiniGitFacadeControllerTest {
         assertEquals(Optional.of("main"), miniGitControllerFacade.getCurrentBranchName());
     }
 
-    // the help of the GUI menu is the help command of both clients
+    // help asks both clients to show the help, which the facade gives to both
     @Test
-    public void theHelpIsTheSameAsTheHelpCommand(){
+    public void theHelpCommandAsksToShowTheHelpOfTheFacade(){
         MiniGitControllerFacade miniGitControllerFacade = new MiniGitControllerFacade();
 
-        assertEquals(miniGitControllerFacade.executeGuiCommand("help").output(), miniGitControllerFacade.getHelp());
-        assertEquals(miniGitControllerFacade.executeCliCommand("help").output(), miniGitControllerFacade.getHelp());
+        assertTrue(miniGitControllerFacade.executeGuiCommand("help").opensHelp());
+        assertTrue(miniGitControllerFacade.executeCliCommand("help").opensHelp());
+        assertTrue(miniGitControllerFacade.getHelp().getFirst().startsWith("touch FILE..."));
     }
 }

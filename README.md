@@ -67,13 +67,11 @@ Press `Ctrl+D` to quit the CLI.
 
 ### Commands
 
-Commands are the same in the CLI and in the GUI command line, except:
+Commands are the same in the CLI and in the GUI command line, except `ls`, CLI only: the GUI already provides a file manager.
 
-- `ls`, CLI only: the GUI already provides a file manager
-- `preferences`, CLI only: it asks the new preferences, which the GUI changes in its preferences dialog
-
-`help` is the same in both clients and lists every command, also the CLI only ones (marked as such);
-in the GUI it is also shown by *Help > Help*.
+`help`, `about` and `preferences` open in the GUI the same dialogs as the menu (*Help > Help*, *Help > About*,
+*Edit > Preferences...*), while the CLI shows them on the terminal. `help` lists every command in both clients,
+also the CLI only ones (marked as such).
 
 Command names are never translated, their output is.
 
@@ -91,7 +89,8 @@ Command names are never translated, their output is.
 | `merge BRANCH` | Merge the given branch into the current one |
 | `clear` | Clear the output area |
 | `help` | Show the available commands with their synopsis and a short description |
-| `preferences` | Change the preferences (CLI only) |
+| `about` | Show the application info |
+| `preferences` | Change the preferences |
 
 Command feedback:
 

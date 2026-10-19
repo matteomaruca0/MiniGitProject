@@ -97,8 +97,9 @@ public class MenuBarViewFxml implements ControlledFxView {
         // preferences
         this.preferencesMenuItem.setOnAction(event -> commands.get("showPreferencesCommand").execute());
 
-        // help: the same as the help command, in the feedback area
+        // help and about: the same dialogs as the help and about commands
         this.helpMenuItem.setOnAction(event -> commands.get("showHelpCommand").execute());
+        this.aboutMenuItem.setOnAction(event -> commands.get("showAboutCommand").execute());
 
         // add event handlers for all necessary menu items
         // ...

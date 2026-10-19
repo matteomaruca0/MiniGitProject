@@ -22,10 +22,12 @@ class FxmlTranslationsTest extends BaseFxTest {
     private static final List<String> SUPPORTED_LANGUAGES = List.of("en-US", "it-CH");
 
     private static final List<String> FXML_FILES = List.of(
+            "/aboutview.fxml",
             "/commandlinebar.fxml",
             "/currentbranchview.fxml",
             "/currentfileview.fxml",
             "/filemanagerview.fxml",
+            "/helpview.fxml",
             "/menubar.fxml",
             "/preferencesview.fxml",
             "/texteditorview.fxml",

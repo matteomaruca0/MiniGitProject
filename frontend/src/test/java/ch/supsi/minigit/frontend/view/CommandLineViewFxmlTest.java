@@ -7,6 +7,7 @@ import javafx.event.ActionEvent;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.Start;
@@ -14,6 +15,8 @@ import org.testfx.framework.junit5.Start;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CommandLineViewFxmlTest extends BaseFxTest {
 
@@ -25,6 +28,15 @@ class CommandLineViewFxmlTest extends BaseFxTest {
         this.primaryStage = stage;
         this.model = MiniGitModel.getInstance();
         new MainFx().start(stage);
+    }
+
+    @AfterEach
+    void closeDialogs(FxRobot robot) {
+        robot.interact(() -> {
+            PreferencesViewFxml.getInstance().close();
+            HelpViewFxml.getInstance().close();
+            AboutViewFxml.getInstance().close();
+        });
     }
 
     @Test
@@ -67,24 +79,46 @@ class CommandLineViewFxmlTest extends BaseFxTest {
         assertEquals(this.model.translate("command.error.notFound", "ls"), feedbackText(robot));
     }
 
+    // DIALOGS: preferences, help and about open the same dialogs as the menu, without feedback
+
     @Test
-    void preferencesIsNotACommandOfTheGui(FxRobot robot) {
+    void preferencesOpensThePreferencesDialog(FxRobot robot) {
         enter(robot, "preferences");
 
-        assertEquals(this.model.translate("command.error.notFound", "preferences"), feedbackText(robot));
+        assertTrue(isShowing(PreferencesViewFxml.getInstance()));
+        assertEquals(this.model.translate("userFeedback.placeholder"), feedbackText(robot));
     }
 
     @Test
-    void helpShowsEveryCommandInTheFeedbackAreaAlsoTheOnesForTheCliOnly(FxRobot robot) {
+    void helpOpensTheHelpDialogWithEveryCommandAlsoTheOnesForTheCliOnly(FxRobot robot) {
         enter(robot, "help");
 
+        assertTrue(isShowing(HelpViewFxml.getInstance()));
+        assertEquals(this.model.translate("userFeedback.placeholder"), feedbackText(robot));
+
         // the synopses at the start of the lines, without the padding before the descriptions
-        List<String> synopses = feedbackText(robot).lines()
+        List<String> synopses = helpText(robot).lines()
                 .map(line -> line.substring(0, line.indexOf(" -> ")).stripTrailing())
                 .toList();
         assertEquals(List.of("touch FILE...", "rm FILE...", "ls [-l] FILE...", "commit -m \"message\" FILE...",
                 "branch -l", "branch -s", "branch -d BRANCH", "checkout BRANCH", "checkout -b BRANCH", "merge BRANCH",
-                "clear", "help", "preferences"), synopses);
+                "clear", "help", "about", "preferences"), synopses);
+    }
+
+    @Test
+    void aboutOpensTheAboutDialog(FxRobot robot) {
+        enter(robot, "about");
+
+        assertTrue(isShowing(AboutViewFxml.getInstance()));
+        assertEquals(this.model.translate("userFeedback.placeholder"), feedbackText(robot));
+    }
+
+    @Test
+    void aWrongSyntaxOfADialogCommandShowsTheUsageWithoutTheDialog(FxRobot robot) {
+        enter(robot, "help touch");
+
+        assertFalse(isShowing(HelpViewFxml.getInstance()));
+        assertEquals(this.model.translate("command.error.usage", "help"), feedbackText(robot));
     }
 
     @Test
@@ -114,5 +148,9 @@ class CommandLineViewFxmlTest extends BaseFxTest {
 
     private String feedbackText(FxRobot robot) {
         return robot.lookup("#userFeedbackBar").queryAs(TextArea.class).getText();
+    }
+
+    private String helpText(FxRobot robot) {
+        return robot.from(HelpViewFxml.getInstance().getNode()).lookup("#helpTextArea").queryAs(TextArea.class).getText();
     }
 }

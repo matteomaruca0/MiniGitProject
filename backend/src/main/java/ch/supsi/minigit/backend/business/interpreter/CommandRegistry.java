@@ -1,10 +1,10 @@
 package ch.supsi.minigit.backend.business.interpreter;
 
+import ch.supsi.minigit.backend.business.interpreter.command.AboutCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.ClearCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.HelpCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.NotImplementedCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.PreferencesCommand;
-import ch.supsi.minigit.backend.business.model.TranslationsModel;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -73,9 +73,8 @@ public class CommandRegistry implements CommandRegistryInterface {
                 .forEach(name -> this.register(new NotImplementedCommand(name)));
 
         this.register(new ClearCommand());
-        this.register(new HelpCommand(this, TranslationsModel.getInstance()));
-
-        // the CLI way to change the preferences, the GUI has its dialog
+        this.register(new HelpCommand());
+        this.register(new AboutCommand());
         this.register(new PreferencesCommand());
     }
 }

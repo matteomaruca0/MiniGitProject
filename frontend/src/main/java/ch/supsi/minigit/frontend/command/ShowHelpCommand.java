@@ -1,12 +1,12 @@
 package ch.supsi.minigit.frontend.command;
 
-import ch.supsi.minigit.frontend.controller.CommandEventController;
+import ch.supsi.minigit.frontend.controller.HelpEventController;
 
 public class ShowHelpCommand implements Command {
 
-    final private CommandEventController receiver;
+    final private HelpEventController receiver;
 
-    public ShowHelpCommand(CommandEventController receiver) {
+    public ShowHelpCommand(HelpEventController receiver) {
         this.receiver = receiver;
     }
 

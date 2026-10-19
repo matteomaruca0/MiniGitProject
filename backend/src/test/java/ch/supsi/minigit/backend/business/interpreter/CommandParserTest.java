@@ -44,6 +44,7 @@ class CommandParserTest {
         examples.put("merge dev", CommandSynopsis.MERGE);
         examples.put("clear", CommandSynopsis.CLEAR);
         examples.put("help", CommandSynopsis.HELP);
+        examples.put("about", CommandSynopsis.ABOUT);
         examples.put("preferences", CommandSynopsis.PREFERENCES);
 
         // a new synopsis needs an example here
@@ -293,10 +294,11 @@ class CommandParserTest {
     // GENERAL PURPOSE COMMANDS
 
     @Test
-    void clearAndHelpTakeNothing() {
+    void clearHelpAndAboutTakeNothing() {
         assertUsage("clear all", "clear");
         assertUsage("help touch", "help");
         assertUsage("help -l", "help");
+        assertUsage("about minigit", "about");
     }
 
     // PREFERENCES

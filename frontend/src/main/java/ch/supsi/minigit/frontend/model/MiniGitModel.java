@@ -1,8 +1,8 @@
 package ch.supsi.minigit.frontend.model;
 
-import ch.supsi.minigit.backend.application.CommandResultInterface;
-import ch.supsi.minigit.backend.application.MiniGitControllerFacade;
-import ch.supsi.minigit.backend.application.MiniGitControllerFacadeInterface;
+import ch.supsi.minigit.backend.application.interfaces.CommandResultInterface;
+import ch.supsi.minigit.backend.application.controller.MiniGitControllerFacade;
+import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -25,6 +25,10 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     private boolean outputCleared;
 
     private boolean preferencesRequested;
+
+    private boolean helpRequested;
+
+    private boolean aboutRequested;
 
     private final Map<String, String> fileContents = new LinkedHashMap<>();
 
@@ -83,6 +87,22 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     @Override
     public boolean hasRequestedPreferences() {
         return this.preferencesRequested;
+    }
+
+    @Override
+    public boolean hasRequestedHelp() {
+        return this.helpRequested;
+    }
+
+    @Override
+    public boolean hasRequestedAbout() {
+        return this.aboutRequested;
+    }
+
+    @Override
+    public List<String> getHelp() {
+        // built by the backend, already translated
+        return this.backend.getHelp();
     }
 
     // REPOSITORY
@@ -171,17 +191,13 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         this.currentCommandOutput = result.output();
         this.outputCleared = result.clearsOutput();
         this.preferencesRequested = result.opensPreferences();
+        this.helpRequested = result.opensHelp();
+        this.aboutRequested = result.opensAbout();
 
         if (this.outputCleared) {
             this.feedbackMessages.clear();
         }
         this.feedbackMessages.addAll(this.currentCommandOutput);
-    }
-
-    @Override
-    public void showHelp() {
-        // the backend gives the same lines as the help command, already translated
-        this.feedbackMessages.addAll(this.backend.getHelp());
     }
 
     @Override

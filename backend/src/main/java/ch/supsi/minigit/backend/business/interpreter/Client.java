@@ -9,7 +9,7 @@ public enum Client {
     GUI,
     CLI;
 
-    // the CLI offers every command, the GUI does not offer ls and preferences
+    // the CLI offers every command, the GUI does not offer ls
     public boolean offers(CommandSynopsis synopsis) {
         return this == CLI || !synopsis.isCliOnly();
     }

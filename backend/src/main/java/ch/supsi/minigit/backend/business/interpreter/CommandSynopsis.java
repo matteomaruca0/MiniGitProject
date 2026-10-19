@@ -30,6 +30,7 @@ public enum CommandSynopsis {
     // GENERAL PURPOSE
     CLEAR("clear", null),
     HELP("help", null),
+    ABOUT("about", null),
 
     // PREFERENCES
     PREFERENCES("preferences", null);
@@ -70,10 +71,9 @@ public enum CommandSynopsis {
                 .findFirst();
     }
 
-    // ls is for the CLI only: the GUI already provides a file manager;
-    // preferences asks the preferences that the GUI shows in its dialog
+    // ls is for the CLI only: the GUI already provides a file manager
     public boolean isCliOnly() {
-        return this == LS || this == PREFERENCES;
+        return this == LS;
     }
 
     // the key of the description shown by help, e.g. help.checkout.new.branch for checkout -b BRANCH

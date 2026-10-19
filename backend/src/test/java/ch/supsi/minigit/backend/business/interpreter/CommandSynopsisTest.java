@@ -26,6 +26,7 @@ class CommandSynopsisTest {
                 "merge BRANCH",
                 "clear",
                 "help",
+                "about",
                 "preferences"
         ), synopses);
     }
@@ -38,11 +39,11 @@ class CommandSynopsisTest {
     }
 
     @Test
-    void onlyLsAndPreferencesAreForTheCliOnly() {
-        // the GUI already provides a file manager and its preferences are in a dialog
+    void onlyLsIsForTheCliOnly() {
+        // the GUI already provides a file manager
         List<CommandSynopsis> cliOnly = Arrays.stream(CommandSynopsis.values()).filter(CommandSynopsis::isCliOnly).toList();
 
-        assertEquals(List.of(CommandSynopsis.LS, CommandSynopsis.PREFERENCES), cliOnly);
+        assertEquals(List.of(CommandSynopsis.LS), cliOnly);
     }
 
     @Test

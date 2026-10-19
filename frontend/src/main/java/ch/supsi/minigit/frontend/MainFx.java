@@ -1,10 +1,14 @@
 package ch.supsi.minigit.frontend;
 
 import ch.supsi.minigit.frontend.command.*;
+import ch.supsi.minigit.frontend.controller.AboutController;
+import ch.supsi.minigit.frontend.controller.AboutEventController;
 import ch.supsi.minigit.frontend.controller.ApplicationController;
 import ch.supsi.minigit.frontend.controller.ApplicationEventController;
 import ch.supsi.minigit.frontend.controller.CommandEventController;
 import ch.supsi.minigit.frontend.controller.CommandExecutionController;
+import ch.supsi.minigit.frontend.controller.HelpController;
+import ch.supsi.minigit.frontend.controller.HelpEventController;
 import ch.supsi.minigit.frontend.controller.PreferencesController;
 import ch.supsi.minigit.frontend.controller.PreferencesEventController;
 import ch.supsi.minigit.frontend.controller.RepositoryController;
@@ -40,10 +44,14 @@ public class MainFx extends Application {
     final private UncontrolledFxView userFeedbackView;
     final private DialogFxView preferencesView;
     final private DialogFxView newRepoview;
+    final private DialogFxView helpView;
+    final private DialogFxView aboutView;
     final private ApplicationEventController applicationController;
     final private CommandEventController commandExecutionController;
     final private PreferencesEventController preferencesController;
     final private RepositoryEventController repositoryController;
+    final private HelpEventController helpController;
+    final private AboutEventController aboutController;
 
     public MainFx() {
         // MODELS
@@ -60,12 +68,16 @@ public class MainFx extends Application {
         this.userFeedbackView = UserFeedbackViewFxml.getInstance();
         this.preferencesView = PreferencesViewFxml.getInstance();
         this.newRepoview = NewRepositoryViewFxml.getInstance();
+        this.helpView = HelpViewFxml.getInstance();
+        this.aboutView = AboutViewFxml.getInstance();
 
         // CONTROLLERS
         this.applicationController = ApplicationController.getInstance();
         this.commandExecutionController = CommandExecutionController.getInstance();
         this.preferencesController = PreferencesController.getInstance();
         this.repositoryController = RepositoryController.getInstance();
+        this.helpController = HelpController.getInstance();
+        this.aboutController = AboutController.getInstance();
 
         // COMMANDS
         HashMap<String, Command> commands = new HashMap<>();
@@ -73,8 +85,12 @@ public class MainFx extends Application {
         Command executeUserCommandCommand = new ExecuteUserCommandCommand(this.commandExecutionController);
         commands.put("executeUserCommandCommand", executeUserCommandCommand);
 
-        Command showHelpCommand = new ShowHelpCommand(this.commandExecutionController);
+        // help and about: from the menu or from the command line
+        Command showHelpCommand = new ShowHelpCommand(this.helpController);
         commands.put("showHelpCommand", showHelpCommand);
+
+        Command showAboutCommand = new ShowAboutCommand(this.aboutController);
+        commands.put("showAboutCommand", showAboutCommand);
 
         Command showPreferencesCommand = new ShowPreferencesCommand(this.preferencesController);
         commands.put("showPreferencesCommand", showPreferencesCommand);
@@ -104,6 +120,8 @@ public class MainFx extends Application {
         this.userFeedbackView.initialize(this.miniGitModel);
         this.preferencesView.initialize(commands, this.miniGitModel);
         this.newRepoview.initialize(commands, this.miniGitModel);
+        this.helpView.initialize(commands, this.miniGitModel);
+        this.aboutView.initialize(commands, this.miniGitModel);
 
         this.applicationController.initialize(List.of(
                 this.menuBarView,
@@ -127,6 +145,9 @@ public class MainFx extends Application {
                 this.toolBarView,
                 this.currentBranchView
         ));
+
+        this.helpController.initialize(this.helpView);
+        this.aboutController.initialize(this.aboutView);
     }
 
     @Override
@@ -185,6 +206,8 @@ public class MainFx extends Application {
         // DIALOGS are shown over the main window
         this.preferencesView.initOwner(primaryStage);
         this.newRepoview.initOwner(primaryStage);
+        this.helpView.initOwner(primaryStage);
+        this.aboutView.initOwner(primaryStage);
 
         primaryStage.toFront();
         primaryStage.show();

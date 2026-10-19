@@ -2,7 +2,6 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.ExecuteCliCommandCommand;
-import ch.supsi.minigit.frontend.command.ShowPreferencesCommand;
 import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.console.CliConsoleInterface;
 import ch.supsi.minigit.frontend.model.CommandEventHandler;
@@ -36,7 +35,11 @@ public class TerminalViewCli implements ControlledCliView {
 
     private ExecuteCliCommandCommand executeCliCommandCommand;
 
-    private ShowPreferencesCommand showPreferencesCommand;
+    private Command showPreferencesCommand;
+
+    private Command showHelpCommand;
+
+    private Command showAboutCommand;
 
     // allows tests to use their own console
     protected TerminalViewCli(CliConsoleInterface console) {
@@ -54,7 +57,9 @@ public class TerminalViewCli implements ControlledCliView {
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.executeCliCommandCommand = (ExecuteCliCommandCommand) commands.get("executeCliCommandCommand");
-        this.showPreferencesCommand = (ShowPreferencesCommand) commands.get("showPreferencesCommand");
+        this.showPreferencesCommand = commands.get("showPreferencesCommand");
+        this.showHelpCommand = commands.get("showHelpCommand");
+        this.showAboutCommand = commands.get("showAboutCommand");
         this.commandModel = model;
         this.repositoryModel = model;
         this.translationsModel = model;
@@ -71,9 +76,15 @@ public class TerminalViewCli implements ControlledCliView {
             this.executeCliCommandCommand.setUserCommand(commandLine.get());
             this.executeCliCommandCommand.execute();
 
-            // preferences: the preferences view asks the new preferences on this terminal, like the dialog of the GUI
+            // preferences, help and about: their views show them on this terminal, like the dialogs of the GUI
             if (this.commandModel.hasRequestedPreferences()) {
                 this.showPreferencesCommand.execute();
+            }
+            if (this.commandModel.hasRequestedHelp()) {
+                this.showHelpCommand.execute();
+            }
+            if (this.commandModel.hasRequestedAbout()) {
+                this.showAboutCommand.execute();
             }
 
             // the prompt is printed after the output of the command, which can change the current branch (checkout)

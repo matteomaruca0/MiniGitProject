@@ -1,7 +1,7 @@
 package ch.supsi.minigit.frontend.model;
 
-import ch.supsi.minigit.backend.application.CommandResultInterface;
-import ch.supsi.minigit.backend.application.MiniGitControllerFacadeInterface;
+import ch.supsi.minigit.backend.application.interfaces.CommandResultInterface;
+import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -20,10 +20,11 @@ class MiniGitModelTest {
     private MiniGitModel model;
 
     // a result of the backend, as the frontend sees it
-    private record Result(boolean clearsOutput, boolean opensPreferences, List<String> output) implements CommandResultInterface {}
+    private record Result(boolean clearsOutput, boolean opensPreferences, boolean opensHelp, boolean opensAbout,
+                          List<String> output) implements CommandResultInterface {}
 
     private static CommandResultInterface output(String... lines) {
-        return new Result(false, false, List.of(lines));
+        return new Result(false, false, false, false, List.of(lines));
     }
 
     @BeforeEach
@@ -70,17 +71,17 @@ class MiniGitModelTest {
     @Test
     void theCommandOutputIsTheOneOfTheCurrentCommandOnly() {
         when(this.backend.executeCliCommand("push")).thenReturn(output("push: command not found"));
-        when(this.backend.executeCliCommand("help")).thenReturn(output("clear", "help"));
+        when(this.backend.executeCliCommand("branch -l")).thenReturn(output("main", "dev"));
 
         this.model.executeCliCommand("push");
-        this.model.executeCliCommand("help");
+        this.model.executeCliCommand("branch -l");
 
-        assertEquals(List.of("clear", "help"), this.model.getCurrentCommandOutput());
+        assertEquals(List.of("main", "dev"), this.model.getCurrentCommandOutput());
     }
 
     @Test
     void onlyClearClearsTheOutput() {
-        when(this.backend.executeCliCommand("clear")).thenReturn(new Result(true, false, List.of()));
+        when(this.backend.executeCliCommand("clear")).thenReturn(new Result(true, false, false, false, List.of()));
 
         this.model.executeCliCommand("clear");
         assertTrue(this.model.hasClearedOutput());
@@ -91,7 +92,7 @@ class MiniGitModelTest {
 
     @Test
     void onlyPreferencesRequestsThePreferences() {
-        when(this.backend.executeCliCommand("preferences")).thenReturn(new Result(false, true, List.of()));
+        when(this.backend.executeCliCommand("preferences")).thenReturn(new Result(false, true, false, false, List.of()));
         assertFalse(this.model.hasRequestedPreferences());
 
         this.model.executeCliCommand("preferences");
@@ -120,28 +121,43 @@ class MiniGitModelTest {
     @Test
     void theOutputOfACommandIsShownAsFeedback() {
         when(this.backend.executeGuiCommand("push")).thenReturn(output("push: command not found"));
-        when(this.backend.executeGuiCommand("help")).thenReturn(output("clear", "help"));
+        when(this.backend.executeGuiCommand("branch -l")).thenReturn(output("main", "dev"));
 
         this.model.executeCommand("push");
-        this.model.executeCommand("help");
+        this.model.executeCommand("branch -l");
 
-        assertEquals(List.of("push: command not found", "clear", "help"), this.model.getFeedbackMessages());
+        assertEquals(List.of("push: command not found", "main", "dev"), this.model.getFeedbackMessages());
     }
 
     @Test
-    void theHelpOfTheMenuIsShownAsFeedback() {
-        when(this.backend.executeGuiCommand("push")).thenReturn(output("push: command not found"));
-        when(this.backend.getHelp()).thenReturn(List.of("clear", "help"));
+    void helpAndAboutRequestTheirDialogWithoutFeedback() {
+        when(this.backend.executeGuiCommand("help")).thenReturn(new Result(false, false, true, false, List.of()));
+        when(this.backend.executeGuiCommand("about")).thenReturn(new Result(false, false, false, true, List.of()));
 
-        this.model.executeCommand("push");
-        this.model.showHelp();
+        this.model.executeCommand("help");
+        assertTrue(this.model.hasRequestedHelp());
+        assertFalse(this.model.hasRequestedAbout());
 
-        assertEquals(List.of("push: command not found", "clear", "help"), this.model.getFeedbackMessages());
+        this.model.executeCommand("about");
+        assertFalse(this.model.hasRequestedHelp());
+        assertTrue(this.model.hasRequestedAbout());
+
+        this.model.executeCommand("touch a.txt");
+        assertFalse(this.model.hasRequestedHelp());
+        assertFalse(this.model.hasRequestedAbout());
+        assertTrue(this.model.getFeedbackMessages().isEmpty());
+    }
+
+    @Test
+    void theHelpIsReadFromTheBackend() {
+        when(this.backend.getHelp()).thenReturn(List.of("clear -> Clear the output area"));
+
+        assertEquals(List.of("clear -> Clear the output area"), this.model.getHelp());
     }
 
     @Test
     void clearRemovesAllTheFeedback() {
-        when(this.backend.executeGuiCommand("clear")).thenReturn(new Result(true, false, List.of()));
+        when(this.backend.executeGuiCommand("clear")).thenReturn(new Result(true, false, false, false, List.of()));
         when(this.backend.savePreferences("en-US", "filesystem")).thenReturn("unchanged");
         this.model.savePreferences("en-US", "filesystem");
 

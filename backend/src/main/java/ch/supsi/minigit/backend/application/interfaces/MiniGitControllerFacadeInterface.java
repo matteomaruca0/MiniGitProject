@@ -1,7 +1,4 @@
-package ch.supsi.minigit.backend.application;
-
-import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
-import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
+package ch.supsi.minigit.backend.application.interfaces;
 
 import java.util.List;
 import java.util.Optional;
@@ -58,7 +55,7 @@ public interface MiniGitControllerFacadeInterface {
     // COMMANDS
 
     /**
-     * Executes a command line of the GUI command line, which does not offer the commands for the CLI only (ls, preferences).
+     * Executes a command line of the GUI command line, which does not offer the commands for the CLI only (ls).
      *
      * @return the translated output for the user: none after a successful command,
      * {@code <command>: command not found} for an unknown command, {@code usage: <command synopsis>} for a wrong syntax,
@@ -73,10 +70,14 @@ public interface MiniGitControllerFacadeInterface {
      */
     CommandResultInterface executeCliCommand(String commandLine);
 
+    // HELP
+
     /**
-     * The help of the GUI menu: the same lines as the help command in the GUI command line and in the CLI.
+     * The help shown by both clients, after the help command ({@link CommandResultInterface#opensHelp()})
+     * or the help menu of the GUI.
      *
-     * @return every command, one per line: its synopsis and its translated description
+     * @return every command, also the ones for the CLI only (marked as such), one per line:
+     * its synopsis and its translated description
      */
     List<String> getHelp();
 
