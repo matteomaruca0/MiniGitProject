@@ -4,10 +4,13 @@ import ch.supsi.minigit.backend.application.controller.CommandController;
 import ch.supsi.minigit.backend.application.controller.PreferencesController;
 import ch.supsi.minigit.backend.application.controller.RepositoryController;
 import ch.supsi.minigit.backend.application.controller.TranslationsController;
+import ch.supsi.minigit.backend.application.controller.FileController;
 import ch.supsi.minigit.backend.application.interfaces.CommandControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.PreferencesControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsControllerInterface;
+import ch.supsi.minigit.backend.application.interfaces.FileControllerInterface;
+import ch.supsi.minigit.backend.business.dto.FileItemDTO;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import ch.supsi.minigit.backend.business.interpreter.Client;
 import ch.supsi.minigit.backend.business.interpreter.CommandResult;
@@ -30,6 +33,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     private final TranslationsControllerInterface translationsController;
     private final RepositoryControllerInterface repositoryController;
     private final CommandControllerInterface commandController;
+    private final FileControllerInterface fileController;
     private final BackendVersionInfo versionInfo;
 
 
@@ -45,6 +49,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
 
         this.repositoryController = RepositoryController.getInstance(
                 new RepositoryDataAccess(startupPersistence));
+        this.fileController = FileController.getInstance();
     }
 
     private void initPersistence() {
@@ -152,6 +157,28 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
 
     public String getBackendBuildDate() {
         return this.versionInfo.getBuildDate();
+    }
+
+    // FILES
+
+    @Override
+    public void addFiles(String... names) {
+        fileController.addFiles(names);
+    }
+
+    @Override
+    public void removeFiles(String... names) {
+        fileController.removeFiles(names);
+    }
+
+    @Override
+    public List<FileItemDTO> listFiles(String... names) {
+        return fileController.listFiles(names);
+    }
+
+    @Override
+    public String readContent(String name) {
+        return fileController.readContent(name);
     }
 
 }

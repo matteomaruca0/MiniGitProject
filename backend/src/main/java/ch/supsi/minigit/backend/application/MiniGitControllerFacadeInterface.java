@@ -4,6 +4,7 @@ import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
 import ch.supsi.minigit.backend.business.interpreter.Client;
 import ch.supsi.minigit.backend.business.interpreter.CommandResult;
+import ch.supsi.minigit.backend.business.dto.FileItemDTO;
 
 import java.util.List;
 import java.util.ResourceBundle;
@@ -52,4 +53,14 @@ public interface MiniGitControllerFacadeInterface {
      * the translated message of the error otherwise
      */
     CommandResult executeCommand(String commandLine, Client client);
+
+    // FILES
+
+    void addFiles(String... names);
+
+    void removeFiles(String... names);
+
+    List<FileItemDTO> listFiles(String... names);
+
+    String readContent(String name);
 }
