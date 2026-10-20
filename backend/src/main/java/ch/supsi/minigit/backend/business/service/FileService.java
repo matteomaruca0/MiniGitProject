@@ -1,0 +1,92 @@
+package ch.supsi.minigit.backend.business.service;
+
+import ch.supsi.minigit.backend.business.dto.FileItemDTO;
+import ch.supsi.minigit.backend.business.entity.Branch;
+import ch.supsi.minigit.backend.business.entity.File;
+import ch.supsi.minigit.backend.business.entity.Repository;
+import ch.supsi.minigit.backend.business.exceptions.FileAlreadyExistsException;
+import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
+import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
+import ch.supsi.minigit.backend.business.model.RepositoryModel;
+
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+public class FileService {
+    private static FileService myself;
+    private final RepositoryModel repositoryModel;
+
+    private FileService() {
+        this.repositoryModel = RepositoryModel.getInstance();
+    }
+
+    public static FileService getInstance() {
+        if (myself == null) {
+            myself = new FileService();
+        }
+        return myself;
+    }
+
+    public void addFiles(String... names) {
+        Branch branch = currentBranch();
+        for (String name : names) {
+            File file = findFile(branch, name);
+            if (file == null) {
+                branch.addFile(new File(name, "", branch));
+            } else {
+                throw new FileAlreadyExistsException(name);
+            }
+        }
+    }
+
+    public void removeFiles(String... names) {
+        Branch branch = currentBranch();
+        for (String name : names) {
+            File file = findFile(branch, name);
+            if (file == null) {
+                throw new FileNotFoundException(name);
+            }
+            branch.getFiles().remove(file);
+        }
+    }
+
+    public List<FileItemDTO> listFiles(String... names) {
+        Branch branch = currentBranch();
+        Set<String> requestedNames = Arrays.stream(names).collect(Collectors.toSet());
+        return branch.getFiles().stream()
+                .filter(file -> requestedNames.isEmpty() || requestedNames.contains(file.getNameFile()))
+                .map(this::toDto)
+                .toList();
+    }
+
+    public String readContent(String name) {
+        File file = findFile(currentBranch(), name);
+        if (file == null) {
+            throw new FileNotFoundException(name);
+        }
+        return file.getContentFile();
+    }
+
+    private FileItemDTO toDto(File file) {
+        boolean modified = !file.getContentFile().equals(file.getCommittedContent());
+        return new FileItemDTO(file.getNameFile(), modified, file.getLastModified());
+    }
+
+    private Branch currentBranch() {
+        Repository repository = repositoryModel.getCurrentRepository();
+        if (repository == null || repository.getCurrentBranch() == null) {
+            throw new NoRepositoryOpenException();
+        }
+        return repository.getCurrentBranch();
+    }
+
+    private File findFile(Branch branch, String name) {
+        return branch.getFiles().stream()
+                .filter(file -> file.getNameFile().equals(name))
+                .findFirst()
+                .orElse(null);
+    }
+}

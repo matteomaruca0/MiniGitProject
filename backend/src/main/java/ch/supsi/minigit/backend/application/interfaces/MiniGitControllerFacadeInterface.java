@@ -1,5 +1,7 @@
 package ch.supsi.minigit.backend.application.interfaces;
 
+import ch.supsi.minigit.backend.business.dto.FileItemDTO;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -88,4 +90,14 @@ public interface MiniGitControllerFacadeInterface {
 
     // the name of the current branch of the open repository, empty if none is open
     Optional<String> getCurrentBranchName();
+
+    // FILES
+
+    void addFiles(String... names);
+
+    void removeFiles(String... names);
+
+    List<FileItemDTO> listFiles(String... names);
+
+    String readContent(String name);
 }

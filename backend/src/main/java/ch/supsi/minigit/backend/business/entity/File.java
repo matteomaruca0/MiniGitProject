@@ -3,6 +3,7 @@ package ch.supsi.minigit.backend.business.entity;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Entity
@@ -22,6 +23,9 @@ public class File implements Serializable {
     @Column(name = "committed_content", columnDefinition = "TEXT")
     private String committedContent;
 
+    @Column(name = "last_modified", nullable = false)
+    private LocalDateTime lastModified;
+
     @ManyToOne
     @JoinColumn(name = "branch_id", nullable = false)
     private Branch branch;
@@ -33,6 +37,7 @@ public class File implements Serializable {
         this.nameFile = nameFile;
         this.contentFile = contentFile;
         this.committedContent = "";
+        this.lastModified = LocalDateTime.now();
         this.branch = branch;
     }
 
@@ -53,6 +58,10 @@ public class File implements Serializable {
         return committedContent;
     }
 
+    public LocalDateTime getLastModified() {
+        return lastModified;
+    }
+
     public Branch getBranch() {
         return branch;
     }
@@ -64,6 +73,10 @@ public class File implements Serializable {
 
     public void setCommittedContent(String committedContent) {
         this.committedContent = committedContent;
+    }
+
+    public void setLastModified(LocalDateTime lastModified) {
+        this.lastModified = lastModified;
     }
 
     public void setBranch(Branch branch) {

@@ -2,6 +2,7 @@ package ch.supsi.minigit.backend.application.controller;
 
 import ch.supsi.minigit.backend.application.BackendVersionInfo;
 import ch.supsi.minigit.backend.application.interfaces.*;
+import ch.supsi.minigit.backend.business.dto.FileItemDTO;
 import ch.supsi.minigit.backend.business.interpreter.Client;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 
@@ -23,6 +24,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     private final RepositoryControllerInterface repositoryController;
     private final CommandControllerInterface commandController;
     private final HelpControllerInterface helpController;
+    private final FileControllerInterface fileController;
     private final BackendVersionInfo versionInfo;
 
 
@@ -35,6 +37,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         this.commandController = CommandController.getInstance();
         this.helpController = HelpController.getInstance();
         this.versionInfo = new BackendVersionInfo();
+        this.fileController = FileController.getInstance();
 
         String startupPersistence = this.preferencesController.getPersistence();
         if (startupPersistence.equals("database"))
@@ -154,6 +157,28 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
 
     public String getBackendBuildDate() {
         return this.versionInfo.getBuildDate();
+    }
+
+    // FILES
+
+    @Override
+    public void addFiles(String... names) {
+        fileController.addFiles(names);
+    }
+
+    @Override
+    public void removeFiles(String... names) {
+        fileController.removeFiles(names);
+    }
+
+    @Override
+    public List<FileItemDTO> listFiles(String... names) {
+        return fileController.listFiles(names);
+    }
+
+    @Override
+    public String readContent(String name) {
+        return fileController.readContent(name);
     }
 
 }
