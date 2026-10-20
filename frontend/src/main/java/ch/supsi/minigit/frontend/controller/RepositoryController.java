@@ -12,7 +12,7 @@ public class RepositoryController implements RepositoryEventController {
 
     private final RepositoryEventHandler repositoryModel;
 
-    private DialogView newRepoView;
+    private DialogView saveRepoAsView;
 
     private List<DataView> views;
 
@@ -28,22 +28,20 @@ public class RepositoryController implements RepositoryEventController {
     }
 
     @Override
-    public void initialize(DialogView newRepoView, List<DataView> views){
-        this.newRepoView = newRepoView;
+    public void initialize(DialogView saveRepoAsView, List<DataView> views){
+        this.saveRepoAsView = saveRepoAsView;
         this.views = views;
     }
 
     @Override
-    public void showNewRepoDialog() {
-        this.newRepoView.update();
-        this.newRepoView.show();
+    public void showSaveRepoAsDialog() {
+        this.saveRepoAsView.update();
+        this.saveRepoAsView.show();
     }
 
     @Override
-    public void createNewRepository(String repositoryName) {
-        repositoryModel.createNewRepository(repositoryName);
-
-        this.newRepoView.close();
+    public void newRepository() {
+        repositoryModel.newRepository();
 
         this.views.forEach(DataView::update);
     }
@@ -51,6 +49,15 @@ public class RepositoryController implements RepositoryEventController {
     @Override
     public void saveRepository() {
         repositoryModel.saveRepository();
+
+        this.views.forEach(DataView::update);
+    }
+
+    @Override
+    public void saveRepositoryAs(String repositoryName) {
+        repositoryModel.saveRepositoryAs(repositoryName);
+
+        this.saveRepoAsView.close();
 
         this.views.forEach(DataView::update);
     }

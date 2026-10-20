@@ -201,14 +201,19 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     }
 
     @Override
-    public void createNewRepository(String nameRepository) {
+    public void newRepository() {
         // the backend creates the repository and gives the feedback for the user, also in case of errors
-        this.feedbackMessages.add(this.backend.newRepository(nameRepository));
+        this.feedbackMessages.add(this.backend.newRepository());
     }
 
     @Override
     public void saveRepository() {
         // the backend saves the repository and gives the feedback for the user, also in case of errors
         this.feedbackMessages.add(this.backend.saveRepository());
+    }
+
+    @Override
+    public void saveRepositoryAs(String repositoryName) {
+        this.feedbackMessages.add(this.backend.saveRepositoryAs(repositoryName));
     }
 }

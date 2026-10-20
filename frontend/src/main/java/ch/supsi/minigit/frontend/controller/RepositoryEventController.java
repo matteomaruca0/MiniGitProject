@@ -11,10 +11,12 @@ public interface RepositoryEventController extends EventController {
     // and the views updated after the repository is created or saved
     void initialize(DialogView newRepositoryView, List<DataView> views);
 
-    void showNewRepoDialog();
+    void showSaveRepoAsDialog();
 
-    void createNewRepository(String repositoryName);
+    void newRepository();
 
     void saveRepository();
+
+    void saveRepositoryAs(String repositoryName);
 
 }

@@ -194,11 +194,11 @@ class MiniGitModelTest {
 
     @Test
     void theRepositoryIsCreatedByTheBackendWhichGivesTheFeedback() {
-        when(this.backend.newRepository("minigit")).thenReturn("already open");
+        when(this.backend.newRepository()).thenReturn("already open");
 
-        this.model.createNewRepository("minigit");
+        this.model.newRepository();
 
-        verify(this.backend).newRepository("minigit");
+        verify(this.backend).newRepository();
         assertEquals(List.of("already open"), this.model.getFeedbackMessages());
     }
 

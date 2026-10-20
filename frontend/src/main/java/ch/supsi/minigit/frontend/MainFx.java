@@ -67,7 +67,7 @@ public class MainFx extends Application {
         this.textEditorView = TextEditorViewFxml.getInstance();
         this.userFeedbackView = UserFeedbackViewFxml.getInstance();
         this.preferencesView = PreferencesViewFxml.getInstance();
-        this.newRepoview = NewRepositoryViewFxml.getInstance();
+        this.newRepoview = SavRepositoryAsViewFxml.getInstance();
         this.helpView = HelpViewFxml.getInstance();
         this.aboutView = AboutViewFxml.getInstance();
 
@@ -99,16 +99,22 @@ public class MainFx extends Application {
         commands.put("savePreferencesCommand", savePreferencesCommand);
 
         //Show the dialog
-        Command showNewRepoCommand = new ShowNewRepoCommand(this.repositoryController);
-        commands.put("showNewRepoCommand", showNewRepoCommand);
+        Command showSaveRepoAsCommand = new ShowSaveRepoAsCommand(this.repositoryController);
+        commands.put("showSaveRepoAsCommand", showSaveRepoAsCommand);
 
-        //Create the repo
-        Command createNewRepoCommand = new CreateNewRepoCommand(this.repositoryController);
-        commands.put("createNewRepoCommand", createNewRepoCommand);
+        //Create the repo with the name default
+        Command newRepositoryCommand = new NewRepositoryCommand(this.repositoryController);
+        commands.put("newRepositoryCommand", newRepositoryCommand);
+
+        //Save the repository with name
+        Command saveRepositoryAsCommand = new SaveRepositoryAsCommand(this.repositoryController);
+        commands.put("saveRepositoryAsCommand", saveRepositoryAsCommand);
 
         //Save the current repo
         Command saveRepositoryCommand = new SaveRepositoryCommand(this.repositoryController);
         commands.put("saveRepositoryCommand", saveRepositoryCommand);
+
+
 
 
         // SCAFFOLDING of M-V-C

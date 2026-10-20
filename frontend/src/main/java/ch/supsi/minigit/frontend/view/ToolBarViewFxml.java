@@ -70,10 +70,12 @@ public class ToolBarViewFxml implements ControlledFxView {
 
     private void createBehaviour(HashMap<String, Command> commands) {
         // new
-        this.newButton.setOnAction(event -> commands.get("showNewRepoCommand").execute());
+        //this.newButton.setOnAction(event -> commands.get("showNewRepoCommand").execute());
+        this.newButton.setOnAction(event -> commands.get("newRepositoryCommand").execute());
 
         // save
         this.saveButton.setOnAction(event -> commands.get("saveRepositoryCommand").execute());
+        this.saveAsButton.setOnAction(event -> commands.get("showSaveRepoAsCommand").execute());
     }
 
     @Override
@@ -88,10 +90,8 @@ public class ToolBarViewFxml implements ControlledFxView {
         // then update this view here
         System.out.println(this.getClass().getSimpleName() + " updated on..." + System.currentTimeMillis());
         if (applicationModel.isOpenRepo()){
-            saveButton.setDisable(false);
             saveAsButton.setDisable(false);
         } else {
-            saveButton.setDisable(true);
             saveAsButton.setDisable(true);
         }
     }

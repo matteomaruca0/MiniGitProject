@@ -1,7 +1,8 @@
 package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
-import ch.supsi.minigit.frontend.command.CreateNewRepoCommand;
+import ch.supsi.minigit.frontend.command.NewRepositoryCommand;
+import ch.supsi.minigit.frontend.command.SaveRepositoryAsCommand;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
@@ -21,12 +22,12 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.HashMap;
 
-public class NewRepositoryViewFxml implements DialogFxView{
+public class SavRepositoryAsViewFxml implements DialogFxView{
 
     //Value for the translation
     private static final String INSERT_NEW_REPO_KEY = "action.newRepository";
 
-    private static NewRepositoryViewFxml myself;
+    private static SavRepositoryAsViewFxml myself;
 
     private RepositoryEventHandler repositoryModel;
     private TranslationsEventHandler translationModel;
@@ -51,15 +52,15 @@ public class NewRepositoryViewFxml implements DialogFxView{
     private Button makeRepoButton;
 
 
-    private NewRepositoryViewFxml() {
+    private SavRepositoryAsViewFxml() {
     }
 
-    public static NewRepositoryViewFxml getInstance(){
+    public static SavRepositoryAsViewFxml getInstance(){
         if (myself == null){
-            myself = new NewRepositoryViewFxml();
+            myself = new SavRepositoryAsViewFxml();
 
             try {
-                URL fxmlUrl = NewRepositoryViewFxml.class.getResource("/newrepositoryfxml.fxml");
+                URL fxmlUrl = SavRepositoryAsViewFxml.class.getResource("/saverepositoryasfxml.fxml");
                 if (fxmlUrl != null) {
                     FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
                     fxmlLoader.setController(myself);
@@ -82,10 +83,10 @@ public class NewRepositoryViewFxml implements DialogFxView{
     }
 
     private void createBehaviour(HashMap<String, Command> commands){
-        CreateNewRepoCommand command = (CreateNewRepoCommand) commands.get("createNewRepoCommand");
+        SaveRepositoryAsCommand command = (SaveRepositoryAsCommand) commands.get("saveRepositoryAsCommand");
 
         this.makeRepoButton.setOnAction(event -> {
-            command.setNameRepository(nameRepoTextField.getText());
+            command.setRepositoryName(nameRepoTextField.getText());
             command.execute();
         });
 
