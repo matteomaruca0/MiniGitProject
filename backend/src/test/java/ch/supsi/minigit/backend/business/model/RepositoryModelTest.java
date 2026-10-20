@@ -2,6 +2,7 @@ package ch.supsi.minigit.backend.business.model;
 
 
 import ch.supsi.minigit.backend.business.interfaces.RepositoryDataAccessInterface;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -10,6 +11,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
 public class RepositoryModelTest {
+
+    @BeforeEach
+    void resetRepository() {
+        RepositoryModel.getInstance().setCurrentRepository(null);
+    }
 
     // the data access is mocked: nothing is saved
     private static RepositoryModel newRepositoryModel() {

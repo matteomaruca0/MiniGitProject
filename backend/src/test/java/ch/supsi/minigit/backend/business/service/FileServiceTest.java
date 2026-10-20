@@ -3,6 +3,7 @@ package ch.supsi.minigit.backend.business.service;
 import ch.supsi.minigit.backend.business.dto.FileItemDTO;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
+import ch.supsi.minigit.backend.business.exceptions.FileAlreadyExistsException;
 import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import org.junit.jupiter.api.Test;
@@ -32,7 +33,7 @@ class FileServiceTest {
     }
 
     @Test
-    void addFilesUpdatesTimestampWithoutChangingContent() {
+    void addFilesThrowsForExistingFileWithoutChangingIt() {
         Repository repository = new Repository("minigit");
         File file = new File("README.md", "content", repository.getCurrentBranch());
         repository.getCurrentBranch().addFile(file);
@@ -40,12 +41,13 @@ class FileServiceTest {
         repositoryModel.setCurrentRepository(repository);
         FileService service = FileService.getInstance();
         LocalDateTime previousTimestamp = file.getLastModified();
+        int previousFileCount = repository.getCurrentBranch().getFiles().size();
 
-        service.addFiles("README.md");
+        assertThrows(FileAlreadyExistsException.class, () -> service.addFiles("README.md"));
 
         assertEquals("content", file.getContentFile());
-        assertTrue(file.getLastModified().isAfter(previousTimestamp)
-                || file.getLastModified().isEqual(previousTimestamp));
+        assertEquals(previousTimestamp, file.getLastModified());
+        assertEquals(previousFileCount, repository.getCurrentBranch().getFiles().size());
     }
 
     @Test
