@@ -45,11 +45,18 @@ public class RepositoryModel implements RepositoryBusinessInterface {
     }
 
     @Override
-    public boolean newRepository(String nameRepository) {
+    public boolean saveRepositoryAs(String repositoryName) {
+        this.currentRepository.setName(repositoryName);
+        boolean saved = saveRepository();
+        return saved;
+    }
+
+    @Override
+    public boolean newRepository() {
         if (this.currentRepository != null) {
             return false;
         } else {
-            this.currentRepository = new Repository(nameRepository); //Use right constructor to create the repo
+            this.currentRepository = new Repository("default"); //Use right constructor to create the repo
             return true;
         }
     }
@@ -59,13 +66,13 @@ public class RepositoryModel implements RepositoryBusinessInterface {
         if (this.currentRepository == null)
             throw new NoRepositoryOpenException();
 
-        String persistence = this.preferencesModel.getPersistence();
-
         try {
-            return this.repositoryDataAccess.save(this.currentRepository);
+            if (this.currentRepository.getNameRepo() != "default" && !this.repositoryDataAccess.listNames().contains(this.currentRepository.getNameRepo()))
+                return this.repositoryDataAccess.save(this.currentRepository);
         } catch (Exception e) {
             throw PersistenceException.saveFailed(this.currentRepository.getNameRepo(), e);
         }
+        return false;
     }
 
     @Override

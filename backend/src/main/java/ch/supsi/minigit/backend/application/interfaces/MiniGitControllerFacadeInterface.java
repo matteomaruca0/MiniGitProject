@@ -42,7 +42,7 @@ public interface MiniGitControllerFacadeInterface {
      * @return the translated feedback for the user: the repository has been created,
      * or the message of the error (a repository is already open)
      */
-    String newRepository(String nameRepo);
+    String newRepository();
 
     /**
      * Saves the open repository with the persistence of the preferences.
@@ -51,6 +51,8 @@ public interface MiniGitControllerFacadeInterface {
      * or the message of the error (no repository open, or the persistence cannot save it)
      */
     String saveRepository();
+
+    String saveRepositoryAs(String repositoryName);
 
     boolean isOpenRepo();
 

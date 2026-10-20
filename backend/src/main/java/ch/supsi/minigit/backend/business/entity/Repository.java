@@ -64,6 +64,10 @@ public class Repository implements Serializable {
         this.currentBranch = currentBranch;
     }
 
+    public void setName(String repositoryName) {
+        this.nameRepo = repositoryName;
+    }
+
     //Methods
     public boolean addBranch(Branch branch){
         if (branch != null)

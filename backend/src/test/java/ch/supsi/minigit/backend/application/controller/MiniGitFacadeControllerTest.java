@@ -6,6 +6,7 @@ import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 import ch.supsi.minigit.backend.dataaccess.db.repository.RepositoryDao;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -24,19 +25,24 @@ public class MiniGitFacadeControllerTest {
         JpaManager.setPersistenceUnitName("minigit-test-pu");
     }
 
+    @BeforeEach
+    void setUp() {
+        RepositoryModel.getInstance().setCurrentRepository(null);
+    }
+
     @Test
     public void newRepoTest(){
         MiniGitControllerFacade miniGitControllerFacade = new MiniGitControllerFacade();
         RepositoryModel rpmodel = RepositoryModel.getInstance();
 
-        miniGitControllerFacade.newRepository("minigit");
+        miniGitControllerFacade.newRepository();
 
         assertNotNull(rpmodel.getCurrentRepository());
-        assertEquals("minigit", rpmodel.getCurrentRepository().getNameRepo());
+        assertEquals("default", rpmodel.getCurrentRepository().getNameRepo());
         assertEquals("main", rpmodel.getCurrentRepository().getBranches().getFirst().getNameBranch());
 
         //Has to be created not stored
-        Optional<Repository> notFound = repositoryDao.findByName("minigit");
+        Optional<Repository> notFound = repositoryDao.findByName("default");
         assertTrue(notFound.isEmpty());
     }
 
@@ -45,12 +51,12 @@ public class MiniGitFacadeControllerTest {
     public void theCommandsSeeTheRepositoryCreatedThroughTheFacade(){
         MiniGitControllerFacade miniGitControllerFacade = new MiniGitControllerFacade();
 
-        miniGitControllerFacade.newRepository("minigit");
+        miniGitControllerFacade.newRepository();
 
         // touch "" gets to the check of the file name only if the command handler sees the open repository
         CommandResultInterface result = miniGitControllerFacade.executeCliCommand("touch \"\"");
         assertEquals(List.of(miniGitControllerFacade.translate("name.error.invalid", "")), result.output());
-        assertEquals(Optional.of("minigit"), miniGitControllerFacade.getCurrentRepositoryName());
+        assertEquals(Optional.of("default"), miniGitControllerFacade.getCurrentRepositoryName());
         assertEquals(Optional.of("main"), miniGitControllerFacade.getCurrentBranchName());
     }
 

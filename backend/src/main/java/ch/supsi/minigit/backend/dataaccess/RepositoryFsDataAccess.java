@@ -39,7 +39,7 @@ public class RepositoryFsDataAccess implements RepositoryDataAccessInterface {
 
     //TODO
     @Override
-    public List<String> listNames(String persistenceMode) throws Exception {
+    public List<String> listNames() throws Exception {
         return List.of();
     }
 }

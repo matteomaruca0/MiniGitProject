@@ -28,10 +28,10 @@ public class RepositoryModelTest {
     public void newRepoTest(){
         RepositoryModel rpmodel = newRepositoryModel();
 
-        rpmodel.newRepository("minigit");
+        rpmodel.newRepository();
 
         assertNotNull(rpmodel.getCurrentRepository());
-        assertEquals("minigit", rpmodel.getCurrentRepository().getNameRepo());
+        assertEquals("default", rpmodel.getCurrentRepository().getNameRepo());
         assertEquals("main", rpmodel.getCurrentRepository().getBranches().getFirst().getNameBranch());
     }
 
@@ -48,9 +48,9 @@ public class RepositoryModelTest {
     public void aNewRepositoryIsOnTheMainBranch(){
         RepositoryModel rpmodel = newRepositoryModel();
 
-        rpmodel.newRepository("minigit");
+        rpmodel.newRepository();
 
-        assertEquals(Optional.of("minigit"), rpmodel.getCurrentRepositoryName());
+        assertEquals(Optional.of("default"), rpmodel.getCurrentRepositoryName());
         assertEquals(Optional.of("main"), rpmodel.getCurrentBranchName());
     }
 }

@@ -40,7 +40,7 @@ public class RepositoryDbDataAccess implements RepositoryDataAccessInterface {
     }
 
     @Override
-    public List<String> listNames(String persistenceMode) throws Exception {
+    public List<String> listNames() throws Exception {
         return repositoryDao.findAll().stream()
                 .map(Repository::getNameRepo)
                 .toList();

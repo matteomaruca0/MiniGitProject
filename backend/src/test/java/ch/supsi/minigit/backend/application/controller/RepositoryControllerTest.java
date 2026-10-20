@@ -22,13 +22,13 @@ class RepositoryControllerTest {
     @BeforeEach
     void setUp() {
         this.repositoryModel = mock(RepositoryBusinessInterface.class);
-        when(this.repositoryModel.getCurrentRepositoryName()).thenReturn(Optional.of("minigit"));
+        when(this.repositoryModel.getCurrentRepositoryName()).thenReturn(Optional.of("default"));
 
         TranslationsBusinessInterface translationsModel = mock(TranslationsBusinessInterface.class);
         when(translationsModel.translate("repository.new.created")).thenReturn("created");
         when(translationsModel.translate("repository.error.alreadyOpen")).thenReturn("already open");
         when(translationsModel.translate("repository.save")).thenReturn("saved");
-        when(translationsModel.translate("persistence.error.save", "minigit")).thenReturn("not saved");
+        when(translationsModel.translate("persistence.error.save", "default")).thenReturn("not saved");
         when(translationsModel.translate(any(NoRepositoryOpenException.class))).thenReturn("not open");
         when(translationsModel.translate(any(PersistenceException.class))).thenReturn("persistence error");
 
@@ -37,16 +37,16 @@ class RepositoryControllerTest {
 
     @Test
     void theFeedbackSaysThatTheRepositoryHasBeenCreated() {
-        when(this.repositoryModel.newRepository("minigit")).thenReturn(true);
+        when(this.repositoryModel.newRepository()).thenReturn(true);
 
-        assertEquals("created", this.controller.newRepository("minigit"));
+        assertEquals("created", this.controller.newRepository());
     }
 
     @Test
     void theFeedbackSaysThatARepositoryIsAlreadyOpen() {
-        when(this.repositoryModel.newRepository("minigit")).thenReturn(false);
+        when(this.repositoryModel.newRepository()).thenReturn(false);
 
-        assertEquals("already open", this.controller.newRepository("minigit"));
+        assertEquals("already open", this.controller.newRepository());
     }
 
     @Test

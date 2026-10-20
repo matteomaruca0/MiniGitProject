@@ -28,11 +28,17 @@ public class RepositoryController implements RepositoryControllerInterface {
         return myself;
     }
 
+    @Override
+    public String saveRepositoryAs(String repositoryName) {
+        boolean savedAs = this.repositoryModel.saveRepositoryAs(repositoryName);
+        return this.translationsModel.translate(savedAs ? "repository.save" : "repository.not.save");
+    }
+
     //Method to create a new Repo
     @Override
-    public String newRepository(String nameRepo){
+    public String newRepository(){
         // the model does not create a new repository over the open one
-        boolean created = this.repositoryModel.newRepository(nameRepo);
+        boolean created = this.repositoryModel.newRepository();
         return this.translationsModel.translate(created ? "repository.new.created" : "repository.error.alreadyOpen");
     }
 
