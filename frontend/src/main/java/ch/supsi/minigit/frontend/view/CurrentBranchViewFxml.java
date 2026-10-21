@@ -67,9 +67,13 @@ public class CurrentBranchViewFxml implements UncontrolledFxView {
     @Override
     public void update() {
         // get your data from the model, if needed, then update this view here
-        DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
-        Date date = new Date(System.currentTimeMillis());
-        this.currentBranchName.setText("updated on..." + dateFormat.format(date) + "\n");
+//        DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
+//        Date date = new Date(System.currentTimeMillis());
+//        this.currentBranchName.setText("updated on..." + dateFormat.format(date) + "\n");
+        if (applicationModel.isOpenRepo())
+            this.currentBranchName.setText(this.applicationModel.getNameRepo());
+        else
+            this.currentBranchName.setText("current branch name");
     }
 
 }

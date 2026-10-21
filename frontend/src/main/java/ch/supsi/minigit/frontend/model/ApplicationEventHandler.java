@@ -6,6 +6,8 @@ public interface ApplicationEventHandler extends EventHandler {
 
     boolean isOpenRepo();
 
+    String getNameRepo();
+
     // add all the relevant missing behaviours
     // ...
 

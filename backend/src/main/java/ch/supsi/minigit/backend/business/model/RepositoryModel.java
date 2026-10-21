@@ -75,6 +75,7 @@ public class RepositoryModel implements RepositoryBusinessInterface {
         return false;
     }
 
+    //Getter of the repository
     @Override
     public Optional<String> getCurrentRepositoryName() {
         return Optional.ofNullable(this.currentRepository).map(Repository::getNameRepo);

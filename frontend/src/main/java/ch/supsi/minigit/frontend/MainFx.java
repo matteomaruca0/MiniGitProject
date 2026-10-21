@@ -128,6 +128,7 @@ public class MainFx extends Application {
         this.newRepoview.initialize(commands, this.miniGitModel);
         this.helpView.initialize(commands, this.miniGitModel);
         this.aboutView.initialize(commands, this.miniGitModel);
+        this.currentBranchView.initialize(this.miniGitModel);
 
         this.applicationController.initialize(List.of(
                 this.menuBarView,
