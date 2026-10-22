@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:id=""
+      spacing="10" alignment="CENTER">
+
+    <Button text="Scegli file..." onAction="#onChooseFile"/>
+    <Label fx:id="fileLabel" text="Nessun file selezionato"/>
+
+</VBox>

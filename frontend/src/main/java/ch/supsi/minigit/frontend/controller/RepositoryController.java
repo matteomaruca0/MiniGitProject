@@ -13,6 +13,7 @@ public class RepositoryController implements RepositoryEventController {
     private final RepositoryEventHandler repositoryModel;
 
     private DialogView saveRepoAsView;
+    private DialogView fileChooserView;
 
     private List<DataView> views;
 
@@ -28,7 +29,8 @@ public class RepositoryController implements RepositoryEventController {
     }
 
     @Override
-    public void initialize(DialogView saveRepoAsView, List<DataView> views){
+    public void initialize(DialogView fileChooserView, DialogView saveRepoAsView, List<DataView> views){
+        this.fileChooserView = fileChooserView;
         this.saveRepoAsView = saveRepoAsView;
         this.views = views;
     }
@@ -37,6 +39,12 @@ public class RepositoryController implements RepositoryEventController {
     public void showSaveRepoAsDialog() {
         this.saveRepoAsView.update();
         this.saveRepoAsView.show();
+    }
+
+    @Override
+    public void showFileChooserDialog() {
+        this.fileChooserView.update();
+        this.fileChooserView.show();
     }
 
     @Override

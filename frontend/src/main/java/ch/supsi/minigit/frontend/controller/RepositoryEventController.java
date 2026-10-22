@@ -9,7 +9,7 @@ public interface RepositoryEventController extends EventController {
 
     // the view that asks the name of the new repository
     // and the views updated after the repository is created or saved
-    void initialize(DialogView newRepositoryView, List<DataView> views);
+    void initialize(DialogView fileChooserView, DialogView newRepositoryView, List<DataView> views);
 
     void showSaveRepoAsDialog();
 
@@ -18,5 +18,7 @@ public interface RepositoryEventController extends EventController {
     void saveRepository();
 
     void saveRepositoryAs(String repositoryName);
+
+    void showFileChooserDialog();
 
 }
