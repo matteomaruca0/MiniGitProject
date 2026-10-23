@@ -224,4 +224,6 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         return nameCurrentBranch.orElse(null);
         //TODO refactor, doesnt know how to manage the second case
     }
+
+    //Open repo method
 }

@@ -3,6 +3,7 @@ package ch.supsi.minigit.frontend.controller;
 import ch.supsi.minigit.frontend.view.DataView;
 import ch.supsi.minigit.frontend.view.DialogView;
 
+import java.nio.file.Path;
 import java.util.List;
 
 public interface RepositoryEventController extends EventController {
@@ -20,5 +21,7 @@ public interface RepositoryEventController extends EventController {
     void saveRepositoryAs(String repositoryName);
 
     void showFileChooserDialog();
+
+    void openRepository(String repoPlace);
 
 }

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:id="dbChooserContainerPane"
+      spacing="10" prefWidth="400" prefHeight="350">
+
+<!--    <padding>-->
+<!--        <Insets top="15" right="15" bottom="15" left="15"/>-->
+<!--    </padding>-->
+
+    <Label fx:id="chooseLabel" text="%repository.load.choose"/>
+    <ListView fx:id="repoListView" VBox.vgrow="ALWAYS"/>
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button fx:id="cancelButton" text="%preferences.cancel"/>
+        <Button fx:id="loadButton" text="%repository.load.open"/>
+    </HBox>
+</VBox>

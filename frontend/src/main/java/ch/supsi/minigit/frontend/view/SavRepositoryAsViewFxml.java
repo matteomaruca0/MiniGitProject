@@ -3,7 +3,6 @@ package ch.supsi.minigit.frontend.view;
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.SaveRepositoryAsCommand;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
-import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -28,7 +27,8 @@ public class SavRepositoryAsViewFxml implements DialogFxView{
 
     private static SavRepositoryAsViewFxml myself;
 
-    private RepositoryEventHandler repositoryModel;
+    //No usage
+    //private RepositoryEventHandler repositoryModel;
     private TranslationsEventHandler translationModel;
 
     private Window owner;
@@ -59,7 +59,7 @@ public class SavRepositoryAsViewFxml implements DialogFxView{
             myself = new SavRepositoryAsViewFxml();
 
             try {
-                URL fxmlUrl = SavRepositoryAsViewFxml.class.getResource("/saverepositoryasfxml.fxml");
+                URL fxmlUrl = SavRepositoryAsViewFxml.class.getResource("/saverepositoryasview.fxml");
                 if (fxmlUrl != null) {
                     FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
                     fxmlLoader.setController(myself);
@@ -77,7 +77,7 @@ public class SavRepositoryAsViewFxml implements DialogFxView{
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
-        this.repositoryModel = model;
+        //this.repositoryModel = model;
         this.translationModel = model;
     }
 

@@ -92,7 +92,7 @@ public class MenuBarViewFxml implements ControlledFxView {
         this.newMenuItem.setOnAction(event -> commands.get("newRepositoryCommand").execute());
 
         //open
-        this.openMenuItem.setOnAction(event -> commands.get("openRepositoryCommand"));
+        this.openMenuItem.setOnAction(event -> commands.get("showOpenRepositoryCommand").execute());
 
         // save
         this.saveMenuItem.setOnAction(event -> commands.get("saveFileSystem").execute());
