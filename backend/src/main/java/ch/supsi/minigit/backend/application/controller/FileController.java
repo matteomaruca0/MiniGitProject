@@ -2,6 +2,7 @@ package ch.supsi.minigit.backend.application.controller;
 
 import ch.supsi.minigit.backend.application.interfaces.FileControllerInterface;
 import ch.supsi.minigit.backend.business.dto.FileItemDTO;
+import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.service.FileService;
 
 import java.util.List;
@@ -40,4 +41,7 @@ public class FileController implements FileControllerInterface {
     public String readContent(String name) {
         return fileService.readContent(name);
     }
+
+    @Override
+    public boolean saveFileContent(SaveFileRequest request) { return fileService.saveFileContent(request);}
 }

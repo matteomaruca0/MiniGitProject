@@ -1,6 +1,7 @@
 package ch.supsi.minigit.backend.business.service;
 
 import ch.supsi.minigit.backend.business.dto.FileItemDTO;
+import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
@@ -88,5 +89,19 @@ public class FileService {
                 .filter(file -> file.getNameFile().equals(name))
                 .findFirst()
                 .orElse(null);
+    }
+
+    public boolean saveFileContent(SaveFileRequest request) {
+        Branch branch = currentBranch();
+        File file = findFile(branch, request.name());
+
+        if (file == null) {
+            throw new FileNotFoundException(request.name());
+        }
+
+        file.setContentFile(request.content());
+        file.setLastModified(LocalDateTime.now());
+
+        return true;
     }
 }
