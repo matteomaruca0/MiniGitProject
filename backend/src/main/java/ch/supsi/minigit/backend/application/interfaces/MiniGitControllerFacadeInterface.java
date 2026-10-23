@@ -105,4 +105,6 @@ public interface MiniGitControllerFacadeInterface {
     String readContent(String name);
 
     boolean saveFileContent(SaveFileRequest request);
+
+    void resetFileContent(String name);
 }

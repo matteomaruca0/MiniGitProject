@@ -11,4 +11,5 @@ public interface FileControllerInterface {
     List<FileItemDTO> listFiles(String... names);
     String readContent(String name);
     boolean saveFileContent(SaveFileRequest request);
+    void resetFileContent(String name);
 }

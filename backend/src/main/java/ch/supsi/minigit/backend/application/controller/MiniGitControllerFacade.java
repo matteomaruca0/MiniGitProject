@@ -192,4 +192,9 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         return fileController.saveFileContent(request);
     }
 
+    @Override
+    public void resetFileContent(String name) {
+        fileController.resetFileContent(name);
+    }
+
 }

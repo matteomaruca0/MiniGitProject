@@ -20,6 +20,9 @@ public class File implements Serializable {
     @Column(name = "content", columnDefinition = "TEXT", nullable = false)
     private String contentFile;
 
+    @Column(name = "saved_content", columnDefinition = "TEXT")
+    private String savedContent;
+
     @Column(name = "committed_content", columnDefinition = "TEXT")
     private String committedContent;
 
@@ -36,6 +39,7 @@ public class File implements Serializable {
     public File(String nameFile, String contentFile, Branch branch) {
         this.nameFile = nameFile;
         this.contentFile = contentFile;
+        this.savedContent = contentFile;
         this.committedContent = "";
         this.lastModified = LocalDateTime.now();
         this.branch = branch;
@@ -54,6 +58,10 @@ public class File implements Serializable {
         return contentFile;
     }
 
+    public String getSavedContent() {
+        return this.savedContent == null ? this.contentFile : this.savedContent;
+    }
+
     public String getCommittedContent() {
         return committedContent;
     }
@@ -69,6 +77,10 @@ public class File implements Serializable {
     //Setter
     public void setContentFile(String contentFile) {
         this.contentFile = contentFile;
+    }
+
+    public void setSavedContent(String savedContent) {
+        this.savedContent = savedContent;
     }
 
     public void setCommittedContent(String committedContent) {

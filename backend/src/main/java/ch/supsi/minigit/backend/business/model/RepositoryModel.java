@@ -67,8 +67,14 @@ public class RepositoryModel implements RepositoryBusinessInterface {
             throw new NoRepositoryOpenException();
 
         try {
-            if (this.currentRepository.getNameRepo() != "default" && !this.repositoryDataAccess.listNames().contains(this.currentRepository.getNameRepo()))
-                return this.repositoryDataAccess.save(this.currentRepository);
+            if (!"default".equals(this.currentRepository.getNameRepo())
+                    && !this.currentRepository.getNameRepo().isBlank()) {
+                boolean saved = this.repositoryDataAccess.save(this.currentRepository);
+                if (saved) {
+                    this.currentRepository.clearUnsavedChanges();
+                }
+                return saved;
+            }
         } catch (Exception e) {
             throw PersistenceException.saveFailed(this.currentRepository.getNameRepo(), e);
         }

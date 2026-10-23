@@ -87,6 +87,8 @@ class FileServiceTest {
         LocalDateTime after = LocalDateTime.now();
 
         assertEquals("new content", file.getContentFile());
+        assertEquals("new content", file.getSavedContent());
+        assertTrue(repository.hasUnsavedChanges());
         assertFalse(file.getLastModified().isBefore(before));
         assertFalse(file.getLastModified().isAfter(after));
         assertFalse(file.getLastModified().isBefore(previousTimestamp));
@@ -101,5 +103,23 @@ class FileServiceTest {
                 FileNotFoundException.class,
                 () -> service.saveFileContent(new SaveFileRequest("missing.txt", "content"))
         );
+    }
+
+    @Test
+    void resetFileContentRestoresLastSavedContent() {
+        Repository repository = new Repository("minigit");
+        File file = new File("README.md", "saved content", repository.getCurrentBranch());
+        repository.getCurrentBranch().addFile(file);
+        RepositoryModel.getInstance().setCurrentRepository(repository);
+        FileService service = FileService.getInstance();
+
+        service.saveFileContent(new SaveFileRequest("README.md", "new saved content"));
+        file.setContentFile("temporary editor content");
+
+        service.resetFileContent("README.md");
+
+        assertEquals("new saved content", file.getContentFile());
+        assertEquals("new saved content", file.getSavedContent());
+        assertTrue(repository.hasUnsavedChanges());
     }
 }

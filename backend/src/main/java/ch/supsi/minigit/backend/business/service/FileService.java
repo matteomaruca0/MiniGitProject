@@ -37,6 +37,7 @@ public class FileService {
             File file = findFile(branch, name);
             if (file == null) {
                 branch.addFile(new File(name, "", branch));
+                branch.getRepository().markUnsavedChanges();
             } else {
                 throw new FileAlreadyExistsException(name);
             }
@@ -51,6 +52,7 @@ public class FileService {
                 throw new FileNotFoundException(name);
             }
             branch.getFiles().remove(file);
+            branch.getRepository().markUnsavedChanges();
         }
     }
 
@@ -69,6 +71,16 @@ public class FileService {
             throw new FileNotFoundException(name);
         }
         return file.getContentFile();
+    }
+
+    public void resetFileContent(String name) {
+        Branch branch = currentBranch();
+        File file = findFile(branch, name);
+        if (file == null) {
+            throw new FileNotFoundException(name);
+        }
+
+        file.setContentFile(file.getSavedContent());
     }
 
     private FileItemDTO toDto(File file) {
@@ -100,7 +112,9 @@ public class FileService {
         }
 
         file.setContentFile(request.content());
+        file.setSavedContent(request.content());
         file.setLastModified(LocalDateTime.now());
+        branch.getRepository().markUnsavedChanges();
 
         return true;
     }

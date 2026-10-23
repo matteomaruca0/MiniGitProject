@@ -15,6 +15,10 @@ public class Repository implements Serializable {
     private Long id;
     @Column(name = "name", nullable = false, length = 50)
     private String nameRepo;
+
+    @Column(name = "unsaved_changes", nullable = false)
+    private boolean unsavedChanges;
+
     @OneToOne
     private Branch currentBranch;
 
@@ -51,6 +55,10 @@ public class Repository implements Serializable {
         return nameRepo;
     }
 
+    public boolean hasUnsavedChanges() {
+        return unsavedChanges;
+    }
+
     public Branch getCurrentBranch() {
         return currentBranch;
     }
@@ -66,6 +74,14 @@ public class Repository implements Serializable {
 
     public void setName(String repositoryName) {
         this.nameRepo = repositoryName;
+    }
+
+    public void markUnsavedChanges() {
+        this.unsavedChanges = true;
+    }
+
+    public void clearUnsavedChanges() {
+        this.unsavedChanges = false;
     }
 
     //Methods
