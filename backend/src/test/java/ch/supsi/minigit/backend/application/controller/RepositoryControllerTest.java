@@ -22,13 +22,13 @@ class RepositoryControllerTest {
     @BeforeEach
     void setUp() {
         this.repositoryModel = mock(RepositoryBusinessInterface.class);
-        when(this.repositoryModel.getCurrentRepositoryName()).thenReturn(Optional.of("default"));
+        when(this.repositoryModel.getCurrentRepositoryName()).thenReturn(Optional.of("test-repository"));
 
         TranslationsBusinessInterface translationsModel = mock(TranslationsBusinessInterface.class);
         when(translationsModel.translate("repository.new.created")).thenReturn("created");
         when(translationsModel.translate("repository.error.alreadyOpen")).thenReturn("already open");
         when(translationsModel.translate("repository.save")).thenReturn("saved");
-        when(translationsModel.translate("persistence.error.save", "default")).thenReturn("not saved");
+        when(translationsModel.translate("persistence.error.save", "test-repository")).thenReturn("not saved");
         when(translationsModel.translate(any(NoRepositoryOpenException.class))).thenReturn("not open");
         when(translationsModel.translate(any(PersistenceException.class))).thenReturn("persistence error");
 

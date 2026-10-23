@@ -38,7 +38,7 @@ public class MiniGitFacadeControllerTest {
         miniGitControllerFacade.newRepository();
 
         assertNotNull(rpmodel.getCurrentRepository());
-        assertEquals("default", rpmodel.getCurrentRepository().getNameRepo());
+        assertNull(rpmodel.getCurrentRepository().getNameRepo());
         assertEquals("main", rpmodel.getCurrentRepository().getBranches().getFirst().getNameBranch());
 
         //Has to be created not stored
@@ -56,7 +56,7 @@ public class MiniGitFacadeControllerTest {
         // touch "" gets to the check of the file name only if the command handler sees the open repository
         CommandResultInterface result = miniGitControllerFacade.executeCliCommand("touch \"\"");
         assertEquals(List.of(miniGitControllerFacade.translate("name.error.invalid", "")), result.output());
-        assertEquals(Optional.of("default"), miniGitControllerFacade.getCurrentRepositoryName());
+        assertEquals(Optional.empty(), miniGitControllerFacade.getCurrentRepositoryName());
         assertEquals(Optional.of("main"), miniGitControllerFacade.getCurrentBranchName());
     }
 

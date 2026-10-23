@@ -16,6 +16,8 @@ public class Repository implements Serializable {
     @Column(name = "name", nullable = false, length = 50)
     private String nameRepo;
 
+
+    // TODO non va persistito tanto rimane sempre false
     @Column(name = "unsaved_changes", nullable = false)
     private boolean unsavedChanges;
 

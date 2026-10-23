@@ -31,7 +31,7 @@ public class RepositoryModelTest {
         rpmodel.newRepository();
 
         assertNotNull(rpmodel.getCurrentRepository());
-        assertEquals("default", rpmodel.getCurrentRepository().getNameRepo());
+        assertNull(rpmodel.getCurrentRepository().getNameRepo());
         assertEquals("main", rpmodel.getCurrentRepository().getBranches().getFirst().getNameBranch());
     }
 
@@ -50,7 +50,7 @@ public class RepositoryModelTest {
 
         rpmodel.newRepository();
 
-        assertEquals(Optional.of("default"), rpmodel.getCurrentRepositoryName());
+        assertEquals(Optional.empty(), rpmodel.getCurrentRepositoryName());
         assertEquals(Optional.of("main"), rpmodel.getCurrentBranchName());
     }
 }

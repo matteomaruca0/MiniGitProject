@@ -56,7 +56,7 @@ public class RepositoryModel implements RepositoryBusinessInterface {
         if (this.currentRepository != null) {
             return false;
         } else {
-            this.currentRepository = new Repository("default"); //Use right constructor to create the repo
+            this.currentRepository = new Repository(null);
             return true;
         }
     }
@@ -67,7 +67,7 @@ public class RepositoryModel implements RepositoryBusinessInterface {
             throw new NoRepositoryOpenException();
 
         try {
-            if (!"default".equals(this.currentRepository.getNameRepo())
+            if (this.currentRepository.getNameRepo() != null
                     && !this.currentRepository.getNameRepo().isBlank()) {
                 boolean saved = this.repositoryDataAccess.save(this.currentRepository);
                 if (saved) {
