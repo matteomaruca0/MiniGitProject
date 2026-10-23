@@ -1,6 +1,7 @@
 package ch.supsi.minigit.backend.business.service;
 
 import ch.supsi.minigit.backend.business.dto.FileItemDTO;
+import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.exceptions.FileAlreadyExistsException;
@@ -70,5 +71,35 @@ class FileServiceTest {
         List<FileItemDTO> items = FileService.getInstance().listFiles();
 
         assertEquals(List.of(new FileItemDTO("README.md", true, file.getLastModified())), items);
+    }
+
+    @Test
+    void saveFileContentUpdatesContentAndTimestamp() {
+        Repository repository = new Repository("minigit");
+        File file = new File("README.md", "old content", repository.getCurrentBranch());
+        repository.getCurrentBranch().addFile(file);
+        RepositoryModel.getInstance().setCurrentRepository(repository);
+        FileService service = FileService.getInstance();
+        LocalDateTime previousTimestamp = file.getLastModified();
+
+        LocalDateTime before = LocalDateTime.now();
+        assertTrue(service.saveFileContent(new SaveFileRequest("README.md", "new content")));
+        LocalDateTime after = LocalDateTime.now();
+
+        assertEquals("new content", file.getContentFile());
+        assertFalse(file.getLastModified().isBefore(before));
+        assertFalse(file.getLastModified().isAfter(after));
+        assertFalse(file.getLastModified().isBefore(previousTimestamp));
+    }
+
+    @Test
+    void saveFileContentThrowsForMissingFile() {
+        RepositoryModel.getInstance().setCurrentRepository(new Repository("minigit"));
+        FileService service = FileService.getInstance();
+
+        assertThrows(
+                FileNotFoundException.class,
+                () -> service.saveFileContent(new SaveFileRequest("missing.txt", "content"))
+        );
     }
 }
