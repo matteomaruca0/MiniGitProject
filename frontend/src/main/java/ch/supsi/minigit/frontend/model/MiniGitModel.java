@@ -220,8 +220,8 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public String getNameRepo() {
-        Optional<String> nameCurrentBranch = this.backend.getCurrentBranchName();
-        return nameCurrentBranch.orElse(null);
+        Optional<String> nameCurrentRepo = this.backend.getCurrentRepositoryName();
+        return nameCurrentRepo.orElse(null);
         //TODO refactor, doesnt know how to manage the second case
     }
 

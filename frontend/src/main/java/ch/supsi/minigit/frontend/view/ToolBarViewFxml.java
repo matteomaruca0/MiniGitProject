@@ -96,8 +96,8 @@ public class ToolBarViewFxml implements ControlledFxView {
             saveAsButton.setDisable(true);
             saveButton.setDisable(false);
         } else {
-            saveAsButton.setDisable(true);
-            saveButton.setDisable(false);
+            saveAsButton.setDisable(false);
+            saveButton.setDisable(true);
         }
 
         //TODO da fare bene con l'observer perche ci sono vari stati OpenWithoutName(appena premuto newrepository (sbloccato solo saveAs)), OpenWithName(sbloccato solo Save)
