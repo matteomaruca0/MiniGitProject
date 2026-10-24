@@ -5,6 +5,7 @@ import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.view.DataView;
 import ch.supsi.minigit.frontend.view.DialogView;
 
+import java.nio.file.Path;
 import java.util.List;
 
 public class RepositoryController implements RepositoryEventController {
@@ -13,6 +14,7 @@ public class RepositoryController implements RepositoryEventController {
     private final RepositoryEventHandler repositoryModel;
 
     private DialogView saveRepoAsView;
+    private DialogView fileChooserView;
 
     private List<DataView> views;
 
@@ -28,7 +30,8 @@ public class RepositoryController implements RepositoryEventController {
     }
 
     @Override
-    public void initialize(DialogView saveRepoAsView, List<DataView> views){
+    public void initialize(DialogView saveRepoAsView, DialogView fileChooserView, List<DataView> views){
+        this.fileChooserView = fileChooserView;
         this.saveRepoAsView = saveRepoAsView;
         this.views = views;
     }
@@ -37,6 +40,12 @@ public class RepositoryController implements RepositoryEventController {
     public void showSaveRepoAsDialog() {
         this.saveRepoAsView.update();
         this.saveRepoAsView.show();
+    }
+
+    @Override
+    public void showFileChooserDialog() {
+        this.fileChooserView.update();
+        this.fileChooserView.show();
     }
 
     @Override
@@ -58,6 +67,13 @@ public class RepositoryController implements RepositoryEventController {
         repositoryModel.saveRepositoryAs(repositoryName);
 
         this.saveRepoAsView.close();
+
+        this.views.forEach(DataView::update);
+    }
+
+    @Override
+    public void openRepository(String repositoryInfo) {
+        this.repositoryModel.openRepository(repositoryInfo);
 
         this.views.forEach(DataView::update);
     }

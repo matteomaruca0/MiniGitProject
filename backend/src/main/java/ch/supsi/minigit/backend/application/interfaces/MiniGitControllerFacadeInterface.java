@@ -57,6 +57,10 @@ public interface MiniGitControllerFacadeInterface {
 
     boolean isOpenRepo();
 
+    String loadRepository(String repositoryInfo);
+
+    List<String> listRepositories();
+
     // COMMANDS
 
     /**

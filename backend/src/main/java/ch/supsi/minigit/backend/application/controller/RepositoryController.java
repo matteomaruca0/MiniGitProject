@@ -7,6 +7,7 @@ import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import ch.supsi.minigit.backend.business.model.TranslationsModel;
 
+import java.util.List;
 import java.util.Optional;
 
 public class RepositoryController implements RepositoryControllerInterface {
@@ -60,6 +61,24 @@ public class RepositoryController implements RepositoryControllerInterface {
     public boolean isOpenRepo() {
         return repositoryModel.getCurrentRepository() != null;
     }
+
+    @Override
+    public String loadRepository(String repositoryInfo) {
+        try {
+            if (this.repositoryModel.loadRepository(repositoryInfo))
+                return this.translationsModel.translate("repository.load");
+
+            return this.translationsModel.translate("repository.error.load");
+        } catch (MiniGitException e){
+            return this.translationsModel.translate(e);
+        }
+    }
+
+    @Override
+    public List<String> listRepositories() {
+        return this.repositoryModel.listRepositories();
+    }
+
     @Override
     public Optional<String> getCurrentRepositoryName() {
         return this.repositoryModel.getCurrentRepositoryName();

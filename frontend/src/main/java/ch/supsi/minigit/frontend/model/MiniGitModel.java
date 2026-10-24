@@ -164,6 +164,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         this.feedbackMessages.add(this.backend.savePreferences(language, persistence));
     }
 
+    //TODO ask if has to be used
     @Override
     public boolean save() { //Dont know how to use
         return false;
@@ -215,5 +216,23 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     @Override
     public void saveRepositoryAs(String repositoryName) {
         this.feedbackMessages.add(this.backend.saveRepositoryAs(repositoryName));
+    }
+
+    @Override
+    public String getNameRepo() {
+        Optional<String> nameCurrentBranch = this.backend.getCurrentBranchName();
+        return nameCurrentBranch.orElse(null);
+        //TODO refactor, doesnt know how to manage the second case
+    }
+
+    //Open repo method
+    @Override
+    public void openRepository(String repositoryInfo) {
+        this.feedbackMessages.add(this.backend.loadRepository(repositoryInfo));
+    }
+
+    @Override
+    public List<String> getListRepositories() {
+        return this.backend.listRepositories();
     }
 }

@@ -43,9 +43,10 @@ public class MainFx extends Application {
     final private ControlledFxView textEditorView;
     final private UncontrolledFxView userFeedbackView;
     final private DialogFxView preferencesView;
-    final private DialogFxView newRepoview;
+    final private DialogFxView newRepoView;
     final private DialogFxView helpView;
     final private DialogFxView aboutView;
+    final private DialogFxView fileChooserView;
     final private ApplicationEventController applicationController;
     final private CommandEventController commandExecutionController;
     final private PreferencesEventController preferencesController;
@@ -67,9 +68,12 @@ public class MainFx extends Application {
         this.textEditorView = TextEditorViewFxml.getInstance();
         this.userFeedbackView = UserFeedbackViewFxml.getInstance();
         this.preferencesView = PreferencesViewFxml.getInstance();
-        this.newRepoview = SavRepositoryAsViewFxml.getInstance();
+        this.newRepoView = SavRepositoryAsViewFxml.getInstance();
         this.helpView = HelpViewFxml.getInstance();
         this.aboutView = AboutViewFxml.getInstance();
+
+        //creation with the factory pattern (db -> dbView / fs -> fsView)
+        this.fileChooserView = FileChooserFactory.create(miniGitModel.getPersistence());
 
         // CONTROLLERS
         this.applicationController = ApplicationController.getInstance();
@@ -114,7 +118,12 @@ public class MainFx extends Application {
         Command saveRepositoryCommand = new SaveRepositoryCommand(this.repositoryController);
         commands.put("saveRepositoryCommand", saveRepositoryCommand);
 
+        //Commands for the filechooser
+        Command openRepositoryCommand = new OpenRepositoryCommand(this.repositoryController);
+        commands.put("openRepositoryCommand", openRepositoryCommand);
 
+        Command showOpenRepositoryCommand = new ShowOpenRepositoryCommand(this.repositoryController);
+        commands.put("showOpenRepositoryCommand", showOpenRepositoryCommand);
 
 
         // SCAFFOLDING of M-V-C
@@ -125,9 +134,11 @@ public class MainFx extends Application {
         this.textEditorView.initialize(commands, this.miniGitModel);
         this.userFeedbackView.initialize(this.miniGitModel);
         this.preferencesView.initialize(commands, this.miniGitModel);
-        this.newRepoview.initialize(commands, this.miniGitModel);
+        this.newRepoView.initialize(commands, this.miniGitModel);
         this.helpView.initialize(commands, this.miniGitModel);
         this.aboutView.initialize(commands, this.miniGitModel);
+        this.currentBranchView.initialize(this.miniGitModel);
+        this.fileChooserView.initialize(commands, this.miniGitModel);
 
         this.applicationController.initialize(List.of(
                 this.menuBarView,
@@ -146,7 +157,7 @@ public class MainFx extends Application {
                 this.userFeedbackView
         ));
 
-        this.repositoryController.initialize(this.newRepoview, List.of(
+        this.repositoryController.initialize(this.newRepoView, this.fileChooserView, List.of(
                 this.userFeedbackView,
                 this.toolBarView,
                 this.currentBranchView
@@ -211,9 +222,11 @@ public class MainFx extends Application {
 
         // DIALOGS are shown over the main window
         this.preferencesView.initOwner(primaryStage);
-        this.newRepoview.initOwner(primaryStage);
+        this.newRepoView.initOwner(primaryStage);
         this.helpView.initOwner(primaryStage);
         this.aboutView.initOwner(primaryStage);
+        this.newRepoView.initOwner(primaryStage);
+        this.fileChooserView.initOwner(primaryStage);
 
         primaryStage.toFront();
         primaryStage.show();

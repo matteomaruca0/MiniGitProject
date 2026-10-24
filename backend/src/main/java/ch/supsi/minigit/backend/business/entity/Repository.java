@@ -37,7 +37,7 @@ public class Repository implements Serializable {
         branches = new ArrayList<>();
     }
 
-    //Constructor used to create a new repo
+    //Constructor used to create a new repo (Chiediamo se è possibile creare un metodo senza parametri che fa da costruttore perche il costruttore senza parametri serve ad h2)
     public Repository(String nameRepo) {
         this.nameRepo = nameRepo;
         branches = new ArrayList<>();
