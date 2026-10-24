@@ -22,6 +22,6 @@ public interface RepositoryEventController extends EventController {
 
     void showFileChooserDialog();
 
-    void openRepository(String repoPlace);
+    void openRepository(String repositoryInfo);
 
 }

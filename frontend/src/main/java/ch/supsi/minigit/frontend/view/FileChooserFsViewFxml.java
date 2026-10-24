@@ -68,7 +68,7 @@ public class FileChooserFsViewFxml implements FileChooserInterface{
         File file = fc.showOpenDialog(this.owner);
 
         if (file!=null){
-            this.openRepositoryCommand.setFilePath(file.toPath());
+            this.openRepositoryCommand.setRepositoryInfo(file.toPath().toString());
             this.openRepositoryCommand.execute();
         }
     }

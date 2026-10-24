@@ -72,7 +72,9 @@ public class RepositoryController implements RepositoryEventController {
     }
 
     @Override
-    public void openRepository(String repoPlace) {
-        //this.repositoryModel.openRepository(repositoryName);
+    public void openRepository(String repositoryInfo) {
+        this.repositoryModel.openRepository(repositoryInfo);
+
+        this.views.forEach(DataView::update);
     }
 }

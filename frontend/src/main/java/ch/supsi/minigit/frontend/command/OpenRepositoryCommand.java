@@ -5,18 +5,18 @@ import ch.supsi.minigit.frontend.controller.RepositoryEventController;
 public class OpenRepositoryCommand implements Command{
 
     private RepositoryEventController receiver;
-    private String repoPlace;
+    private String repositoryInfo;
 
     public OpenRepositoryCommand(RepositoryEventController receiver) {
         this.receiver = receiver;
     }
 
-    public void setNameRepo(String nameRepo) {
-        this.repoPlace = nameRepo;
+    public void setRepositoryInfo(String repositoryInfo) {
+        this.repositoryInfo = repositoryInfo;
     }
 
     @Override
     public void execute() {
-        receiver.openRepository(repoPlace);
+        receiver.openRepository(repositoryInfo);
     }
 }

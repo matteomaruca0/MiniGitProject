@@ -9,6 +9,7 @@ import ch.supsi.minigit.backend.business.exceptions.PersistenceException;
 import ch.supsi.minigit.backend.business.interfaces.RepositoryDataAccessInterface;
 import ch.supsi.minigit.backend.dataaccess.RepositoryDataAccessFactory;
 
+import java.util.List;
 import java.util.Optional;
 
 // Keep Repo data
@@ -73,6 +74,25 @@ public class RepositoryModel implements RepositoryBusinessInterface {
             throw PersistenceException.saveFailed(this.currentRepository.getNameRepo(), e);
         }
         return false;
+    }
+
+    @Override
+    public boolean loadRepository(String repositoryInfo) {
+        try {
+            this.currentRepository = this.repositoryDataAccess.load(repositoryInfo);
+            return true;
+        } catch (Exception e){
+            throw PersistenceException.loadFailed(repositoryInfo, e);
+        }
+    }
+
+    @Override
+    public List<String> listRepositories() {
+        try {
+            return this.repositoryDataAccess.listNames();
+        } catch (Exception e) {
+            return List.of();
+        }
     }
 
     //Getter of the repository

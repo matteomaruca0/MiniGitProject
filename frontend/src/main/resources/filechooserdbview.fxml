@@ -6,14 +6,15 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
+<?import javafx.geometry.Insets?>
 <VBox xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
       fx:id="dbChooserContainerPane"
       spacing="10" prefWidth="400" prefHeight="350">
 
-<!--    <padding>-->
-<!--        <Insets top="15" right="15" bottom="15" left="15"/>-->
-<!--    </padding>-->
+    <padding>
+        <Insets top="15" right="15" bottom="15" left="15"/>
+    </padding>
 
     <Label fx:id="chooseLabel" text="%repository.load.choose"/>
     <ListView fx:id="repoListView" VBox.vgrow="ALWAYS"/>

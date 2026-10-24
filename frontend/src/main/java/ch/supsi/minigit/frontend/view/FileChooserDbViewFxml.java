@@ -4,6 +4,7 @@ import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.OpenRepositoryCommand;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -116,7 +117,7 @@ public class FileChooserDbViewFxml implements FileChooserInterface{
 
         this.loadButton.setOnAction(event -> {
             String selected = this.repoListView.getSelectionModel().getSelectedItem();
-            command.setNameRepo(selected);
+            command.setRepositoryInfo(selected);
             command.execute();
             this.close();
         });
@@ -133,6 +134,6 @@ public class FileChooserDbViewFxml implements FileChooserInterface{
 
     @Override
     public void update() {
-
+        this.repoListView.setItems(FXCollections.observableArrayList(this.model.getListRepositories()));
     }
 }

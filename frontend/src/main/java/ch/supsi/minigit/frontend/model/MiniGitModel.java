@@ -226,4 +226,13 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     }
 
     //Open repo method
+    @Override
+    public void openRepository(String repositoryInfo) {
+        this.feedbackMessages.add(this.backend.loadRepository(repositoryInfo));
+    }
+
+    @Override
+    public List<String> getListRepositories() {
+        return this.backend.listRepositories();
+    }
 }
