@@ -1,5 +1,6 @@
 package ch.supsi.minigit.backend.business.entity;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
@@ -9,7 +10,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "repository")
-public class Repository implements Serializable {
+public class Repository {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
@@ -22,9 +23,11 @@ public class Repository implements Serializable {
     private boolean unsavedChanges;
 
     @OneToOne
+    @JsonManagedReference
     private Branch currentBranch;
 
     @OneToMany(mappedBy = "repository", cascade = CascadeType.ALL)
+    @JsonManagedReference
     private List<Branch> branches;
 
     public Repository() {

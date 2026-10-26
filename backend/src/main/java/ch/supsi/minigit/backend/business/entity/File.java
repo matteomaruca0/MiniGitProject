@@ -1,5 +1,6 @@
 package ch.supsi.minigit.backend.business.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
@@ -8,7 +9,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "files")
-public class File implements Serializable {
+public class File {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,6 +32,7 @@ public class File implements Serializable {
 
     @ManyToOne
     @JoinColumn(name = "branch_id", nullable = false)
+    @JsonBackReference
     private Branch branch;
 
     public File() {

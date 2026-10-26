@@ -1,8 +1,8 @@
 package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
-import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
+import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -17,7 +17,7 @@ public class ToolBarViewFxml implements ControlledFxView {
 
     private static ToolBarViewFxml myself;
 
-    private ApplicationEventHandler applicationModel;
+    private RepositoryEventHandler repositoryModel;
 
     @FXML
     private ToolBar toolBar;
@@ -65,7 +65,7 @@ public class ToolBarViewFxml implements ControlledFxView {
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
-        this.applicationModel = model;
+        this.repositoryModel = (RepositoryEventHandler) model;
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
@@ -90,9 +90,9 @@ public class ToolBarViewFxml implements ControlledFxView {
         // then update this view here
         System.out.println(this.getClass().getSimpleName() + " updated on..." + System.currentTimeMillis());
 
-        saveAsButton.setDisable(!applicationModel.isOpenRepo());
+        saveAsButton.setDisable(!repositoryModel.isOpenRepo());
 
-        if (applicationModel.getNameRepo() != null){
+        if (repositoryModel.getCurrentRepositoryName().orElse(null) != null){
             saveAsButton.setDisable(true);
             saveButton.setDisable(false);
         } else {
