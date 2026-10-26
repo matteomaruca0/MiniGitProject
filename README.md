@@ -77,9 +77,9 @@ Command names are never translated, their output is.
 
 | Command | Description |
 |---|---|
-| `touch FILE...` | Add file(s) to the repository |
+| `touch FILE...` | Add file(s) to the repository (`<FILE> already exists` if the file exists) |
 | `rm FILE...` | Remove file(s) from the repository |
-| `ls [-l] FILE...` | List file(s) in the repository (CLI only) |
+| `ls [-l] FILE...` | List file(s) in the repository (CLI only); `-l` adds the last commit date and `*` if unsaved |
 | `commit -m "message" FILE...` | Create a snapshot of the staged changes |
 | `branch -l` | List existing branches |
 | `branch -s` | Show the current branch status (files to commit) |
@@ -97,6 +97,8 @@ Command feedback:
 - no output after a successful command
 - `<command>: command not found` for unknown commands
 - `usage: <command synopsis>` for wrong syntax
+
+In the GUI the command line is cleared after each command execution.
 
 Arguments with spaces go between double quotes, e.g. `commit -m "my message" a.txt "my file.txt"`.
 

@@ -59,7 +59,7 @@
         \item identify unsaved changes on a file via a visual indicator (\texttt{*}) displayed next to the file name
         \item receive a confirmation dialog prompting to save or discard unsaved modifications when switching between files
         \item choose to discard pending file edits (restore/reset button in the GUI)
-        \item interact with the repository via an integrated command line area inside the GUI, executing all available filesystem, VCS, and general purpose commands
+        \item interact with the repository via an integrated command line area inside the GUI, executing all available filesystem, VCS, and general purpose commands; the command line is cleared after each command execution
         \item view/edit user preferences
         \item view a help manual
         \item view the application credits (i.e., application name, list of developers, release number, and build date)
@@ -89,9 +89,9 @@
 
     \subsection{Filesystem Commands}
     \begin{itemize}
-        \item \texttt{touch FILE...} to add file(s) to the repository
+        \item \texttt{touch FILE...} to add file(s) to the repository; touching a file that already exists prints \texttt{<FILE> already exists}
         \item \texttt{rm FILE...} to remove file(s) from the repository
-        \item \texttt{ls [-l] FILE...} to list file(s) in the repository (applicable to the CLI only, as the GUI already provides a file manager)
+        \item \texttt{ls [-l] FILE...} to list file(s) in the repository (applicable to the CLI only, as the GUI already provides a file manager); with \texttt{-l}, one file per line with the date of its last commit and an asterisk (\texttt{*}) next to the name if the file is unsaved
     \end{itemize}
 
     \subsection{VCS Commands}
@@ -171,6 +171,10 @@
         No. When a file is edited, the changes must be saved or discarded (i.e., reset) before starting the editing of another file. This is to avoid having pending edits when we want to commit changes to a branch.
         \item \textbf{What metadata should the \texttt{ls -l} command print alongside the filename?} \\
         One file per line, with the date of the last commit of the file and an asterisk (\texttt{*}) next to the filename if the file is currently unsaved.
+        \item \textbf{How does the \texttt{touch FILE...} command behave in case we touch a file that already exists?} \\
+        An error message is printed: \texttt{<FILE> already exists}.
+        \item \textbf{In the GUI, do we keep the command on the command line after its execution?} \\
+        No, the command line is cleared.
     \end{enumerate}
 
     \newpage
@@ -262,7 +266,7 @@
     \textbf{AS A:} User \\
     \textbf{I WANT TO:} enter textual commands directly into the integrated command line inside the GUI interface. \\
     \textbf{SO THAT:} I can perform all repository and filesystem operations through text commands without leaving the graphical application. \\
-    \textbf{ACCEPTANCE CRITERIA:} All supported filesystem, VCS, and general purpose commands can be executed directly inside the GUI's textual input area with immediate feedback displayed in the GUI console output.
+    \textbf{ACCEPTANCE CRITERIA:} All supported filesystem, VCS, and general purpose commands can be executed directly inside the GUI's textual input area with immediate feedback displayed in the GUI console output. After each execution the command line is cleared.
 
     \subsubsection*{15. Execute Filesystem Commands via CLI and GUI Console}
     \textbf{AS A:} User \\
@@ -270,9 +274,9 @@
     \textbf{SO THAT:} I can manage files using textual commands in either interface. \\
     \textbf{ACCEPTANCE CRITERIA:} Supports:
     \begin{itemize}
-        \item \texttt{touch FILE...} to add file(s) to the repository.
+        \item \texttt{touch FILE...} to add file(s) to the repository; an existing file prints \texttt{<FILE> already exists}.
         \item \texttt{rm FILE...} to remove file(s) from the repository.
-        \item \texttt{ls [-l] FILE...} to list repository file(s) (CLI only, as the GUI already provides a file manager).
+        \item \texttt{ls [-l] FILE...} to list repository file(s) (CLI only, as the GUI already provides a file manager); \texttt{-l} prints one file per line with the date of its last commit and an asterisk (\texttt{*}) if unsaved.
     \end{itemize}
 
     \subsubsection*{16. Execute VCS Commands via CLI and GUI Console}

@@ -83,6 +83,7 @@ public class CommandLineViewFxml implements ControlledFxView {
     private void execute(ExecuteUserCommandCommand command) {
         command.setUserCommand(this.commandTextField.getText());
         command.execute();
+        this.commandTextField.clear(); // faq 18
 
         // preferences, help and about open their dialog, like the menu
         if (this.commandModel.hasRequestedPreferences()) {
