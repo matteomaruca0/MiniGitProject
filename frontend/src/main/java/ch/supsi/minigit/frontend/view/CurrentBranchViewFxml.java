@@ -1,26 +1,21 @@
 package ch.supsi.minigit.frontend.view;
 
-import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
+import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextArea;
 import javafx.scene.layout.HBox;
 
 import java.io.IOException;
 import java.net.URL;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 
 public class CurrentBranchViewFxml implements UncontrolledFxView {
 
     private static CurrentBranchViewFxml myself;
 
-    private ApplicationEventHandler applicationModel;
+    private RepositoryEventHandler repositoryModel;
 
     @FXML
     private HBox currentBranchContainerPane;
@@ -56,7 +51,7 @@ public class CurrentBranchViewFxml implements UncontrolledFxView {
     @Override
     public void initialize(MiniGitEventHandler model) {
         this.currentBranchName.setText("current branch name");
-        this.applicationModel = model;
+        this.repositoryModel = (RepositoryEventHandler) model;
     }
 
     @Override
@@ -67,11 +62,9 @@ public class CurrentBranchViewFxml implements UncontrolledFxView {
     @Override
     public void update() {
         // get your data from the model, if needed, then update this view here
-//        DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
-//        Date date = new Date(System.currentTimeMillis());
-//        this.currentBranchName.setText("updated on..." + dateFormat.format(date) + "\n");
-        if (applicationModel.isOpenRepo())
-            this.currentBranchName.setText("default branch");
+
+        if (repositoryModel.isOpenRepo())
+            this.currentBranchName.setText(repositoryModel.getCurrentBranchName().orElse("None"));
         else
             this.currentBranchName.setText("current branch name");
     }

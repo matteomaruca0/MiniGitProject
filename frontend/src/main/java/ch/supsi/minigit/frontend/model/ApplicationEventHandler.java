@@ -1,14 +1,5 @@
 package ch.supsi.minigit.frontend.model;
 
-public interface ApplicationEventHandler extends EventHandler {
-
-    boolean save();
-
-    boolean isOpenRepo();
-
-    String getNameRepo();
-
-    // add all the relevant missing behaviours
-    // ...
-
+public interface ApplicationEventHandler extends EventHandler{
+    //TODO vedere se serve (sarebbero i metodi dell'applicazione)
 }
