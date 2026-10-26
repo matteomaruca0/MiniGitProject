@@ -16,6 +16,8 @@ import java.util.List;
  * @param opensAbout        true if the client must show the application info (e.g. {@code about})
  * @param output            the lines to show, already translated; none after a successful command
  */
+
+//FIXME è orribile avere tutti sti param, controlla se si può fare meglio
 public record CommandResult(boolean clearsOutput, boolean opensPreferences, boolean opensHelp, boolean opensAbout,
                             List<String> output) implements CommandResultInterface {
 
