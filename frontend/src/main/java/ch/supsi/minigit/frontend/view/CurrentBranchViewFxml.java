@@ -71,7 +71,7 @@ public class CurrentBranchViewFxml implements UncontrolledFxView {
 //        Date date = new Date(System.currentTimeMillis());
 //        this.currentBranchName.setText("updated on..." + dateFormat.format(date) + "\n");
         if (applicationModel.isOpenRepo())
-            this.currentBranchName.setText(this.applicationModel.getNameRepo());
+            this.currentBranchName.setText("default branch");
         else
             this.currentBranchName.setText("current branch name");
     }
