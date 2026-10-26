@@ -13,6 +13,6 @@ import java.util.List;
 public interface RepositoryDataAccessInterface {
     boolean save(Repository repository) throws Exception;
     Repository load(String repositoryInfo) throws Exception;
-    boolean exists(String repositoryName) throws Exception;
+    boolean exists(String repositoryInfo) throws Exception;
     List<String> listNames() throws Exception;
 }
