@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<VBox fx:id="aboutContainerPane" spacing="11" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1">
+    <padding>
+        <Insets top="11" right="11" bottom="11" left="11"/>
+    </padding>
+    <!-- TODO: the application info (name, developers, release number and build date) -->
+    <Label fx:id="aboutLabel" text="%about.placeholder"/>
+    <HBox alignment="CENTER_RIGHT">
+        <Button fx:id="closeButton" mnemonicParsing="false" defaultButton="true" cancelButton="true" text="%dialog.close"/>
+    </HBox>
+</VBox>

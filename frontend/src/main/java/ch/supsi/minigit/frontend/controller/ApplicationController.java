@@ -1,5 +1,6 @@
 package ch.supsi.minigit.frontend.controller;
 
+import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.DataView;
 
@@ -9,12 +10,12 @@ public class ApplicationController implements ApplicationEventController {
 
     private static ApplicationController myself;
 
-    private MiniGitModel miniGitModel;
+    private final ApplicationEventHandler applicationModel;
 
     private List<DataView> views;
 
     protected ApplicationController() {
-        this.miniGitModel = MiniGitModel.getInstance();
+        this.applicationModel = MiniGitModel.getInstance();
     }
 
     public static ApplicationController getInstance() {
@@ -25,6 +26,7 @@ public class ApplicationController implements ApplicationEventController {
         return myself;
     }
 
+    @Override
     public void initialize(List<DataView> views) {
         this.views = views;
     }

@@ -1,8 +1,8 @@
 package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
-import ch.supsi.minigit.frontend.model.AbstractModel;
-import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
+import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -17,7 +17,7 @@ public class TextEditorViewFxml implements ControlledFxView {
 
     private static TextEditorViewFxml myself;
 
-    private MiniGitModel miniGitModel;
+    private ApplicationEventHandler applicationModel;
 
     @FXML
     private ScrollPane textEditorContainerPane;
@@ -34,7 +34,7 @@ public class TextEditorViewFxml implements ControlledFxView {
             try {
                 URL fxmlUrl = TextEditorViewFxml.class.getResource("/texteditorview.fxml");
                 if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = new FXMLLoader(fxmlUrl);
+                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
                     fxmlLoader.setController(myself);
                     fxmlLoader.load();
                 }
@@ -47,9 +47,9 @@ public class TextEditorViewFxml implements ControlledFxView {
     }
 
     @Override
-    public void initialize(HashMap<String, Command> commands, AbstractModel model) {
+    public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
-        this.miniGitModel = (MiniGitModel) model;
+        this.applicationModel = model;
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {

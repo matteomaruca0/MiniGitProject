@@ -1,5 +1,7 @@
 package ch.supsi.minigit.backend.business.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
@@ -9,11 +11,11 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "branches")
-public class Branch implements Serializable {
+public class Branch {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
 
     @Column(name = "name", length = 50, nullable = false)
     private String nameBranch;
@@ -22,9 +24,11 @@ public class Branch implements Serializable {
     private String lastCommitMessage;
 
     @OneToMany(mappedBy = "branch", cascade = CascadeType.ALL)
+    @JsonManagedReference
     private List<File> files = new ArrayList<>();
 
     @ManyToOne
+    @JsonBackReference
     private Repository repository;
 
     public Branch() {
@@ -37,7 +41,7 @@ public class Branch implements Serializable {
     }
 
     //Getter
-    public long getId() {
+    public Long getId() {
         return id;
     }
 

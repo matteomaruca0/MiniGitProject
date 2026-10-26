@@ -1,8 +1,8 @@
 package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
-import ch.supsi.minigit.frontend.model.AbstractModel;
-import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
+import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -17,11 +17,10 @@ public class ToolBarViewFxml implements ControlledFxView {
 
     private static ToolBarViewFxml myself;
 
-    private MiniGitModel miniGitModel;
+    private RepositoryEventHandler repositoryModel;
 
     @FXML
     private ToolBar toolBar;
-
     @FXML
     private Button newButton;
     @FXML
@@ -50,7 +49,7 @@ public class ToolBarViewFxml implements ControlledFxView {
             try {
                 URL fxmlUrl = ToolBarViewFxml.class.getResource("/toolbar.fxml");
                 if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = new FXMLLoader(fxmlUrl);
+                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
                     fxmlLoader.setController(myself);
                     fxmlLoader.load();
                 }
@@ -64,17 +63,19 @@ public class ToolBarViewFxml implements ControlledFxView {
     }
 
     @Override
-    public void initialize(HashMap<String, Command> commands, AbstractModel model) {
+    public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
-        this.miniGitModel = (MiniGitModel) model;
+        this.repositoryModel = (RepositoryEventHandler) model;
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
         // new
-        this.newButton.setOnAction(event -> commands.get("newRepository").execute());
+        //this.newButton.setOnAction(event -> commands.get("showNewRepoCommand").execute());
+        this.newButton.setOnAction(event -> commands.get("newRepositoryCommand").execute());
 
         // save
-        this.saveButton.setOnAction(event -> commands.get("saveRepository").execute());
+        this.saveButton.setOnAction(event -> commands.get("saveRepositoryCommand").execute());
+        this.saveAsButton.setOnAction(event -> commands.get("showSaveRepoAsCommand").execute());
     }
 
     @Override
@@ -88,6 +89,18 @@ public class ToolBarViewFxml implements ControlledFxView {
         // get your data from the model
         // then update this view here
         System.out.println(this.getClass().getSimpleName() + " updated on..." + System.currentTimeMillis());
+
+        saveAsButton.setDisable(!repositoryModel.isOpenRepo());
+
+        if (repositoryModel.getCurrentRepositoryName().orElse(null) != null){
+            saveAsButton.setDisable(true);
+            saveButton.setDisable(false);
+        } else {
+            saveAsButton.setDisable(false);
+            saveButton.setDisable(true);
+        }
+
+        //TODO da fare bene con l'observer perche ci sono vari stati OpenWithoutName(appena premuto newrepository (sbloccato solo saveAs)), OpenWithName(sbloccato solo Save)
     }
 
 }

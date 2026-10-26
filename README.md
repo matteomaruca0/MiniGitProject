@@ -8,7 +8,7 @@ Project developed for the *Laboratorio di Ingegneria del Software 2* module at S
 ## Features
 
 - Create a new empty repository with a default `main` branch
-- Create, switch and merge branches
+- Create, switch, merge and delete branches
 - Add, remove, list, view and edit text files (editing is GUI only)
 - Commit snapshots of changed files
 - Save and load repositories to/from the local filesystem or a relational database (PostgreSQL)
@@ -62,29 +62,45 @@ java -jar frontend/target/minigit-cli-jar-with-dependencies.jar   # CLI
 
 Both clients start with all functionalities disabled: create a new repository or open a saved one to begin.
 
+The CLI prompt shows the open repository and its current branch (e.g. `myrepo(main)> `, or `minigit> ` without a repository).
+Press `Ctrl+D` to quit the CLI.
+
 ### Commands
 
-Commands are the same in the CLI and in the GUI command line. Command names are never translated, their output is.
+Commands are the same in the CLI and in the GUI command line, except `ls`, CLI only: the GUI already provides a file manager.
+
+`help`, `about` and `preferences` open in the GUI the same dialogs as the menu (*Help > Help*, *Help > About*,
+*Edit > Preferences...*), while the CLI shows them on the terminal. `help` lists every command in both clients,
+also the CLI only ones (marked as such).
+
+Command names are never translated, their output is.
 
 | Command | Description |
 |---|---|
-| `touch FILE...` | Add file(s) to the repository |
+| `touch FILE...` | Add file(s) to the repository (`<FILE> already exists` if the file exists) |
 | `rm FILE...` | Remove file(s) from the repository |
-| `ls [-l] FILE...` | List file(s) in the repository |
+| `ls [-l] FILE...` | List file(s) in the repository (CLI only); `-l` adds the last commit date and `*` if unsaved |
 | `commit -m "message" FILE...` | Create a snapshot of the staged changes |
 | `branch -l` | List existing branches |
 | `branch -s` | Show the current branch status (files to commit) |
+| `branch -d BRANCH` | Delete the given branch |
 | `checkout BRANCH` | Switch to an existing branch |
 | `checkout -b BRANCH` | Create a new branch and switch to it |
 | `merge BRANCH` | Merge the given branch into the current one |
 | `clear` | Clear the output area |
-| `help` | Show the available commands with their synopsis |
+| `help` | Show the available commands with their synopsis and a short description |
+| `about` | Show the application info |
+| `preferences` | Change the preferences |
 
 Command feedback:
 
 - no output after a successful command
 - `<command>: command not found` for unknown commands
 - `usage: <command synopsis>` for wrong syntax
+
+In the GUI the command line is cleared after each command execution.
+
+Arguments with spaces go between double quotes, e.g. `commit -m "my message" a.txt "my file.txt"`.
 
 Rules:
 
@@ -99,17 +115,21 @@ Preferences are saved as a human-readable file in the user home directory and ar
 
 | Key | Values |
 |---|---|
-| `language` | `en`, `it` |
+| `language` | `en-US`, `it-CH` |
 | `persistence` | `filesystem`, `database` |
+
+They are changed in the GUI with *Edit > Preferences...*, in the CLI with `preferences`: it asks the language and then the persistence,
+showing the supported values numbered and the current one marked. Type the number of a value, or nothing to keep the current one;
+a wrong answer asks the question again.
 
 ## Architecture
 
 - **MVC** with separated `backend` and `frontend` Maven modules
 - **Backend**, layered:
-    - `application`: `MiniGitControllerFacade`, the single entry point used by the frontend
-    - `business`: entities and services
+    - `application`: `MiniGitControllerFacadeTest`, the single entry point used by the frontend
+    - `business`: entities, services and the command interpreter shared by the CLI and the GUI command line
     - `dataaccess`: filesystem and JPA/Hibernate persistence
-- **Frontend**: JavaFX GUI (FXML views, models, controllers, commands) and CLI, sharing the same command interpreter
+- **Frontend**: JavaFX GUI (FXML views, models, controllers, commands) and CLI, both sending the command lines to the backend
 
 ## Testing
 
@@ -178,7 +198,7 @@ Example: `feature/35-touch-rm-ls`.
 - Do not merge your own MR without a review.
 - Do not merge an MR if the tests fail locally or the pipeline on `dev` is red.
 - Every user-visible text goes in `messages_en.properties` and `messages_it.properties`.
-- The frontend talks to the backend only through `MiniGitControllerFacade`.
+- The frontend talks to the backend only through `MiniGitControllerFacadeTest`.
 
 ## Authors
 

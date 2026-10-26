@@ -13,10 +13,12 @@ public class JpaManager {
     private static JpaManager instance;
 
     private static String persistenceUnitName = "minigit-pu";
+
+    // created lazily by getEntityManagerFactory(), so the connection to the
+    // database is opened only if the database is really used
     private EntityManagerFactory entityManagerFactory;
 
     private JpaManager() {
-        this.entityManagerFactory = Persistence.createEntityManagerFactory(persistenceUnitName);
     }
 
     public static synchronized JpaManager getInstance() {

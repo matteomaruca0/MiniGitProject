@@ -1,9 +1,19 @@
 package ch.supsi.minigit.frontend;
 
-import ch.supsi.minigit.frontend.command.Command;
-import ch.supsi.minigit.frontend.command.ExecuteUserCommandCommand;
+import ch.supsi.minigit.frontend.command.*;
+import ch.supsi.minigit.frontend.controller.AboutController;
+import ch.supsi.minigit.frontend.controller.AboutEventController;
 import ch.supsi.minigit.frontend.controller.ApplicationController;
+import ch.supsi.minigit.frontend.controller.ApplicationEventController;
+import ch.supsi.minigit.frontend.controller.CommandEventController;
 import ch.supsi.minigit.frontend.controller.CommandExecutionController;
+import ch.supsi.minigit.frontend.controller.HelpController;
+import ch.supsi.minigit.frontend.controller.HelpEventController;
+import ch.supsi.minigit.frontend.controller.PreferencesController;
+import ch.supsi.minigit.frontend.controller.PreferencesEventController;
+import ch.supsi.minigit.frontend.controller.RepositoryController;
+import ch.supsi.minigit.frontend.controller.RepositoryEventController;
+import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.*;
 import javafx.application.Application;
@@ -22,7 +32,8 @@ public class MainFx extends Application {
 
     public static final String APP_TITLE = "MiniGit";
 
-    final private MiniGitModel miniGitModel;
+    // the concrete classes appear only where the instances are created (getInstance): then they are used through their interfaces
+    final private MiniGitEventHandler miniGitModel;
     final private ControlledFxView menuBarView;
     final private ControlledFxView toolBarView;
     final private ControlledFxView commandLineView;
@@ -31,8 +42,17 @@ public class MainFx extends Application {
     final private UncontrolledFxView currentFileView;
     final private ControlledFxView textEditorView;
     final private UncontrolledFxView userFeedbackView;
-    final private ApplicationController applicationController;
-    final private CommandExecutionController commandExecutionController;
+    final private DialogFxView preferencesView;
+    final private DialogFxView newRepoView;
+    final private DialogFxView helpView;
+    final private DialogFxView aboutView;
+    final private DialogFxView fileChooserView;
+    final private ApplicationEventController applicationController;
+    final private CommandEventController commandExecutionController;
+    final private PreferencesEventController preferencesController;
+    final private RepositoryEventController repositoryController;
+    final private HelpEventController helpController;
+    final private AboutEventController aboutController;
 
     public MainFx() {
         // MODELS
@@ -47,16 +67,64 @@ public class MainFx extends Application {
         this.currentFileView = CurrentFileViewFxml.getInstance();
         this.textEditorView = TextEditorViewFxml.getInstance();
         this.userFeedbackView = UserFeedbackViewFxml.getInstance();
+        this.preferencesView = PreferencesViewFxml.getInstance();
+        this.newRepoView = SavRepositoryAsViewFxml.getInstance();
+        this.helpView = HelpViewFxml.getInstance();
+        this.aboutView = AboutViewFxml.getInstance();
+
+        //creation with the factory pattern (db -> dbView / fs -> fsView)
+        this.fileChooserView = FileChooserFactory.create(miniGitModel.getPersistence());
 
         // CONTROLLERS
         this.applicationController = ApplicationController.getInstance();
         this.commandExecutionController = CommandExecutionController.getInstance();
+        this.preferencesController = PreferencesController.getInstance();
+        this.repositoryController = RepositoryController.getInstance();
+        this.helpController = HelpController.getInstance();
+        this.aboutController = AboutController.getInstance();
 
         // COMMANDS
         HashMap<String, Command> commands = new HashMap<>();
 
         Command executeUserCommandCommand = new ExecuteUserCommandCommand(this.commandExecutionController);
         commands.put("executeUserCommandCommand", executeUserCommandCommand);
+
+        // help and about: from the menu or from the command line
+        Command showHelpCommand = new ShowHelpCommand(this.helpController);
+        commands.put("showHelpCommand", showHelpCommand);
+
+        Command showAboutCommand = new ShowAboutCommand(this.aboutController);
+        commands.put("showAboutCommand", showAboutCommand);
+
+        Command showPreferencesCommand = new ShowPreferencesCommand(this.preferencesController);
+        commands.put("showPreferencesCommand", showPreferencesCommand);
+
+        Command savePreferencesCommand = new SavePreferencesCommand(this.preferencesController);
+        commands.put("savePreferencesCommand", savePreferencesCommand);
+
+        //Show the dialog
+        Command showSaveRepoAsCommand = new ShowSaveRepoAsCommand(this.repositoryController);
+        commands.put("showSaveRepoAsCommand", showSaveRepoAsCommand);
+
+        //Create the repo with the name default
+        Command newRepositoryCommand = new NewRepositoryCommand(this.repositoryController);
+        commands.put("newRepositoryCommand", newRepositoryCommand);
+
+        //Save the repository with name
+        Command saveRepositoryAsCommand = new SaveRepositoryAsCommand(this.repositoryController);
+        commands.put("saveRepositoryAsCommand", saveRepositoryAsCommand);
+
+        //Save the current repo
+        Command saveRepositoryCommand = new SaveRepositoryCommand(this.repositoryController);
+        commands.put("saveRepositoryCommand", saveRepositoryCommand);
+
+        //Commands for the filechooser
+        Command openRepositoryCommand = new OpenRepositoryCommand(this.repositoryController);
+        commands.put("openRepositoryCommand", openRepositoryCommand);
+
+        Command showOpenRepositoryCommand = new ShowOpenRepositoryCommand(this.repositoryController);
+        commands.put("showOpenRepositoryCommand", showOpenRepositoryCommand);
+
 
         // SCAFFOLDING of M-V-C
         this.menuBarView.initialize(commands, this.miniGitModel);
@@ -65,6 +133,12 @@ public class MainFx extends Application {
         this.fileManagerView.initialize(commands, this.miniGitModel);
         this.textEditorView.initialize(commands, this.miniGitModel);
         this.userFeedbackView.initialize(this.miniGitModel);
+        this.preferencesView.initialize(commands, this.miniGitModel);
+        this.newRepoView.initialize(commands, this.miniGitModel);
+        this.helpView.initialize(commands, this.miniGitModel);
+        this.aboutView.initialize(commands, this.miniGitModel);
+        this.currentBranchView.initialize(this.miniGitModel);
+        this.fileChooserView.initialize(commands, this.miniGitModel);
 
         this.applicationController.initialize(List.of(
                 this.menuBarView,
@@ -78,6 +152,19 @@ public class MainFx extends Application {
                 this.commandLineView,
                 this.userFeedbackView
         ));
+
+        this.preferencesController.initialize(this.preferencesView, List.of(
+                this.userFeedbackView
+        ));
+
+        this.repositoryController.initialize(this.newRepoView, this.fileChooserView, List.of(
+                this.userFeedbackView,
+                this.toolBarView,
+                this.currentBranchView
+        ));
+
+        this.helpController.initialize(this.helpView);
+        this.aboutController.initialize(this.aboutView);
     }
 
     @Override
@@ -132,6 +219,15 @@ public class MainFx extends Application {
         primaryStage.setTitle(MainFx.APP_TITLE);
         primaryStage.setResizable(false);
         primaryStage.setScene(scene);
+
+        // DIALOGS are shown over the main window
+        this.preferencesView.initOwner(primaryStage);
+        this.newRepoView.initOwner(primaryStage);
+        this.helpView.initOwner(primaryStage);
+        this.aboutView.initOwner(primaryStage);
+        this.newRepoView.initOwner(primaryStage);
+        this.fileChooserView.initOwner(primaryStage);
+
         primaryStage.toFront();
         primaryStage.show();
     }

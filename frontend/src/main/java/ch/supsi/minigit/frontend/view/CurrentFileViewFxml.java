@@ -1,7 +1,7 @@
 package ch.supsi.minigit.frontend.view;
 
-import ch.supsi.minigit.frontend.model.AbstractModel;
-import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
+import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -18,7 +18,7 @@ public class CurrentFileViewFxml implements UncontrolledFxView {
 
     private static CurrentFileViewFxml myself;
 
-    private MiniGitModel miniGitModel;
+    private ApplicationEventHandler applicationModel;
 
     @FXML
     private HBox currentFileContainerPane;
@@ -38,7 +38,7 @@ public class CurrentFileViewFxml implements UncontrolledFxView {
             try {
                 URL fxmlUrl = CurrentFileViewFxml.class.getResource("/currentfileview.fxml");
                 if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = new FXMLLoader(fxmlUrl);
+                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
                     fxmlLoader.setController(myself);
                     fxmlLoader.load();
                 }
@@ -52,9 +52,9 @@ public class CurrentFileViewFxml implements UncontrolledFxView {
     }
 
     @Override
-    public void initialize(AbstractModel model) {
+    public void initialize(MiniGitEventHandler model) {
         this.currentFileName.setText("current file name");
-        this.miniGitModel = (MiniGitModel) model;
+        this.applicationModel = model;
     }
 
     @Override

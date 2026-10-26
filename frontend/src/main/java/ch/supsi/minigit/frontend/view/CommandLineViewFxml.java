@@ -2,8 +2,8 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.ExecuteUserCommandCommand;
-import ch.supsi.minigit.frontend.model.AbstractModel;
-import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.model.CommandEventHandler;
+import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -20,7 +20,13 @@ public class CommandLineViewFxml implements ControlledFxView {
 
     private static CommandLineViewFxml myself;
 
-    private MiniGitModel miniGitModel;
+    private CommandEventHandler commandModel;
+
+    private Command showPreferencesCommand;
+
+    private Command showHelpCommand;
+
+    private Command showAboutCommand;
 
     @FXML
     private HBox commandLineContainerPane;
@@ -43,7 +49,7 @@ public class CommandLineViewFxml implements ControlledFxView {
             try {
                 URL fxmlUrl = CommandLineViewFxml.class.getResource("/commandlinebar.fxml");
                 if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = new FXMLLoader(fxmlUrl);
+                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
                     fxmlLoader.setController(myself);
                     fxmlLoader.load();
                 }
@@ -57,18 +63,38 @@ public class CommandLineViewFxml implements ControlledFxView {
     }
 
     @Override
-    public void initialize(HashMap<String, Command> commands, AbstractModel model) {
+    public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
 
         // useful in case we need to fetch extra info from our filesystem model
-        this.miniGitModel = (MiniGitModel) model;
+        this.commandModel = model;
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
         ExecuteUserCommandCommand command = (ExecuteUserCommandCommand) commands.get("executeUserCommandCommand");
+        this.showPreferencesCommand = commands.get("showPreferencesCommand");
+        this.showHelpCommand = commands.get("showHelpCommand");
+        this.showAboutCommand = commands.get("showAboutCommand");
 
-        this.enterButton.setOnAction(event -> { command.setUserCommand(commandTextField.getText()); command.execute(); });
-        this.commandTextField.setOnAction(event -> { command.setUserCommand(commandTextField.getText()); command.execute(); });
+        this.enterButton.setOnAction(event -> this.execute(command));
+        this.commandTextField.setOnAction(event -> this.execute(command));
+    }
+
+    private void execute(ExecuteUserCommandCommand command) {
+        command.setUserCommand(this.commandTextField.getText());
+        command.execute();
+        this.commandTextField.clear(); // faq 18
+
+        // preferences, help and about open their dialog, like the menu
+        if (this.commandModel.hasRequestedPreferences()) {
+            this.showPreferencesCommand.execute();
+        }
+        if (this.commandModel.hasRequestedHelp()) {
+            this.showHelpCommand.execute();
+        }
+        if (this.commandModel.hasRequestedAbout()) {
+            this.showAboutCommand.execute();
+        }
     }
 
     @Override
@@ -80,7 +106,7 @@ public class CommandLineViewFxml implements ControlledFxView {
     public void update() {
         // get your data from the model, if needed
         // then update this view here
-        System.out.println(this.getClass().getSimpleName() + " last command was..." + miniGitModel.getCurrentCommand());
+        System.out.println(this.getClass().getSimpleName() + " last command was..." + commandModel.getCurrentCommand());
     }
 
 }
