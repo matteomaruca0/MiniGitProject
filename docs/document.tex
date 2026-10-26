@@ -59,7 +59,7 @@
         \item identify unsaved changes on a file via a visual indicator (\texttt{*}) displayed next to the file name
         \item receive a confirmation dialog prompting to save or discard unsaved modifications when switching between files
         \item choose to discard pending file edits (restore/reset button in the GUI)
-        \item interact with the repository via an integrated command line area inside the GUI, executing all available filesystem, VCS, and general purpose commands
+        \item interact with the repository via an integrated command line area inside the GUI, executing all available filesystem, VCS, and general purpose commands; the command line is cleared after each command execution
         \item view/edit user preferences
         \item view a help manual
         \item view the application credits (i.e., application name, list of developers, release number, and build date)
@@ -89,9 +89,9 @@
 
     \subsection{Filesystem Commands}
     \begin{itemize}
-        \item \texttt{touch FILE...} to add file(s) to the repository
+        \item \texttt{touch FILE...} to add file(s) to the repository; touching a file that already exists prints \texttt{<FILE> already exists}
         \item \texttt{rm FILE...} to remove file(s) from the repository
-        \item \texttt{ls [-l] FILE...} to list file(s) in the repository
+        \item \texttt{ls [-l] FILE...} to list file(s) in the repository (applicable to the CLI only, as the GUI already provides a file manager); with \texttt{-l}, one file per line with the date of its last commit and an asterisk (\texttt{*}) next to the name if the file is unsaved
     \end{itemize}
 
     \subsection{VCS Commands}
@@ -99,6 +99,7 @@
         \item \texttt{commit -m "message" FILE...} to create a snapshot of the staged changes
         \item \texttt{branch -l} to list existing branches
         \item \texttt{branch -s} to view current branch status
+        \item \texttt{branch -d BRANCH} to delete the given branch
         \item \texttt{checkout BRANCH} to switch to an existing branch
         \item \texttt{checkout -b BRANCH} to create a new branch and switch to it
         \item \texttt{merge BRANCH} to merge the given branch into the current one
@@ -134,6 +135,47 @@
 
     \section{Packaging and Distribution}
     Executable self-contained JAR file.
+
+    \section{Requirements Q\&A}
+    Answers given by the stakeholders to the questions about the requirements.
+    \begin{enumerate}
+        \item \textbf{Do the files that we manage in a repo actually exist on the filesystem?} \\
+        No. The directory that we manage in our repo is a custom structure that we keep in memory, made by custom objects.
+        \item \textbf{What does branch status mean exactly?} \\
+        This command must list the files in the current branch that were modified and need to be committed. It is equivalent to \texttt{git status} for the Git VCS, except that our VCS is local only and we do not have a remote.
+        \item \textbf{What is the logic behind a merge operation?} \\
+        We do not implement any diff algorithm. The last version always overwrites.
+        \item \textbf{Do we have to keep metadata about the files in our directory?} \\
+        No. The only metadata we must keep are those related to the modification of the files.
+        \item \textbf{When a file is modified, do we save the delta or do we save the whole file?} \\
+        We always save the entire file.
+        \item \textbf{About the merge operation, do we merge an entire branch or must we be able to merge single files?} \\
+        We always merge the entire branch.
+        \item \textbf{Does the application start with a default repo available?} \\
+        No, the clients always start with all the functionalities disabled. The user can start interacting with a repo either by explicitly creating a new one or by loading one from the persistence layer.
+        \item \textbf{How does the user choose which repo to load?} \\
+        It is the responsibility of the user to remember where a repository was saved with what name. The GUI will open a name/file chooser. The CLI command will require the user to specify a name/path.
+        \item \textbf{Do we have to translate the commands?} \\
+        Commands are not translated. Their output is.
+        \item \textbf{What happens if I have changes that I have not yet committed and I try to switch to another branch?} \\
+        The operation is aborted (i.e., all changes must be committed for a branch switch to be successful) and a coherent feedback message is displayed to the user.
+        \item \textbf{What is the exact meaning/behaviour of the RESET FILE operation?} \\
+        This operation simply cancels pending unsaved changes, taking the file back to its last saved version. The last saved version is NOT the last committed version.
+        \item \textbf{Should all artifacts (i.e., files, branches, repos) have a name?} \\
+        Yes.
+        \item \textbf{Should it be possible to rename a file or a branch?} \\
+        No. Should the name be wrong, the artifact can be deleted. No rename should be implemented for these artifacts.
+        \item \textbf{Should it be possible to delete a repository?} \\
+        No.
+        \item \textbf{Can changes to a file be left unsaved?} \\
+        No. When a file is edited, the changes must be saved or discarded (i.e., reset) before starting the editing of another file. This is to avoid having pending edits when we want to commit changes to a branch.
+        \item \textbf{What metadata should the \texttt{ls -l} command print alongside the filename?} \\
+        One file per line, with the date of the last commit of the file and an asterisk (\texttt{*}) next to the filename if the file is currently unsaved.
+        \item \textbf{How does the \texttt{touch FILE...} command behave in case we touch a file that already exists?} \\
+        An error message is printed: \texttt{<FILE> already exists}.
+        \item \textbf{In the GUI, do we keep the command on the command line after its execution?} \\
+        No, the command line is cleared.
+    \end{enumerate}
 
     \newpage
 
@@ -224,7 +266,7 @@
     \textbf{AS A:} User \\
     \textbf{I WANT TO:} enter textual commands directly into the integrated command line inside the GUI interface. \\
     \textbf{SO THAT:} I can perform all repository and filesystem operations through text commands without leaving the graphical application. \\
-    \textbf{ACCEPTANCE CRITERIA:} All supported filesystem, VCS, and general purpose commands can be executed directly inside the GUI's textual input area with immediate feedback displayed in the GUI console output.
+    \textbf{ACCEPTANCE CRITERIA:} All supported filesystem, VCS, and general purpose commands can be executed directly inside the GUI's textual input area with immediate feedback displayed in the GUI console output. After each execution the command line is cleared.
 
     \subsubsection*{15. Execute Filesystem Commands via CLI and GUI Console}
     \textbf{AS A:} User \\
@@ -232,9 +274,9 @@
     \textbf{SO THAT:} I can manage files using textual commands in either interface. \\
     \textbf{ACCEPTANCE CRITERIA:} Supports:
     \begin{itemize}
-        \item \texttt{touch FILE...} to add file(s) to the repository.
+        \item \texttt{touch FILE...} to add file(s) to the repository; an existing file prints \texttt{<FILE> already exists}.
         \item \texttt{rm FILE...} to remove file(s) from the repository.
-        \item \texttt{ls [-l] FILE...} to list repository file(s).
+        \item \texttt{ls [-l] FILE...} to list repository file(s) (CLI only, as the GUI already provides a file manager); \texttt{-l} prints one file per line with the date of its last commit and an asterisk (\texttt{*}) if unsaved.
     \end{itemize}
 
     \subsubsection*{16. Execute VCS Commands via CLI and GUI Console}
@@ -246,6 +288,7 @@
         \item \texttt{commit -m "message" FILE...} to snapshot staged changes.
         \item \texttt{branch -l} to list existing branches.
         \item \texttt{branch -s} to view current branch status.
+        \item \texttt{branch -d BRANCH} to delete a branch.
         \item \texttt{checkout BRANCH} to switch to an existing branch.
         \item \texttt{checkout -b BRANCH} to create and switch to a new branch.
         \item \texttt{merge BRANCH} to merge a branch into the current one.

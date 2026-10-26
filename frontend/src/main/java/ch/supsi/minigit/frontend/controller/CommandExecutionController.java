@@ -1,5 +1,6 @@
 package ch.supsi.minigit.frontend.controller;
 
+import ch.supsi.minigit.frontend.model.CommandEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.DataView;
 
@@ -9,12 +10,12 @@ public class CommandExecutionController implements CommandEventController {
 
     private static CommandExecutionController myself;
 
-    private MiniGitModel miniGitModel;
+    private final CommandEventHandler commandModel;
 
     private List<DataView> views;
 
     protected CommandExecutionController() {
-        this.miniGitModel = MiniGitModel.getInstance();
+        this.commandModel = MiniGitModel.getInstance();
     }
 
     public static CommandExecutionController getInstance() {
@@ -25,6 +26,7 @@ public class CommandExecutionController implements CommandEventController {
         return myself;
     }
 
+    @Override
     public void initialize(List<DataView> views) {
         this.views = views;
     }
@@ -32,9 +34,16 @@ public class CommandExecutionController implements CommandEventController {
     @Override
     public void executeCommand(String command) {
         // do whatever you must do to execute a command
-        miniGitModel.setCurrentCommand(command);
+        this.commandModel.executeCommand(command);
 
         // then update your views
+        this.views.forEach(DataView::update);
+    }
+
+    @Override
+    public void executeCliCommand(String command) {
+        this.commandModel.executeCliCommand(command);
+
         this.views.forEach(DataView::update);
     }
 

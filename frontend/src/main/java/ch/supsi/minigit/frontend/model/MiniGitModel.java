@@ -1,23 +1,49 @@
 package ch.supsi.minigit.frontend.model;
 
-import ch.supsi.minigit.backend.application.MiniGitControllerFacade;
+import ch.supsi.minigit.backend.application.interfaces.CommandResultInterface;
+import ch.supsi.minigit.backend.application.controller.MiniGitControllerFacade;
+import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.ResourceBundle;
 
-public class MiniGitModel extends AbstractModel implements CommandEventHandler, ApplicationEventHandler {
+public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     private static MiniGitModel myself;
 
-    final private MiniGitControllerFacade backend;
+    // the backend is used only through the interface of its facade
+    final private MiniGitControllerFacadeInterface backend;
 
     private String currentCommand;
 
+    private List<String> currentCommandOutput = List.of();
+
+    private boolean outputCleared;
+
+    private boolean preferencesRequested;
+
+    private boolean helpRequested;
+
+    private boolean aboutRequested;
+
     private final Map<String, String> fileContents = new LinkedHashMap<>();
 
+    // messages for the user feedback area, in the order they were produced
+    private final List<String> feedbackMessages = new ArrayList<>();
+
     protected MiniGitModel() {
+        // the backend loads the preferences when it is created: the language and the persistence are applied at startup
+        this(MiniGitControllerFacade.getInstance());
+    }
+
+    // allows tests to use a mocked backend
+    protected MiniGitModel(MiniGitControllerFacadeInterface backend) {
         super();
-        this.backend = MiniGitControllerFacade.getInstance();
+        this.backend = backend;
         this.initDefaultFiles();
     }
 
@@ -43,26 +69,158 @@ public class MiniGitModel extends AbstractModel implements CommandEventHandler, 
         return fileContents.getOrDefault(path, "");
     }
 
+    @Override
     public String getCurrentCommand() {
         return currentCommand;
     }
 
-    public void setCurrentCommand(String command) {
-        this.currentCommand = command;
+    @Override
+    public List<String> getCurrentCommandOutput() {
+        return this.currentCommandOutput;
     }
 
     @Override
-    public boolean save() {
-        return false;
+    public boolean hasClearedOutput() {
+        return this.outputCleared;
     }
 
+    @Override
+    public boolean hasRequestedPreferences() {
+        return this.preferencesRequested;
+    }
+
+    @Override
+    public boolean hasRequestedHelp() {
+        return this.helpRequested;
+    }
+
+    @Override
+    public boolean hasRequestedAbout() {
+        return this.aboutRequested;
+    }
+
+    @Override
+    public List<String> getHelp() {
+        // built by the backend, already translated
+        return this.backend.getHelp();
+    }
+
+    // REPOSITORY
+
+    @Override
+    public Optional<String> getCurrentRepositoryName() {
+        return this.backend.getCurrentRepositoryName();
+    }
+
+    @Override
+    public Optional<String> getCurrentBranchName() {
+        return this.backend.getCurrentBranchName();
+    }
+
+    // TRANSLATIONS
+
+    @Override
+    public String translate(String key, Object... arguments) {
+        return this.backend.translate(key, arguments);
+    }
+
+    @Override
+    public ResourceBundle getResourceBundle() {
+        return this.backend.getResourceBundle();
+    }
+
+    // FEEDBACK
+
+    @Override
+    public List<String> getFeedbackMessages() {
+        return List.copyOf(this.feedbackMessages);
+    }
+
+    // PREFERENCES
+
+    @Override
+    public String getLanguage() {
+        return this.backend.getLanguage();
+    }
+
+    @Override
+    public String getPersistence() {
+        return this.backend.getPersistence();
+    }
+
+    @Override
+    public List<String> getSupportedLanguages() {
+        return this.backend.getSupportedLanguages();
+    }
+
+    @Override
+    public List<String> getSupportedPersistences() {
+        return this.backend.getSupportedPersistences();
+    }
+
+    @Override
+    public void savePreferences(String language, String persistence) {
+        // the backend saves only the changed preferences and gives the feedback for the user, also in case of errors
+        this.feedbackMessages.add(this.backend.savePreferences(language, persistence));
+    }
+
+    @Override
+    public boolean isOpenRepo() {
+        return backend.isOpenRepo();
+    }
+
+    // COMMANDS
     @Override
     public void executeCommand(String command) {
-        this.currentCommand = command;
+        this.showResult(command, this.backend.executeGuiCommand(command));
+    }
 
-        // do whatever is needed to parse, interpret, and execute the user command
-        // ...
+    @Override
+    public void executeCliCommand(String command) {
+        this.showResult(command, this.backend.executeCliCommand(command));
+    }
+
+    // the backend parses and executes the command, its output (already translated) goes to the feedback area
+    private void showResult(String command, CommandResultInterface result) {
+        this.currentCommand = command;
+        this.currentCommandOutput = result.output();
+        this.outputCleared = result.clearsOutput();
+        this.preferencesRequested = result.opensPreferences();
+        this.helpRequested = result.opensHelp();
+        this.aboutRequested = result.opensAbout();
+
+        if (this.outputCleared) {
+            this.feedbackMessages.clear();
+        }
+        this.feedbackMessages.addAll(this.currentCommandOutput);
+    }
+
+    @Override
+    public void newRepository() {
+        // the backend creates the repository and gives the feedback for the user, also in case of errors
+        this.feedbackMessages.add(this.backend.newRepository());
+    }
+
+    @Override
+    public void saveRepository() {
+        // the backend saves the repository and gives the feedback for the user, also in case of errors
+        this.feedbackMessages.add(this.backend.saveRepository());
+    }
+
+    @Override
+    public void saveRepositoryAs(String repositoryName) {
+        this.feedbackMessages.add(this.backend.saveRepositoryAs(repositoryName));
+    }
+
+    //Open repo method
+    @Override
+    public void openRepository(String repositoryInfo) {
+        this.feedbackMessages.add(this.backend.loadRepository(repositoryInfo));
+    }
+
+    @Override
+    public List<String> getListRepositories() {
+        return this.backend.listRepositories();
     }
 
 }
-

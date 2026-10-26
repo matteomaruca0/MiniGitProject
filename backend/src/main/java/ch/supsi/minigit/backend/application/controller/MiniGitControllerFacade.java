@@ -1,0 +1,210 @@
+package ch.supsi.minigit.backend.application.controller;
+
+import ch.supsi.minigit.backend.application.BackendVersionInfo;
+import ch.supsi.minigit.backend.application.interfaces.*;
+import ch.supsi.minigit.backend.business.dto.FileItemDTO;
+import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
+import ch.supsi.minigit.backend.business.interpreter.Client;
+import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.ResourceBundle;
+
+public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface {
+
+    // this class implements the façade design pattern
+    // it is the backend's façade
+    // it aggregates all backend controllers published methods and provides a unique API to the frontend
+    // that is, all frontend models refer to this controller for their requests
+
+    private static MiniGitControllerFacade myself;
+
+    private final PreferencesControllerInterface preferencesController;
+    private final TranslationsControllerInterface translationsController;
+    private final RepositoryControllerInterface repositoryController;
+    private final CommandControllerInterface commandController;
+    private final HelpControllerInterface helpController;
+    private final FileControllerInterface fileController;
+    private final BackendVersionInfo versionInfo;
+
+
+    protected MiniGitControllerFacade() {
+        this.preferencesController = PreferencesController.getInstance();
+        this.translationsController = TranslationsController.getInstance();
+        // the repository controller and the command handler share the single repository model,
+        // which saves the repositories with the persistence of the preferences at startup
+        this.repositoryController = RepositoryController.getInstance();
+        this.commandController = CommandController.getInstance();
+        this.helpController = HelpController.getInstance();
+        this.versionInfo = new BackendVersionInfo();
+        this.fileController = FileController.getInstance();
+
+        String startupPersistence = this.preferencesController.getPersistence();
+        if (startupPersistence.equals("database"))
+            this.initPersistence();
+    }
+
+    private void initPersistence() {
+        try {
+            // Initializes JPA and connects to PostgreSQL Docker container (applies hbm2ddl.auto = update)
+            JpaManager.getInstance().getEntityManagerFactory();
+        } catch (Exception e) {
+            System.err.println("[Backend] Unable to connect to PostgreSQL database: " + e.getMessage());
+            System.err.println("[Backend] Ensure the Docker container is running with 'docker compose up -d'.");
+        }
+    }
+
+    public static MiniGitControllerFacade getInstance() {
+        if (myself == null) {
+            myself = new MiniGitControllerFacade();
+        }
+
+        return myself;
+    }
+
+    // PREFERENCES
+
+    @Override
+    public String getLanguage() {
+        return this.preferencesController.getLanguage();
+    }
+
+    @Override
+    public String getPersistence() {
+        return this.preferencesController.getPersistence();
+    }
+
+    @Override
+    public List<String> getSupportedLanguages() {
+        return this.preferencesController.getSupportedLanguages();
+    }
+
+    @Override
+    public List<String> getSupportedPersistences() {
+        return this.preferencesController.getSupportedPersistences();
+    }
+
+    @Override
+    public String savePreferences(String language, String persistence) {
+        return this.preferencesController.savePreferences(language, persistence);
+    }
+
+    // TRANSLATIONS
+    @Override
+    public String translate(String key, Object... arguments) {
+        return this.translationsController.translate(key, arguments);
+    }
+
+    @Override
+    public ResourceBundle getResourceBundle() {
+        return this.translationsController.getResourceBundle();
+    }
+
+    // COMMANDS
+
+    // the client of the command line stays in the backend: the frontend chooses the method of its client
+
+    @Override
+    public CommandResultInterface executeGuiCommand(String commandLine) {
+        return this.commandController.executeCommand(commandLine, Client.GUI);
+    }
+
+    @Override
+    public CommandResultInterface executeCliCommand(String commandLine) {
+        return this.commandController.executeCommand(commandLine, Client.CLI);
+    }
+
+    // HELP
+
+    @Override
+    public List<String> getHelp() {
+        return this.helpController.getHelp();
+    }
+
+    // REPOSITORY
+    @Override
+    public String newRepository(){
+        return this.repositoryController.newRepository();
+    }
+
+    @Override
+    public String saveRepository(){
+        return this.repositoryController.saveRepository();
+    }
+
+    @Override
+    public String saveRepositoryAs(String repositoryName) {
+        return this.repositoryController.saveRepositoryAs(repositoryName);
+    }
+
+    @Override
+    public boolean isOpenRepo() {
+        return repositoryController.isOpenRepo();
+    }
+
+    @Override
+    public String loadRepository(String repositoryInfo) {
+        return this.repositoryController.loadRepository(repositoryInfo);
+    }
+
+    @Override
+    public List<String> listRepositories() {
+        return this.repositoryController.listRepositories();
+    }
+
+    @Override
+    public Optional<String> getCurrentRepositoryName() {
+        return this.repositoryController.getCurrentRepositoryName();
+    }
+
+    @Override
+    public Optional<String> getCurrentBranchName() {
+        return this.repositoryController.getCurrentBranchName();
+    }
+
+    public String getApplicationName() {
+        return this.versionInfo.getApplicationName();
+    }
+
+    public String getBackendVersion() {
+        return this.versionInfo.getVersion();
+    }
+
+    public String getBackendBuildDate() {
+        return this.versionInfo.getBuildDate();
+    }
+
+    // FILES
+
+    @Override
+    public void addFiles(String... names) {
+        fileController.addFiles(names);
+    }
+
+    @Override
+    public void removeFiles(String... names) {
+        fileController.removeFiles(names);
+    }
+
+    @Override
+    public List<FileItemDTO> listFiles(String... names) {
+        return fileController.listFiles(names);
+    }
+
+    @Override
+    public String readContent(String name) {
+        return fileController.readContent(name);
+    }
+
+    @Override
+    public boolean saveFileContent(SaveFileRequest request) {
+        return fileController.saveFileContent(request);
+    }
+
+    @Override
+    public void resetFileContent(String name) {
+        fileController.resetFileContent(name);
+    }
+
+}

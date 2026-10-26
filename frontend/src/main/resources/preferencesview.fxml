@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<VBox fx:id="preferencesContainerPane" spacing="11" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1">
+    <padding>
+        <Insets top="11" right="11" bottom="11" left="11"/>
+    </padding>
+    <GridPane hgap="11" vgap="7">
+        <Label fx:id="languageLabel" text="%preferences.language" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="languageComboBox" prefWidth="200" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <Label fx:id="persistenceLabel" text="%preferences.persistence" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="persistenceComboBox" prefWidth="200" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+    </GridPane>
+    <HBox alignment="CENTER_RIGHT" spacing="7">
+        <Button fx:id="cancelButton" mnemonicParsing="false" cancelButton="true" text="%preferences.cancel"/>
+        <Button fx:id="saveButton" mnemonicParsing="false" defaultButton="true" text="%preferences.save"/>
+    </HBox>
+</VBox>

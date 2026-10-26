@@ -1,8 +1,8 @@
 package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
-import ch.supsi.minigit.frontend.model.AbstractModel;
-import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
+import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -18,7 +18,7 @@ public class MenuBarViewFxml implements ControlledFxView {
 
     private static MenuBarViewFxml myself;
 
-    private MiniGitModel miniGitModel;
+    private ApplicationEventHandler applicationModel;
 
     @FXML
     private MenuBar menuBar;
@@ -68,7 +68,7 @@ public class MenuBarViewFxml implements ControlledFxView {
             try {
                 URL fxmlUrl = MenuBarViewFxml.class.getResource("/menubar.fxml");
                 if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = new FXMLLoader(fxmlUrl);
+                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
                     fxmlLoader.setController(myself);
                     fxmlLoader.load();
                 }
@@ -82,17 +82,27 @@ public class MenuBarViewFxml implements ControlledFxView {
     }
 
     @Override
-    public void initialize(HashMap<String, Command> commands, AbstractModel model) {
+    public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
-        this.miniGitModel = (MiniGitModel) model;
+        this.applicationModel = model;
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
         // new
-        this.newMenuItem.setOnAction(event -> commands.get("newFileSystem").execute());
+        this.newMenuItem.setOnAction(event -> commands.get("newRepositoryCommand").execute());
+
+        //open
+        this.openMenuItem.setOnAction(event -> commands.get("showOpenRepositoryCommand").execute());
 
         // save
         this.saveMenuItem.setOnAction(event -> commands.get("saveFileSystem").execute());
+
+        // preferences
+        this.preferencesMenuItem.setOnAction(event -> commands.get("showPreferencesCommand").execute());
+
+        // help and about: the same dialogs as the help and about commands
+        this.helpMenuItem.setOnAction(event -> commands.get("showHelpCommand").execute());
+        this.aboutMenuItem.setOnAction(event -> commands.get("showAboutCommand").execute());
 
         // add event handlers for all necessary menu items
         // ...
