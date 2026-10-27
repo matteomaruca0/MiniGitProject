@@ -111,4 +111,12 @@ public interface MiniGitControllerFacadeInterface {
     boolean saveFileContent(SaveFileRequest request);
 
     void resetFileContent(String name);
+
+    // VERSION INFO
+
+    public String getApplicationName();
+
+    public String getBackendVersion();
+
+    public String getBackendBuildDate();
 }
