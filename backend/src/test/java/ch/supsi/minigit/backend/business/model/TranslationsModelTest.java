@@ -98,8 +98,8 @@ class TranslationsModelTest {
         TranslationsModel english = new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), "en-US");
         TranslationsModel italian = new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), "it-CH");
 
-        assertEquals("1.0 (built on 24.09.2026 at 13:43)", english.translate("about.versionWithBuildDate", "1.0", buildDate));
-        assertEquals("1.0 (build del 24.09.2026 alle 13.43)", italian.translate("about.versionWithBuildDate", "1.0", buildDate));
+        assertEquals("1.0 (built on 09-24-2026 at 13:43)", english.translate("about.versionWithBuildDate", "1.0", buildDate));
+        assertEquals("1.0 (build del 24-09-2026 alle 13:43)", italian.translate("about.versionWithBuildDate", "1.0", buildDate));
     }
 
     @Test

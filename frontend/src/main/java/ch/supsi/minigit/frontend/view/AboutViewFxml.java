@@ -24,7 +24,7 @@ public class AboutViewFxml implements DialogFxView {
 
     private static final String TITLE_KEY = "action.about";
 
-    // a version with its build date, e.g. 1.0 (build del 24.09.2026 alle 13.43)
+    // a version with its build date, e.g. 1.0 (build del 24-09-2026 alle 13:43)
     private static final String VERSION_KEY = "about.versionWithBuildDate";
 
     private static AboutViewFxml myself;
