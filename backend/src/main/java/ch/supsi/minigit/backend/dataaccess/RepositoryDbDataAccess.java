@@ -24,6 +24,12 @@ public class RepositoryDbDataAccess implements RepositoryDataAccessInterface {
     }
 
     @Override
+    public boolean saveAs(Repository repository, String destination) throws Exception {
+        repository.setName(destination);
+        return this.save(repository);
+    }
+
+    @Override
     public boolean save(Repository repository) throws Exception {
         Repository saved = this.repositoryDao.save(repository);
         return saved != null;

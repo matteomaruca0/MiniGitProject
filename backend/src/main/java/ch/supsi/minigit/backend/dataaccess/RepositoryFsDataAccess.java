@@ -10,7 +10,7 @@ import java.util.List;
 public class RepositoryFsDataAccess implements RepositoryDataAccessInterface {
 
     private static RepositoryFsDataAccess myself;
-    private Path filePath;
+    private Path currentPath;
 
     protected RepositoryFsDataAccess() {}
 
@@ -22,32 +22,60 @@ public class RepositoryFsDataAccess implements RepositoryDataAccessInterface {
     }
 
     @Override
+    public boolean saveAs(Repository repository, String destination) throws Exception {
+        Path path = Path.of(destination);
+        String fileName = path.getFileName().toString();
+        if (!fileName.toLowerCase().endsWith(".json")) {
+            path = path.resolveSibling(fileName + ".json");
+        }
+
+        String oldName = repository.getNameRepo();
+        Path oldPath = this.currentPath;
+
+        this.currentPath = path;
+        repository.setName(extractName(path.toString()));
+        try {
+            return save(repository);
+        } catch (Exception e) {
+            this.currentPath = oldPath;
+            repository.setName(oldName);
+            throw e;
+        }
+    }
+
+    private String extractName(String destination) {
+        String fileName = Path.of(destination).getFileName().toString();
+        return fileName.replaceFirst("(?i)\\.json$", "");
+    }
+
+    @Override
     public boolean save(Repository repository) throws Exception {
+        if (this.currentPath == null)
+            throw new IllegalStateException("Nessun file associato: usare prima saveAs");
 
         String serialized = Serializer.serialize(repository);
 
-        Files.writeString(filePath, serialized);
-        return false;
+        Files.writeString(this.currentPath, serialized);
+        return true;
     }
 
     @Override
     public Repository load(String repositoryInfo) throws Exception {
-        String serialized = Files.readString(Path.of(repositoryInfo));
+        Path currentPath1 = Path.of(repositoryInfo);
+        String serialized = Files.readString(currentPath1);
+
+        this.currentPath = currentPath1;
 
         return Serializer.deserialize(serialized, Repository.class);
     }
 
     @Override
     public boolean exists(String repositoryInfo) throws Exception {
-        return false;
+        return Files.exists(Path.of(repositoryInfo));
     }
 
     @Override
     public List<String> listNames() throws Exception {
         return List.of();
-    }
-
-    public void setFilePath(Path filePath) {
-        this.filePath = filePath;
     }
 }

@@ -18,8 +18,8 @@ public class RepositoryModel implements RepositoryBusinessInterface {
     private static RepositoryModel myself;
 
     private Repository currentRepository;
+    private String destination;
 
-    //Da vedere se è ok
     private final PreferencesBusinessInterface preferencesModel;
     private final RepositoryDataAccessInterface repositoryDataAccess;
 
@@ -47,9 +47,18 @@ public class RepositoryModel implements RepositoryBusinessInterface {
 
     @Override
     public boolean saveRepositoryAs(String repositoryName) {
-        this.currentRepository.setName(repositoryName);
-        boolean saved = saveRepository();
-        return saved;
+        if (this.currentRepository == null)
+            throw new NoRepositoryOpenException();
+
+        try {
+            boolean saved = this.repositoryDataAccess.saveAs(this.currentRepository, repositoryName);
+            if (saved)
+                this.currentRepository.clearUnsavedChanges();
+
+            return saved;
+        } catch (Exception e){
+            throw PersistenceException.saveFailed(this.currentRepository.getNameRepo(), e);
+        }
     }
 
     @Override
