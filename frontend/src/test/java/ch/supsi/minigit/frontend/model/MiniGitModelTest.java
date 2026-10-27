@@ -2,9 +2,11 @@ package ch.supsi.minigit.frontend.model;
 
 import ch.supsi.minigit.backend.application.interfaces.CommandResultInterface;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
+import ch.supsi.minigit.frontend.version.ClientVersionInfoInterface;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -226,5 +228,25 @@ class MiniGitModelTest {
     @Test
     void feedbackMessagesCannotBeChangedFromOutside() {
         assertThrows(UnsupportedOperationException.class, () -> this.model.getFeedbackMessages().add("message"));
+    }
+
+    @Test
+    void theApplicationInfoIsReadFromTheBackendAndFromTheClient() {
+        ClientVersionInfoInterface clientVersion = mock(ClientVersionInfoInterface.class);
+        when(clientVersion.getVersion()).thenReturn("1.1");
+        when(clientVersion.getBuildDate()).thenReturn(Instant.parse("2026-10-27T09:00:00Z"));
+        when(this.backend.getApplicationName()).thenReturn("MiniGit");
+        when(this.backend.getDevelopers()).thenReturn(List.of("Matteo Maruca", "Andrea Pezzolla"));
+        when(this.backend.getBackendVersion()).thenReturn("1.0");
+        when(this.backend.getBackendBuildDate()).thenReturn(Instant.parse("2026-10-27T08:00:00Z"));
+
+        MiniGitModel model = new MiniGitModel(this.backend, clientVersion);
+
+        assertEquals("MiniGit", model.getApplicationName());
+        assertEquals(List.of("Matteo Maruca", "Andrea Pezzolla"), model.getDevelopers());
+        assertEquals("1.1", model.getClientVersion());
+        assertEquals(Instant.parse("2026-10-27T09:00:00Z"), model.getClientBuildDate());
+        assertEquals("1.0", model.getBackendVersion());
+        assertEquals(Instant.parse("2026-10-27T08:00:00Z"), model.getBackendBuildDate());
     }
 }

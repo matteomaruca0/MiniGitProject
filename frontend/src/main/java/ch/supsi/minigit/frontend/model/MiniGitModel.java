@@ -3,7 +3,10 @@ package ch.supsi.minigit.frontend.model;
 import ch.supsi.minigit.backend.application.interfaces.CommandResultInterface;
 import ch.supsi.minigit.backend.application.controller.MiniGitControllerFacade;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
+import ch.supsi.minigit.frontend.version.ClientVersionInfo;
+import ch.supsi.minigit.frontend.version.ClientVersionInfoInterface;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,6 +20,8 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     // the backend is used only through the interface of its facade
     final private MiniGitControllerFacadeInterface backend;
+
+    final private ClientVersionInfoInterface clientVersion;
 
     private String currentCommand;
 
@@ -42,8 +47,14 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     // allows tests to use a mocked backend
     protected MiniGitModel(MiniGitControllerFacadeInterface backend) {
+        this(backend, ClientVersionInfo.getInstance());
+    }
+
+    // allows tests to use a mocked backend and a mocked version of the client
+    protected MiniGitModel(MiniGitControllerFacadeInterface backend, ClientVersionInfoInterface clientVersion) {
         super();
         this.backend = backend;
+        this.clientVersion = clientVersion;
         this.initDefaultFiles();
     }
 
@@ -223,4 +234,35 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         return this.backend.listRepositories();
     }
 
+    // ABOUT
+
+    @Override
+    public String getApplicationName() {
+        return this.backend.getApplicationName();
+    }
+
+    @Override
+    public List<String> getDevelopers() {
+        return this.backend.getDevelopers();
+    }
+
+    @Override
+    public String getClientVersion() {
+        return this.clientVersion.getVersion();
+    }
+
+    @Override
+    public Instant getClientBuildDate() {
+        return this.clientVersion.getBuildDate();
+    }
+
+    @Override
+    public String getBackendVersion() {
+        return this.backend.getBackendVersion();
+    }
+
+    @Override
+    public Instant getBackendBuildDate() {
+        return this.backend.getBackendBuildDate();
+    }
 }

@@ -6,6 +6,7 @@ import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.interpreter.Client;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -175,8 +176,13 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public String getBackendBuildDate() {
+    public Instant getBackendBuildDate() {
         return this.versionController.getBuildDate();
+    }
+
+    @Override
+    public List<String> getDevelopers() {
+        return this.versionController.getDevelopers();
     }
 
     // FILES

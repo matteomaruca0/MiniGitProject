@@ -3,6 +3,7 @@ package ch.supsi.minigit.backend.application.interfaces;
 import ch.supsi.minigit.backend.business.dto.FileItemDTO;
 import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -118,5 +119,9 @@ public interface MiniGitControllerFacadeInterface {
 
     public String getBackendVersion();
 
-    public String getBackendBuildDate();
+    // shown with translate, e.g. in the about: the date format is the one of the language
+    public Instant getBackendBuildDate();
+
+    // the developers of the application, for the credits of the about
+    List<String> getDevelopers();
 }

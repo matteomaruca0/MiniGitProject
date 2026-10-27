@@ -22,6 +22,9 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.io.UncheckedIOException;
 import java.text.NumberFormat;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -86,6 +89,17 @@ class TranslationsModelTest {
 
         assertEquals("1,234 files", model("en-US").translate("file.count", 1234));
         assertEquals(swissItalianNumber + " file", model("it-CH").translate("file.count", 1234));
+    }
+
+    @Test
+    void instantsAreShownWithTheDateFormatOfTheLanguageInTheTimeZoneOfTheUser() {
+        Instant buildDate = LocalDateTime.of(2026, 9, 24, 13, 43).atZone(ZoneId.systemDefault()).toInstant();
+
+        TranslationsModel english = new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), "en-US");
+        TranslationsModel italian = new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), "it-CH");
+
+        assertEquals("1.0 (built on 24.09.2026 at 13:43)", english.translate("about.versionWithBuildDate", "1.0", buildDate));
+        assertEquals("1.0 (build del 24.09.2026 alle 13.43)", italian.translate("about.versionWithBuildDate", "1.0", buildDate));
     }
 
     @Test

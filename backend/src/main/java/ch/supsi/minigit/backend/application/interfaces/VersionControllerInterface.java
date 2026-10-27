@@ -1,10 +1,15 @@
 package ch.supsi.minigit.backend.application.interfaces;
 
+import java.time.Instant;
+import java.util.List;
+
 public interface VersionControllerInterface {
 
     String getApplicationName();
 
     String getVersion();
 
-    String getBuildDate();
+    Instant getBuildDate();
+
+    List<String> getDevelopers();
 }

@@ -4,6 +4,11 @@ import ch.supsi.minigit.backend.application.interfaces.VersionBusinessInterface;
 import ch.supsi.minigit.backend.business.interfaces.VersionDataAccessInterface;
 import ch.supsi.minigit.backend.dataaccess.properties.VersionPropertiesDataAccess;
 
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 public class VersionModel implements VersionBusinessInterface {
@@ -11,6 +16,9 @@ public class VersionModel implements VersionBusinessInterface {
     private static final String APPLICATION_NAME_KEY = "application.name";
     private static final String VERSION_KEY = "application.version";
     private static final String BUILD_DATE_KEY = "application.build.date";
+    private static final String DEVELOPERS_KEY = "application.developers";
+
+    private static final String DEVELOPERS_SEPARATOR = ",";
 
     private static VersionModel myself;
 
@@ -39,8 +47,23 @@ public class VersionModel implements VersionBusinessInterface {
     }
 
     @Override
-    public String getBuildDate() {
-        return this.getRequired(BUILD_DATE_KEY);
+    public Instant getBuildDate() {
+        String buildDate = this.getRequired(BUILD_DATE_KEY);
+
+        try {
+            // the format of maven.build.timestamp.format in the pom, e.g. 2026-09-24T11:43:00Z
+            return OffsetDateTime.parse(buildDate).toInstant();
+        } catch (DateTimeParseException e) {
+            throw new IllegalStateException("Invalid build date '" + buildDate + "'", e);
+        }
+    }
+
+    @Override
+    public List<String> getDevelopers() {
+        return Arrays.stream(this.getRequired(DEVELOPERS_KEY).split(DEVELOPERS_SEPARATOR))
+                .map(String::trim)
+                .filter(developer -> !developer.isEmpty())
+                .toList();
     }
 
     private String getRequired(String key) {
