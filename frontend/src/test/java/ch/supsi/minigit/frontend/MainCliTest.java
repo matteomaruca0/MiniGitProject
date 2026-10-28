@@ -152,7 +152,16 @@ class MainCliTest {
     void aboutShowsTheApplicationInfo() {
         String output = run("about");
 
-        assertEquals(session(translate("about.placeholder")), output);
+        // the name, the developers and the client and backend versions with their build date, like the about dialog
+        MiniGitModel model = MiniGitModel.getInstance();
+        List<String> lines = List.of(
+                model.getApplicationName(),
+                translate("about.developers") + ": " + String.join(", ", model.getDevelopers()),
+                translate("about.clientVersion") + ": "
+                        + translate("about.versionWithBuildDate", model.getClientVersion(), model.getClientBuildDate()),
+                translate("about.backendVersion") + ": "
+                        + translate("about.versionWithBuildDate", model.getBackendVersion(), model.getBackendBuildDate()));
+        assertEquals(session(String.join(System.lineSeparator(), lines)), output);
     }
 
     @Test
