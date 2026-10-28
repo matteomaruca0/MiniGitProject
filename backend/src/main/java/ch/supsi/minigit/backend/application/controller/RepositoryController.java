@@ -89,4 +89,9 @@ public class RepositoryController implements RepositoryControllerInterface {
         return this.repositoryModel.getCurrentBranchName();
     }
 
+    @Override
+    public boolean hasUnsavedChanges() {
+        return this.repositoryModel.hasUnsavedChanges();
+    }
+
 }

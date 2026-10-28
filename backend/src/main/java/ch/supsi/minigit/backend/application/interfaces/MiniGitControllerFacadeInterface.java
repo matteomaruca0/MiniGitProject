@@ -99,6 +99,14 @@ public interface MiniGitControllerFacadeInterface {
     // the name of the current branch of the open repository, empty if none is open
     Optional<String> getCurrentBranchName();
 
+    /**
+     * Whether quitting loses some work: the clients ask the user before quitting (user story 4).
+     *
+     * @return true if the open repository has changes that are not saved yet (e.g. a new repository, or a new file),
+     * false if it is saved or no repository is open
+     */
+    boolean hasUnsavedChanges();
+
     // FILES
 
     void addFiles(String... names);

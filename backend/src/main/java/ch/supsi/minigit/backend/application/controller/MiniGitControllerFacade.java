@@ -163,6 +163,11 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         return this.repositoryController.getCurrentBranchName();
     }
 
+    @Override
+    public boolean hasUnsavedChanges() {
+        return this.repositoryController.hasUnsavedChanges();
+    }
+
     // VERSION INFO
 
     @Override

@@ -3,6 +3,7 @@ package ch.supsi.minigit.frontend;
 import ch.supsi.minigit.frontend.controller.ApplicationController;
 import ch.supsi.minigit.frontend.controller.CommandExecutionController;
 import ch.supsi.minigit.frontend.controller.PreferencesController;
+import ch.supsi.minigit.frontend.controller.QuitController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.DialogFxView;
 import javafx.scene.Scene;
@@ -27,6 +28,7 @@ public abstract class BaseFxTest {
         setSingleton(ApplicationController.class, null);
         setSingleton(CommandExecutionController.class, null);
         setSingleton(PreferencesController.class, null);
+        setSingleton(QuitController.class, null);
     }
 
     // Sostituisce l'istanza di un singleton (campo statico "myself")

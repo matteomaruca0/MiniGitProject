@@ -14,12 +14,13 @@ import java.util.List;
  * @param opensPreferences  true if the client must ask the user the new preferences (e.g. {@code preferences})
  * @param opensHelp         true if the client must show the help (e.g. {@code help})
  * @param opensAbout        true if the client must show the application info (e.g. {@code about})
+ * @param quits             true if the client must quit, after asking the user if there are unsaved changes (e.g. {@code quit})
  * @param output            the lines to show, already translated; none after a successful command
  */
 
 //FIXME è orribile avere tutti sti param, controlla se si può fare meglio
 public record CommandResult(boolean clearsOutput, boolean opensPreferences, boolean opensHelp, boolean opensAbout,
-                            List<String> output) implements CommandResultInterface {
+                            boolean quits, List<String> output) implements CommandResultInterface {
 
     public CommandResult {
         output = List.copyOf(output);
@@ -27,11 +28,11 @@ public record CommandResult(boolean clearsOutput, boolean opensPreferences, bool
 
     // no feedback, e.g. after a successful command
     public static CommandResult none() {
-        return new CommandResult(false, false, false, false, List.of());
+        return new CommandResult(false, false, false, false, false, List.of());
     }
 
     public static CommandResult of(List<String> output) {
-        return new CommandResult(false, false, false, false, output);
+        return new CommandResult(false, false, false, false, false, output);
     }
 
     public static CommandResult of(String line) {
@@ -39,18 +40,22 @@ public record CommandResult(boolean clearsOutput, boolean opensPreferences, bool
     }
 
     public static CommandResult clearOutput() {
-        return new CommandResult(true, false, false, false, List.of());
+        return new CommandResult(true, false, false, false, false, List.of());
     }
 
     public static CommandResult openPreferences() {
-        return new CommandResult(false, true, false, false, List.of());
+        return new CommandResult(false, true, false, false, false, List.of());
     }
 
     public static CommandResult openHelp() {
-        return new CommandResult(false, false, true, false, List.of());
+        return new CommandResult(false, false, true, false, false, List.of());
     }
 
     public static CommandResult openAbout() {
-        return new CommandResult(false, false, false, true, List.of());
+        return new CommandResult(false, false, false, true, false, List.of());
+    }
+
+    public static CommandResult quit() {
+        return new CommandResult(false, false, false, false, true, List.of());
     }
 }

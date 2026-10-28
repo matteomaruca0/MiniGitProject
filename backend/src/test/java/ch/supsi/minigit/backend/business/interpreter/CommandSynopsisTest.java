@@ -27,7 +27,8 @@ class CommandSynopsisTest {
                 "clear",
                 "help",
                 "about",
-                "preferences"
+                "preferences",
+                "quit"
         ), synopses);
     }
 

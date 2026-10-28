@@ -43,7 +43,7 @@ class HelpModelTest {
 
         assertEquals(List.of("touch FILE...", "rm FILE...", "ls [-l] FILE...", "commit -m \"message\" FILE...",
                 "branch -l", "branch -s", "branch -d BRANCH", "checkout BRANCH", "checkout -b BRANCH", "merge BRANCH",
-                "clear", "help", "about", "preferences"), synopses);
+                "clear", "help", "about", "preferences", "quit"), synopses);
     }
 
     @Test

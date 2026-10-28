@@ -18,4 +18,7 @@ public interface RepositoryEventHandler {
     // the name of the current branch of the open repository, empty if none is open
     Optional<String> getCurrentBranchName();
 
+    // true if the open repository has changes that are not saved yet: quitting asks the user first
+    boolean hasUnsavedChanges();
+
 }
