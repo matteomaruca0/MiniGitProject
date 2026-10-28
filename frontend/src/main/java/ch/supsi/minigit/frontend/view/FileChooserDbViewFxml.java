@@ -12,6 +12,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -22,6 +23,8 @@ import java.net.URL;
 import java.util.HashMap;
 
 public class FileChooserDbViewFxml implements FileChooserInterface{
+
+    private static final String LOAD_REPO_KEY = "repository.load.choose";
 
     private static FileChooserDbViewFxml myself;
 
@@ -35,16 +38,18 @@ public class FileChooserDbViewFxml implements FileChooserInterface{
     private VBox dbChooserContainerPane;
 
     @FXML
-    private Label chooseLabel;
+    private Label enterLabel;
 
     @FXML
-    private ListView<String> repoListView;
+    private TextField nameRepoTextField;
 
     @FXML
     private Button cancelButton;
 
     @FXML
     private Button loadButton;
+
+    private FileChooserDbViewFxml(){}
 
     public static FileChooserDbViewFxml getInstance(){
         if (myself == null) {
@@ -62,6 +67,34 @@ public class FileChooserDbViewFxml implements FileChooserInterface{
             }
         }
         return myself;
+    }
+
+    @Override
+    public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
+        this.model = model;
+        this.translationsModel = model;
+        this.createBehaviour(commands);
+    }
+
+    private void createBehaviour(HashMap<String, Command> commands) {
+        OpenRepositoryCommand command = (OpenRepositoryCommand) commands.get("openRepositoryCommand");
+
+        this.loadButton.setOnAction( event -> {
+            command.setRepositoryInfo(nameRepoTextField.getText());
+            command.execute();
+            this.close();
+        });
+
+        this.cancelButton.setOnAction(event -> this.close());
+    }
+
+    private Stage createStage() {
+        Stage dialogStage = new Stage();
+        dialogStage.initOwner(this.owner);
+        dialogStage.initModality(Modality.APPLICATION_MODAL);
+        dialogStage.setTitle(this.translationsModel.translate(LOAD_REPO_KEY));
+        dialogStage.setScene(new Scene(this.dbChooserContainerPane));
+        return dialogStage;
     }
 
     @Override
@@ -85,15 +118,6 @@ public class FileChooserDbViewFxml implements FileChooserInterface{
         this.stage.toFront();
     }
 
-    private Stage createStage() {
-        Stage dialogStage = new Stage();
-        dialogStage.initOwner(this.owner);
-        dialogStage.initModality(Modality.APPLICATION_MODAL);
-        dialogStage.setTitle(this.translationsModel.translate("repository.load.choose"));
-        dialogStage.setScene(new Scene(this.dbChooserContainerPane));
-        return dialogStage;
-    }
-
     @Override
     public void close() {
         if (this.stage != null) {
@@ -102,38 +126,6 @@ public class FileChooserDbViewFxml implements FileChooserInterface{
     }
 
     @Override
-    public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
-        this.model = model;
-        this.translationsModel = model;
-        this.createBehaviour(commands);
-    }
-
-    private void createBehaviour(HashMap<String, Command> commands) {
-        OpenRepositoryCommand command = (OpenRepositoryCommand) commands.get("openRepositoryCommand");
-
-        // "Carica" attivo solo se c'è una riga selezionata
-        this.loadButton.disableProperty()
-                .bind(this.repoListView.getSelectionModel().selectedItemProperty().isNull());
-
-        this.loadButton.setOnAction(event -> {
-            String selected = this.repoListView.getSelectionModel().getSelectedItem();
-            command.setRepositoryInfo(selected);
-            command.execute();
-            this.close();
-        });
-
-        // doppio click = carica
-        this.repoListView.setOnMouseClicked(event -> {
-            if (event.getClickCount() == 2 && !this.loadButton.isDisabled()) {
-                this.loadButton.fire();
-            }
-        });
-
-        this.cancelButton.setOnAction(event -> this.close());
-    }
-
-    @Override
     public void update() {
-        this.repoListView.setItems(FXCollections.observableArrayList(this.model.getListRepositories()));
     }
 }

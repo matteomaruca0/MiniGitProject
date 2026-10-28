@@ -85,19 +85,15 @@ public class ToolBarViewFxml implements ControlledFxView {
 
     @Override
     public void update() {
-        // if needed...
-        // get your data from the model
-        // then update this view here
-        System.out.println(this.getClass().getSimpleName() + " updated on..." + System.currentTimeMillis());
 
-        saveAsButton.setDisable(!repositoryModel.isOpenRepo());
-
-        if (repositoryModel.getCurrentRepositoryName().orElse(null) != null){
-            saveAsButton.setDisable(true);
-            saveButton.setDisable(false);
-        } else {
-            saveAsButton.setDisable(false);
-            saveButton.setDisable(true);
+        if (repositoryModel.isOpenRepo()){
+            if (repositoryModel.getCurrentRepositoryName().orElse(null) != null){
+                saveAsButton.setDisable(true);
+                saveButton.setDisable(false);
+            } else {
+                saveAsButton.setDisable(false);
+                saveButton.setDisable(true);
+            }
         }
 
         //TODO da fare bene con l'observer perche ci sono vari stati OpenWithoutName(appena premuto newrepository (sbloccato solo saveAs)), OpenWithName(sbloccato solo Save)
