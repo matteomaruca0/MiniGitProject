@@ -28,6 +28,8 @@ public class CommandLineViewFxml implements ControlledFxView {
 
     private Command showAboutCommand;
 
+    private Command quitCommand;
+
     @FXML
     private HBox commandLineContainerPane;
 
@@ -75,6 +77,7 @@ public class CommandLineViewFxml implements ControlledFxView {
         this.showPreferencesCommand = commands.get("showPreferencesCommand");
         this.showHelpCommand = commands.get("showHelpCommand");
         this.showAboutCommand = commands.get("showAboutCommand");
+        this.quitCommand = commands.get("quitCommand");
 
         this.enterButton.setOnAction(event -> this.execute(command));
         this.commandTextField.setOnAction(event -> this.execute(command));
@@ -94,6 +97,10 @@ public class CommandLineViewFxml implements ControlledFxView {
         }
         if (this.commandModel.hasRequestedAbout()) {
             this.showAboutCommand.execute();
+        }
+        // quit does the same as the quit menu and the close button of the window
+        if (this.commandModel.hasRequestedQuit()) {
+            this.quitCommand.execute();
         }
     }
 

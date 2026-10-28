@@ -14,4 +14,6 @@ public interface RepositoryControllerInterface {
     boolean isOpenRepo();
     Optional<String> getCurrentRepositoryName();
     Optional<String> getCurrentBranchName();
+    // true if the open repository has changes that are not saved yet, false without one
+    boolean hasUnsavedChanges();
 }

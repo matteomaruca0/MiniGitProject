@@ -33,7 +33,10 @@ public enum CommandSynopsis {
     ABOUT("about", null),
 
     // PREFERENCES
-    PREFERENCES("preferences", null);
+    PREFERENCES("preferences", null),
+
+    // APPLICATION
+    QUIT("quit", null);
 
     private static final String VARIADIC = "...";
 

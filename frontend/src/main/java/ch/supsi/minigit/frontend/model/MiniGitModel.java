@@ -35,6 +35,10 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     private boolean aboutRequested;
 
+    private boolean quitRequested;
+
+    private boolean quitting;
+
     private final Map<String, String> fileContents = new LinkedHashMap<>();
 
     // messages for the user feedback area, in the order they were produced
@@ -111,6 +115,11 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     }
 
     @Override
+    public boolean hasRequestedQuit() {
+        return this.quitRequested;
+    }
+
+    @Override
     public List<String> getHelp() {
         // built by the backend, already translated
         return this.backend.getHelp();
@@ -126,6 +135,23 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     @Override
     public Optional<String> getCurrentBranchName() {
         return this.backend.getCurrentBranchName();
+    }
+
+    @Override
+    public boolean hasUnsavedChanges() {
+        return this.backend.hasUnsavedChanges();
+    }
+
+    // APPLICATION
+
+    @Override
+    public void quit() {
+        this.quitting = true;
+    }
+
+    @Override
+    public boolean isQuitting() {
+        return this.quitting;
     }
 
     // TRANSLATIONS
@@ -199,6 +225,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         this.preferencesRequested = result.opensPreferences();
         this.helpRequested = result.opensHelp();
         this.aboutRequested = result.opensAbout();
+        this.quitRequested = result.quits();
 
         if (this.outputCleared) {
             this.feedbackMessages.clear();

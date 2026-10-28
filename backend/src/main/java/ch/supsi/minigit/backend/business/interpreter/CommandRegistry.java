@@ -5,6 +5,7 @@ import ch.supsi.minigit.backend.business.interpreter.command.ClearCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.HelpCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.NotImplementedCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.PreferencesCommand;
+import ch.supsi.minigit.backend.business.interpreter.command.QuitCommand;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -76,5 +77,6 @@ public class CommandRegistry implements CommandRegistryInterface {
         this.register(new HelpCommand());
         this.register(new AboutCommand());
         this.register(new PreferencesCommand());
+        this.register(new QuitCommand());
     }
 }

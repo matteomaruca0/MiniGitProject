@@ -3,10 +3,12 @@ package ch.supsi.minigit.frontend;
 import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.controller.CommandExecutionController;
 import ch.supsi.minigit.frontend.controller.PreferencesController;
+import ch.supsi.minigit.frontend.controller.QuitController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.AboutViewCli;
 import ch.supsi.minigit.frontend.view.HelpViewCli;
 import ch.supsi.minigit.frontend.view.PreferencesViewCli;
+import ch.supsi.minigit.frontend.view.QuitViewCli;
 import ch.supsi.minigit.frontend.view.TerminalViewCli;
 import ch.supsi.minigit.frontend.view.UserFeedbackViewCli;
 import org.junit.jupiter.api.AfterEach;
@@ -44,9 +46,11 @@ class MainCliTest {
         BaseFxTest.setSingleton(PreferencesViewCli.class, null);
         BaseFxTest.setSingleton(HelpViewCli.class, null);
         BaseFxTest.setSingleton(AboutViewCli.class, null);
+        BaseFxTest.setSingleton(QuitViewCli.class, null);
         BaseFxTest.setSingleton(UserFeedbackViewCli.class, null);
         BaseFxTest.setSingleton(CommandExecutionController.class, null);
         BaseFxTest.setSingleton(PreferencesController.class, null);
+        BaseFxTest.setSingleton(QuitController.class, null);
         BaseFxTest.setSingleton(MiniGitModel.class, null);
     }
 
@@ -140,6 +144,7 @@ class MainCliTest {
         descriptions.put("help", translate("help.help"));
         descriptions.put("about", translate("help.about"));
         descriptions.put("preferences", translate("help.preferences"));
+        descriptions.put("quit", translate("help.quit"));
 
         // the descriptions start after the longest synopsis, commit -m "message" FILE... (27 characters)
         List<String> lines = descriptions.entrySet().stream()
@@ -162,6 +167,17 @@ class MainCliTest {
                 translate("about.backendVersion") + ": "
                         + translate("about.versionWithBuildDate", model.getBackendVersion(), model.getBackendBuildDate()));
         assertEquals(session(String.join(System.lineSeparator(), lines)), output);
+    }
+
+    @Test
+    void quitWithoutUnsavedChangesEndsTheCliAtOnce() {
+        // Q&A 7: the CLI starts without a repository, so there is nothing to save
+        String output = run("help", "quit", "about");
+
+        // the commands after quit are not executed, and the line of the prompt was ended by the Enter of quit
+        String help = String.join(System.lineSeparator(), MiniGitModel.getInstance().getHelp());
+        assertEquals(translate("cli.welcome") + System.lineSeparator() + "minigit> " + help + System.lineSeparator()
+                + "minigit> ", output);
     }
 
     @Test
