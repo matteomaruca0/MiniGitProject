@@ -22,7 +22,7 @@ public class RepositoryFsDataAccess implements RepositoryDataAccessInterface {
     }
 
     @Override
-    public boolean saveAs(Repository repository, String destination) throws Exception {
+    public Repository saveAs(Repository repository, String destination) throws Exception {
         Path path = Path.of(destination);
         String fileName = path.getFileName().toString();
         if (!fileName.toLowerCase().endsWith(".json")) {
@@ -49,14 +49,14 @@ public class RepositoryFsDataAccess implements RepositoryDataAccessInterface {
     }
 
     @Override
-    public boolean save(Repository repository) throws Exception {
+    public Repository save(Repository repository) throws Exception {
         if (this.currentPath == null)
             throw new IllegalStateException("Nessun file associato: usare prima saveAs");
 
         String serialized = Serializer.serialize(repository);
 
         Files.writeString(this.currentPath, serialized);
-        return true;
+        return repository;
     }
 
     @Override

@@ -26,7 +26,7 @@ public class Repository {
     @JsonManagedReference
     private Branch currentBranch;
 
-    @OneToMany(mappedBy = "repository", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "repository", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @JsonManagedReference
     private List<Branch> branches;
 

@@ -50,13 +50,18 @@ public class RepositoryModel implements RepositoryBusinessInterface {
         if (this.currentRepository == null)
             throw new NoRepositoryOpenException();
 
-        try {
-            boolean saved = this.repositoryDataAccess.saveAs(this.currentRepository, repositoryName);
-            if (saved)
-                this.currentRepository.clearUnsavedChanges();
+        String previousName = this.currentRepository.getNameRepo();
 
-            return saved;
+        try {
+            Repository saved = this.repositoryDataAccess.saveAs(this.currentRepository, repositoryName);
+            if (saved != null) {
+                this.currentRepository.clearUnsavedChanges();
+                this.currentRepository = saved;
+            }
+
+            return saved != null;
         } catch (Exception e){
+            this.currentRepository.setName(previousName);
             throw PersistenceException.saveFailed(this.currentRepository.getNameRepo(), e);
         }
     }
@@ -79,11 +84,12 @@ public class RepositoryModel implements RepositoryBusinessInterface {
         try {
             if (this.currentRepository.getNameRepo() != null
                     && !this.currentRepository.getNameRepo().isBlank()) {
-                boolean saved = this.repositoryDataAccess.save(this.currentRepository);
-                if (saved) {
+                Repository saved = this.repositoryDataAccess.save(this.currentRepository);
+                if (saved != null) {
                     this.currentRepository.clearUnsavedChanges();
+                    this.currentRepository = saved;
                 }
-                return saved;
+                return saved != null;
             }
         } catch (Exception e) {
             throw PersistenceException.saveFailed(this.currentRepository.getNameRepo(), e);
