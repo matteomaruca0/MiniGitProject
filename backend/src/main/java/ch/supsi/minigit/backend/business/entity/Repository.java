@@ -1,9 +1,8 @@
 package ch.supsi.minigit.backend.business.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
-
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -12,43 +11,33 @@ import java.util.Objects;
 @Table(name = "repository")
 public class Repository {
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(name = "name", nullable = false, length = 50)
+    @Column(name = "name", nullable = false, length = 50, unique = true)
     private String nameRepo;
 
-
-    // TODO non va persistito tanto rimane sempre false
-    @Column(name = "unsaved_changes", nullable = false)
+    @Transient
     private boolean unsavedChanges;
 
-    @OneToOne
-    @JsonManagedReference
-    private Branch currentBranch;
+    @Column(name = "current_branch_name", length = 50)
+    private String currentBranchName;
 
-    @OneToMany(mappedBy = "repository", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "repository", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JsonManagedReference
-    private List<Branch> branches;
+    private List<Branch> branches = new ArrayList<>();
 
     public Repository() {
 
     }
 
-    public Repository(String nameRepo, Branch currentBranch) {
-        this.nameRepo = nameRepo;
-        this.currentBranch = currentBranch;
-        branches = new ArrayList<>();
-    }
-
     //Constructor used to create a new repo (Chiediamo se è possibile creare un metodo senza parametri che fa da costruttore perche il costruttore senza parametri serve ad h2)
     public Repository(String nameRepo) {
         this.nameRepo = nameRepo;
-        branches = new ArrayList<>();
 
         Branch branchMain = new Branch("main", this);
 
         branches.add(branchMain);
-        this.currentBranch = branchMain;
+        this.currentBranchName = branchMain.getNameBranch();
     }
 
     //Getter
@@ -64,8 +53,16 @@ public class Repository {
         return unsavedChanges;
     }
 
-    public Branch getCurrentBranch() {
-        return currentBranch;
+    public String getCurrentBranchName() {
+        return currentBranchName;
+    }
+
+    @JsonIgnore
+    public Branch getCurrentBranch(){
+        return branches.stream()
+                .filter(b -> b.getNameBranch().equals(currentBranchName))
+                .findFirst()
+                .orElse(null);
     }
 
     public List<Branch> getBranches() {
@@ -74,7 +71,11 @@ public class Repository {
 
     //Setter
     public void setCurrentBranch(Branch currentBranch) {
-        this.currentBranch = currentBranch;
+        this.currentBranchName = currentBranch == null ? null : currentBranch.getNameBranch();
+    }
+
+    public void setCurrentBranchName(String currentBranchName) {
+        this.currentBranchName = currentBranchName;
     }
 
     public void setName(String repositoryName) {
@@ -91,10 +92,10 @@ public class Repository {
 
     //Methods
     public boolean addBranch(Branch branch){
-        if (branch != null)
-            return this.branches.add(branch);
-        else
+        if (branch == null || branch.getRepository() != this)
             return false;
+
+        return this.branches.add(branch);
     }
 
     @Override

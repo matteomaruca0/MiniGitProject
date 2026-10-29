@@ -33,6 +33,11 @@ public class RepositoryDaoTest {
     @BeforeEach
     void setUp() {
         repositoryDao = new RepositoryDao(jpaManager);
+
+        //clean the db
+        for (Repository r : repositoryDao.findAll()) {
+            repositoryDao.delete(r);
+        }
     }
 
     @Test
@@ -73,8 +78,8 @@ public class RepositoryDaoTest {
         assertTrue(all.size() >= 2);
 
         repositoryDao.delete(entity2);
-        Optional<Repository> delted = repositoryDao.findByName("memory");
-        assertTrue(delted.isEmpty());
+        Optional<Repository> deleted = repositoryDao.findByName("memory");
+        assertTrue(deleted.isEmpty());
 
     }
 

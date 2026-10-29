@@ -15,7 +15,4 @@ public interface RepositoryDataAccessInterface {
     Repository saveAs(Repository repository, String destination) throws Exception;
     Repository load(String repositoryInfo) throws Exception;
     boolean exists(String repositoryInfo) throws Exception;
-
-    //TODO delete
-    List<String> listNames() throws Exception;
 }

@@ -11,7 +11,6 @@ public interface RepositoryEventHandler {
 
     boolean isOpenRepo();
 
-    List<String> getListRepositories();
     // the name of the open repository, empty if none is open (Q&A 7: the clients start without one)
     Optional<String> getCurrentRepositoryName();
 

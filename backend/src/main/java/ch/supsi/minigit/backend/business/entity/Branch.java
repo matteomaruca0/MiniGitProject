@@ -3,14 +3,14 @@ package ch.supsi.minigit.backend.business.entity;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
-
-import java.io.Serializable;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 @Entity
-@Table(name = "branches")
+@Table(name = "branches", uniqueConstraints = @UniqueConstraint(columnNames = {"repository_id", "name"}))
 public class Branch {
 
     @Id
@@ -23,11 +23,13 @@ public class Branch {
     @Column(name = "last_commit_message", length = 200)
     private String lastCommitMessage;
 
-    @OneToMany(mappedBy = "branch", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "branch", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT) //visto che è una lista annidata potrebbe dare MultipleBagFetchException
     @JsonManagedReference
     private List<File> files = new ArrayList<>();
 
     @ManyToOne
+    @JoinColumn(name = "repository_id", nullable = false)
     @JsonBackReference
     private Repository repository;
 
@@ -64,6 +66,10 @@ public class Branch {
     //Setter
     public void setLastCommitMessage(String lastCommitMessage) {
         this.lastCommitMessage = lastCommitMessage;
+    }
+
+    public void setRepository(Repository repository) {
+        this.repository = repository;
     }
 
     //Methods

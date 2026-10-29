@@ -13,7 +13,6 @@ public interface RepositoryBusinessInterface {
     boolean saveRepository();
     boolean saveRepositoryAs(String repositoryName);
     boolean loadRepository(String repositoryInfo);
-    List<String> listRepositories();
 
     //Getter
     // the name of the open repository, empty if none is open (Q&A 7: the clients start without one)

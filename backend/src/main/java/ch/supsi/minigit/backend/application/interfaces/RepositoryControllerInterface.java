@@ -10,7 +10,6 @@ public interface RepositoryControllerInterface {
     String saveRepository();
     String saveRepositoryAs(String repositoryName);
     String loadRepository(String repositoryInfo);
-    List<String> listRepositories();
     boolean isOpenRepo();
     Optional<String> getCurrentRepositoryName();
     Optional<String> getCurrentBranchName();

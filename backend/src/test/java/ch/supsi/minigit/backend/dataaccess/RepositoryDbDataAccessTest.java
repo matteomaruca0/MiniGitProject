@@ -32,7 +32,7 @@ public class RepositoryDbDataAccessTest {
 
             // Interrompe il riferimento Repository -> Branch.
             entityManager.createQuery(
-                    "UPDATE Repository r SET r.currentBranch = NULL"
+                    "UPDATE Repository r SET r.currentBranchName = NULL"
             ).executeUpdate();
 
             // Ora i branch possono essere eliminati.
@@ -75,13 +75,18 @@ public class RepositoryDbDataAccessTest {
         Repository repository = new Repository(null);
 
         //save as
-        assertNotNull(repositoryDbDataAccess.saveAs(repository, "repo-save"));
+        repository = repositoryDbDataAccess.saveAs(repository, "repo-save");
+        assertNotNull(repository);
+
+        Long id = repository.getId();
 
         //modify
         repository.addBranch(new Branch("sprint/01", repository));
 
         //save
-        assertNotNull(repositoryDbDataAccess.save(repository));
+        repository = repositoryDbDataAccess.save(repository);
+        assertNotNull(repository);
+        assertEquals(id , repository.getId());
     }
 
     //load
@@ -94,6 +99,8 @@ public class RepositoryDbDataAccessTest {
         repository = repositoryDbDataAccess.saveAs(repository, "repo-load");
         assertNotNull(repository);
 
+        Long id = repository.getId();
+
         //modify
         repository.addBranch(new Branch("sprint/01", repository));
 
@@ -105,7 +112,9 @@ public class RepositoryDbDataAccessTest {
         Repository loaded = repositoryDbDataAccess.load("repo-load");
 
         assertNotNull(loaded);
+        assertEquals(id , repository.getId());
         assertEquals("repo-load", loaded.getNameRepo());
+        assertEquals(2, repository.getBranches().size());
         assertTrue(loaded.getBranches().contains(new Branch("sprint/01", loaded)));
     }
 

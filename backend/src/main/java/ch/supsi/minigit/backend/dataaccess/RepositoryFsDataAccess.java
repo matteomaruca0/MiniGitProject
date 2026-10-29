@@ -43,6 +43,7 @@ public class RepositoryFsDataAccess implements RepositoryDataAccessInterface {
         }
     }
 
+    //Only in this repo because we pass an info (the path) and we want the name
     private String extractName(String destination) {
         String fileName = Path.of(destination).getFileName().toString();
         return fileName.replaceFirst("(?i)\\.json$", "");
@@ -72,10 +73,5 @@ public class RepositoryFsDataAccess implements RepositoryDataAccessInterface {
     @Override
     public boolean exists(String repositoryInfo) throws Exception {
         return Files.exists(Path.of(repositoryInfo));
-    }
-
-    @Override
-    public List<String> listNames() throws Exception {
-        return List.of();
     }
 }

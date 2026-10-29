@@ -59,8 +59,6 @@ public interface MiniGitControllerFacadeInterface {
 
     String loadRepository(String repositoryInfo);
 
-    List<String> listRepositories();
-
     // COMMANDS
 
     /**

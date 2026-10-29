@@ -149,11 +149,6 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public List<String> listRepositories() {
-        return this.repositoryController.listRepositories();
-    }
-
-    @Override
     public Optional<String> getCurrentRepositoryName() {
         return this.repositoryController.getCurrentRepositoryName();
     }

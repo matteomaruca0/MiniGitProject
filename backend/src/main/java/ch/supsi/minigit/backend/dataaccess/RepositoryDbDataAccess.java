@@ -43,11 +43,4 @@ public class RepositoryDbDataAccess implements RepositoryDataAccessInterface {
     public boolean exists(String repositoryName) throws Exception {
         return repositoryDao.findByName(repositoryName).isPresent();
     }
-
-    @Override
-    public List<String> listNames() throws Exception {
-        return repositoryDao.findAll().stream()
-                .map(Repository::getNameRepo)
-                .toList();
-    }
 }

@@ -62,7 +62,7 @@ public class RepositoryModel implements RepositoryBusinessInterface {
             return saved != null;
         } catch (Exception e){
             this.currentRepository.setName(previousName);
-            throw PersistenceException.saveFailed(this.currentRepository.getNameRepo(), e);
+            throw PersistenceException.saveFailed(repositoryName, e);
         }
     }
 
@@ -104,15 +104,6 @@ public class RepositoryModel implements RepositoryBusinessInterface {
             return true;
         } catch (Exception e){
             throw PersistenceException.loadFailed(repositoryInfo, e);
-        }
-    }
-
-    @Override
-    public List<String> listRepositories() {
-        try {
-            return this.repositoryDataAccess.listNames();
-        } catch (Exception e) {
-            return List.of();
         }
     }
 

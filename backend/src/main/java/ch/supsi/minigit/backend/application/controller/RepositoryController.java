@@ -31,8 +31,12 @@ public class RepositoryController implements RepositoryControllerInterface {
 
     @Override
     public String saveRepositoryAs(String repositoryName) {
-        boolean savedAs = this.repositoryModel.saveRepositoryAs(repositoryName);
-        return this.translationsModel.translate(savedAs ? "repository.save" : "repository.not.save");
+        try {
+            boolean savedAs = this.repositoryModel.saveRepositoryAs(repositoryName);
+            return this.translationsModel.translate(savedAs ? "repository.save" : "repository.not.save");
+        } catch (MiniGitException e){
+            return this.translationsModel.translate(e);
+        }
     }
 
     //Method to create a new Repo
@@ -72,11 +76,6 @@ public class RepositoryController implements RepositoryControllerInterface {
         } catch (MiniGitException e){
             return this.translationsModel.translate(e);
         }
-    }
-
-    @Override
-    public List<String> listRepositories() {
-        return this.repositoryModel.listRepositories();
     }
 
     @Override
