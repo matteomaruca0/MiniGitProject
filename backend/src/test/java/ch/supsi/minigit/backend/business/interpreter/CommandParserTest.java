@@ -46,6 +46,7 @@ class CommandParserTest {
         examples.put("help", CommandSynopsis.HELP);
         examples.put("about", CommandSynopsis.ABOUT);
         examples.put("preferences", CommandSynopsis.PREFERENCES);
+        examples.put("quit", CommandSynopsis.QUIT);
 
         // a new synopsis needs an example here
         assertEquals(Set.of(CommandSynopsis.values()), Set.copyOf(examples.values()));

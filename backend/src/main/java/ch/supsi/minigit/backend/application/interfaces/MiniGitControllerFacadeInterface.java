@@ -3,6 +3,7 @@ package ch.supsi.minigit.backend.application.interfaces;
 import ch.supsi.minigit.backend.business.dto.FileItemDTO;
 import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -96,6 +97,14 @@ public interface MiniGitControllerFacadeInterface {
     // the name of the current branch of the open repository, empty if none is open
     Optional<String> getCurrentBranchName();
 
+    /**
+     * Whether quitting loses some work: the clients ask the user before quitting (user story 4).
+     *
+     * @return true if the open repository has changes that are not saved yet (e.g. a new repository, or a new file),
+     * false if it is saved or no repository is open
+     */
+    boolean hasUnsavedChanges();
+
     // FILES
 
     void addFiles(String... names);
@@ -109,4 +118,16 @@ public interface MiniGitControllerFacadeInterface {
     boolean saveFileContent(SaveFileRequest request);
 
     void resetFileContent(String name);
+
+    // VERSION INFO
+
+    public String getApplicationName();
+
+    public String getBackendVersion();
+
+    // shown with translate, e.g. in the about: the date format is the one of the language
+    public Instant getBackendBuildDate();
+
+    // the developers of the application, for the credits of the about
+    List<String> getDevelopers();
 }

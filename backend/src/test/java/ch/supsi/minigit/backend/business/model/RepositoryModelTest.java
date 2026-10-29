@@ -1,6 +1,7 @@
 package ch.supsi.minigit.backend.business.model;
 
 
+import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.interfaces.RepositoryDataAccessInterface;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,6 +53,34 @@ public class RepositoryModelTest {
 
         assertEquals(Optional.empty(), rpmodel.getCurrentRepositoryName());
         assertEquals(Optional.of("main"), rpmodel.getCurrentBranchName());
+    }
+
+    // user story 4: quitting asks the user only if some work would be lost
+    @Test
+    public void withoutAnOpenRepositoryThereAreNoUnsavedChanges(){
+        assertFalse(newRepositoryModel().hasUnsavedChanges());
+    }
+
+    @Test
+    public void aNewRepositoryHasUnsavedChanges(){
+        RepositoryModel rpmodel = newRepositoryModel();
+
+        rpmodel.newRepository();
+
+        // user story 1: a new repository is not saved
+        assertTrue(rpmodel.hasUnsavedChanges());
+    }
+
+    @Test
+    public void theUnsavedChangesAreTheOnesOfTheOpenRepository(){
+        RepositoryModel rpmodel = newRepositoryModel();
+        Repository repository = new Repository("myrepo");
+        rpmodel.setCurrentRepository(repository);
+
+        assertFalse(rpmodel.hasUnsavedChanges());
+
+        repository.markUnsavedChanges();
+        assertTrue(rpmodel.hasUnsavedChanges());
     }
 }
 

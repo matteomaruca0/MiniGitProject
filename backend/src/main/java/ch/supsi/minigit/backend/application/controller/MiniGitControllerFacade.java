@@ -1,12 +1,12 @@
 package ch.supsi.minigit.backend.application.controller;
 
-import ch.supsi.minigit.backend.application.BackendVersionInfo;
 import ch.supsi.minigit.backend.application.interfaces.*;
 import ch.supsi.minigit.backend.business.dto.FileItemDTO;
 import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.interpreter.Client;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -26,7 +26,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     private final CommandControllerInterface commandController;
     private final HelpControllerInterface helpController;
     private final FileControllerInterface fileController;
-    private final BackendVersionInfo versionInfo;
+    private final VersionControllerInterface versionController;
 
 
     protected MiniGitControllerFacade() {
@@ -37,7 +37,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         this.repositoryController = RepositoryController.getInstance();
         this.commandController = CommandController.getInstance();
         this.helpController = HelpController.getInstance();
-        this.versionInfo = new BackendVersionInfo();
+        this.versionController = VersionController.getInstance();
         this.fileController = FileController.getInstance();
 
         String startupPersistence = this.preferencesController.getPersistence();
@@ -158,16 +158,31 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         return this.repositoryController.getCurrentBranchName();
     }
 
+    @Override
+    public boolean hasUnsavedChanges() {
+        return this.repositoryController.hasUnsavedChanges();
+    }
+
+    // VERSION INFO
+
+    @Override
     public String getApplicationName() {
-        return this.versionInfo.getApplicationName();
+        return this.versionController.getApplicationName();
     }
 
+    @Override
     public String getBackendVersion() {
-        return this.versionInfo.getVersion();
+        return this.versionController.getVersion();
     }
 
-    public String getBackendBuildDate() {
-        return this.versionInfo.getBuildDate();
+    @Override
+    public Instant getBackendBuildDate() {
+        return this.versionController.getBuildDate();
+    }
+
+    @Override
+    public List<String> getDevelopers() {
+        return this.versionController.getDevelopers();
     }
 
     // FILES

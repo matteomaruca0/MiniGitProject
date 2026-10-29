@@ -72,6 +72,8 @@ public class RepositoryModel implements RepositoryBusinessInterface {
             return false;
         } else {
             this.currentRepository = new Repository(null);
+            // a new repository is not saved (user story 1): quitting without saving it loses it
+            this.currentRepository.markUnsavedChanges();
             return true;
         }
     }
@@ -101,6 +103,8 @@ public class RepositoryModel implements RepositoryBusinessInterface {
     public boolean loadRepository(String repositoryInfo) {
         try {
             this.currentRepository = this.repositoryDataAccess.load(repositoryInfo);
+            // the repository is as it was saved, also if the persistence kept the flag it had before being saved
+            this.currentRepository.clearUnsavedChanges();
             return true;
         } catch (Exception e){
             throw PersistenceException.loadFailed(repositoryInfo, e);
@@ -118,5 +122,10 @@ public class RepositoryModel implements RepositoryBusinessInterface {
         return Optional.ofNullable(this.currentRepository)
                 .map(Repository::getCurrentBranch)
                 .map(Branch::getNameBranch);
+    }
+
+    @Override
+    public boolean hasUnsavedChanges() {
+        return this.currentRepository != null && this.currentRepository.hasUnsavedChanges();
     }
 }

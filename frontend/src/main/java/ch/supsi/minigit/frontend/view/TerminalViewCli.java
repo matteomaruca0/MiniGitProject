@@ -4,6 +4,7 @@ import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.ExecuteCliCommandCommand;
 import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.console.CliConsoleInterface;
+import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
 import ch.supsi.minigit.frontend.model.CommandEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
@@ -27,6 +28,8 @@ public class TerminalViewCli implements ControlledCliView {
 
     private final CliConsoleInterface console;
 
+    private ApplicationEventHandler applicationModel;
+
     private CommandEventHandler commandModel;
 
     private RepositoryEventHandler repositoryModel;
@@ -40,6 +43,8 @@ public class TerminalViewCli implements ControlledCliView {
     private Command showHelpCommand;
 
     private Command showAboutCommand;
+
+    private Command quitCommand;
 
     // allows tests to use their own console
     protected TerminalViewCli(CliConsoleInterface console) {
@@ -60,6 +65,8 @@ public class TerminalViewCli implements ControlledCliView {
         this.showPreferencesCommand = commands.get("showPreferencesCommand");
         this.showHelpCommand = commands.get("showHelpCommand");
         this.showAboutCommand = commands.get("showAboutCommand");
+        this.quitCommand = commands.get("quitCommand");
+        this.applicationModel = model;
         this.commandModel = model;
         this.repositoryModel = model;
         this.translationsModel = model;
@@ -86,13 +93,21 @@ public class TerminalViewCli implements ControlledCliView {
             if (this.commandModel.hasRequestedAbout()) {
                 this.showAboutCommand.execute();
             }
+            // quit asks the user first if there are unsaved changes: the user can also go back to the terminal
+            if (this.commandModel.hasRequestedQuit()) {
+                this.quitCommand.execute();
+                if (this.applicationModel.isQuitting()) {
+                    return;
+                }
+            }
 
             // the prompt is printed after the output of the command, which can change the current branch (checkout)
             this.printPrompt();
             commandLine = this.console.readLine();
         }
 
-        // Ctrl+D does not end the line of the prompt: the shell of the user starts on a new line
+        // the end of the input (Ctrl+D, or the end of a piped input): nothing else can be read, not even the answer
+        // to quit without saving. Ctrl+D does not end the line of the prompt: the shell of the user starts on a new line
         this.console.println();
     }
 

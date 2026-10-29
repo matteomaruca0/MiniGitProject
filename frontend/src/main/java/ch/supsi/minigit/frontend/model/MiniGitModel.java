@@ -3,7 +3,10 @@ package ch.supsi.minigit.frontend.model;
 import ch.supsi.minigit.backend.application.interfaces.CommandResultInterface;
 import ch.supsi.minigit.backend.application.controller.MiniGitControllerFacade;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
+import ch.supsi.minigit.frontend.version.ClientVersionInfo;
+import ch.supsi.minigit.frontend.version.ClientVersionInfoInterface;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,6 +21,8 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     // the backend is used only through the interface of its facade
     final private MiniGitControllerFacadeInterface backend;
 
+    final private ClientVersionInfoInterface clientVersion;
+
     private String currentCommand;
 
     private List<String> currentCommandOutput = List.of();
@@ -29,6 +34,10 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     private boolean helpRequested;
 
     private boolean aboutRequested;
+
+    private boolean quitRequested;
+
+    private boolean quitting;
 
     private final Map<String, String> fileContents = new LinkedHashMap<>();
 
@@ -42,8 +51,14 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     // allows tests to use a mocked backend
     protected MiniGitModel(MiniGitControllerFacadeInterface backend) {
+        this(backend, ClientVersionInfo.getInstance());
+    }
+
+    // allows tests to use a mocked backend and a mocked version of the client
+    protected MiniGitModel(MiniGitControllerFacadeInterface backend, ClientVersionInfoInterface clientVersion) {
         super();
         this.backend = backend;
+        this.clientVersion = clientVersion;
         this.initDefaultFiles();
     }
 
@@ -100,6 +115,11 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     }
 
     @Override
+    public boolean hasRequestedQuit() {
+        return this.quitRequested;
+    }
+
+    @Override
     public List<String> getHelp() {
         // built by the backend, already translated
         return this.backend.getHelp();
@@ -115,6 +135,23 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     @Override
     public Optional<String> getCurrentBranchName() {
         return this.backend.getCurrentBranchName();
+    }
+
+    @Override
+    public boolean hasUnsavedChanges() {
+        return this.backend.hasUnsavedChanges();
+    }
+
+    // APPLICATION
+
+    @Override
+    public void quit() {
+        this.quitting = true;
+    }
+
+    @Override
+    public boolean isQuitting() {
+        return this.quitting;
     }
 
     // TRANSLATIONS
@@ -188,6 +225,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         this.preferencesRequested = result.opensPreferences();
         this.helpRequested = result.opensHelp();
         this.aboutRequested = result.opensAbout();
+        this.quitRequested = result.quits();
 
         if (this.outputCleared) {
             this.feedbackMessages.clear();
@@ -218,4 +256,35 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         this.feedbackMessages.add(this.backend.loadRepository(repositoryInfo));
     }
 
+    // ABOUT
+
+    @Override
+    public String getApplicationName() {
+        return this.backend.getApplicationName();
+    }
+
+    @Override
+    public List<String> getDevelopers() {
+        return this.backend.getDevelopers();
+    }
+
+    @Override
+    public String getClientVersion() {
+        return this.clientVersion.getVersion();
+    }
+
+    @Override
+    public Instant getClientBuildDate() {
+        return this.clientVersion.getBuildDate();
+    }
+
+    @Override
+    public String getBackendVersion() {
+        return this.backend.getBackendVersion();
+    }
+
+    @Override
+    public Instant getBackendBuildDate() {
+        return this.backend.getBackendBuildDate();
+    }
 }

@@ -19,6 +19,9 @@ public interface CommandResultInterface {
     // true if the client must show the application info (e.g. about): the GUI in its dialog, the CLI on the terminal
     boolean opensAbout();
 
+    // true if the client must quit (e.g. quit), after asking the user if there are unsaved changes
+    boolean quits();
+
     // the lines to show, already translated: none after a successful command
     List<String> output();
 }

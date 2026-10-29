@@ -27,6 +27,9 @@ public interface CommandEventHandler extends EventHandler {
     // true if the current command asks to show the application info (about)
     boolean hasRequestedAbout();
 
+    // true if the current command asks to quit the application (quit)
+    boolean hasRequestedQuit();
+
     // every command with its synopsis and its translated description, the same in both clients
     List<String> getHelp();
 

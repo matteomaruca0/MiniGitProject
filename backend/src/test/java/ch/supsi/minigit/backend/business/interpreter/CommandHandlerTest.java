@@ -173,6 +173,7 @@ class CommandHandlerTest {
             assertTrue(this.handler.execute("help", client).opensHelp(), "help in the " + client);
             assertTrue(this.handler.execute("about", client).opensAbout(), "about in the " + client);
             assertTrue(this.handler.execute("preferences", client).opensPreferences(), "preferences in the " + client);
+            assertTrue(this.handler.execute("quit", client).quits(), "quit in the " + client);
         }
     }
 
@@ -228,6 +229,20 @@ class CommandHandlerTest {
         }
     }
 
+    // QUIT: the client asks the user first if there are unsaved changes
+
+    @Test
+    void quitOnlyAsksTheClientToQuitInBothClients() {
+        for (Client client : Client.values()) {
+            assertEquals(CommandResult.quit(), this.handler.execute("quit", client), "quit in the " + client);
+        }
+    }
+
+    @Test
+    void quitHasNoArguments() {
+        assertOutput("usage: quit", "quit now");
+    }
+
     @Test
     void theOtherCommandsDoNotAskForADialog() {
         CommandResult clear = this.handler.execute("clear", Client.GUI);
@@ -237,6 +252,7 @@ class CommandHandlerTest {
             assertFalse(result.opensHelp());
             assertFalse(result.opensAbout());
             assertFalse(result.opensPreferences());
+            assertFalse(result.quits());
         }
     }
 }

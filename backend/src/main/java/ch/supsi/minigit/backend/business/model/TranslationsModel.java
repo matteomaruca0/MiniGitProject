@@ -6,6 +6,9 @@ import ch.supsi.minigit.backend.business.interfaces.TranslationsDataAccessInterf
 import ch.supsi.minigit.backend.dataaccess.properties.TranslationsPropertiesDataAccess;
 
 import java.text.MessageFormat;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.Date;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
@@ -44,7 +47,13 @@ public class TranslationsModel implements TranslationsBusinessInterface {
             return message;
         }
 
-        return new MessageFormat(message, this.locale).format(arguments);
+        // MessageFormat formats only java.util.Date: an Instant (e.g. a build date) becomes a Date,
+        // shown with the {n,date,...} and {n,time,...} patterns of the message in the time zone of the user
+        Object[] messageArguments = Arrays.stream(arguments)
+                .map(argument -> argument instanceof Instant instant ? Date.from(instant) : argument)
+                .toArray();
+
+        return new MessageFormat(message, this.locale).format(messageArguments);
     }
 
     @Override

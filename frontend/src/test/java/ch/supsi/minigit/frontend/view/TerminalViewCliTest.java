@@ -2,6 +2,7 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.ExecuteCliCommandCommand;
+import ch.supsi.minigit.frontend.command.QuitCommand;
 import ch.supsi.minigit.frontend.command.ShowAboutCommand;
 import ch.supsi.minigit.frontend.command.ShowHelpCommand;
 import ch.supsi.minigit.frontend.command.ShowPreferencesCommand;
@@ -10,6 +11,7 @@ import ch.supsi.minigit.frontend.controller.AboutEventController;
 import ch.supsi.minigit.frontend.controller.CommandEventController;
 import ch.supsi.minigit.frontend.controller.HelpEventController;
 import ch.supsi.minigit.frontend.controller.PreferencesEventController;
+import ch.supsi.minigit.frontend.controller.QuitEventController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,6 +42,8 @@ class TerminalViewCliTest {
 
     private AboutEventController aboutController;
 
+    private QuitEventController quitController;
+
     @BeforeEach
     void setUp() {
         this.model = mock(MiniGitModel.class);
@@ -52,6 +56,7 @@ class TerminalViewCliTest {
         this.preferencesController = mock(PreferencesEventController.class);
         this.helpController = mock(HelpEventController.class);
         this.aboutController = mock(AboutEventController.class);
+        this.quitController = mock(QuitEventController.class);
     }
 
     // runs the terminal on the given input lines and returns what it printed
@@ -66,6 +71,7 @@ class TerminalViewCliTest {
         commands.put("showPreferencesCommand", new ShowPreferencesCommand(this.preferencesController));
         commands.put("showHelpCommand", new ShowHelpCommand(this.helpController));
         commands.put("showAboutCommand", new ShowAboutCommand(this.aboutController));
+        commands.put("quitCommand", new QuitCommand(this.quitController));
         view.initialize(commands, this.model);
 
         // like the real controller, the mocked one updates the view after every command
@@ -162,7 +168,7 @@ class TerminalViewCliTest {
     void theOtherCommandsDoNotShowAnything() {
         run("touch a.txt", "clear");
 
-        verifyNoInteractions(this.preferencesController, this.helpController, this.aboutController);
+        verifyNoInteractions(this.preferencesController, this.helpController, this.aboutController, this.quitController);
     }
 
     @Test
@@ -186,5 +192,33 @@ class TerminalViewCliTest {
         when(this.model.getCurrentRepositoryName()).thenReturn(Optional.of("myrepo"));
 
         assertEquals(lines("welcome", "myrepo> ", ""), run());
+    }
+
+    // QUIT
+
+    @Test
+    void quitEndsTheTerminalWithoutReadingTheNextLines() {
+        when(this.model.hasRequestedQuit()).thenReturn(true);
+        // the quit controller quits: there are no unsaved changes, or the user confirmed
+        doAnswer(invocation -> {
+            when(this.model.isQuitting()).thenReturn(true);
+            return null;
+        }).when(this.quitController).quit();
+
+        // the line of the prompt was ended by the Enter of quit
+        assertEquals(lines("welcome", "minigit> "), run("quit", "touch a.txt"));
+        verify(this.controller).executeCliCommand("quit");
+        verify(this.controller, never()).executeCliCommand("touch a.txt");
+    }
+
+    @Test
+    void theTerminalGoesOnIfTheUserDoesNotQuit() {
+        // the user did not quit without saving
+        when(this.model.hasRequestedQuit()).thenReturn(true, false);
+
+        run("quit", "touch a.txt");
+
+        verify(this.quitController).quit();
+        verify(this.controller).executeCliCommand("touch a.txt");
     }
 }

@@ -97,6 +97,9 @@ public class MenuBarViewFxml implements ControlledFxView {
         // save
         this.saveMenuItem.setOnAction(event -> commands.get("saveFileSystem").execute());
 
+        // quit: the same as the quit command and the close button of the window
+        this.quitMenuItem.setOnAction(event -> commands.get("quitCommand").execute());
+
         // preferences
         this.preferencesMenuItem.setOnAction(event -> commands.get("showPreferencesCommand").execute());
 

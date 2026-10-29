@@ -11,6 +11,8 @@ import ch.supsi.minigit.frontend.controller.HelpController;
 import ch.supsi.minigit.frontend.controller.HelpEventController;
 import ch.supsi.minigit.frontend.controller.PreferencesController;
 import ch.supsi.minigit.frontend.controller.PreferencesEventController;
+import ch.supsi.minigit.frontend.controller.QuitController;
+import ch.supsi.minigit.frontend.controller.QuitEventController;
 import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.controller.RepositoryEventController;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
@@ -47,12 +49,17 @@ public class MainFx extends Application {
     final private DialogFxView helpView;
     final private DialogFxView aboutView;
     final private DialogFxView fileChooserView;
+    final private DialogFxView quitView;
     final private ApplicationEventController applicationController;
     final private CommandEventController commandExecutionController;
     final private PreferencesEventController preferencesController;
     final private RepositoryEventController repositoryController;
     final private HelpEventController helpController;
     final private AboutEventController aboutController;
+    final private QuitEventController quitController;
+
+    // the close button of the window does the same as the quit command and the quit menu
+    final private Command quitCommand;
 
     public MainFx() {
         // MODELS
@@ -71,6 +78,7 @@ public class MainFx extends Application {
 
         this.helpView = HelpViewFxml.getInstance();
         this.aboutView = AboutViewFxml.getInstance();
+        this.quitView = QuitViewFxml.getInstance();
 
         //creation with the factory pattern (db -> dbView / fs -> fsView)
         this.fileChooserView = FileChooserFactory.create(miniGitModel.getPersistence());
@@ -83,6 +91,7 @@ public class MainFx extends Application {
         this.repositoryController = RepositoryController.getInstance();
         this.helpController = HelpController.getInstance();
         this.aboutController = AboutController.getInstance();
+        this.quitController = QuitController.getInstance();
 
         // COMMANDS
         HashMap<String, Command> commands = new HashMap<>();
@@ -126,6 +135,13 @@ public class MainFx extends Application {
         Command showOpenRepositoryCommand = new ShowOpenRepositoryCommand(this.repositoryController);
         commands.put("showOpenRepositoryCommand", showOpenRepositoryCommand);
 
+        // quit: from the menu, from the command line or from the close button of the window
+        this.quitCommand = new QuitCommand(this.quitController);
+        commands.put("quitCommand", this.quitCommand);
+
+        Command confirmQuitCommand = new ConfirmQuitCommand(this.quitController);
+        commands.put("confirmQuitCommand", confirmQuitCommand);
+
 
         // SCAFFOLDING of M-V-C
         this.menuBarView.initialize(commands, this.miniGitModel);
@@ -138,6 +154,7 @@ public class MainFx extends Application {
         this.saveRepositoryAsView.initialize(commands, this.miniGitModel);
         this.helpView.initialize(commands, this.miniGitModel);
         this.aboutView.initialize(commands, this.miniGitModel);
+        this.quitView.initialize(commands, this.miniGitModel);
         this.currentBranchView.initialize(this.miniGitModel);
         this.fileChooserView.initialize(commands, this.miniGitModel);
 
@@ -166,22 +183,22 @@ public class MainFx extends Application {
 
         this.helpController.initialize(this.helpView);
         this.aboutController.initialize(this.aboutView);
+
+        // the quit view also closes the main window when the application quits
+        this.quitController.initialize(this.quitView, List.of(
+                this.quitView
+        ));
     }
 
     @Override
     public void start(Stage primaryStage) throws Exception {
-        // handle the main window close request
-        // in real life, this event should not be dealt with here!
-        // it should actually be delegated to a suitable ExitController!
+        // the close button of the window: the quit controller asks the user first if there are unsaved changes
         primaryStage.setOnCloseRequest(
                 windowEvent -> {
                     // consume the window event (the main window would be closed otherwise no matter what)
                     windowEvent.consume();
 
-                    // quit the app
-                    // remove this hard close
-                    // delegate the work to a suitable controller
-                    primaryStage.close();
+                    this.quitCommand.execute();
                 }
         );
 
@@ -228,6 +245,7 @@ public class MainFx extends Application {
         this.aboutView.initOwner(primaryStage);
         this.saveRepositoryAsView.initOwner(primaryStage);
         this.fileChooserView.initOwner(primaryStage);
+        this.quitView.initOwner(primaryStage);
 
         primaryStage.toFront();
         primaryStage.show();

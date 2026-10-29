@@ -20,4 +20,7 @@ public interface RepositoryBusinessInterface {
 
     // the name of the current branch of the open repository, empty if none is open
     Optional<String> getCurrentBranchName();
+
+    // true if the open repository has changes that are not saved yet (e.g. a new repository, or a new file), false without one
+    boolean hasUnsavedChanges();
 }

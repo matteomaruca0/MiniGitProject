@@ -2,9 +2,11 @@ package ch.supsi.minigit.frontend.model;
 
 import ch.supsi.minigit.backend.application.interfaces.CommandResultInterface;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
+import ch.supsi.minigit.frontend.version.ClientVersionInfoInterface;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,10 +23,10 @@ class MiniGitModelTest {
 
     // a result of the backend, as the frontend sees it
     private record Result(boolean clearsOutput, boolean opensPreferences, boolean opensHelp, boolean opensAbout,
-                          List<String> output) implements CommandResultInterface {}
+                          boolean quits, List<String> output) implements CommandResultInterface {}
 
     private static CommandResultInterface output(String... lines) {
-        return new Result(false, false, false, false, List.of(lines));
+        return new Result(false, false, false, false, false, List.of(lines));
     }
 
     @BeforeEach
@@ -81,7 +83,7 @@ class MiniGitModelTest {
 
     @Test
     void onlyClearClearsTheOutput() {
-        when(this.backend.executeCliCommand("clear")).thenReturn(new Result(true, false, false, false, List.of()));
+        when(this.backend.executeCliCommand("clear")).thenReturn(new Result(true, false, false, false, false, List.of()));
 
         this.model.executeCliCommand("clear");
         assertTrue(this.model.hasClearedOutput());
@@ -92,7 +94,7 @@ class MiniGitModelTest {
 
     @Test
     void onlyPreferencesRequestsThePreferences() {
-        when(this.backend.executeCliCommand("preferences")).thenReturn(new Result(false, true, false, false, List.of()));
+        when(this.backend.executeCliCommand("preferences")).thenReturn(new Result(false, true, false, false, false, List.of()));
         assertFalse(this.model.hasRequestedPreferences());
 
         this.model.executeCliCommand("preferences");
@@ -131,8 +133,8 @@ class MiniGitModelTest {
 
     @Test
     void helpAndAboutRequestTheirDialogWithoutFeedback() {
-        when(this.backend.executeGuiCommand("help")).thenReturn(new Result(false, false, true, false, List.of()));
-        when(this.backend.executeGuiCommand("about")).thenReturn(new Result(false, false, false, true, List.of()));
+        when(this.backend.executeGuiCommand("help")).thenReturn(new Result(false, false, true, false, false, List.of()));
+        when(this.backend.executeGuiCommand("about")).thenReturn(new Result(false, false, false, true, false, List.of()));
 
         this.model.executeCommand("help");
         assertTrue(this.model.hasRequestedHelp());
@@ -149,6 +151,37 @@ class MiniGitModelTest {
     }
 
     @Test
+    void quitRequestsToQuitWithoutQuittingYet() {
+        when(this.backend.executeCliCommand("quit")).thenReturn(new Result(false, false, false, false, true, List.of()));
+
+        this.model.executeCliCommand("quit");
+        assertTrue(this.model.hasRequestedQuit());
+        // the user can still go back if there are unsaved changes: the quit controller decides
+        assertFalse(this.model.isQuitting());
+
+        this.model.executeCliCommand("touch a.txt");
+        assertFalse(this.model.hasRequestedQuit());
+    }
+
+    @Test
+    void theApplicationIsQuittingOnceTheUserQuits() {
+        assertFalse(this.model.isQuitting());
+
+        this.model.quit();
+
+        assertTrue(this.model.isQuitting());
+    }
+
+    @Test
+    void theUnsavedChangesAreTheOnesOfTheBackend() {
+        when(this.backend.hasUnsavedChanges()).thenReturn(true);
+        assertTrue(this.model.hasUnsavedChanges());
+
+        when(this.backend.hasUnsavedChanges()).thenReturn(false);
+        assertFalse(this.model.hasUnsavedChanges());
+    }
+
+    @Test
     void theHelpIsReadFromTheBackend() {
         when(this.backend.getHelp()).thenReturn(List.of("clear -> Clear the output area"));
 
@@ -157,7 +190,7 @@ class MiniGitModelTest {
 
     @Test
     void clearRemovesAllTheFeedback() {
-        when(this.backend.executeGuiCommand("clear")).thenReturn(new Result(true, false, false, false, List.of()));
+        when(this.backend.executeGuiCommand("clear")).thenReturn(new Result(true, false, false, false, false, List.of()));
         when(this.backend.savePreferences("en-US", "filesystem")).thenReturn("unchanged");
         this.model.savePreferences("en-US", "filesystem");
 
@@ -226,5 +259,25 @@ class MiniGitModelTest {
     @Test
     void feedbackMessagesCannotBeChangedFromOutside() {
         assertThrows(UnsupportedOperationException.class, () -> this.model.getFeedbackMessages().add("message"));
+    }
+
+    @Test
+    void theApplicationInfoIsReadFromTheBackendAndFromTheClient() {
+        ClientVersionInfoInterface clientVersion = mock(ClientVersionInfoInterface.class);
+        when(clientVersion.getVersion()).thenReturn("1.1");
+        when(clientVersion.getBuildDate()).thenReturn(Instant.parse("2026-10-27T09:00:00Z"));
+        when(this.backend.getApplicationName()).thenReturn("MiniGit");
+        when(this.backend.getDevelopers()).thenReturn(List.of("Matteo Maruca", "Andrea Pezzolla"));
+        when(this.backend.getBackendVersion()).thenReturn("1.0");
+        when(this.backend.getBackendBuildDate()).thenReturn(Instant.parse("2026-10-27T08:00:00Z"));
+
+        MiniGitModel model = new MiniGitModel(this.backend, clientVersion);
+
+        assertEquals("MiniGit", model.getApplicationName());
+        assertEquals(List.of("Matteo Maruca", "Andrea Pezzolla"), model.getDevelopers());
+        assertEquals("1.1", model.getClientVersion());
+        assertEquals(Instant.parse("2026-10-27T09:00:00Z"), model.getClientBuildDate());
+        assertEquals("1.0", model.getBackendVersion());
+        assertEquals(Instant.parse("2026-10-27T08:00:00Z"), model.getBackendBuildDate());
     }
 }
