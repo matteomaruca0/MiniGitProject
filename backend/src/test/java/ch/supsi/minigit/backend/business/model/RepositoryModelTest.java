@@ -1,11 +1,14 @@
 package ch.supsi.minigit.backend.business.model;
 
 
+import ch.supsi.minigit.backend.business.entity.Branch;
+import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.interfaces.RepositoryDataAccessInterface;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -81,6 +84,40 @@ public class RepositoryModelTest {
 
         repository.markUnsavedChanges();
         assertTrue(rpmodel.hasUnsavedChanges());
+    }
+
+    // Q&A 7: without a repository the file manager is empty
+    @Test
+    public void withoutAnOpenRepositoryThereAreNoFiles(){
+        assertEquals(List.of(), newRepositoryModel().getCurrentBranchFileNames());
+    }
+
+    @Test
+    public void aNewRepositoryHasNoFiles(){
+        RepositoryModel rpmodel = newRepositoryModel();
+
+        rpmodel.newRepository();
+
+        assertEquals(List.of(), rpmodel.getCurrentBranchFileNames());
+    }
+
+    @Test
+    public void theFilesAreTheOnesOfTheCurrentBranchInAlphabeticalOrder(){
+        RepositoryModel rpmodel = newRepositoryModel();
+        Repository repository = new Repository("myrepo");
+        Branch main = repository.getCurrentBranch();
+        main.addFile(new File("b.txt", "", main));
+        main.addFile(new File("a.txt", "", main));
+
+        Branch dev = new Branch("dev", repository);
+        dev.addFile(new File("c.txt", "", dev));
+        repository.addBranch(dev);
+
+        rpmodel.setCurrentRepository(repository);
+        assertEquals(List.of("a.txt", "b.txt"), rpmodel.getCurrentBranchFileNames());
+
+        repository.setCurrentBranch(dev);
+        assertEquals(List.of("c.txt"), rpmodel.getCurrentBranchFileNames());
     }
 }
 

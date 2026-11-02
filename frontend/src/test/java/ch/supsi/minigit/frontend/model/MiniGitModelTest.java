@@ -225,6 +225,45 @@ class MiniGitModelTest {
         assertEquals(List.of("saved"), this.model.getFeedbackMessages());
     }
 
+    // Q&A 7: no repository, no files (and no fake ones)
+    @Test
+    void thereAreNoFilesWithoutARepository() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of());
+
+        assertEquals(List.of(), this.model.getCurrentBranchFiles());
+        assertEquals(Optional.empty(), this.model.getSelectedFile());
+    }
+
+    @Test
+    void theFilesAreAlwaysTheOnesOfTheBackend() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"), List.of("a.txt", "b.txt"));
+
+        assertEquals(List.of("a.txt"), this.model.getCurrentBranchFiles());
+        assertEquals(List.of("a.txt", "b.txt"), this.model.getCurrentBranchFiles());
+    }
+
+    @Test
+    void theSelectedFileIsKeptInTheModel() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
+
+        this.model.selectFile("b.txt");
+        assertEquals(Optional.of("b.txt"), this.model.getSelectedFile());
+
+        this.model.selectFile(null);
+        assertEquals(Optional.empty(), this.model.getSelectedFile());
+    }
+
+    // e.g. deleted with rm, or another branch or repository
+    @Test
+    void aFileThatIsNotInTheCurrentBranchAnymoreIsNotSelected() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"), List.of("b.txt"));
+
+        this.model.selectFile("a.txt");
+
+        assertEquals(Optional.of("a.txt"), this.model.getSelectedFile());
+        assertEquals(Optional.empty(), this.model.getSelectedFile());
+    }
+
     @Test
     void theRepositoryIsCreatedByTheBackendWhichGivesTheFeedback() {
         when(this.backend.newRepository()).thenReturn("already open");

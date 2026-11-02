@@ -65,7 +65,7 @@ public class ToolBarViewFxml implements ControlledFxView {
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
-        this.repositoryModel = (RepositoryEventHandler) model;
+        this.repositoryModel = model;
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {

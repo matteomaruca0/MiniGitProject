@@ -3,6 +3,7 @@ package ch.supsi.minigit.backend.business.model;
 import ch.supsi.minigit.backend.application.interfaces.PreferencesBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
 import ch.supsi.minigit.backend.business.entity.Branch;
+import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.exceptions.PersistenceException;
@@ -122,6 +123,17 @@ public class RepositoryModel implements RepositoryBusinessInterface {
         return Optional.ofNullable(this.currentRepository)
                 .map(Repository::getCurrentBranch)
                 .map(Branch::getNameBranch);
+    }
+
+    @Override
+    public List<String> getCurrentBranchFileNames() {
+        return Optional.ofNullable(this.currentRepository)
+                .map(Repository::getCurrentBranch)
+                .map(branch -> branch.getFiles().stream()
+                        .map(File::getNameFile)
+                        .sorted()
+                        .toList())
+                .orElse(List.of());
     }
 
     @Override

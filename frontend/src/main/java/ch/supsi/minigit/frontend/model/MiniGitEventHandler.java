@@ -3,5 +3,5 @@ package ch.supsi.minigit.frontend.model;
 // all the event handlers of the model, as the applications give it to the views:
 // every view keeps only the handlers it uses (e.g. the user feedback view only the FeedbackEventHandler), without casts
 public interface MiniGitEventHandler extends AboutEventHandler, ApplicationEventHandler, CommandEventHandler, FeedbackEventHandler,
-        PreferencesEventHandler, RepositoryEventHandler, TranslationsEventHandler {
+        FileEventHandler, PreferencesEventHandler, RepositoryEventHandler, TranslationsEventHandler {
 }

@@ -2,6 +2,7 @@ package ch.supsi.minigit.frontend;
 
 import ch.supsi.minigit.frontend.controller.ApplicationController;
 import ch.supsi.minigit.frontend.controller.CommandExecutionController;
+import ch.supsi.minigit.frontend.controller.FileController;
 import ch.supsi.minigit.frontend.controller.PreferencesController;
 import ch.supsi.minigit.frontend.controller.QuitController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
@@ -29,6 +30,7 @@ public abstract class BaseFxTest {
         setSingleton(CommandExecutionController.class, null);
         setSingleton(PreferencesController.class, null);
         setSingleton(QuitController.class, null);
+        setSingleton(FileController.class, null);
     }
 
     // Sostituisce l'istanza di un singleton (campo statico "myself")

@@ -7,6 +7,8 @@ import ch.supsi.minigit.frontend.controller.ApplicationController;
 import ch.supsi.minigit.frontend.controller.ApplicationEventController;
 import ch.supsi.minigit.frontend.controller.CommandEventController;
 import ch.supsi.minigit.frontend.controller.CommandExecutionController;
+import ch.supsi.minigit.frontend.controller.FileController;
+import ch.supsi.minigit.frontend.controller.FileEventController;
 import ch.supsi.minigit.frontend.controller.HelpController;
 import ch.supsi.minigit.frontend.controller.HelpEventController;
 import ch.supsi.minigit.frontend.controller.PreferencesController;
@@ -54,6 +56,7 @@ public class MainFx extends Application {
     final private CommandEventController commandExecutionController;
     final private PreferencesEventController preferencesController;
     final private RepositoryEventController repositoryController;
+    final private FileEventController fileController;
     final private HelpEventController helpController;
     final private AboutEventController aboutController;
     final private QuitEventController quitController;
@@ -89,6 +92,7 @@ public class MainFx extends Application {
         this.commandExecutionController = CommandExecutionController.getInstance();
         this.preferencesController = PreferencesController.getInstance();
         this.repositoryController = RepositoryController.getInstance();
+        this.fileController = FileController.getInstance();
         this.helpController = HelpController.getInstance();
         this.aboutController = AboutController.getInstance();
         this.quitController = QuitController.getInstance();
@@ -135,6 +139,10 @@ public class MainFx extends Application {
         Command showOpenRepositoryCommand = new ShowOpenRepositoryCommand(this.repositoryController);
         commands.put("showOpenRepositoryCommand", showOpenRepositoryCommand);
 
+        // the file selected in the file manager, on which the file actions work
+        Command selectFileCommand = new SelectFileCommand(this.fileController);
+        commands.put("selectFileCommand", selectFileCommand);
+
         // quit: from the menu, from the command line or from the close button of the window
         this.quitCommand = new QuitCommand(this.quitController);
         commands.put("quitCommand", this.quitCommand);
@@ -161,13 +169,17 @@ public class MainFx extends Application {
         this.applicationController.initialize(List.of(
                 this.menuBarView,
                 this.commandLineView,
+                this.fileManagerView,
                 this.userFeedbackView
         ));
 
+        // the commands change the files and the branch too (touch, rm, checkout)
         this.commandExecutionController.initialize(List.of(
                 this.menuBarView,
                 this.toolBarView,
                 this.commandLineView,
+                this.currentBranchView,
+                this.fileManagerView,
                 this.userFeedbackView
         ));
 
@@ -178,7 +190,15 @@ public class MainFx extends Application {
         this.repositoryController.initialize(this.saveRepositoryAsView, this.fileChooserView, List.of(
                 this.userFeedbackView,
                 this.toolBarView,
-                this.currentBranchView
+                this.currentBranchView,
+                this.fileManagerView
+        ));
+
+        // the file actions of the menu, of the tool bar and of the file manager work on the selected file
+        this.fileController.initialize(List.of(
+                this.menuBarView,
+                this.toolBarView,
+                this.fileManagerView
         ));
 
         this.helpController.initialize(this.helpView);

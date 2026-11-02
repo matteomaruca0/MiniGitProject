@@ -98,6 +98,13 @@ public interface MiniGitControllerFacadeInterface {
     Optional<String> getCurrentBranchName();
 
     /**
+     * The files shown by the file manager of the GUI, refreshed after every change.
+     *
+     * @return the names of the files of the current branch, in alphabetical order: none if no repository is open
+     */
+    List<String> getCurrentBranchFileNames();
+
+    /**
      * Whether quitting loses some work: the clients ask the user before quitting (user story 4).
      *
      * @return true if the open repository has changes that are not saved yet (e.g. a new repository, or a new file),

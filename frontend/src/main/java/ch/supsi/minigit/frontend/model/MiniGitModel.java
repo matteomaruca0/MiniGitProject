@@ -8,9 +8,7 @@ import ch.supsi.minigit.frontend.version.ClientVersionInfoInterface;
 
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
@@ -39,7 +37,8 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     private boolean quitting;
 
-    private final Map<String, String> fileContents = new LinkedHashMap<>();
+    // the file selected in the file manager, null if none is selected
+    private String selectedFile;
 
     // messages for the user feedback area, in the order they were produced
     private final List<String> feedbackMessages = new ArrayList<>();
@@ -59,18 +58,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         super();
         this.backend = backend;
         this.clientVersion = clientVersion;
-        this.initDefaultFiles();
     }
-
-    //Mock data
-    public void initDefaultFiles() {
-        fileContents.clear();
-        fileContents.put("README.md", "# Git Clone\n\nA simple git simulator project.\n");
-        fileContents.put("src/Main.java", "package ch.supsi.minigit;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello Git!\");\n    }\n}\n");
-        fileContents.put("src/utils/Helper.java", "package ch.supsi.minigit.utils;\n\npublic class Helper {\n    public static String getVersion() {\n        return \"1.0.0\";\n    }\n}\n");
-        fileContents.put(".gitignore", "target/\n*.class\n.DS_Store\n*.log\n");
-    }
-
 
     public static MiniGitModel getInstance() {
         if (myself == null) {
@@ -78,10 +66,6 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         }
 
         return myself;
-    }
-
-    public String getFileContent(String path) {
-        return fileContents.getOrDefault(path, "");
     }
 
     @Override
@@ -140,6 +124,26 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     @Override
     public boolean hasUnsavedChanges() {
         return this.backend.hasUnsavedChanges();
+    }
+
+    // FILES
+
+    @Override
+    public List<String> getCurrentBranchFiles() {
+        // always the ones of the backend: they change also with the commands (touch, rm, checkout) and with the repository
+        return this.backend.getCurrentBranchFileNames();
+    }
+
+    @Override
+    public void selectFile(String fileName) {
+        this.selectedFile = fileName;
+    }
+
+    @Override
+    public Optional<String> getSelectedFile() {
+        // the selected file may have been deleted, or the branch or the repository may have changed
+        return Optional.ofNullable(this.selectedFile)
+                .filter(this.getCurrentBranchFiles()::contains);
     }
 
     // APPLICATION

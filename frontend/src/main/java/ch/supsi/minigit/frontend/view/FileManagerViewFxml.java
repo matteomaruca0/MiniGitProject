@@ -1,8 +1,11 @@
 package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
+import ch.supsi.minigit.frontend.command.SelectFileCommand;
+import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -21,6 +24,21 @@ public class FileManagerViewFxml implements ControlledFxView {
     private static FileManagerViewFxml myself;
 
     private TranslationsEventHandler translationsModel;
+
+    private FileEventHandler fileModel;
+
+    private SelectFileCommand selectFileCommand;
+
+    // true while update() shows the files and the selection of the model: these changes are not a selection of the user
+    private boolean updating;
+
+    // the selection is kept in the model: the file actions work on the selected file
+    private final ChangeListener<String> selectionListener = (observable, previous, selected) -> {
+        if (!this.updating) {
+            this.selectFileCommand.setFileName(selected);
+            this.selectFileCommand.execute();
+        }
+    };
 
     @FXML
     private ListView<String> fileManagerView;
@@ -74,7 +92,9 @@ public class FileManagerViewFxml implements ControlledFxView {
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
         this.translationsModel = model;
+        this.fileModel = model;
         this.translateContextMenu();
+        this.update();
     }
 
     private void translateContextMenu() {
@@ -85,6 +105,11 @@ public class FileManagerViewFxml implements ControlledFxView {
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
+        // select file: the view is a singleton, initialized again by every application (e.g. in the tests), the listener is added once
+        this.selectFileCommand = (SelectFileCommand) commands.get("selectFileCommand");
+        this.fileManagerView.getSelectionModel().selectedItemProperty().removeListener(this.selectionListener);
+        this.fileManagerView.getSelectionModel().selectedItemProperty().addListener(this.selectionListener);
+
         // edit file
         this.fileManagerView.setOnMouseClicked(event -> {
             if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
@@ -108,7 +133,10 @@ public class FileManagerViewFxml implements ControlledFxView {
             };
 
             cell.setOnContextMenuRequested(e -> {
-                if (contextMenu.isShowing()) {
+                // the file actions are only for a file, not for the empty rows of the list
+                if (cell.isEmpty()) {
+                    contextMenu.hide();
+                } else if (contextMenu.isShowing()) {
                     contextMenu.hide();
                 } else {
                     contextMenu.show(cell, e.getScreenX(), e.getScreenY());
@@ -118,7 +146,8 @@ public class FileManagerViewFxml implements ControlledFxView {
             return cell;
         });
 
-        // install
+        // TODO #56: the context menu items execute the same commands as the file items of the edit menu,
+        //  e.g. this.deleteMenuItem.setOnAction(event -> commands.get("deleteFileCommand").execute())
     }
 
     @Override
@@ -128,7 +157,20 @@ public class FileManagerViewFxml implements ControlledFxView {
 
     @Override
     public void update() {
-        // ,,,
-        ;
+        // the files of the current branch as the backend has them now, after every change of the GUI or of the command line
+        this.updating = true;
+        try {
+            this.fileManagerView.getItems().setAll(this.fileModel.getCurrentBranchFiles());
+            this.fileModel.getSelectedFile().ifPresentOrElse(
+                    this.fileManagerView.getSelectionModel()::select,
+                    this.fileManagerView.getSelectionModel()::clearSelection
+            );
+        } finally {
+            this.updating = false;
+        }
+
+        // the file actions are enabled only when a file is selected (user stories 10 and 12)
+        boolean noFileSelected = this.fileModel.getSelectedFile().isEmpty();
+        this.contextMenu.getItems().forEach(item -> item.setDisable(noFileSelected));
     }
 }

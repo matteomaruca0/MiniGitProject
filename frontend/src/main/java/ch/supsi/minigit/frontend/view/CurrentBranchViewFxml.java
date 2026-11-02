@@ -51,7 +51,7 @@ public class CurrentBranchViewFxml implements UncontrolledFxView {
     @Override
     public void initialize(MiniGitEventHandler model) {
         this.currentBranchName.setText("current branch name");
-        this.repositoryModel = (RepositoryEventHandler) model;
+        this.repositoryModel = model;
     }
 
     @Override

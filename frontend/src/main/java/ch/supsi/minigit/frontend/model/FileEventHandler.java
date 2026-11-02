@@ -1,0 +1,18 @@
+package ch.supsi.minigit.frontend.model;
+
+import java.util.List;
+import java.util.Optional;
+
+// the files of the current branch, as the file manager shows them
+public interface FileEventHandler extends EventHandler {
+
+    // the names of the files of the current branch, as the backend has them now: none if no repository is open
+    List<String> getCurrentBranchFiles();
+
+    // the file selected in the file manager, on which the file actions work (edit, save, reset, delete): null for none
+    void selectFile(String fileName);
+
+    // the selected file, empty if none is selected or if it is not in the current branch anymore (e.g. after rm)
+    Optional<String> getSelectedFile();
+
+}

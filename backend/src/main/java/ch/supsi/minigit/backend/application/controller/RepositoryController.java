@@ -89,6 +89,11 @@ public class RepositoryController implements RepositoryControllerInterface {
     }
 
     @Override
+    public List<String> getCurrentBranchFileNames() {
+        return this.repositoryModel.getCurrentBranchFileNames();
+    }
+
+    @Override
     public boolean hasUnsavedChanges() {
         return this.repositoryModel.hasUnsavedChanges();
     }
