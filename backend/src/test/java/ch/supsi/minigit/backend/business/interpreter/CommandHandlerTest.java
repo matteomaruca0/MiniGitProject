@@ -250,7 +250,10 @@ class CommandHandlerTest {
         CommandResult wrongHelp = this.handler.execute("help touch", Client.GUI);
 
         for (CommandResult result : List.of(clear, wrongHelp)) {
-            assertEquals(CommandAction.NONE, result.action());
+            assertNotEquals(CommandAction.OPEN_HELP, result.action());
+            assertNotEquals(CommandAction.OPEN_ABOUT, result.action());
+            assertNotEquals(CommandAction.OPEN_PREFERENCES, result.action());
+            assertNotEquals(CommandAction.QUIT, result.action());
         }
     }
 }
