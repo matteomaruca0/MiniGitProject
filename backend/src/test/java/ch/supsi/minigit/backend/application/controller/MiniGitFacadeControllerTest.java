@@ -1,5 +1,6 @@
 package ch.supsi.minigit.backend.application.controller;
 
+import ch.supsi.minigit.backend.application.interfaces.CommandAction;
 import ch.supsi.minigit.backend.application.interfaces.CommandResultInterface;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
@@ -65,8 +66,8 @@ public class MiniGitFacadeControllerTest {
     public void theHelpCommandAsksToShowTheHelpOfTheFacade(){
         MiniGitControllerFacade miniGitControllerFacade = new MiniGitControllerFacade();
 
-        assertTrue(miniGitControllerFacade.executeGuiCommand("help").opensHelp());
-        assertTrue(miniGitControllerFacade.executeCliCommand("help").opensHelp());
+        assertEquals(CommandAction.OPEN_HELP, miniGitControllerFacade.executeGuiCommand("help").action());
+        assertEquals(CommandAction.OPEN_HELP, miniGitControllerFacade.executeCliCommand("help").action());
         assertTrue(miniGitControllerFacade.getHelp().getFirst().startsWith("touch FILE..."));
     }
 }

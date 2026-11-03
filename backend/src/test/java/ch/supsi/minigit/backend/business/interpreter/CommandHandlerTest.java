@@ -1,5 +1,6 @@
 package ch.supsi.minigit.backend.business.interpreter;
 
+import ch.supsi.minigit.backend.application.interfaces.CommandAction;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.entity.Repository;
@@ -169,11 +170,11 @@ class CommandHandlerTest {
     @Test
     void theGeneralPurposeCommandsAndPreferencesDoNotNeedARepository() {
         for (Client client : Client.values()) {
-            assertTrue(this.handler.execute("clear", client).clearsOutput(), "clear in the " + client);
-            assertTrue(this.handler.execute("help", client).opensHelp(), "help in the " + client);
-            assertTrue(this.handler.execute("about", client).opensAbout(), "about in the " + client);
-            assertTrue(this.handler.execute("preferences", client).opensPreferences(), "preferences in the " + client);
-            assertTrue(this.handler.execute("quit", client).quits(), "quit in the " + client);
+            assertEquals(CommandAction.CLEAR_OUTPUT, this.handler.execute("clear", client).action(), "clear in the " + client);
+            assertEquals(CommandAction.OPEN_HELP, this.handler.execute("help", client).action(), "help in the " + client);
+            assertEquals(CommandAction.OPEN_ABOUT, this.handler.execute("about", client).action(), "about in the " + client);
+            assertEquals(CommandAction.OPEN_PREFERENCES, this.handler.execute("preferences", client).action(), "preferences in the " + client);
+            assertEquals(CommandAction.QUIT, this.handler.execute("quit", client).action(), "quit in the " + client);
         }
     }
 
@@ -214,7 +215,7 @@ class CommandHandlerTest {
     void clearClearsTheOutputWithoutShowingAnything() {
         CommandResult result = this.handler.execute("clear", Client.CLI);
 
-        assertTrue(result.clearsOutput());
+        assertEquals(CommandAction.CLEAR_OUTPUT, result.action());
         assertTrue(result.output().isEmpty());
     }
 
@@ -249,10 +250,7 @@ class CommandHandlerTest {
         CommandResult wrongHelp = this.handler.execute("help touch", Client.GUI);
 
         for (CommandResult result : List.of(clear, wrongHelp)) {
-            assertFalse(result.opensHelp());
-            assertFalse(result.opensAbout());
-            assertFalse(result.opensPreferences());
-            assertFalse(result.quits());
+            assertEquals(CommandAction.NONE, result.action());
         }
     }
 }
