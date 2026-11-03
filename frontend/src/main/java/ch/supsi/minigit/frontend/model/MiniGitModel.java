@@ -1,6 +1,7 @@
 package ch.supsi.minigit.frontend.model;
 
 import ch.supsi.minigit.backend.application.interfaces.CommandResultInterface;
+import ch.supsi.minigit.backend.application.interfaces.CommandAction;
 import ch.supsi.minigit.backend.application.controller.MiniGitControllerFacade;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.frontend.version.ClientVersionInfo;
@@ -27,15 +28,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     private List<String> currentCommandOutput = List.of();
 
-    private boolean outputCleared;
-
-    private boolean preferencesRequested;
-
-    private boolean helpRequested;
-
-    private boolean aboutRequested;
-
-    private boolean quitRequested;
+    private CommandAction commandAction = CommandAction.NONE;
 
     private boolean quitting;
 
@@ -96,27 +89,27 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public boolean hasClearedOutput() {
-        return this.outputCleared;
+        return this.commandAction == CommandAction.CLEAR_OUTPUT;
     }
 
     @Override
     public boolean hasRequestedPreferences() {
-        return this.preferencesRequested;
+        return this.commandAction == CommandAction.OPEN_PREFERENCES;
     }
 
     @Override
     public boolean hasRequestedHelp() {
-        return this.helpRequested;
+        return this.commandAction == CommandAction.OPEN_HELP;
     }
 
     @Override
     public boolean hasRequestedAbout() {
-        return this.aboutRequested;
+        return this.commandAction == CommandAction.OPEN_ABOUT;
     }
 
     @Override
     public boolean hasRequestedQuit() {
-        return this.quitRequested;
+        return this.commandAction == CommandAction.QUIT;
     }
 
     @Override
@@ -221,13 +214,9 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     private void showResult(String command, CommandResultInterface result) {
         this.currentCommand = command;
         this.currentCommandOutput = result.output();
-        this.outputCleared = result.clearsOutput();
-        this.preferencesRequested = result.opensPreferences();
-        this.helpRequested = result.opensHelp();
-        this.aboutRequested = result.opensAbout();
-        this.quitRequested = result.quits();
+        this.commandAction = result.action();
 
-        if (this.outputCleared) {
+        if (this.commandAction == CommandAction.CLEAR_OUTPUT) {
             this.feedbackMessages.clear();
         }
         this.feedbackMessages.addAll(this.currentCommandOutput);

@@ -81,7 +81,7 @@ public interface MiniGitControllerFacadeInterface {
     // HELP
 
     /**
-     * The help shown by both clients, after the help command ({@link CommandResultInterface#opensHelp()})
+     * The help shown by both clients, after the help command ({@link CommandAction#OPEN_HELP})
      * or the help menu of the GUI.
      *
      * @return every command, also the ones for the CLI only (marked as such), one per line:
