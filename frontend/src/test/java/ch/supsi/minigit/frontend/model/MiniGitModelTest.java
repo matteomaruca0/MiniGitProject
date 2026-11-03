@@ -265,6 +265,31 @@ class MiniGitModelTest {
     }
 
     @Test
+    void aNewFileIsCreatedByTheBackendAndSelected() {
+        when(this.backend.addFiles("a.txt")).thenReturn("File 'a.txt' created");
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
+        this.model.selectFile("b.txt");
+
+        this.model.createFile("a.txt");
+
+        verify(this.backend).addFiles("a.txt");
+        assertEquals(Optional.of("a.txt"), this.model.getSelectedFile());
+        assertEquals(List.of("File 'a.txt' created"), this.model.getFeedbackMessages());
+    }
+
+    @Test
+    void aFileThatIsNotCreatedIsNotSelected() {
+        when(this.backend.addFiles("   ")).thenReturn("Invalid name '   '");
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
+        this.model.selectFile("b.txt");
+
+        this.model.createFile("   ");
+
+        assertEquals(Optional.of("b.txt"), this.model.getSelectedFile());
+        assertEquals(List.of("Invalid name '   '"), this.model.getFeedbackMessages());
+    }
+
+    @Test
     void theRepositoryIsCreatedByTheBackendWhichGivesTheFeedback() {
         when(this.backend.newRepository()).thenReturn("already open");
 

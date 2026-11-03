@@ -3,6 +3,7 @@ package ch.supsi.minigit.frontend.view;
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
+import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -19,6 +20,8 @@ public class MenuBarViewFxml implements ControlledFxView {
     private static MenuBarViewFxml myself;
 
     private ApplicationEventHandler applicationModel;
+
+    private RepositoryEventHandler repositoryModel;
 
     @FXML
     private MenuBar menuBar;
@@ -47,7 +50,7 @@ public class MenuBarViewFxml implements ControlledFxView {
     @FXML
     private MenuItem editFileMenuItem;
     @FXML
-    private MenuItem saveFileMenutItem;
+    private MenuItem saveFileMenuItem;
     @FXML
     private MenuItem resetFileMenuItem;
     @FXML
@@ -85,6 +88,9 @@ public class MenuBarViewFxml implements ControlledFxView {
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
         this.applicationModel = model;
+        this.repositoryModel = model;
+        // the view is a singleton, initialized again by every application (e.g. in the tests): it starts from the model
+        this.update();
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
@@ -107,6 +113,9 @@ public class MenuBarViewFxml implements ControlledFxView {
         this.helpMenuItem.setOnAction(event -> commands.get("showHelpCommand").execute());
         this.aboutMenuItem.setOnAction(event -> commands.get("showAboutCommand").execute());
 
+        // new file: the same dialog as the new file button of the tool bar
+        this.newFileMenuItem.setOnAction(event -> commands.get("showNewFileCommand").execute());
+
         // add event handlers for all necessary menu items
         // ...
     }
@@ -118,10 +127,8 @@ public class MenuBarViewFxml implements ControlledFxView {
 
     @Override
     public void update() {
-        // if needed...
-        // get your data from the model
-        // then update this view here
-        System.out.println(this.getClass().getSimpleName() + " updated on..." + System.currentTimeMillis());
+        // a file is created in the current branch of the open repository (Q&A 7: the GUI starts without one)
+        this.newFileMenuItem.setDisable(!this.repositoryModel.isOpenRepo());
     }
 
 }

@@ -29,6 +29,7 @@ class FxmlTranslationsTest extends BaseFxTest {
             "/filemanagerview.fxml",
             "/helpview.fxml",
             "/menubar.fxml",
+            "/newfileview.fxml",
             "/preferencesview.fxml",
             "/texteditorview.fxml",
             "/toolbar.fxml",

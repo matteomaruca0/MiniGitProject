@@ -62,7 +62,7 @@ class FileManagerViewFxmlTest extends BaseFxTest {
     @Test
     void theFilesOfTheBackendAreShownAfterACommand(FxRobot robot) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
-        MiniGitControllerFacade.getInstance().addFiles("b.txt", "a.txt");
+        this.createFiles("b.txt", "a.txt");
 
         executeCommand(robot, "clear");
 
@@ -72,27 +72,36 @@ class FileManagerViewFxmlTest extends BaseFxTest {
     @Test
     void theSelectedFileIsKeptInTheModel(FxRobot robot) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
-        MiniGitControllerFacade.getInstance().addFiles("a.txt", "b.txt");
+        this.createFiles("a.txt", "b.txt");
         executeCommand(robot, "clear");
 
-        robot.interact(() -> fileManager(robot).getSelectionModel().select("b.txt"));
+        // the last new file is selected: the user selects another one
+        robot.interact(() -> fileManager(robot).getSelectionModel().select("a.txt"));
 
-        assertEquals(Optional.of("b.txt"), this.model.getSelectedFile());
+        assertEquals(Optional.of("a.txt"), this.model.getSelectedFile());
     }
 
     @Test
     void aDeletedFileIsNotShownNorSelectedAnymore(FxRobot robot) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
-        MiniGitControllerFacade.getInstance().addFiles("a.txt", "b.txt");
+        this.createFiles("a.txt", "b.txt");
         executeCommand(robot, "clear");
         robot.interact(() -> fileManager(robot).getSelectionModel().select("a.txt"));
 
+        // like rm a.txt: the model cannot delete files yet
         MiniGitControllerFacade.getInstance().removeFiles("a.txt");
         executeCommand(robot, "clear");
 
         assertEquals(List.of("b.txt"), fileManager(robot).getItems());
         assertEquals(Optional.empty(), this.model.getSelectedFile());
         assertEquals(null, fileManager(robot).getSelectionModel().getSelectedItem());
+    }
+
+    // through the model, as the new file dialog does
+    private void createFiles(String... fileNames) {
+        for (String fileName : fileNames) {
+            this.model.createFile(fileName);
+        }
     }
 
     @SuppressWarnings("unchecked")

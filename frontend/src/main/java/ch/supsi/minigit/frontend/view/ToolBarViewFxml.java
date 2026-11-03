@@ -66,6 +66,8 @@ public class ToolBarViewFxml implements ControlledFxView {
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
         this.repositoryModel = model;
+        // the view is a singleton, initialized again by every application (e.g. in the tests): it starts from the model
+        this.update();
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
@@ -76,6 +78,9 @@ public class ToolBarViewFxml implements ControlledFxView {
         // save
         this.saveButton.setOnAction(event -> commands.get("saveRepositoryCommand").execute());
         this.saveAsButton.setOnAction(event -> commands.get("showSaveRepoAsCommand").execute());
+
+        // new file: the dialog asks its name
+        this.newFileButton.setOnAction(event -> commands.get("showNewFileCommand").execute());
     }
 
     @Override
@@ -85,6 +90,8 @@ public class ToolBarViewFxml implements ControlledFxView {
 
     @Override
     public void update() {
+        // a file is created in the current branch of the open repository (Q&A 7: the GUI starts without one)
+        newFileButton.setDisable(!repositoryModel.isOpenRepo());
 
         if (repositoryModel.isOpenRepo()){
             if (repositoryModel.getCurrentRepositoryName().orElse(null) != null){

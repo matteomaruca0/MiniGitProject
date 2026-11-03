@@ -60,6 +60,25 @@ public class MiniGitFacadeControllerTest {
         assertEquals(Optional.of("main"), miniGitControllerFacade.getCurrentBranchName());
     }
 
+    // the new file dialog of the GUI (user story 9): a file with the same name is an error for the user, not an exception
+    @Test
+    public void aNewFileIsCreatedOnlyOnceInTheCurrentBranch(){
+        MiniGitControllerFacade miniGitControllerFacade = new MiniGitControllerFacade();
+        miniGitControllerFacade.newRepository();
+
+        assertEquals(miniGitControllerFacade.translate("file.new.created", "a.txt"), miniGitControllerFacade.addFiles("a.txt"));
+        assertEquals(miniGitControllerFacade.translate("file.error.alreadyExists", "a.txt"), miniGitControllerFacade.addFiles("a.txt"));
+        assertEquals(List.of("a.txt"), miniGitControllerFacade.getCurrentBranchFileNames());
+        assertTrue(miniGitControllerFacade.hasUnsavedChanges());
+    }
+
+    @Test
+    public void noFileIsCreatedWithoutARepository(){
+        MiniGitControllerFacade miniGitControllerFacade = new MiniGitControllerFacade();
+
+        assertEquals(miniGitControllerFacade.translate("repository.error.notOpen"), miniGitControllerFacade.addFiles("a.txt"));
+    }
+
     // help asks both clients to show the help, which the facade gives to both
     @Test
     public void theHelpCommandAsksToShowTheHelpOfTheFacade(){

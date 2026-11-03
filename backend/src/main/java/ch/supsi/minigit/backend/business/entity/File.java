@@ -11,11 +11,14 @@ import java.util.Objects;
 @Table(name = "files")
 public class File {
 
+    // the longest name the database can save
+    public static final int MAX_NAME_LENGTH = 50;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "name", length = 50, nullable = false)
+    @Column(name = "name", length = MAX_NAME_LENGTH, nullable = false)
     private String nameFile;
 
     @Column(name = "content", columnDefinition = "TEXT", nullable = false)

@@ -1,5 +1,7 @@
 package ch.supsi.minigit.backend.business.service;
 
+import ch.supsi.minigit.backend.application.interfaces.FileBusinessInterface;
+import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
 import ch.supsi.minigit.backend.business.dto.FileItemDTO;
 import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.entity.Branch;
@@ -7,6 +9,7 @@ import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.exceptions.FileAlreadyExistsException;
 import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
+import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
 
@@ -17,9 +20,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 //Chiedere se i metodi vanno lasciati al file anche se in realta li aggiungiamo al branch
-public class FileService {
+public class FileService implements FileBusinessInterface {
     private static FileService myself;
-    private final RepositoryModel repositoryModel;
+    private final RepositoryBusinessInterface repositoryModel;
 
     private FileService() {
         this.repositoryModel = RepositoryModel.getInstance();
@@ -32,9 +35,11 @@ public class FileService {
         return myself;
     }
 
+    @Override
     public void addFiles(String... names) {
         Branch branch = currentBranch();
         for (String name : names) {
+            validateName(name);
             File file = findFile(branch, name);
             if (file == null) {
                 branch.addFile(new File(name, "", branch));
@@ -45,6 +50,7 @@ public class FileService {
         }
     }
 
+    @Override
     public void removeFiles(String... names) {
         Branch branch = currentBranch();
         for (String name : names) {
@@ -57,6 +63,7 @@ public class FileService {
         }
     }
 
+    @Override
     public List<FileItemDTO> listFiles(String... names) {
         Branch branch = currentBranch();
         Set<String> requestedNames = Arrays.stream(names).collect(Collectors.toSet());
@@ -66,6 +73,7 @@ public class FileService {
                 .toList();
     }
 
+    @Override
     public String readContent(String name) {
         File file = findFile(currentBranch(), name);
         if (file == null) {
@@ -74,6 +82,7 @@ public class FileService {
         return file.getContentFile();
     }
 
+    @Override
     public void resetFileContent(String name) {
         Branch branch = currentBranch();
         File file = findFile(branch, name);
@@ -97,6 +106,13 @@ public class FileService {
         return repository.getCurrentBranch();
     }
 
+    // Q&A 12: every artifact has a name, which the database can save
+    private void validateName(String name) {
+        if (name == null || name.isBlank() || name.length() > File.MAX_NAME_LENGTH) {
+            throw new InvalidNameException(name);
+        }
+    }
+
     private File findFile(Branch branch, String name) {
         return branch.getFiles().stream()
                 .filter(file -> file.getNameFile().equals(name))
@@ -104,6 +120,7 @@ public class FileService {
                 .orElse(null);
     }
 
+    @Override
     public boolean saveFileContent(SaveFileRequest request) {
         Branch branch = currentBranch();
         File file = findFile(branch, request.name());
