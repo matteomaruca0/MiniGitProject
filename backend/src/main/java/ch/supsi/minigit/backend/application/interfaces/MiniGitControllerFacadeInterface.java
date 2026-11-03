@@ -114,7 +114,14 @@ public interface MiniGitControllerFacadeInterface {
 
     // FILES
 
-    void addFiles(String... names);
+    /**
+     * Creates new empty files in the current branch, e.g. with the new file dialog of the GUI (user story 9):
+     * the repository then has unsaved changes.
+     *
+     * @return the translated feedback for the user: the files have been created,
+     * or the message of the error (no repository open, an invalid name, or a file with the same name)
+     */
+    String addFiles(String... names);
 
     void removeFiles(String... names);
 

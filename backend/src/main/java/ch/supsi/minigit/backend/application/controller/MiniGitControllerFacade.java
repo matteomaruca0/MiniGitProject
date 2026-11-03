@@ -193,8 +193,8 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     // FILES
 
     @Override
-    public void addFiles(String... names) {
-        fileController.addFiles(names);
+    public String addFiles(String... names) {
+        return fileController.addFiles(names);
     }
 
     @Override

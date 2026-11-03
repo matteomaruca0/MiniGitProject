@@ -117,8 +117,6 @@ public class FileManagerViewFxml implements ControlledFxView {
                 if (selected != null) {
                     // install file edit command...
                     // ...
-                    // for now just print out a debug line
-                    System.out.println("double clicked on..." + selected);
                 }
             }
         });

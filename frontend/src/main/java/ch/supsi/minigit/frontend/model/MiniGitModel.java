@@ -139,6 +139,17 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
                 .filter(this.getCurrentBranchFiles()::contains);
     }
 
+    @Override
+    public void createFile(String fileName) {
+        // the backend creates the file and gives the feedback for the user, also in case of errors (e.g. a file with the same name)
+        this.feedbackMessages.add(this.backend.addFiles(fileName));
+
+        // the new file is selected in the file manager
+        if (this.getCurrentBranchFiles().contains(fileName)) {
+            this.selectedFile = fileName;
+        }
+    }
+
     // APPLICATION
 
     @Override

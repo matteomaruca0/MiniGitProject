@@ -15,4 +15,7 @@ public interface FileEventHandler extends EventHandler {
     // the selected file, empty if none is selected or if it is not in the current branch anymore (e.g. after rm)
     Optional<String> getSelectedFile();
 
+    // a new empty file in the current branch, selected once created (user story 9): the feedback goes to the feedback area
+    void createFile(String fileName);
+
 }

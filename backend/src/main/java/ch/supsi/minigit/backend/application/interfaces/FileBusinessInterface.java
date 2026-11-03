@@ -1,0 +1,30 @@
+package ch.supsi.minigit.backend.application.interfaces;
+
+import ch.supsi.minigit.backend.business.dto.FileItemDTO;
+import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
+
+import java.util.List;
+
+// the files of the current branch of the open repository
+public interface FileBusinessInterface {
+
+    /**
+     * Adds new empty files to the current branch: the repository then has unsaved changes.
+     *
+     * @throws ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException if no repository is open
+     * @throws ch.supsi.minigit.backend.business.exceptions.InvalidNameException if a name is blank or too long
+     * (Q&A 12: every artifact has a name)
+     * @throws ch.supsi.minigit.backend.business.exceptions.FileAlreadyExistsException if a file has the same name
+     */
+    void addFiles(String... names);
+
+    void removeFiles(String... names);
+
+    List<FileItemDTO> listFiles(String... names);
+
+    String readContent(String name);
+
+    boolean saveFileContent(SaveFileRequest request);
+
+    void resetFileContent(String name);
+}

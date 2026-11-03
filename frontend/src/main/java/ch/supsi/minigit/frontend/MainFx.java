@@ -52,6 +52,7 @@ public class MainFx extends Application {
     final private DialogFxView aboutView;
     final private DialogFxView fileChooserView;
     final private DialogFxView quitView;
+    final private DialogFxView newFileView;
     final private ApplicationEventController applicationController;
     final private CommandEventController commandExecutionController;
     final private PreferencesEventController preferencesController;
@@ -82,6 +83,7 @@ public class MainFx extends Application {
         this.helpView = HelpViewFxml.getInstance();
         this.aboutView = AboutViewFxml.getInstance();
         this.quitView = QuitViewFxml.getInstance();
+        this.newFileView = NewFileViewFxml.getInstance();
 
         //creation with the factory pattern (db -> dbView / fs -> fsView)
         this.fileChooserView = FileChooserFactory.create(miniGitModel.getPersistence());
@@ -143,6 +145,13 @@ public class MainFx extends Application {
         Command selectFileCommand = new SelectFileCommand(this.fileController);
         commands.put("selectFileCommand", selectFileCommand);
 
+        // new file: from the edit menu or from the tool bar, the dialog asks its name
+        Command showNewFileCommand = new ShowNewFileCommand(this.fileController);
+        commands.put("showNewFileCommand", showNewFileCommand);
+
+        Command newFileCommand = new NewFileCommand(this.fileController);
+        commands.put("newFileCommand", newFileCommand);
+
         // quit: from the menu, from the command line or from the close button of the window
         this.quitCommand = new QuitCommand(this.quitController);
         commands.put("quitCommand", this.quitCommand);
@@ -165,6 +174,7 @@ public class MainFx extends Application {
         this.quitView.initialize(commands, this.miniGitModel);
         this.currentBranchView.initialize(this.miniGitModel);
         this.fileChooserView.initialize(commands, this.miniGitModel);
+        this.newFileView.initialize(commands, this.miniGitModel);
 
         this.applicationController.initialize(List.of(
                 this.menuBarView,
@@ -188,17 +198,20 @@ public class MainFx extends Application {
         ));
 
         this.repositoryController.initialize(this.saveRepositoryAsView, this.fileChooserView, List.of(
+                this.menuBarView,
                 this.userFeedbackView,
                 this.toolBarView,
                 this.currentBranchView,
                 this.fileManagerView
         ));
 
-        // the file actions of the menu, of the tool bar and of the file manager work on the selected file
-        this.fileController.initialize(List.of(
+        // the file actions of the menu, of the tool bar and of the file manager work on the selected file,
+        // a new file is selected in the file manager with its feedback in the feedback area
+        this.fileController.initialize(this.newFileView, List.of(
                 this.menuBarView,
                 this.toolBarView,
-                this.fileManagerView
+                this.fileManagerView,
+                this.userFeedbackView
         ));
 
         this.helpController.initialize(this.helpView);
@@ -266,6 +279,7 @@ public class MainFx extends Application {
         this.saveRepositoryAsView.initOwner(primaryStage);
         this.fileChooserView.initOwner(primaryStage);
         this.quitView.initOwner(primaryStage);
+        this.newFileView.initOwner(primaryStage);
 
         primaryStage.toFront();
         primaryStage.show();

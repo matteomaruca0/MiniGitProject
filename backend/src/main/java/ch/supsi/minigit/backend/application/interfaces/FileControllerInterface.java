@@ -6,7 +6,8 @@ import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import java.util.List;
 
 public interface FileControllerInterface {
-    void addFiles(String... names);
+    // new empty files in the current branch, with the translated feedback for the user: created, or the message of the error
+    String addFiles(String... names);
     void removeFiles(String... names);
     List<FileItemDTO> listFiles(String... names);
     String readContent(String name);

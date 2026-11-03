@@ -113,7 +113,6 @@ public class CommandLineViewFxml implements ControlledFxView {
     public void update() {
         // get your data from the model, if needed
         // then update this view here
-        System.out.println(this.getClass().getSimpleName() + " last command was..." + commandModel.getCurrentCommand());
     }
 
 }
