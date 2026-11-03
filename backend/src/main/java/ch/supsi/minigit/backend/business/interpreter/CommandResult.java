@@ -50,4 +50,16 @@ public record CommandResult(CommandAction action, List<String> output) implement
     public static CommandResult quit() {
         return new CommandResult(CommandAction.QUIT, List.of());
     }
+
+    public static CommandResult createFile() {
+        return new CommandResult(CommandAction.CREATE_FILE, List.of());
+    }
+
+    public static CommandResult removeFile() {
+        return new CommandResult(CommandAction.REMOVE_FILE, List.of());
+    }
+
+    public static CommandResult listFile() {
+        return new CommandResult(CommandAction.LIST_FILES, List.of());
+    }
 }

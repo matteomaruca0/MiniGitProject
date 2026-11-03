@@ -6,5 +6,8 @@ public enum CommandAction {
     OPEN_PREFERENCES,
     OPEN_HELP,
     OPEN_ABOUT,
-    QUIT
+    QUIT,
+    CREATE_FILE,
+    REMOVE_FILE,
+    LIST_FILES
 }

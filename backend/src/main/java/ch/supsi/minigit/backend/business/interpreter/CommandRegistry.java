@@ -1,11 +1,6 @@
 package ch.supsi.minigit.backend.business.interpreter;
 
-import ch.supsi.minigit.backend.business.interpreter.command.AboutCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.ClearCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.HelpCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.NotImplementedCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.PreferencesCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.QuitCommand;
+import ch.supsi.minigit.backend.business.interpreter.command.*;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -70,7 +65,7 @@ public class CommandRegistry implements CommandRegistryInterface {
     // in the order of the requirements
     private void registerRequiredCommands() {
         // TODO: replace each NotImplementedCommand with the real command when it is implemented
-        List.of("touch", "rm", "ls", "commit", "branch", "checkout", "merge")
+        List.of("commit", "branch", "checkout", "merge")
                 .forEach(name -> this.register(new NotImplementedCommand(name)));
 
         this.register(new ClearCommand());
@@ -78,5 +73,8 @@ public class CommandRegistry implements CommandRegistryInterface {
         this.register(new AboutCommand());
         this.register(new PreferencesCommand());
         this.register(new QuitCommand());
+        this.register(new TouchCommand());
+        this.register(new RemoveCommand());
+        this.register(new ListCommand());
     }
 }
