@@ -52,7 +52,7 @@ class BranchCommandTest {
 
         CommandResult result = this.command.execute(parsed, Client.CLI);
 
-        assertEquals(List.of("A add.txt", "M mod.txt", "D del.txt"), result.output());
+        assertEquals(List.of("Added add.txt", "Modified mod.txt", "Deleted del.txt"), result.output());
         verify(this.branchService).branchStatus();
     }
 
