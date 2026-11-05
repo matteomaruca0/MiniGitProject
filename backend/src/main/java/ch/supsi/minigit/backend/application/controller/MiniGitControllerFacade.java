@@ -198,8 +198,8 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public void removeFiles(String... names) {
-        fileController.removeFiles(names);
+    public String removeFiles(String... names) {
+        return fileController.removeFiles(names);
     }
 
     @Override

@@ -18,6 +18,13 @@ public interface FileBusinessInterface {
      */
     void addFiles(String... names);
 
+    /**
+     * Removes files from the current branch, e.g. with "Delete file" of the GUI (user story 12):
+     * the repository then has unsaved changes.
+     *
+     * @throws ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException if no repository is open
+     * @throws ch.supsi.minigit.backend.business.exceptions.FileNotFoundException if a file is not in the current branch
+     */
     void removeFiles(String... names);
 
     List<FileItemDTO> listFiles(String... names);

@@ -58,6 +58,7 @@ public class FileService implements FileBusinessInterface {
             if (file == null) {
                 throw new FileNotFoundException(name);
             }
+            // TODO (branch status): a removed file that was committed must appear as deleted in branch -s
             branch.getFiles().remove(file);
             branch.getRepository().markUnsavedChanges();
         }

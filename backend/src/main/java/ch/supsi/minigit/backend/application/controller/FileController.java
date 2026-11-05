@@ -43,8 +43,14 @@ public class FileController implements FileControllerInterface {
     }
 
     @Override
-    public void removeFiles(String... names) {
-        fileService.removeFiles(names);
+    public String removeFiles(String... names) {
+        try {
+            this.fileService.removeFiles(names);
+            return this.translationsModel.translate("file.deleted", String.join(", ", names));
+        } catch (MiniGitException e) {
+            // no repository open or a file that is not in the current branch: the errors do not reach the frontend
+            return this.translationsModel.translate(e);
+        }
     }
 
     @Override

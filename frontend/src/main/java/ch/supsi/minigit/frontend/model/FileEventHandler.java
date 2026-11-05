@@ -42,6 +42,10 @@ public interface FileEventHandler extends EventHandler {
     // the feedback goes to the feedback area
     void saveFile();
 
+    // "Delete file" (user story 12): the selected file is removed from the current branch, also if it is in edit mode
+    // (its pending content is lost); no file is selected anymore and the feedback goes to the feedback area
+    void deleteFile();
+
     // "Reset file": the pending content is discarded, the file goes back to its last saved content (not the last committed one)
     // and exits the edit mode; the feedback goes to the feedback area
     void resetFile();

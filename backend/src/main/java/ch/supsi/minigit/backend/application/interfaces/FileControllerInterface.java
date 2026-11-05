@@ -8,7 +8,8 @@ import java.util.List;
 public interface FileControllerInterface {
     // new empty files in the current branch, with the translated feedback for the user: created, or the message of the error
     String addFiles(String... names);
-    void removeFiles(String... names);
+    // files removed from the current branch, with the translated feedback for the user: deleted, or the message of the error
+    String removeFiles(String... names);
     List<FileItemDTO> listFiles(String... names);
     String readContent(String name);
     boolean saveFileContent(SaveFileRequest request);

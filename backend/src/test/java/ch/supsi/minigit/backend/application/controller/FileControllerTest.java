@@ -32,6 +32,7 @@ class FileControllerTest {
         when(translationsModel.translate(any(FileNotFoundException.class))).thenReturn("not found");
         when(translationsModel.translate("file.saved", "a.txt")).thenReturn("saved");
         when(translationsModel.translate("file.reset", "a.txt")).thenReturn("reset");
+        when(translationsModel.translate("file.deleted", "a.txt")).thenReturn("deleted");
 
         this.controller = new FileController(this.fileService, translationsModel);
     }
@@ -97,5 +98,19 @@ class FileControllerTest {
         doThrow(new FileNotFoundException("a.txt")).when(this.fileService).resetFileContent("a.txt");
 
         assertEquals("not found", this.controller.resetFile("a.txt"));
+    }
+
+    @Test
+    void theFeedbackSaysThatTheFileHasBeenDeleted() {
+        assertEquals("deleted", this.controller.removeFiles("a.txt"));
+
+        verify(this.fileService).removeFiles("a.txt");
+    }
+
+    @Test
+    void deletingAMissingFileIsTheFeedbackInsteadOfBeingThrown() {
+        doThrow(new FileNotFoundException("a.txt")).when(this.fileService).removeFiles("a.txt");
+
+        assertEquals("not found", this.controller.removeFiles("a.txt"));
     }
 }

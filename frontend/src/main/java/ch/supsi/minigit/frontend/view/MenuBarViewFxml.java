@@ -125,6 +125,9 @@ public class MenuBarViewFxml implements ControlledFxView {
         this.saveFileMenuItem.setOnAction(event -> commands.get("saveFileCommand").execute());
         this.resetFileMenuItem.setOnAction(event -> commands.get("resetFileCommand").execute());
 
+        // delete file: the dialog asks to confirm first
+        this.deleteFileMenuItem.setOnAction(event -> commands.get("showDeleteFileCommand").execute());
+
         // add event handlers for all necessary menu items
         // ...
     }
@@ -144,6 +147,9 @@ public class MenuBarViewFxml implements ControlledFxView {
         this.editFileMenuItem.setDisable(this.fileModel.getSelectedFile().isEmpty() || editMode);
         this.saveFileMenuItem.setDisable(!editMode);
         this.resetFileMenuItem.setDisable(!editMode);
+
+        // a file is deleted only when it is selected (user story 12)
+        this.deleteFileMenuItem.setDisable(this.fileModel.getSelectedFile().isEmpty());
     }
 
 }

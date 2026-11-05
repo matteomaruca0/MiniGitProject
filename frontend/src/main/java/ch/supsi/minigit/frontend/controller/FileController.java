@@ -18,6 +18,8 @@ public class FileController implements FileEventController {
 
     private DialogView unsavedFileView;
 
+    private DialogView deleteFileView;
+
     private List<DataView> views;
 
     // the action waiting for the pending edits to be saved or discarded, null if none is waiting
@@ -36,9 +38,10 @@ public class FileController implements FileEventController {
     }
 
     @Override
-    public void initialize(DialogView newFileView, DialogView unsavedFileView, List<DataView> views) {
+    public void initialize(DialogView newFileView, DialogView unsavedFileView, DialogView deleteFileView, List<DataView> views) {
         this.newFileView = newFileView;
         this.unsavedFileView = unsavedFileView;
+        this.deleteFileView = deleteFileView;
         this.views = views;
     }
 
@@ -96,6 +99,24 @@ public class FileController implements FileEventController {
         this.fileModel.saveFile();
 
         // the text editor is read-only again with the saved content, the feedback (or the error) in the feedback area
+        this.views.forEach(DataView::update);
+    }
+
+    @Override
+    public void showDeleteFileDialog() {
+        // the action is enabled only when a file is selected
+        if (this.fileModel.getSelectedFile().isPresent()) {
+            this.deleteFileView.show();
+        }
+    }
+
+    @Override
+    public void deleteFile() {
+        this.fileModel.deleteFile();
+
+        this.deleteFileView.close();
+
+        // the file disappears from the file manager, the editor is cleared, the feedback (or the error) in the feedback area
         this.views.forEach(DataView::update);
     }
 

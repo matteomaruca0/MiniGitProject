@@ -92,6 +92,9 @@ public class ToolBarViewFxml implements ControlledFxView {
         this.editFileButton.setOnAction(event -> commands.get("editFileCommand").execute());
         this.saveFileButton.setOnAction(event -> commands.get("saveFileCommand").execute());
         this.resetButton.setOnAction(event -> commands.get("resetFileCommand").execute());
+
+        // delete file: the dialog asks to confirm first
+        this.deleteFileButton.setOnAction(event -> commands.get("showDeleteFileCommand").execute());
     }
 
     @Override
@@ -109,6 +112,9 @@ public class ToolBarViewFxml implements ControlledFxView {
         editFileButton.setDisable(fileModel.getSelectedFile().isEmpty() || editMode);
         saveFileButton.setDisable(!editMode);
         resetButton.setDisable(!editMode);
+
+        // a file is deleted only when it is selected (user story 12)
+        deleteFileButton.setDisable(fileModel.getSelectedFile().isEmpty());
 
         if (repositoryModel.isOpenRepo()){
             if (repositoryModel.getCurrentRepositoryName().orElse(null) != null){

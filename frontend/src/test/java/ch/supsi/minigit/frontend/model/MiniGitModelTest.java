@@ -388,6 +388,43 @@ class MiniGitModelTest {
     }
 
     @Test
+    void theSelectedFileIsDeletedByTheBackendWhichGivesTheFeedback() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
+        when(this.backend.removeFiles("b.txt")).thenReturn("File 'b.txt' deleted");
+        this.model.selectFile("b.txt");
+
+        this.model.deleteFile();
+
+        verify(this.backend).removeFiles("b.txt");
+        assertEquals(List.of("File 'b.txt' deleted"), this.model.getFeedbackMessages());
+        assertEquals(Optional.empty(), this.model.getSelectedFile());
+    }
+
+    @Test
+    void deletingTheEditedFileExitsTheEditMode() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
+        when(this.backend.readContent("a.txt")).thenReturn("");
+        this.model.selectFile("a.txt");
+        this.model.editFile();
+        this.model.changeEditedContent("pending");
+
+        this.model.deleteFile();
+
+        assertEquals(Optional.empty(), this.model.getEditedFile());
+        assertEquals(Optional.empty(), this.model.getEditedContent());
+    }
+
+    @Test
+    void nothingIsDeletedWithoutASelectedFile() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
+
+        this.model.deleteFile();
+
+        verify(this.backend, never()).removeFiles(any());
+        assertTrue(this.model.getFeedbackMessages().isEmpty());
+    }
+
+    @Test
     void selectingAnotherFileExitsTheEditMode() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
         this.model.selectFile("a.txt");

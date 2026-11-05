@@ -54,6 +54,7 @@ public class MainFx extends Application {
     final private DialogFxView quitView;
     final private DialogFxView newFileView;
     final private DialogFxView unsavedFileView;
+    final private DialogFxView deleteFileView;
     final private ApplicationEventController applicationController;
     final private CommandEventController commandExecutionController;
     final private PreferencesEventController preferencesController;
@@ -86,6 +87,7 @@ public class MainFx extends Application {
         this.quitView = QuitViewFxml.getInstance();
         this.newFileView = NewFileViewFxml.getInstance();
         this.unsavedFileView = UnsavedFileViewFxml.getInstance();
+        this.deleteFileView = DeleteFileViewFxml.getInstance();
 
         //creation with the factory pattern (db -> dbView / fs -> fsView)
         this.fileChooserView = FileChooserFactory.create(miniGitModel.getPersistence());
@@ -171,6 +173,13 @@ public class MainFx extends Application {
         Command resetFileCommand = new ResetFileCommand(this.fileController);
         commands.put("resetFileCommand", resetFileCommand);
 
+        // delete file: from the edit menu, from the tool bar or from the file manager, the dialog asks to confirm first
+        Command showDeleteFileCommand = new ShowDeleteFileCommand(this.fileController);
+        commands.put("showDeleteFileCommand", showDeleteFileCommand);
+
+        Command deleteFileCommand = new DeleteFileCommand(this.fileController);
+        commands.put("deleteFileCommand", deleteFileCommand);
+
         // the answers of the dialog shown when leaving the edited file with unsaved edits
         Command saveFileEditsCommand = new SaveFileEditsCommand(this.fileController);
         commands.put("saveFileEditsCommand", saveFileEditsCommand);
@@ -204,6 +213,7 @@ public class MainFx extends Application {
         this.fileChooserView.initialize(commands, this.miniGitModel);
         this.newFileView.initialize(commands, this.miniGitModel);
         this.unsavedFileView.initialize(commands, this.miniGitModel);
+        this.deleteFileView.initialize(commands, this.miniGitModel);
 
         this.applicationController.initialize(List.of(
                 this.menuBarView,
@@ -241,7 +251,7 @@ public class MainFx extends Application {
         // the file actions of the menu, of the tool bar and of the file manager work on the selected file,
         // a new file is selected in the file manager with its feedback in the feedback area,
         // the selected file is shown by the text editor, its pending edits are saved or discarded before leaving it
-        this.fileController.initialize(this.newFileView, this.unsavedFileView, List.of(
+        this.fileController.initialize(this.newFileView, this.unsavedFileView, this.deleteFileView, List.of(
                 this.menuBarView,
                 this.toolBarView,
                 this.fileManagerView,
@@ -317,6 +327,7 @@ public class MainFx extends Application {
         this.quitView.initOwner(primaryStage);
         this.newFileView.initOwner(primaryStage);
         this.unsavedFileView.initOwner(primaryStage);
+        this.deleteFileView.initOwner(primaryStage);
 
         primaryStage.toFront();
         primaryStage.show();

@@ -126,6 +126,9 @@ public class FileManagerViewFxml implements ControlledFxView {
         this.saveMenuItem.setOnAction(event -> commands.get("saveFileCommand").execute());
         this.resetMenuItem.setOnAction(event -> commands.get("resetFileCommand").execute());
 
+        // delete file: the same as the delete file menu item, the dialog asks to confirm first
+        this.deleteMenuItem.setOnAction(event -> commands.get("showDeleteFileCommand").execute());
+
         this.fileManagerView.setCellFactory(listView -> {
             ListCell<String> cell = new ListCell<String>() {
                 @Override
@@ -154,9 +157,6 @@ public class FileManagerViewFxml implements ControlledFxView {
 
             return cell;
         });
-
-        // TODO #56: the context menu items execute the same commands as the file items of the edit menu,
-        //  e.g. this.deleteMenuItem.setOnAction(event -> commands.get("deleteFileCommand").execute())
     }
 
     @Override

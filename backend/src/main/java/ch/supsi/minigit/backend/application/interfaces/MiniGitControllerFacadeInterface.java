@@ -123,7 +123,14 @@ public interface MiniGitControllerFacadeInterface {
      */
     String addFiles(String... names);
 
-    void removeFiles(String... names);
+    /**
+     * Removes files from the current branch, e.g. with "Delete file" of the GUI (user story 12):
+     * the repository then has unsaved changes.
+     *
+     * @return the translated feedback for the user: the files have been deleted,
+     * or the message of the error (no repository open, or a file that is not in the current branch)
+     */
+    String removeFiles(String... names);
 
     List<FileItemDTO> listFiles(String... names);
 

@@ -220,6 +220,16 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         });
     }
 
+    @Override
+    public void deleteFile() {
+        // the backend removes the file and gives the feedback for the user, also in case of errors
+        this.getSelectedFile().ifPresent(fileName -> {
+            this.feedbackMessages.add(this.backend.removeFiles(fileName));
+            // the text editor does not show the deleted file anymore
+            this.selectFile(null);
+        });
+    }
+
     private void exitEditMode() {
         this.editedFile = null;
         this.editedContent = null;
