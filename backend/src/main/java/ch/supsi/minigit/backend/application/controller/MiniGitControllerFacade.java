@@ -1,6 +1,7 @@
 package ch.supsi.minigit.backend.application.controller;
 
 import ch.supsi.minigit.backend.application.interfaces.*;
+import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
 import ch.supsi.minigit.backend.business.dto.FileItemDTO;
 import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.interpreter.Client;
@@ -27,6 +28,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     private final HelpControllerInterface helpController;
     private final FileControllerInterface fileController;
     private final VersionControllerInterface versionController;
+    private final BranchControllerInterface branchController;
 
 
     protected MiniGitControllerFacade() {
@@ -39,6 +41,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         this.helpController = HelpController.getInstance();
         this.versionController = VersionController.getInstance();
         this.fileController = FileController.getInstance();
+        this.branchController = BranchController.getInstance();
 
         String startupPersistence = this.preferencesController.getPersistence();
         if (startupPersistence.equals("database"))
@@ -166,6 +169,18 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     @Override
     public boolean hasUnsavedChanges() {
         return this.repositoryController.hasUnsavedChanges();
+    }
+
+    // BRANCHES
+
+    @Override
+    public List<String> listBranches() {
+        return this.branchController.listBranches();
+    }
+
+    @Override
+    public BranchStatusDTO branchStatus() {
+        return this.branchController.branchStatus();
     }
 
     // VERSION INFO

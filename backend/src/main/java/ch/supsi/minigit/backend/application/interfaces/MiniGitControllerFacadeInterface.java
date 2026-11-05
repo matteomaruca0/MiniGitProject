@@ -1,5 +1,6 @@
 package ch.supsi.minigit.backend.application.interfaces;
 
+import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
 import ch.supsi.minigit.backend.business.dto.FileItemDTO;
 import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 
@@ -111,6 +112,12 @@ public interface MiniGitControllerFacadeInterface {
      * false if it is saved or no repository is open
      */
     boolean hasUnsavedChanges();
+
+    // BRANCHES
+
+    List<String> listBranches();
+
+    BranchStatusDTO branchStatus();
 
     // FILES
 

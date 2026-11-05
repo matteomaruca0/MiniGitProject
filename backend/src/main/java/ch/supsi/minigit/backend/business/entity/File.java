@@ -45,7 +45,7 @@ public class File {
         this.nameFile = nameFile;
         this.contentFile = contentFile;
         this.savedContent = contentFile;
-        this.committedContent = "";
+        this.committedContent = null;
         this.lastModified = LocalDateTime.now();
         this.branch = branch;
     }
