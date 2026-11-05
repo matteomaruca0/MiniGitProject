@@ -1,6 +1,7 @@
 package ch.supsi.minigit.backend.business.interpreter;
 
 import ch.supsi.minigit.backend.business.interpreter.command.AboutCommand;
+import ch.supsi.minigit.backend.business.interpreter.command.BranchCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.ClearCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.HelpCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.NotImplementedCommand;
@@ -70,7 +71,12 @@ public class CommandRegistry implements CommandRegistryInterface {
     // in the order of the requirements
     private void registerRequiredCommands() {
         // TODO: replace each NotImplementedCommand with the real command when it is implemented
-        List.of("touch", "rm", "ls", "commit", "branch", "checkout", "merge")
+        List.of("touch", "rm", "ls", "commit")
+                .forEach(name -> this.register(new NotImplementedCommand(name)));
+
+        this.register(new BranchCommand());
+
+        List.of("checkout", "merge")
                 .forEach(name -> this.register(new NotImplementedCommand(name)));
 
         this.register(new ClearCommand());
