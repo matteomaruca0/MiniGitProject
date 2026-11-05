@@ -68,8 +68,15 @@ public class FileController implements FileEventController {
 
     @Override
     public void changeEditedContent(String content) {
-        // the text editor already shows the content: the views are not updated at every key
+        boolean wasUnsaved = this.fileModel.getEditedFile().map(this.fileModel::hasUnsavedEdits).orElse(false);
+
         this.fileModel.changeEditedContent(content);
+
+        // the text editor already shows the content: the views are updated only when the asterisk (*) appears or disappears
+        boolean isUnsaved = this.fileModel.getEditedFile().map(this.fileModel::hasUnsavedEdits).orElse(false);
+        if (wasUnsaved != isUnsaved) {
+            this.views.forEach(DataView::update);
+        }
     }
 
     @Override

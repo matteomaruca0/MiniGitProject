@@ -130,7 +130,12 @@ public class FileManagerViewFxml implements ControlledFxView {
                 @Override
                 protected void updateItem(String item, boolean empty) {
                     super.updateItem(item, empty);
-                    setText(empty ? null : item);
+                    // the edited file with unsaved edits is marked with an asterisk (user story 13)
+                    if (empty) {
+                        setText(null);
+                    } else {
+                        setText(fileModel.hasUnsavedEdits(item) ? item + " *" : item);
+                    }
                 }
             };
 
@@ -163,6 +168,8 @@ public class FileManagerViewFxml implements ControlledFxView {
         this.updating = true;
         try {
             this.fileManagerView.getItems().setAll(this.fileModel.getCurrentBranchFiles());
+            // the asterisk of the edited file may have changed, also when the files have not
+            this.fileManagerView.refresh();
             this.fileModel.getSelectedFile().ifPresentOrElse(
                     this.fileManagerView.getSelectionModel()::select,
                     this.fileManagerView.getSelectionModel()::clearSelection

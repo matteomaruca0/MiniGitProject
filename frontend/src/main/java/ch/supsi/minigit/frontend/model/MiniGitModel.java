@@ -195,6 +195,15 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     }
 
     @Override
+    public boolean hasUnsavedEdits(String fileName) {
+        // typing back the last saved content leaves no unsaved edits
+        return this.getEditedFile()
+                .filter(editedFile -> editedFile.equals(fileName))
+                .map(editedFile -> !this.editedContent.equals(this.backend.readContent(editedFile)))
+                .orElse(false);
+    }
+
+    @Override
     public void saveFile() {
         // the backend saves the content and gives the feedback for the user, also in case of errors
         this.getEditedFile().ifPresent(fileName -> {

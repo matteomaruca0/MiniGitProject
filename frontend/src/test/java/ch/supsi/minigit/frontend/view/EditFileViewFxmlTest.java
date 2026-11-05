@@ -8,6 +8,8 @@ import ch.supsi.minigit.frontend.controller.CommandExecutionController;
 import ch.supsi.minigit.frontend.controller.FileController;
 import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -17,6 +19,8 @@ import org.junit.jupiter.api.Test;
 import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.Start;
 
+import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -118,6 +122,50 @@ class EditFileViewFxmlTest extends BaseFxTest {
 
         robot.interact(() -> fileManager(robot).getSelectionModel().select("a.txt"));
         assertEquals("hello", textEditor(robot).getText());
+    }
+
+    // user story 13: the edited file with unsaved edits is marked with an asterisk
+    @Test
+    void typingAddsTheAsteriskAndSavingRemovesIt(FxRobot robot) {
+        this.newRepositoryWithFiles(robot, "a.txt", "b.txt");
+        robot.interact(() -> robot.lookup("#editFileButton").queryButton().fire());
+
+        robot.interact(() -> textEditor(robot).setText("hello"));
+
+        assertEquals("b.txt *", currentFileName(robot).getText());
+        assertEquals(List.of("a.txt", "b.txt *"), fileManagerTexts(robot));
+
+        robot.interact(() -> robot.lookup("#saveFileButton").queryButton().fire());
+
+        assertEquals("b.txt", currentFileName(robot).getText());
+        assertEquals(List.of("a.txt", "b.txt"), fileManagerTexts(robot));
+    }
+
+    @Test
+    void typingBackTheSavedContentRemovesTheAsterisk(FxRobot robot) {
+        this.newRepositoryWithFiles(robot, "a.txt");
+        robot.interact(() -> robot.lookup("#editFileButton").queryButton().fire());
+        robot.interact(() -> textEditor(robot).setText("hello"));
+        assertEquals("a.txt *", currentFileName(robot).getText());
+
+        robot.interact(() -> textEditor(robot).setText(""));
+
+        assertEquals("a.txt", currentFileName(robot).getText());
+        assertEquals(List.of("a.txt"), fileManagerTexts(robot));
+    }
+
+    private static Label currentFileName(FxRobot robot) {
+        return robot.lookup("#currentFileName").queryAs(Label.class);
+    }
+
+    // the texts of the cells of the file manager, as the user sees them
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static List<String> fileManagerTexts(FxRobot robot) {
+        return robot.lookup("#fileManagerView .list-cell").queryAllAs(ListCell.class).stream()
+                .filter(cell -> !cell.isEmpty())
+                .sorted(Comparator.comparingInt(ListCell::getIndex))
+                .map(ListCell::getText)
+                .toList();
     }
 
     // a new repository with the given files, the last one selected

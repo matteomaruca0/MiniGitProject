@@ -337,6 +337,38 @@ class MiniGitModelTest {
     }
 
     @Test
+    void onlyTheEditedFileChangedFromItsSavedContentHasUnsavedEdits() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
+        when(this.backend.readContent("a.txt")).thenReturn("saved");
+        this.model.selectFile("a.txt");
+        assertFalse(this.model.hasUnsavedEdits("a.txt"));
+
+        this.model.editFile();
+        assertFalse(this.model.hasUnsavedEdits("a.txt"));
+
+        this.model.changeEditedContent("saved!");
+        assertTrue(this.model.hasUnsavedEdits("a.txt"));
+        assertFalse(this.model.hasUnsavedEdits("b.txt"));
+
+        // typing back the saved content
+        this.model.changeEditedContent("saved");
+        assertFalse(this.model.hasUnsavedEdits("a.txt"));
+    }
+
+    @Test
+    void aSavedFileHasNoUnsavedEdits() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
+        when(this.backend.readContent("a.txt")).thenReturn("");
+        this.model.selectFile("a.txt");
+        this.model.editFile();
+        this.model.changeEditedContent("hello");
+
+        this.model.saveFile();
+
+        assertFalse(this.model.hasUnsavedEdits("a.txt"));
+    }
+
+    @Test
     void selectingAnotherFileExitsTheEditMode() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
         this.model.selectFile("a.txt");
