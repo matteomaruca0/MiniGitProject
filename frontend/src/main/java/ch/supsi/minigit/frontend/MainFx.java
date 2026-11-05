@@ -53,6 +53,7 @@ public class MainFx extends Application {
     final private DialogFxView fileChooserView;
     final private DialogFxView quitView;
     final private DialogFxView newFileView;
+    final private DialogFxView unsavedFileView;
     final private ApplicationEventController applicationController;
     final private CommandEventController commandExecutionController;
     final private PreferencesEventController preferencesController;
@@ -84,6 +85,7 @@ public class MainFx extends Application {
         this.aboutView = AboutViewFxml.getInstance();
         this.quitView = QuitViewFxml.getInstance();
         this.newFileView = NewFileViewFxml.getInstance();
+        this.unsavedFileView = UnsavedFileViewFxml.getInstance();
 
         //creation with the factory pattern (db -> dbView / fs -> fsView)
         this.fileChooserView = FileChooserFactory.create(miniGitModel.getPersistence());
@@ -123,7 +125,9 @@ public class MainFx extends Application {
         commands.put("showSaveRepoAsCommand", showSaveRepoAsCommand);
 
         //Create the repo with the name default
-        Command newRepositoryCommand = new NewRepositoryCommand(this.repositoryController);
+        // the pending edits of the edited file are saved or discarded before leaving the repository
+        Command newRepositoryCommand = new AfterPendingEditsCommand(this.fileController,
+                new NewRepositoryCommand(this.repositoryController));
         commands.put("newRepositoryCommand", newRepositoryCommand);
 
         //Save the repository with name
@@ -138,7 +142,8 @@ public class MainFx extends Application {
         Command openRepositoryCommand = new OpenRepositoryCommand(this.repositoryController);
         commands.put("openRepositoryCommand", openRepositoryCommand);
 
-        Command showOpenRepositoryCommand = new ShowOpenRepositoryCommand(this.repositoryController);
+        Command showOpenRepositoryCommand = new AfterPendingEditsCommand(this.fileController,
+                new ShowOpenRepositoryCommand(this.repositoryController));
         commands.put("showOpenRepositoryCommand", showOpenRepositoryCommand);
 
         // the file selected in the file manager, on which the file actions work
@@ -166,8 +171,16 @@ public class MainFx extends Application {
         Command resetFileCommand = new ResetFileCommand(this.fileController);
         commands.put("resetFileCommand", resetFileCommand);
 
-        // quit: from the menu, from the command line or from the close button of the window
-        this.quitCommand = new QuitCommand(this.quitController);
+        // the answers of the dialog shown when leaving the edited file with unsaved edits
+        Command saveFileEditsCommand = new SaveFileEditsCommand(this.fileController);
+        commands.put("saveFileEditsCommand", saveFileEditsCommand);
+
+        Command discardFileEditsCommand = new DiscardFileEditsCommand(this.fileController);
+        commands.put("discardFileEditsCommand", discardFileEditsCommand);
+
+        // quit: from the menu, from the command line or from the close button of the window,
+        // once the pending edits of the edited file are saved or discarded
+        this.quitCommand = new AfterPendingEditsCommand(this.fileController, new QuitCommand(this.quitController));
         commands.put("quitCommand", this.quitCommand);
 
         Command confirmQuitCommand = new ConfirmQuitCommand(this.quitController);
@@ -190,6 +203,7 @@ public class MainFx extends Application {
         this.currentFileView.initialize(this.miniGitModel);
         this.fileChooserView.initialize(commands, this.miniGitModel);
         this.newFileView.initialize(commands, this.miniGitModel);
+        this.unsavedFileView.initialize(commands, this.miniGitModel);
 
         this.applicationController.initialize(List.of(
                 this.menuBarView,
@@ -226,8 +240,8 @@ public class MainFx extends Application {
 
         // the file actions of the menu, of the tool bar and of the file manager work on the selected file,
         // a new file is selected in the file manager with its feedback in the feedback area,
-        // the selected file is shown by the text editor
-        this.fileController.initialize(this.newFileView, List.of(
+        // the selected file is shown by the text editor, its pending edits are saved or discarded before leaving it
+        this.fileController.initialize(this.newFileView, this.unsavedFileView, List.of(
                 this.menuBarView,
                 this.toolBarView,
                 this.fileManagerView,
@@ -302,6 +316,7 @@ public class MainFx extends Application {
         this.fileChooserView.initOwner(primaryStage);
         this.quitView.initOwner(primaryStage);
         this.newFileView.initOwner(primaryStage);
+        this.unsavedFileView.initOwner(primaryStage);
 
         primaryStage.toFront();
         primaryStage.show();

@@ -7,11 +7,12 @@ import java.util.List;
 
 public interface FileEventController extends EventController {
 
-    // the view that asks the name of the new file
-    // and the views updated after a file is selected or created
-    void initialize(DialogView newFileView, List<DataView> views);
+    // the view that asks the name of the new file, the view that asks to save or discard the pending edits
+    // and the views updated after a file is selected, created or edited
+    void initialize(DialogView newFileView, DialogView unsavedFileView, List<DataView> views);
 
-    // the file selected in the file manager, null if none is selected
+    // the file selected in the file manager, null if none is selected:
+    // the pending edits of another file are saved or discarded first
     void selectFile(String fileName);
 
     // "New file..." asks the name of the file immediately (user story 9)
@@ -31,5 +32,14 @@ public interface FileEventController extends EventController {
 
     // "Reset file": the pending edits are discarded, the editor shows the last saved content again
     void resetFile();
+
+    // runs the action now, or once the pending edits of the file in edit mode are saved or discarded (Save / Discard),
+    // never if the user cancels: switching file or repository, and quitting, leave no pending edits
+    void runAfterPendingEdits(Runnable action);
+
+    // the answers of the unsaved edits dialog, which then run the action waiting for them
+    void saveEditsAndContinue();
+
+    void discardEditsAndContinue();
 
 }

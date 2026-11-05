@@ -33,9 +33,10 @@ public interface FileEventHandler extends EventHandler {
     // the content typed in the text editor for the file in edit mode
     void changeEditedContent(String content);
 
-    // whether the file is in edit mode and its content in the text editor is not its last saved one:
-    // the file manager and the current file show it with an asterisk (*) (user story 13)
-    boolean hasUnsavedEdits(String fileName);
+    // whether the content of the file in edit mode is not its last saved one: the file manager and the current file
+    // show it with an asterisk (*) (user story 13), and the edits are saved or discarded before switching file or repository
+    // and before quitting, so that no two files have unsaved edits (Q&A: changes to a file cannot be left unsaved)
+    boolean hasUnsavedEdits();
 
     // "Save file": the pending content is saved into the repository state, then the file exits the edit mode;
     // the feedback goes to the feedback area

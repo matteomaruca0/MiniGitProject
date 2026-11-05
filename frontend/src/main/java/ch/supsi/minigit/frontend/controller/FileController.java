@@ -6,6 +6,7 @@ import ch.supsi.minigit.frontend.view.DataView;
 import ch.supsi.minigit.frontend.view.DialogView;
 
 import java.util.List;
+import java.util.Objects;
 
 public class FileController implements FileEventController {
 
@@ -15,7 +16,12 @@ public class FileController implements FileEventController {
 
     private DialogView newFileView;
 
+    private DialogView unsavedFileView;
+
     private List<DataView> views;
+
+    // the action waiting for the pending edits to be saved or discarded, null if none is waiting
+    private Runnable afterPendingEdits;
 
     protected FileController() {
         this.fileModel = MiniGitModel.getInstance();
@@ -30,22 +36,29 @@ public class FileController implements FileEventController {
     }
 
     @Override
-    public void initialize(DialogView newFileView, List<DataView> views) {
+    public void initialize(DialogView newFileView, DialogView unsavedFileView, List<DataView> views) {
         this.newFileView = newFileView;
+        this.unsavedFileView = unsavedFileView;
         this.views = views;
     }
 
     @Override
     public void selectFile(String fileName) {
-        this.fileModel.selectFile(fileName);
+        if (Objects.equals(fileName, this.fileModel.getEditedFile().orElse(null))) {
+            this.fileModel.selectFile(fileName);
+        } else {
+            this.runAfterPendingEdits(() -> this.fileModel.selectFile(fileName));
+        }
 
-        // the file actions are enabled only when a file is selected
+        // the file actions are enabled only when a file is selected;
+        // while the user is asked, the file manager keeps the edited file selected
         this.views.forEach(DataView::update);
     }
 
     @Override
     public void showNewFileDialog() {
-        this.newFileView.show();
+        // the new file is selected once created: the edited file is left first
+        this.runAfterPendingEdits(this.newFileView::show);
     }
 
     @Override
@@ -68,13 +81,12 @@ public class FileController implements FileEventController {
 
     @Override
     public void changeEditedContent(String content) {
-        boolean wasUnsaved = this.fileModel.getEditedFile().map(this.fileModel::hasUnsavedEdits).orElse(false);
+        boolean wasUnsaved = this.fileModel.hasUnsavedEdits();
 
         this.fileModel.changeEditedContent(content);
 
         // the text editor already shows the content: the views are updated only when the asterisk (*) appears or disappears
-        boolean isUnsaved = this.fileModel.getEditedFile().map(this.fileModel::hasUnsavedEdits).orElse(false);
-        if (wasUnsaved != isUnsaved) {
+        if (wasUnsaved != this.fileModel.hasUnsavedEdits()) {
             this.views.forEach(DataView::update);
         }
     }
@@ -92,6 +104,44 @@ public class FileController implements FileEventController {
         this.fileModel.resetFile();
 
         // the text editor is read-only again with the saved content, the feedback (or the error) in the feedback area
+        this.views.forEach(DataView::update);
+    }
+
+    @Override
+    public void runAfterPendingEdits(Runnable action) {
+        if (!this.fileModel.hasUnsavedEdits()) {
+            action.run();
+            return;
+        }
+
+        // the dialog answers with the save or discard file edits command, or does nothing to go back to the edited file
+        this.afterPendingEdits = action;
+        this.unsavedFileView.show();
+    }
+
+    @Override
+    public void saveEditsAndContinue() {
+        this.fileModel.saveFile();
+        this.continueAfterPendingEdits();
+    }
+
+    @Override
+    public void discardEditsAndContinue() {
+        this.fileModel.resetFile();
+        this.continueAfterPendingEdits();
+    }
+
+    private void continueAfterPendingEdits() {
+        Runnable action = this.afterPendingEdits;
+        this.afterPendingEdits = null;
+
+        this.unsavedFileView.close();
+
+        if (action != null) {
+            action.run();
+        }
+
+        // the feedback of the save or of the reset, and the file or repository the user switched to
         this.views.forEach(DataView::update);
     }
 

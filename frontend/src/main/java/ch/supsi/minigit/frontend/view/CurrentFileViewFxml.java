@@ -64,7 +64,8 @@ public class CurrentFileViewFxml implements UncontrolledFxView {
         // the name of the file shown by the text editor, none if no file is selected,
         // with an asterisk if it has unsaved edits (user story 13)
         this.currentFileName.setText(this.fileModel.getSelectedFile()
-                .map(fileName -> this.fileModel.hasUnsavedEdits(fileName) ? fileName + " *" : fileName)
+                .map(fileName -> fileName.equals(this.fileModel.getEditedFile().orElse(null)) && this.fileModel.hasUnsavedEdits()
+                        ? fileName + " *" : fileName)
                 .orElse(""));
     }
 

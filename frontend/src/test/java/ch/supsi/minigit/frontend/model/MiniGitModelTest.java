@@ -337,22 +337,22 @@ class MiniGitModelTest {
     }
 
     @Test
-    void onlyTheEditedFileChangedFromItsSavedContentHasUnsavedEdits() {
+    void theEditedFileChangedFromItsSavedContentHasUnsavedEdits() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
         when(this.backend.readContent("a.txt")).thenReturn("saved");
         this.model.selectFile("a.txt");
-        assertFalse(this.model.hasUnsavedEdits("a.txt"));
+        assertFalse(this.model.hasUnsavedEdits());
 
         this.model.editFile();
-        assertFalse(this.model.hasUnsavedEdits("a.txt"));
+        assertFalse(this.model.hasUnsavedEdits());
 
         this.model.changeEditedContent("saved!");
-        assertTrue(this.model.hasUnsavedEdits("a.txt"));
-        assertFalse(this.model.hasUnsavedEdits("b.txt"));
+        assertTrue(this.model.hasUnsavedEdits());
+        assertEquals(Optional.of("a.txt"), this.model.getEditedFile());
 
         // typing back the saved content
         this.model.changeEditedContent("saved");
-        assertFalse(this.model.hasUnsavedEdits("a.txt"));
+        assertFalse(this.model.hasUnsavedEdits());
     }
 
     @Test
@@ -365,7 +365,7 @@ class MiniGitModelTest {
 
         this.model.saveFile();
 
-        assertFalse(this.model.hasUnsavedEdits("a.txt"));
+        assertFalse(this.model.hasUnsavedEdits());
     }
 
     @Test
@@ -383,7 +383,7 @@ class MiniGitModelTest {
         verify(this.backend, never()).saveFile(anyString(), anyString());
         assertEquals(List.of("File 'a.txt' reset"), this.model.getFeedbackMessages());
         assertEquals(Optional.empty(), this.model.getEditedFile());
-        assertFalse(this.model.hasUnsavedEdits("a.txt"));
+        assertFalse(this.model.hasUnsavedEdits());
         assertEquals(Optional.of("saved"), this.model.getSelectedFileContent());
     }
 

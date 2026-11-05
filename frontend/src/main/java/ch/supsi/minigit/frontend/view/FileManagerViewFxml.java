@@ -135,7 +135,8 @@ public class FileManagerViewFxml implements ControlledFxView {
                     if (empty) {
                         setText(null);
                     } else {
-                        setText(fileModel.hasUnsavedEdits(item) ? item + " *" : item);
+                        boolean unsaved = item.equals(fileModel.getEditedFile().orElse(null)) && fileModel.hasUnsavedEdits();
+                        setText(unsaved ? item + " *" : item);
                     }
                 }
             };
