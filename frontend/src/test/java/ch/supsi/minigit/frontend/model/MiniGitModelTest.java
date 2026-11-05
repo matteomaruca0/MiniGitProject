@@ -369,6 +369,25 @@ class MiniGitModelTest {
     }
 
     @Test
+    void resettingDiscardsThePendingContentThroughTheBackendThenExitsTheEditMode() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
+        when(this.backend.readContent("a.txt")).thenReturn("saved");
+        when(this.backend.resetFile("a.txt")).thenReturn("File 'a.txt' reset");
+        this.model.selectFile("a.txt");
+        this.model.editFile();
+        this.model.changeEditedContent("hello");
+
+        this.model.resetFile();
+
+        verify(this.backend).resetFile("a.txt");
+        verify(this.backend, never()).saveFile(anyString(), anyString());
+        assertEquals(List.of("File 'a.txt' reset"), this.model.getFeedbackMessages());
+        assertEquals(Optional.empty(), this.model.getEditedFile());
+        assertFalse(this.model.hasUnsavedEdits("a.txt"));
+        assertEquals(Optional.of("saved"), this.model.getSelectedFileContent());
+    }
+
+    @Test
     void selectingAnotherFileExitsTheEditMode() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
         this.model.selectFile("a.txt");

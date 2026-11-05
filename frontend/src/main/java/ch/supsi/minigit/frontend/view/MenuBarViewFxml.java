@@ -120,9 +120,10 @@ public class MenuBarViewFxml implements ControlledFxView {
         // new file: the same dialog as the new file button of the tool bar
         this.newFileMenuItem.setOnAction(event -> commands.get("showNewFileCommand").execute());
 
-        // edit and save file: the same as the buttons of the tool bar and the context menu of the file manager
+        // edit, save and reset file: the same as the buttons of the tool bar and the context menu of the file manager
         this.editFileMenuItem.setOnAction(event -> commands.get("editFileCommand").execute());
         this.saveFileMenuItem.setOnAction(event -> commands.get("saveFileCommand").execute());
+        this.resetFileMenuItem.setOnAction(event -> commands.get("resetFileCommand").execute());
 
         // add event handlers for all necessary menu items
         // ...

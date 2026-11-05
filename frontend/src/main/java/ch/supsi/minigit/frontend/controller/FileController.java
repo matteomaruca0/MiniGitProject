@@ -87,4 +87,12 @@ public class FileController implements FileEventController {
         this.views.forEach(DataView::update);
     }
 
+    @Override
+    public void resetFile() {
+        this.fileModel.resetFile();
+
+        // the text editor is read-only again with the saved content, the feedback (or the error) in the feedback area
+        this.views.forEach(DataView::update);
+    }
+
 }

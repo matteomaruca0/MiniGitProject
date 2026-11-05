@@ -212,6 +212,15 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         });
     }
 
+    @Override
+    public void resetFile() {
+        // the backend gives the file its last saved content, shown again by the text editor, and the feedback for the user
+        this.getEditedFile().ifPresent(fileName -> {
+            this.feedbackMessages.add(this.backend.resetFile(fileName));
+            this.exitEditMode();
+        });
+    }
+
     private void exitEditMode() {
         this.editedFile = null;
         this.editedContent = null;

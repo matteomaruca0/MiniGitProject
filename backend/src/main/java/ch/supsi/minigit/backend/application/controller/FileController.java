@@ -75,4 +75,14 @@ public class FileController implements FileControllerInterface {
             return this.translationsModel.translate(e);
         }
     }
+
+    @Override
+    public String resetFile(String name) {
+        try {
+            this.fileService.resetFileContent(name);
+            return this.translationsModel.translate("file.reset", name);
+        } catch (MiniGitException e) {
+            return this.translationsModel.translate(e);
+        }
+    }
 }

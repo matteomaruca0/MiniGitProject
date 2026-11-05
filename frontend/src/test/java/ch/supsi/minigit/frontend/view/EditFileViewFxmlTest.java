@@ -154,6 +154,39 @@ class EditFileViewFxmlTest extends BaseFxTest {
         assertEquals(List.of("a.txt"), fileManagerTexts(robot));
     }
 
+    // Q&A: reset goes back to the last saved version, not to the last committed one
+    @Test
+    void resetShowsTheLastSavedVersionAndExitsTheEditMode(FxRobot robot) {
+        this.newRepositoryWithFiles(robot, "a.txt");
+        robot.interact(() -> robot.lookup("#editFileButton").queryButton().fire());
+        robot.interact(() -> textEditor(robot).setText("saved"));
+        robot.interact(() -> robot.lookup("#saveFileButton").queryButton().fire());
+        robot.interact(() -> robot.lookup("#editFileButton").queryButton().fire());
+        robot.interact(() -> textEditor(robot).setText("pending"));
+
+        robot.interact(() -> robot.lookup("#resetButton").queryButton().fire());
+
+        assertEquals("saved", textEditor(robot).getText());
+        assertEquals("saved", MiniGitControllerFacade.getInstance().readContent("a.txt"));
+        assertFalse(textEditor(robot).isEditable());
+        assertEquals(Optional.empty(), this.model.getEditedFile());
+        assertTrue(robot.lookup("#resetButton").queryButton().isDisabled());
+    }
+
+    @Test
+    void resetRemovesTheAsteriskAndGivesFeedback(FxRobot robot) {
+        this.newRepositoryWithFiles(robot, "a.txt");
+        robot.interact(() -> robot.lookup("#editFileButton").queryButton().fire());
+        robot.interact(() -> textEditor(robot).setText("pending"));
+        assertEquals("a.txt *", currentFileName(robot).getText());
+
+        robot.interact(() -> robot.lookup("#resetButton").queryButton().fire());
+
+        assertEquals("a.txt", currentFileName(robot).getText());
+        assertEquals(List.of("a.txt"), fileManagerTexts(robot));
+        assertEquals(this.model.translate("file.reset", "a.txt"), this.model.getFeedbackMessages().getLast());
+    }
+
     private static Label currentFileName(FxRobot robot) {
         return robot.lookup("#currentFileName").queryAs(Label.class);
     }

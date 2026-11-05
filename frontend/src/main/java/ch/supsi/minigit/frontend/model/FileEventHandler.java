@@ -41,4 +41,8 @@ public interface FileEventHandler extends EventHandler {
     // the feedback goes to the feedback area
     void saveFile();
 
+    // "Reset file": the pending content is discarded, the file goes back to its last saved content (not the last committed one)
+    // and exits the edit mode; the feedback goes to the feedback area
+    void resetFile();
+
 }

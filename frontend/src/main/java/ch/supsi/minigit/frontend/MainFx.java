@@ -162,6 +162,10 @@ public class MainFx extends Application {
         Command saveFileCommand = new SaveFileCommand(this.fileController);
         commands.put("saveFileCommand", saveFileCommand);
 
+        // reset file: the pending edits are discarded
+        Command resetFileCommand = new ResetFileCommand(this.fileController);
+        commands.put("resetFileCommand", resetFileCommand);
+
         // quit: from the menu, from the command line or from the close button of the window
         this.quitCommand = new QuitCommand(this.quitController);
         commands.put("quitCommand", this.quitCommand);

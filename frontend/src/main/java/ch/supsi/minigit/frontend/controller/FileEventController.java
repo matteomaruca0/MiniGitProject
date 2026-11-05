@@ -29,4 +29,7 @@ public interface FileEventController extends EventController {
     // "Save file": the content of the text editor is saved into the repository state, then the edit mode ends
     void saveFile();
 
+    // "Reset file": the pending edits are discarded, the editor shows the last saved content again
+    void resetFile();
+
 }

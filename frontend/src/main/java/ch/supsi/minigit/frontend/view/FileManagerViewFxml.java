@@ -122,8 +122,9 @@ public class FileManagerViewFxml implements ControlledFxView {
         });
         this.editMenuItem.setOnAction(event -> editFileCommand.execute());
 
-        // save file: the same as the save file menu item
+        // save and reset file: the same as the save and reset file menu items
         this.saveMenuItem.setOnAction(event -> commands.get("saveFileCommand").execute());
+        this.resetMenuItem.setOnAction(event -> commands.get("resetFileCommand").execute());
 
         this.fileManagerView.setCellFactory(listView -> {
             ListCell<String> cell = new ListCell<String>() {

@@ -142,6 +142,15 @@ public interface MiniGitControllerFacadeInterface {
      */
     String saveFile(String name, String content);
 
+    /**
+     * Discards the pending edits of a file: it goes back to its last saved content, NOT to the last committed one
+     * (Q&A: the reset file operation).
+     *
+     * @return the translated feedback for the user: the file has been reset,
+     * or the message of the error (no repository open, or a file that is not in the current branch)
+     */
+    String resetFile(String name);
+
     // VERSION INFO
 
     public String getApplicationName();

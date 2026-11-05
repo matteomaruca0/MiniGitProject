@@ -31,6 +31,7 @@ class FileControllerTest {
         when(translationsModel.translate(any(NoRepositoryOpenException.class))).thenReturn("not open");
         when(translationsModel.translate(any(FileNotFoundException.class))).thenReturn("not found");
         when(translationsModel.translate("file.saved", "a.txt")).thenReturn("saved");
+        when(translationsModel.translate("file.reset", "a.txt")).thenReturn("reset");
 
         this.controller = new FileController(this.fileService, translationsModel);
     }
@@ -82,5 +83,19 @@ class FileControllerTest {
         doThrow(new NoRepositoryOpenException()).when(this.fileService).saveFileContent(new SaveFileRequest("a.txt", "hello"));
 
         assertEquals("not open", this.controller.saveFile("a.txt", "hello"));
+    }
+
+    @Test
+    void theFeedbackSaysThatTheFileHasBeenReset() {
+        assertEquals("reset", this.controller.resetFile("a.txt"));
+
+        verify(this.fileService).resetFileContent("a.txt");
+    }
+
+    @Test
+    void resettingAMissingFileIsTheFeedbackInsteadOfBeingThrown() {
+        doThrow(new FileNotFoundException("a.txt")).when(this.fileService).resetFileContent("a.txt");
+
+        assertEquals("not found", this.controller.resetFile("a.txt"));
     }
 }
