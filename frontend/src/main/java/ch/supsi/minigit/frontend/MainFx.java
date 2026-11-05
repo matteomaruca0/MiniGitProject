@@ -173,6 +173,7 @@ public class MainFx extends Application {
         this.aboutView.initialize(commands, this.miniGitModel);
         this.quitView.initialize(commands, this.miniGitModel);
         this.currentBranchView.initialize(this.miniGitModel);
+        this.currentFileView.initialize(this.miniGitModel);
         this.fileChooserView.initialize(commands, this.miniGitModel);
         this.newFileView.initialize(commands, this.miniGitModel);
 
@@ -190,6 +191,8 @@ public class MainFx extends Application {
                 this.commandLineView,
                 this.currentBranchView,
                 this.fileManagerView,
+                this.currentFileView,
+                this.textEditorView,
                 this.userFeedbackView
         ));
 
@@ -202,15 +205,20 @@ public class MainFx extends Application {
                 this.userFeedbackView,
                 this.toolBarView,
                 this.currentBranchView,
-                this.fileManagerView
+                this.fileManagerView,
+                this.currentFileView,
+                this.textEditorView
         ));
 
         // the file actions of the menu, of the tool bar and of the file manager work on the selected file,
-        // a new file is selected in the file manager with its feedback in the feedback area
+        // a new file is selected in the file manager with its feedback in the feedback area,
+        // the selected file is shown by the text editor
         this.fileController.initialize(this.newFileView, List.of(
                 this.menuBarView,
                 this.toolBarView,
                 this.fileManagerView,
+                this.currentFileView,
+                this.textEditorView,
                 this.userFeedbackView
         ));
 

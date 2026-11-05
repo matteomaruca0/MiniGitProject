@@ -265,6 +265,29 @@ class MiniGitModelTest {
     }
 
     @Test
+    void theContentOfTheSelectedFileIsReadFromTheBackend() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
+        when(this.backend.readContent("b.txt")).thenReturn("hello");
+
+        this.model.selectFile("b.txt");
+
+        assertEquals(Optional.of("hello"), this.model.getSelectedFileContent());
+    }
+
+    @Test
+    void thereIsNoContentWithoutASelectedFile() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"), List.of());
+
+        this.model.selectFile(null);
+        assertEquals(Optional.empty(), this.model.getSelectedFileContent());
+
+        // a file that is not in the current branch anymore is not read
+        this.model.selectFile("a.txt");
+        assertEquals(Optional.empty(), this.model.getSelectedFileContent());
+        verify(this.backend, never()).readContent(anyString());
+    }
+
+    @Test
     void aNewFileIsCreatedByTheBackendAndSelected() {
         when(this.backend.addFiles("a.txt")).thenReturn("File 'a.txt' created");
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));

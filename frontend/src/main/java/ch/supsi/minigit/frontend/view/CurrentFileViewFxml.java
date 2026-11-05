@@ -1,6 +1,6 @@
 package ch.supsi.minigit.frontend.view;
 
-import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
+import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -10,15 +10,12 @@ import javafx.scene.layout.HBox;
 
 import java.io.IOException;
 import java.net.URL;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 
 public class CurrentFileViewFxml implements UncontrolledFxView {
 
     private static CurrentFileViewFxml myself;
 
-    private ApplicationEventHandler applicationModel;
+    private FileEventHandler fileModel;
 
     @FXML
     private HBox currentFileContainerPane;
@@ -53,8 +50,8 @@ public class CurrentFileViewFxml implements UncontrolledFxView {
 
     @Override
     public void initialize(MiniGitEventHandler model) {
-        this.currentFileName.setText("current file name");
-        this.applicationModel = model;
+        this.fileModel = model;
+        this.update();
     }
 
     @Override
@@ -64,10 +61,8 @@ public class CurrentFileViewFxml implements UncontrolledFxView {
 
     @Override
     public void update() {
-        // get your data from the model, if needed, then update this view here
-        DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
-        Date date = new Date(System.currentTimeMillis());
-        this.currentFileName.setText("updated on..." + dateFormat.format(date) + "\n");
+        // the name of the file shown by the text editor, none if no file is selected
+        this.currentFileName.setText(this.fileModel.getSelectedFile().orElse(""));
     }
 
 }

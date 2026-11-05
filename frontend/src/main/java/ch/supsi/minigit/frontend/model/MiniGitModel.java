@@ -140,6 +140,12 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     }
 
     @Override
+    public Optional<String> getSelectedFileContent() {
+        // always the one of the backend: the selected file is in the current branch, so the backend has its content
+        return this.getSelectedFile().map(this.backend::readContent);
+    }
+
+    @Override
     public void createFile(String fileName) {
         // the backend creates the file and gives the feedback for the user, also in case of errors (e.g. a file with the same name)
         this.feedbackMessages.add(this.backend.addFiles(fileName));

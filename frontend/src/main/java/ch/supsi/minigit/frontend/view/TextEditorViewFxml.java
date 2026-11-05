@@ -1,7 +1,7 @@
 package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
-import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
+import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -17,7 +17,7 @@ public class TextEditorViewFxml implements ControlledFxView {
 
     private static TextEditorViewFxml myself;
 
-    private ApplicationEventHandler applicationModel;
+    private FileEventHandler fileModel;
 
     @FXML
     private ScrollPane textEditorContainerPane;
@@ -49,11 +49,13 @@ public class TextEditorViewFxml implements ControlledFxView {
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
-        this.applicationModel = model;
+        this.fileModel = model;
+        this.update();
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
-        // ...
+        // the content is only shown: the editor becomes editable with "Edit file"
+        this.fileEditor.setEditable(false);
     }
 
     @Override
@@ -63,8 +65,8 @@ public class TextEditorViewFxml implements ControlledFxView {
 
     @Override
     public void update() {
-        // ...
-        ;
+        // the last saved content of the selected file (user story 18), nothing if no file is selected
+        this.fileEditor.setText(this.fileModel.getSelectedFileContent().orElse(""));
     }
 
 }
