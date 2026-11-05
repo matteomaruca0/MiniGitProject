@@ -175,9 +175,8 @@ class UnsavedFileViewFxmlTest extends BaseFxTest {
         robot.interact(() -> textEditor(robot).setText("edited"));
     }
 
-    // the dialog is created the first time it is shown
     private boolean isAsking() {
-        return this.unsavedFileView.getNode() != null && isShowing(this.unsavedFileView);
+        return isShowing(this.unsavedFileView);
     }
 
     private void answer(FxRobot robot, ButtonBar.ButtonData answer) {

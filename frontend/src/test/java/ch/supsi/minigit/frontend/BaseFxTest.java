@@ -40,8 +40,11 @@ public abstract class BaseFxTest {
         instanceField.set(null, instance);
     }
 
-    // Vero se la finestra del dialog è aperta (la scena esiste solo dopo la prima apertura)
+    // Vero se la finestra del dialog è aperta (il nodo e la scena esistono solo dopo la prima apertura)
     protected static boolean isShowing(DialogFxView dialog) {
+        if (dialog.getNode() == null) {
+            return false;
+        }
         Scene scene = dialog.getNode().getScene();
         return scene != null && scene.getWindow() != null && scene.getWindow().isShowing();
     }

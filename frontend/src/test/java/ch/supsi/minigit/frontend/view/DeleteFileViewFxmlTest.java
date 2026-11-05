@@ -126,9 +126,8 @@ class DeleteFileViewFxmlTest extends BaseFxTest {
         executeCommand(robot, "clear");
     }
 
-    // the dialog is created the first time it is shown
     private boolean isAsking() {
-        return this.deleteFileView.getNode() != null && isShowing(this.deleteFileView);
+        return isShowing(this.deleteFileView);
     }
 
     private void answer(FxRobot robot, ButtonBar.ButtonData answer) {
