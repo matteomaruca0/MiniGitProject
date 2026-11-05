@@ -58,4 +58,26 @@ public class FileController implements FileEventController {
         this.views.forEach(DataView::update);
     }
 
+    @Override
+    public void editFile() {
+        this.fileModel.editFile();
+
+        // the text editor becomes editable, save and reset are enabled
+        this.views.forEach(DataView::update);
+    }
+
+    @Override
+    public void changeEditedContent(String content) {
+        // the text editor already shows the content: the views are not updated at every key
+        this.fileModel.changeEditedContent(content);
+    }
+
+    @Override
+    public void saveFile() {
+        this.fileModel.saveFile();
+
+        // the text editor is read-only again with the saved content, the feedback (or the error) in the feedback area
+        this.views.forEach(DataView::update);
+    }
+
 }

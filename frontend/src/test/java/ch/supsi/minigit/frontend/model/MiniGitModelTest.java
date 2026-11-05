@@ -288,6 +288,67 @@ class MiniGitModelTest {
     }
 
     @Test
+    void onlyTheSelectedFileGoesInEditModeFromItsSavedContent() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
+        when(this.backend.readContent("a.txt")).thenReturn("saved");
+
+        this.model.editFile();
+        assertEquals(Optional.empty(), this.model.getEditedFile());
+
+        this.model.selectFile("a.txt");
+        this.model.editFile();
+
+        assertEquals(Optional.of("a.txt"), this.model.getEditedFile());
+        assertEquals(Optional.of("saved"), this.model.getEditedContent());
+    }
+
+    @Test
+    void thePendingContentIsKeptInTheModelUntilSaved() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
+        when(this.backend.readContent("a.txt")).thenReturn("");
+        this.model.selectFile("a.txt");
+
+        // the content of a file that is not in edit mode does not change
+        this.model.changeEditedContent("ignored");
+        assertEquals(Optional.empty(), this.model.getEditedContent());
+
+        this.model.editFile();
+        this.model.changeEditedContent("hello");
+
+        assertEquals(Optional.of("hello"), this.model.getEditedContent());
+        verify(this.backend, never()).saveFile(anyString(), anyString());
+    }
+
+    @Test
+    void savingSavesThePendingContentThroughTheBackendThenExitsTheEditMode() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
+        when(this.backend.readContent("a.txt")).thenReturn("");
+        when(this.backend.saveFile("a.txt", "hello")).thenReturn("File 'a.txt' saved");
+        this.model.selectFile("a.txt");
+        this.model.editFile();
+        this.model.changeEditedContent("hello");
+
+        this.model.saveFile();
+
+        verify(this.backend).saveFile("a.txt", "hello");
+        assertEquals(List.of("File 'a.txt' saved"), this.model.getFeedbackMessages());
+        assertEquals(Optional.empty(), this.model.getEditedFile());
+        assertEquals(Optional.of("a.txt"), this.model.getSelectedFile());
+    }
+
+    @Test
+    void selectingAnotherFileExitsTheEditMode() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
+        this.model.selectFile("a.txt");
+        this.model.editFile();
+
+        this.model.selectFile("b.txt");
+
+        assertEquals(Optional.empty(), this.model.getEditedFile());
+        assertEquals(Optional.empty(), this.model.getEditedContent());
+    }
+
+    @Test
     void aNewFileIsCreatedByTheBackendAndSelected() {
         when(this.backend.addFiles("a.txt")).thenReturn("File 'a.txt' created");
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));

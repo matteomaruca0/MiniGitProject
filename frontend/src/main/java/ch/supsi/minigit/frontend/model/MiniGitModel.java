@@ -10,6 +10,7 @@ import ch.supsi.minigit.frontend.version.ClientVersionInfoInterface;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
@@ -32,6 +33,11 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     // the file selected in the file manager, null if none is selected
     private String selectedFile;
+
+    // the file in edit mode and its pending content, typed in the text editor and not saved yet: null if none is edited
+    private String editedFile;
+
+    private String editedContent;
 
     // messages for the user feedback area, in the order they were produced
     private final List<String> feedbackMessages = new ArrayList<>();
@@ -129,6 +135,10 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public void selectFile(String fileName) {
+        // another file is only shown, until "Edit file"
+        if (!Objects.equals(fileName, this.editedFile)) {
+            this.exitEditMode();
+        }
         this.selectedFile = fileName;
     }
 
@@ -152,8 +162,50 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
         // the new file is selected in the file manager
         if (this.getCurrentBranchFiles().contains(fileName)) {
-            this.selectedFile = fileName;
+            this.selectFile(fileName);
         }
+    }
+
+    @Override
+    public void editFile() {
+        // the edit starts from the last saved content of the file
+        this.getSelectedFile().ifPresent(fileName -> {
+            this.editedFile = fileName;
+            this.editedContent = this.backend.readContent(fileName);
+        });
+    }
+
+    @Override
+    public Optional<String> getEditedFile() {
+        // the edited file may have been deleted, or the branch may have changed
+        return Optional.ofNullable(this.editedFile)
+                .filter(this.getCurrentBranchFiles()::contains);
+    }
+
+    @Override
+    public Optional<String> getEditedContent() {
+        return this.getEditedFile().map(fileName -> this.editedContent);
+    }
+
+    @Override
+    public void changeEditedContent(String content) {
+        if (this.getEditedFile().isPresent()) {
+            this.editedContent = content;
+        }
+    }
+
+    @Override
+    public void saveFile() {
+        // the backend saves the content and gives the feedback for the user, also in case of errors
+        this.getEditedFile().ifPresent(fileName -> {
+            this.feedbackMessages.add(this.backend.saveFile(fileName, this.editedContent));
+            this.exitEditMode();
+        });
+    }
+
+    private void exitEditMode() {
+        this.editedFile = null;
+        this.editedContent = null;
     }
 
     // APPLICATION
@@ -245,6 +297,9 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public void newRepository() {
+        // a file with the same name in another repository is not the edited one
+        this.exitEditMode();
+
         // the backend creates the repository and gives the feedback for the user, also in case of errors
         this.feedbackMessages.add(this.backend.newRepository());
     }
@@ -263,6 +318,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     //Open repo method
     @Override
     public void openRepository(String repositoryInfo) {
+        this.exitEditMode();
         this.feedbackMessages.add(this.backend.loadRepository(repositoryInfo));
     }
 

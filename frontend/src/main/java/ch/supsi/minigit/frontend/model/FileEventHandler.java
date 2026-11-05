@@ -21,4 +21,20 @@ public interface FileEventHandler extends EventHandler {
     // a new empty file in the current branch, selected once created (user story 9): the feedback goes to the feedback area
     void createFile(String fileName);
 
+    // "Edit file" (user stories 10 and 11): the selected file goes in edit mode, its content becomes editable in the text editor
+    void editFile();
+
+    // the file in edit mode, empty if none is edited: selecting another file exits the edit mode
+    Optional<String> getEditedFile();
+
+    // the content of the file in edit mode, as typed in the text editor: pending until it is saved
+    Optional<String> getEditedContent();
+
+    // the content typed in the text editor for the file in edit mode
+    void changeEditedContent(String content);
+
+    // "Save file": the pending content is saved into the repository state, then the file exits the edit mode;
+    // the feedback goes to the feedback area
+    void saveFile();
+
 }

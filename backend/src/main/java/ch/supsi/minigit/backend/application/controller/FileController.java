@@ -64,4 +64,15 @@ public class FileController implements FileControllerInterface {
     public void resetFileContent(String name) {
         fileService.resetFileContent(name);
     }
+
+    @Override
+    public String saveFile(String name, String content) {
+        try {
+            this.fileService.saveFileContent(new SaveFileRequest(name, content));
+            return this.translationsModel.translate("file.saved", name);
+        } catch (MiniGitException e) {
+            // no repository open or a file that is not in the current branch: the errors do not reach the frontend
+            return this.translationsModel.translate(e);
+        }
+    }
 }

@@ -133,6 +133,15 @@ public interface MiniGitControllerFacadeInterface {
 
     void resetFileContent(String name);
 
+    /**
+     * Saves the content of a file edited in the text editor of the GUI into the repository state:
+     * it becomes its last saved content, and the repository then has unsaved changes.
+     *
+     * @return the translated feedback for the user: the file has been saved,
+     * or the message of the error (no repository open, or a file that is not in the current branch)
+     */
+    String saveFile(String name, String content);
+
     // VERSION INFO
 
     public String getApplicationName();

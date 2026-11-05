@@ -1,6 +1,7 @@
 package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
+import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import javafx.fxml.FXML;
@@ -19,6 +20,8 @@ public class ToolBarViewFxml implements ControlledFxView {
 
     private RepositoryEventHandler repositoryModel;
 
+    private FileEventHandler fileModel;
+
     @FXML
     private ToolBar toolBar;
     @FXML
@@ -35,6 +38,8 @@ public class ToolBarViewFxml implements ControlledFxView {
     private Button editFileButton;
     @FXML
     private Button saveFileButton;
+    @FXML
+    private Button resetButton;
     @FXML
     private Button deleteFileButton;
     @FXML
@@ -66,6 +71,7 @@ public class ToolBarViewFxml implements ControlledFxView {
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
         this.repositoryModel = model;
+        this.fileModel = model;
         // the view is a singleton, initialized again by every application (e.g. in the tests): it starts from the model
         this.update();
     }
@@ -81,6 +87,10 @@ public class ToolBarViewFxml implements ControlledFxView {
 
         // new file: the dialog asks its name
         this.newFileButton.setOnAction(event -> commands.get("showNewFileCommand").execute());
+
+        // edit and save file: the same as the items of the edit menu and of the context menu of the file manager
+        this.editFileButton.setOnAction(event -> commands.get("editFileCommand").execute());
+        this.saveFileButton.setOnAction(event -> commands.get("saveFileCommand").execute());
     }
 
     @Override
@@ -92,6 +102,12 @@ public class ToolBarViewFxml implements ControlledFxView {
     public void update() {
         // a file is created in the current branch of the open repository (Q&A 7: the GUI starts without one)
         newFileButton.setDisable(!repositoryModel.isOpenRepo());
+
+        // the selected file can be edited, then saved or reset only in edit mode
+        boolean editMode = fileModel.getEditedFile().isPresent();
+        editFileButton.setDisable(fileModel.getSelectedFile().isEmpty() || editMode);
+        saveFileButton.setDisable(!editMode);
+        resetButton.setDisable(!editMode);
 
         if (repositoryModel.isOpenRepo()){
             if (repositoryModel.getCurrentRepositoryName().orElse(null) != null){

@@ -110,16 +110,20 @@ public class FileManagerViewFxml implements ControlledFxView {
         this.fileManagerView.getSelectionModel().selectedItemProperty().removeListener(this.selectionListener);
         this.fileManagerView.getSelectionModel().selectedItemProperty().addListener(this.selectionListener);
 
-        // edit file
+        // edit file: with a double click or with the context menu, the same as the edit file menu item
+        Command editFileCommand = commands.get("editFileCommand");
         this.fileManagerView.setOnMouseClicked(event -> {
             if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
                 String selected = fileManagerView.getSelectionModel().getSelectedItem();
                 if (selected != null) {
-                    // install file edit command...
-                    // ...
+                    editFileCommand.execute();
                 }
             }
         });
+        this.editMenuItem.setOnAction(event -> editFileCommand.execute());
+
+        // save file: the same as the save file menu item
+        this.saveMenuItem.setOnAction(event -> commands.get("saveFileCommand").execute());
 
         this.fileManagerView.setCellFactory(listView -> {
             ListCell<String> cell = new ListCell<String>() {
@@ -167,8 +171,13 @@ public class FileManagerViewFxml implements ControlledFxView {
             this.updating = false;
         }
 
-        // the file actions are enabled only when a file is selected (user stories 10 and 12)
+        // the file actions are enabled only when a file is selected (user stories 10 and 12),
+        // save and reset only in edit mode
         boolean noFileSelected = this.fileModel.getSelectedFile().isEmpty();
-        this.contextMenu.getItems().forEach(item -> item.setDisable(noFileSelected));
+        boolean editMode = this.fileModel.getEditedFile().isPresent();
+        this.editMenuItem.setDisable(noFileSelected || editMode);
+        this.saveMenuItem.setDisable(!editMode);
+        this.resetMenuItem.setDisable(!editMode);
+        this.deleteMenuItem.setDisable(noFileSelected);
     }
 }

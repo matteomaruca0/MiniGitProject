@@ -13,4 +13,6 @@ public interface FileControllerInterface {
     String readContent(String name);
     boolean saveFileContent(SaveFileRequest request);
     void resetFileContent(String name);
+    // the content of the file saved in the repository state, with the translated feedback for the user: saved, or the message of the error
+    String saveFile(String name, String content);
 }

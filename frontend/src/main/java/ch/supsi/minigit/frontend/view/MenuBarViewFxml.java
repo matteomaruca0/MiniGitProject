@@ -2,6 +2,7 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
+import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import javafx.fxml.FXML;
@@ -22,6 +23,8 @@ public class MenuBarViewFxml implements ControlledFxView {
     private ApplicationEventHandler applicationModel;
 
     private RepositoryEventHandler repositoryModel;
+
+    private FileEventHandler fileModel;
 
     @FXML
     private MenuBar menuBar;
@@ -89,6 +92,7 @@ public class MenuBarViewFxml implements ControlledFxView {
         this.createBehaviour(commands);
         this.applicationModel = model;
         this.repositoryModel = model;
+        this.fileModel = model;
         // the view is a singleton, initialized again by every application (e.g. in the tests): it starts from the model
         this.update();
     }
@@ -116,6 +120,10 @@ public class MenuBarViewFxml implements ControlledFxView {
         // new file: the same dialog as the new file button of the tool bar
         this.newFileMenuItem.setOnAction(event -> commands.get("showNewFileCommand").execute());
 
+        // edit and save file: the same as the buttons of the tool bar and the context menu of the file manager
+        this.editFileMenuItem.setOnAction(event -> commands.get("editFileCommand").execute());
+        this.saveFileMenuItem.setOnAction(event -> commands.get("saveFileCommand").execute());
+
         // add event handlers for all necessary menu items
         // ...
     }
@@ -129,6 +137,12 @@ public class MenuBarViewFxml implements ControlledFxView {
     public void update() {
         // a file is created in the current branch of the open repository (Q&A 7: the GUI starts without one)
         this.newFileMenuItem.setDisable(!this.repositoryModel.isOpenRepo());
+
+        // the selected file can be edited, then saved or reset only in edit mode
+        boolean editMode = this.fileModel.getEditedFile().isPresent();
+        this.editFileMenuItem.setDisable(this.fileModel.getSelectedFile().isEmpty() || editMode);
+        this.saveFileMenuItem.setDisable(!editMode);
+        this.resetFileMenuItem.setDisable(!editMode);
     }
 
 }

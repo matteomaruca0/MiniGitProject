@@ -1,8 +1,10 @@
 package ch.supsi.minigit.frontend.view;
 
+import ch.supsi.minigit.frontend.command.ChangeFileContentCommand;
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
+import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -18,6 +20,19 @@ public class TextEditorViewFxml implements ControlledFxView {
     private static TextEditorViewFxml myself;
 
     private FileEventHandler fileModel;
+
+    private ChangeFileContentCommand changeFileContentCommand;
+
+    // true while update() shows the content of the model: this change is not typed by the user
+    private boolean updating;
+
+    // the content typed in the file in edit mode is kept in the model, pending until it is saved
+    private final ChangeListener<String> contentListener = (observable, previous, content) -> {
+        if (!this.updating && this.fileEditor.isEditable()) {
+            this.changeFileContentCommand.setContent(content);
+            this.changeFileContentCommand.execute();
+        }
+    };
 
     @FXML
     private ScrollPane textEditorContainerPane;
@@ -56,6 +71,11 @@ public class TextEditorViewFxml implements ControlledFxView {
     private void createBehaviour(HashMap<String, Command> commands) {
         // the content is only shown: the editor becomes editable with "Edit file"
         this.fileEditor.setEditable(false);
+
+        // the view is a singleton, initialized again by every application (e.g. in the tests): the listener is added once
+        this.changeFileContentCommand = (ChangeFileContentCommand) commands.get("changeFileContentCommand");
+        this.fileEditor.textProperty().removeListener(this.contentListener);
+        this.fileEditor.textProperty().addListener(this.contentListener);
     }
 
     @Override
@@ -65,8 +85,22 @@ public class TextEditorViewFxml implements ControlledFxView {
 
     @Override
     public void update() {
-        // the last saved content of the selected file (user story 18), nothing if no file is selected
-        this.fileEditor.setText(this.fileModel.getSelectedFileContent().orElse(""));
+        // in edit mode the pending content, otherwise the last saved content of the selected file (user story 18),
+        // nothing if no file is selected; the typed content is not set again, so the caret stays where it is
+        this.updating = true;
+        try {
+            String content = this.fileModel.getEditedContent()
+                    .or(this.fileModel::getSelectedFileContent)
+                    .orElse("");
+            if (!content.equals(this.fileEditor.getText())) {
+                this.fileEditor.setText(content);
+            }
+        } finally {
+            this.updating = false;
+        }
+
+        // only the file in edit mode can be changed, its name cannot (user story 10)
+        this.fileEditor.setEditable(this.fileModel.getEditedFile().isPresent());
     }
 
 }

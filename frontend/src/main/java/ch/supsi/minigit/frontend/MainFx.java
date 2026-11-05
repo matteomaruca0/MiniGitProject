@@ -152,6 +152,16 @@ public class MainFx extends Application {
         Command newFileCommand = new NewFileCommand(this.fileController);
         commands.put("newFileCommand", newFileCommand);
 
+        // edit and save file: from the edit menu, from the tool bar or from the file manager
+        Command editFileCommand = new EditFileCommand(this.fileController);
+        commands.put("editFileCommand", editFileCommand);
+
+        Command changeFileContentCommand = new ChangeFileContentCommand(this.fileController);
+        commands.put("changeFileContentCommand", changeFileContentCommand);
+
+        Command saveFileCommand = new SaveFileCommand(this.fileController);
+        commands.put("saveFileCommand", saveFileCommand);
+
         // quit: from the menu, from the command line or from the close button of the window
         this.quitCommand = new QuitCommand(this.quitController);
         commands.put("quitCommand", this.quitCommand);

@@ -20,4 +20,13 @@ public interface FileEventController extends EventController {
     // the new empty file, with the name given in the new file dialog
     void createFile(String fileName);
 
+    // "Edit file": the selected file goes in edit mode (user stories 10 and 11)
+    void editFile();
+
+    // the content typed in the text editor for the file in edit mode
+    void changeEditedContent(String content);
+
+    // "Save file": the content of the text editor is saved into the repository state, then the edit mode ends
+    void saveFile();
+
 }

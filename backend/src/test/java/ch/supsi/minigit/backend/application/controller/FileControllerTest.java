@@ -2,7 +2,9 @@ package ch.supsi.minigit.backend.application.controller;
 
 import ch.supsi.minigit.backend.application.interfaces.FileBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
+import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.exceptions.FileAlreadyExistsException;
+import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,6 +29,8 @@ class FileControllerTest {
         when(translationsModel.translate(any(FileAlreadyExistsException.class))).thenReturn("already exists");
         when(translationsModel.translate(any(InvalidNameException.class))).thenReturn("invalid name");
         when(translationsModel.translate(any(NoRepositoryOpenException.class))).thenReturn("not open");
+        when(translationsModel.translate(any(FileNotFoundException.class))).thenReturn("not found");
+        when(translationsModel.translate("file.saved", "a.txt")).thenReturn("saved");
 
         this.controller = new FileController(this.fileService, translationsModel);
     }
@@ -57,5 +61,26 @@ class FileControllerTest {
         doThrow(new NoRepositoryOpenException()).when(this.fileService).addFiles("a.txt");
 
         assertEquals("not open", this.controller.addFiles("a.txt"));
+    }
+
+    @Test
+    void theFeedbackSaysThatTheFileHasBeenSaved() {
+        assertEquals("saved", this.controller.saveFile("a.txt", "hello"));
+
+        verify(this.fileService).saveFileContent(new SaveFileRequest("a.txt", "hello"));
+    }
+
+    @Test
+    void savingAMissingFileIsTheFeedbackInsteadOfBeingThrown() {
+        doThrow(new FileNotFoundException("a.txt")).when(this.fileService).saveFileContent(new SaveFileRequest("a.txt", "hello"));
+
+        assertEquals("not found", this.controller.saveFile("a.txt", "hello"));
+    }
+
+    @Test
+    void savingWithoutAnOpenRepositoryIsTheFeedbackInsteadOfBeingThrown() {
+        doThrow(new NoRepositoryOpenException()).when(this.fileService).saveFileContent(new SaveFileRequest("a.txt", "hello"));
+
+        assertEquals("not open", this.controller.saveFile("a.txt", "hello"));
     }
 }
