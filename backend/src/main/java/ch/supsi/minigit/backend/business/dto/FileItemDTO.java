@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 
 // Usiamo per file restituito dal backend - es: lista tutti i file
-// TODO vedere se ha senso boolean modified tanto possiamo modificare solo un file alla volta
-public record FileItemDTO(String name, boolean modified, LocalDateTime lastModified) {
+// unsaved: the file has pending edits (e.g. typed in the text editor of the GUI) that are neither saved nor reset;
+// lastCommit: the date of the last commit of the file, null if it was never committed
+public record FileItemDTO(String name, boolean unsaved, LocalDateTime lastCommit) {
 }

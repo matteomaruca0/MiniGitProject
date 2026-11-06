@@ -114,7 +114,8 @@ class FileServiceTest {
 
         List<FileItemDTO> items = FileService.getInstance().listFiles();
 
-        assertEquals(List.of(new FileItemDTO("README.md", true, file.getLastModified())), items);
+        // saved and never committed
+        assertEquals(List.of(new FileItemDTO("README.md", false, null)), items);
     }
 
     @Test

@@ -29,7 +29,17 @@ public interface FileBusinessInterface {
 
     List<FileItemDTO> listFiles(String... names);
 
+    // the last saved content of the file, without the pending edits
     String readContent(String name);
+
+    /**
+     * The pending edits of a file (e.g. typed in the text editor of the GUI): the file is unsaved until it is saved or reset,
+     * the repository state does not change.
+     *
+     * @throws ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException if no repository is open
+     * @throws ch.supsi.minigit.backend.business.exceptions.FileNotFoundException if the file is not in the current branch
+     */
+    void changeFileContent(String name, String content);
 
     boolean saveFileContent(SaveFileRequest request);
 

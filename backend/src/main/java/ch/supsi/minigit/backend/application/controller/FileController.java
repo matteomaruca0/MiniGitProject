@@ -64,6 +64,11 @@ public class FileController implements FileControllerInterface {
     }
 
     @Override
+    public void changeFileContent(String name, String content) {
+        fileService.changeFileContent(name, content);
+    }
+
+    @Override
     public boolean saveFileContent(SaveFileRequest request) { return fileService.saveFileContent(request);}
 
     @Override

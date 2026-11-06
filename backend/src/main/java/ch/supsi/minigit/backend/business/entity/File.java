@@ -33,6 +33,10 @@ public class File {
     @Column(name = "last_modified", nullable = false)
     private LocalDateTime lastModified;
 
+    // null if the file was never committed
+    @Column(name = "last_commit")
+    private LocalDateTime lastCommit;
+
     @ManyToOne
     @JoinColumn(name = "branch_id", nullable = false)
     @JsonBackReference
@@ -47,6 +51,7 @@ public class File {
         this.savedContent = contentFile;
         this.committedContent = null;
         this.lastModified = LocalDateTime.now();
+        this.lastCommit = null;
         this.branch = branch;
     }
 
@@ -75,6 +80,10 @@ public class File {
         return lastModified;
     }
 
+    public LocalDateTime getLastCommit() {
+        return lastCommit;
+    }
+
     public Branch getBranch() {
         return branch;
     }
@@ -94,6 +103,10 @@ public class File {
 
     public void setLastModified(LocalDateTime lastModified) {
         this.lastModified = lastModified;
+    }
+
+    public void setLastCommit(LocalDateTime lastCommit) {
+        this.lastCommit = lastCommit;
     }
 
     public void setBranch(Branch branch) {

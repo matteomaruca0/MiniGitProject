@@ -194,12 +194,10 @@ class CommandHandlerTest {
     // CLI ONLY
 
     @Test
-    void lsIsNotFoundInTheGui() {
-        assertEquals(List.of("ls: command not found"), output("ls a.txt", Client.GUI));
-
-        // also with a wrong syntax: the GUI does not know its usage
-        assertEquals(List.of("ls: command not found"), output("ls", Client.GUI));
-        assertEquals(List.of("usage: ls [-l] FILE..."), output("ls", Client.CLI));
+    void lsIsFoundInBothClients() {
+        // the requirements leave ls to the CLI, but the GUI command line offers it too
+        assertEquals(List.of("usage: ls [-l] [FILE...]"), output("ls -a", Client.GUI));
+        assertEquals(List.of("usage: ls [-l] [FILE...]"), output("ls -a", Client.CLI));
     }
 
     @Test

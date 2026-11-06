@@ -228,6 +228,11 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
+    public void changeFileContent(String name, String content) {
+        fileController.changeFileContent(name, content);
+    }
+
+    @Override
     public boolean saveFileContent(SaveFileRequest request) {
         return fileController.saveFileContent(request);
     }

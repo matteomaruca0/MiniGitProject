@@ -16,7 +16,8 @@ class CommandSynopsisTest {
         assertEquals(List.of(
                 "touch FILE...",
                 "rm FILE...",
-                "ls [-l] FILE...",
+                "ls [-l] [FILE...]",
+                "cat FILE...",
                 "commit -m \"message\" FILE...",
                 "branch -l",
                 "branch -s",
@@ -40,11 +41,11 @@ class CommandSynopsisTest {
     }
 
     @Test
-    void onlyLsIsForTheCliOnly() {
-        // the GUI already provides a file manager
+    void noCommandIsForTheCliOnly() {
+        // the requirements leave ls to the CLI, but the GUI command line offers it too
         List<CommandSynopsis> cliOnly = Arrays.stream(CommandSynopsis.values()).filter(CommandSynopsis::isCliOnly).toList();
 
-        assertEquals(List.of(CommandSynopsis.LS), cliOnly);
+        assertTrue(cliOnly.isEmpty());
     }
 
     @Test

@@ -143,6 +143,12 @@ public interface MiniGitControllerFacadeInterface {
 
     String readContent(String name);
 
+    /**
+     * The pending edits of a file typed in the text editor of the GUI: the file is unsaved (e.g. {@code ls -l} marks it
+     * with an asterisk like the file manager) until it is saved or reset; the repository state does not change.
+     */
+    void changeFileContent(String name, String content);
+
     boolean saveFileContent(SaveFileRequest request);
 
     void resetFileContent(String name);

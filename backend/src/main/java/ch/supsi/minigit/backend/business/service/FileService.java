@@ -15,6 +15,7 @@ import ch.supsi.minigit.backend.business.model.RepositoryModel;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -74,6 +75,7 @@ public class FileService implements FileBusinessInterface {
         Set<String> requestedNames = Arrays.stream(names).collect(Collectors.toSet());
         return branch.getFiles().stream()
                 .filter(file -> requestedNames.isEmpty() || requestedNames.contains(file.getNameFile()))
+                .sorted(Comparator.comparing(File::getNameFile))
                 .map(this::toDto)
                 .toList();
     }
@@ -84,7 +86,19 @@ public class FileService implements FileBusinessInterface {
         if (file == null) {
             throw new FileNotFoundException(name);
         }
-        return file.getContentFile();
+        // the last saved content, without the pending edits
+        return file.getSavedContent();
+    }
+
+    @Override
+    public void changeFileContent(String name, String content) {
+        File file = findFile(currentBranch(), name);
+        if (file == null) {
+            throw new FileNotFoundException(name);
+        }
+
+        // pending edits only: the repository state changes when the file is saved
+        file.setContentFile(content);
     }
 
     @Override
@@ -99,8 +113,8 @@ public class FileService implements FileBusinessInterface {
     }
 
     private FileItemDTO toDto(File file) {
-        boolean modified = file.getCommittedContent() == null || !file.getContentFile().equals(file.getCommittedContent());
-        return new FileItemDTO(file.getNameFile(), modified, file.getLastModified());
+        boolean unsaved = !file.getContentFile().equals(file.getSavedContent());
+        return new FileItemDTO(file.getNameFile(), unsaved, file.getLastCommit());
     }
 
     private Branch currentBranch() {
