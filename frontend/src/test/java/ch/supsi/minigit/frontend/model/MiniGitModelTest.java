@@ -320,6 +320,46 @@ class MiniGitModelTest {
     }
 
     @Test
+    void thePendingContentIsSentToTheBackendWhichKnowsTheFileIsUnsaved() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
+        when(this.backend.readContent("a.txt")).thenReturn("");
+        this.model.selectFile("a.txt");
+
+        this.model.changeEditedContent("ignored");
+        verify(this.backend, never()).changeFileContent(anyString(), anyString());
+
+        this.model.editFile();
+        this.model.changeEditedContent("hello");
+
+        verify(this.backend).changeFileContent("a.txt", "hello");
+    }
+
+    @Test
+    void leavingTheEditModeWithoutSavingNorResettingDiscardsThePendingContentInTheBackendToo() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
+        when(this.backend.readContent("a.txt")).thenReturn("saved");
+        this.model.selectFile("a.txt");
+        this.model.editFile();
+        this.model.changeEditedContent("pending");
+
+        this.model.selectFile("b.txt");
+
+        verify(this.backend).resetFileContent("a.txt");
+    }
+
+    @Test
+    void leavingTheEditModeWithoutPendingEditsDoesNotResetTheFile() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
+        when(this.backend.readContent("a.txt")).thenReturn("saved");
+        this.model.selectFile("a.txt");
+        this.model.editFile();
+
+        this.model.selectFile("b.txt");
+
+        verify(this.backend, never()).resetFileContent(anyString());
+    }
+
+    @Test
     void savingSavesThePendingContentThroughTheBackendThenExitsTheEditMode() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
         when(this.backend.readContent("a.txt")).thenReturn("");
@@ -412,6 +452,40 @@ class MiniGitModelTest {
 
         assertEquals(Optional.empty(), this.model.getEditedFile());
         assertEquals(Optional.empty(), this.model.getEditedContent());
+    }
+
+    @Test
+    void aFileRemovedByACommandIsNotEditedNorSelectedWhenTouchedAgain() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
+        when(this.backend.readContent("a.txt")).thenReturn("saved");
+        this.model.selectFile("a.txt");
+        this.model.editFile();
+        this.model.changeEditedContent("pending");
+
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of());
+        this.model.executeCommand("rm a.txt");
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
+        when(this.backend.readContent("a.txt")).thenReturn("");
+        this.model.executeCommand("touch a.txt");
+
+        assertEquals(Optional.empty(), this.model.getEditedFile());
+        assertEquals(Optional.empty(), this.model.getSelectedFile());
+        assertFalse(this.model.hasUnsavedEdits());
+    }
+
+    @Test
+    void aCommandKeepsTheEditedFileIfItIsStillInTheCurrentBranch() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
+        when(this.backend.readContent("a.txt")).thenReturn("saved");
+        this.model.selectFile("a.txt");
+        this.model.editFile();
+        this.model.changeEditedContent("pending");
+
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
+        this.model.executeCommand("touch b.txt");
+
+        assertEquals(Optional.of("a.txt"), this.model.getSelectedFile());
+        assertEquals(Optional.of("pending"), this.model.getEditedContent());
     }
 
     @Test

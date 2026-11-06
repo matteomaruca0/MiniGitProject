@@ -189,16 +189,18 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public void changeEditedContent(String content) {
-        if (this.getEditedFile().isPresent()) {
+        this.getEditedFile().ifPresent(fileName -> {
             this.editedContent = content;
-        }
+            // the backend knows the pending edits too: ls -l shows the file as unsaved (*), like the file manager
+            this.backend.changeFileContent(fileName, content);
+        });
     }
 
     @Override
     public boolean hasUnsavedEdits() {
         // typing back the last saved content leaves no unsaved edits
         return this.getEditedFile()
-                .map(editedFile -> !this.editedContent.equals(this.backend.readContent(editedFile)))
+                .map(editedFile -> !Objects.equals(this.editedContent, this.backend.readContent(editedFile)))
                 .orElse(false);
     }
 
@@ -231,6 +233,11 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     }
 
     private void exitEditMode() {
+        // pending edits that were neither saved nor reset are lost: the backend goes back to the last saved content too
+        if (this.editedFile != null && this.hasUnsavedEdits()) {
+            this.backend.resetFileContent(this.editedFile);
+        }
+
         this.editedFile = null;
         this.editedContent = null;
     }
@@ -320,6 +327,19 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
             this.feedbackMessages.clear();
         }
         this.feedbackMessages.addAll(this.currentCommandOutput);
+
+        this.forgetRemovedFiles();
+    }
+
+    // a command can remove the selected or the edited file (rm): a new file with the same name (touch) is neither
+    // selected nor in edit mode with the pending content of the removed one
+    private void forgetRemovedFiles() {
+        if (this.getEditedFile().isEmpty()) {
+            this.exitEditMode();
+        }
+        if (this.getSelectedFile().isEmpty()) {
+            this.selectedFile = null;
+        }
     }
 
     @Override

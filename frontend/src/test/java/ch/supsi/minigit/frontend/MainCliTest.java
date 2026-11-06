@@ -128,11 +128,11 @@ class MainCliTest {
         String output = run("help");
 
         // the synopses of the requirements, never translated, with their translated description
-        String cliOnly = " " + translate("help.cliOnly");
         Map<String, String> descriptions = new LinkedHashMap<>();
         descriptions.put("touch FILE...", translate("help.touch"));
         descriptions.put("rm FILE...", translate("help.rm"));
-        descriptions.put("ls [-l] FILE...", translate("help.ls") + cliOnly);
+        descriptions.put("ls [-l] [FILE...]", translate("help.ls"));
+        descriptions.put("cat FILE...", translate("help.cat"));
         descriptions.put("commit -m \"message\" FILE...", translate("help.commit"));
         descriptions.put("branch -l", translate("help.branch.list"));
         descriptions.put("branch -s", translate("help.branch.status"));
@@ -183,7 +183,7 @@ class MainCliTest {
     @Test
     void everyRequiredCommandIsKnownByTheCliAndNeedsAnOpenRepository() {
         // Q&A 7: the CLI starts without a repository
-        String[] commandLines = {"touch a.txt", "rm a.txt", "ls a.txt", "ls -l a.txt", "commit -m \"message\" a.txt",
+        String[] commandLines = {"touch a.txt", "rm a.txt", "ls", "ls -l", "ls a.txt", "ls -l a.txt", "cat a.txt", "commit -m \"message\" a.txt",
                 "branch -l", "branch -s", "branch -d dev", "checkout dev", "checkout -b dev", "merge dev"};
 
         String output = run(commandLines);

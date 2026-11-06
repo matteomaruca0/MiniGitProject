@@ -141,6 +141,27 @@ class EditFileViewFxmlTest extends BaseFxTest {
         assertEquals(List.of("a.txt", "b.txt"), fileManagerTexts(robot));
     }
 
+    // ls -l in the command line marks the edited file with unsaved edits like the file manager
+    @Test
+    void lsLongShowsTheAsteriskOfTheEditedFileUntilItIsSaved(FxRobot robot) {
+        this.newRepositoryWithFiles(robot, "a.txt", "b.txt");
+        robot.interact(() -> robot.lookup("#editFileButton").queryButton().fire());
+        robot.interact(() -> textEditor(robot).setText("hello"));
+
+        executeCommand(robot, "ls -l");
+
+        String neverCommitted = this.model.translate("file.list.neverCommitted");
+        assertEquals(List.of(neverCommitted + "  a.txt", neverCommitted + "  b.txt *"), this.model.getFeedbackMessages());
+        // the command does not leave the edit mode
+        assertEquals(Optional.of("hello"), this.model.getEditedContent());
+
+        robot.interact(() -> robot.lookup("#saveFileButton").queryButton().fire());
+        executeCommand(robot, "clear");
+        executeCommand(robot, "ls -l b.txt");
+
+        assertEquals(List.of(neverCommitted + "  b.txt"), this.model.getFeedbackMessages());
+    }
+
     @Test
     void typingBackTheSavedContentRemovesTheAsterisk(FxRobot robot) {
         this.newRepositoryWithFiles(robot, "a.txt");

@@ -1,6 +1,5 @@
 package ch.supsi.minigit.frontend.view;
 
-import ch.supsi.minigit.backend.application.controller.MiniGitControllerFacade;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import ch.supsi.minigit.frontend.BaseFxTest;
 import ch.supsi.minigit.frontend.MainFx;
@@ -10,6 +9,7 @@ import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // the file manager shows the files of the current branch of the backend, refreshed after every change
 class FileManagerViewFxmlTest extends BaseFxTest {
@@ -88,13 +89,62 @@ class FileManagerViewFxmlTest extends BaseFxTest {
         executeCommand(robot, "clear");
         robot.interact(() -> fileManager(robot).getSelectionModel().select("a.txt"));
 
-        // like rm a.txt: the model cannot delete files yet
-        MiniGitControllerFacade.getInstance().removeFiles("a.txt");
-        executeCommand(robot, "clear");
+        executeCommand(robot, "rm a.txt");
 
         assertEquals(List.of("b.txt"), fileManager(robot).getItems());
         assertEquals(Optional.empty(), this.model.getSelectedFile());
         assertEquals(null, fileManager(robot).getSelectionModel().getSelectedItem());
+    }
+
+    // FILESYSTEM COMMANDS of the command line
+
+    @Test
+    void touchShowsTheNewFilesWithTheirFeedback(FxRobot robot) {
+        robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
+        executeCommand(robot, "clear");
+
+        executeCommand(robot, "touch b.txt a.txt");
+
+        assertEquals(List.of("a.txt", "b.txt"), fileManager(robot).getItems());
+        assertEquals(this.model.translate("file.new.created", "b.txt") + "\n" + this.model.translate("file.new.created", "a.txt"),
+                feedbackText(robot));
+    }
+
+    @Test
+    void touchingAFileThatExistsShowsItInTheFeedbackArea(FxRobot robot) {
+        robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
+        executeCommand(robot, "touch a.txt");
+
+        executeCommand(robot, "touch a.txt b.txt");
+
+        assertEquals(List.of("a.txt", "b.txt"), fileManager(robot).getItems());
+        assertTrue(feedbackText(robot).endsWith(this.model.translate("file.error.alreadyExists", "a.txt") + "\n"
+                + this.model.translate("file.new.created", "b.txt")));
+    }
+
+    @Test
+    void lsListsTheFilesInTheFeedbackArea(FxRobot robot) {
+        robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
+        executeCommand(robot, "touch b.txt a.txt");
+        executeCommand(robot, "clear");
+
+        executeCommand(robot, "ls");
+
+        assertEquals("a.txt\nb.txt", feedbackText(robot));
+    }
+
+    @Test
+    void rmRemovesTheFilesFromTheFileManager(FxRobot robot) {
+        robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
+        executeCommand(robot, "touch a.txt b.txt c.txt");
+
+        executeCommand(robot, "clear");
+
+        executeCommand(robot, "rm a.txt missing.txt");
+
+        assertEquals(List.of("b.txt", "c.txt"), fileManager(robot).getItems());
+        assertEquals(this.model.translate("file.deleted", "a.txt") + "\n" + this.model.translate("file.error.notFound", "missing.txt"),
+                feedbackText(robot));
     }
 
     // through the model, as the new file dialog does
@@ -107,6 +157,10 @@ class FileManagerViewFxmlTest extends BaseFxTest {
     @SuppressWarnings("unchecked")
     private static ListView<String> fileManager(FxRobot robot) {
         return robot.lookup("#fileManagerView").queryAs(ListView.class);
+    }
+
+    private static String feedbackText(FxRobot robot) {
+        return robot.lookup("#userFeedbackBar").queryAs(TextArea.class).getText();
     }
 
     private static void executeCommand(FxRobot robot, String command) {

@@ -7,7 +7,7 @@ public interface CommandEventHandler extends EventHandler {
     // a command line of the GUI command line
     void executeCommand(String command);
 
-    // a command line of the CLI, which also offers the commands for the CLI only (ls)
+    // a command line of the CLI, which also offers the commands for the CLI only (none at the moment)
     void executeCliCommand(String command);
 
     String getCurrentCommand();
