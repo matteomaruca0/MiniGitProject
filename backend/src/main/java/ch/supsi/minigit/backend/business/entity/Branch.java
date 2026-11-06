@@ -33,6 +33,9 @@ public class Branch {
     @JsonBackReference
     private Repository repository;
 
+    @Transient
+    private List<String> deletedFiles = new ArrayList<>();
+
     public Branch() {
     }
 
@@ -63,6 +66,10 @@ public class Branch {
         return repository;
     }
 
+    public List<String> getDeletedFiles() {
+        return deletedFiles;
+    }
+
     //Setter
     public void setLastCommitMessage(String lastCommitMessage) {
         this.lastCommitMessage = lastCommitMessage;
@@ -78,6 +85,14 @@ public class Branch {
             return this.files.add(file);
         else
             return false;
+    }
+
+    public void commit(String message) {
+        this.lastCommitMessage = message;
+        for (File file : this.files) {
+            file.setCommittedContent(file.getContentFile());
+        }
+        this.deletedFiles.clear();
     }
 
     @Override

@@ -89,4 +89,15 @@ public class MiniGitFacadeControllerTest {
         assertEquals(CommandAction.OPEN_HELP, miniGitControllerFacade.executeCliCommand("help").action());
         assertTrue(miniGitControllerFacade.getHelp().getFirst().startsWith("touch FILE..."));
     }
+
+    @Test
+    public void branchListingAndStatusThroughFacade() {
+        MiniGitControllerFacade miniGitControllerFacade = new MiniGitControllerFacade();
+        miniGitControllerFacade.newRepository();
+
+        assertEquals(List.of("* main"), miniGitControllerFacade.listBranches());
+
+        miniGitControllerFacade.addFiles("file1.txt");
+        assertEquals(List.of("file1.txt"), miniGitControllerFacade.branchStatus().addedFiles());
+    }
 }

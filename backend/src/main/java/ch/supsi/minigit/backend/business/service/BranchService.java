@@ -1,0 +1,81 @@
+package ch.supsi.minigit.backend.business.service;
+
+import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
+import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
+import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
+import ch.supsi.minigit.backend.business.entity.Branch;
+import ch.supsi.minigit.backend.business.entity.File;
+import ch.supsi.minigit.backend.business.entity.Repository;
+import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
+import ch.supsi.minigit.backend.business.model.RepositoryModel;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class BranchService implements BranchBusinessInterface {
+
+    private static BranchService myself;
+    private final RepositoryBusinessInterface repositoryModel;
+
+    protected BranchService(RepositoryBusinessInterface repositoryModel) {
+        this.repositoryModel = repositoryModel;
+    }
+
+    private BranchService() {
+        this(RepositoryModel.getInstance());
+    }
+
+    public static BranchService getInstance() {
+        if (myself == null) {
+            myself = new BranchService();
+        }
+        return myself;
+    }
+
+    @Override
+    public List<String> listBranches() {
+        Repository repository = this.repositoryModel.getCurrentRepository();
+        if (repository == null) {
+            throw new NoRepositoryOpenException();
+        }
+
+        String currentBranchName = repository.getCurrentBranchName();
+        return repository.getBranches().stream()
+                .map(Branch::getNameBranch)
+                .map(name -> name.equals(currentBranchName) ? "* " + name : name)
+                .toList();
+    }
+
+    @Override
+    public BranchStatusDTO branchStatus() {
+        Repository repository = this.repositoryModel.getCurrentRepository();
+        if (repository == null || repository.getCurrentBranch() == null) {
+            throw new NoRepositoryOpenException();
+        }
+
+        Branch currentBranch = repository.getCurrentBranch();
+
+        List<String> addedFiles = new ArrayList<>();
+        List<String> modifiedFiles = new ArrayList<>();
+
+        // Scansiono dei file presenti nel branch
+        for (File file : currentBranch.getFiles()) {
+            if (file.getCommittedContent() == null) {
+                addedFiles.add(file.getNameFile());
+            } else if (!file.getContentFile().equals(file.getCommittedContent())) {
+                modifiedFiles.add(file.getNameFile());
+            }
+        }
+
+        // Scansiono i file eliminati nel branch
+        List<String> deletedFiles = new ArrayList<>(currentBranch.getDeletedFiles());
+
+        // Creo il DTO
+        return new BranchStatusDTO(
+                addedFiles.stream().sorted().toList(),
+                modifiedFiles.stream().sorted().toList(),
+                deletedFiles.stream().sorted().toList()
+        );
+    }
+}
+
