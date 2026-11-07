@@ -10,15 +10,13 @@ import ch.supsi.minigit.backend.business.model.TranslationsModel;
 
 import java.util.Optional;
 
-/**
- * The single handler of the command lines of the GUI command line and of the CLI.
- */
 public class CommandHandler implements CommandBusinessInterface {
 
     private static CommandHandler myself;
 
     private final CommandParserInterface parser;
     private final CommandRegistryInterface registry;
+    //Singleton
     private final RepositoryBusinessInterface repositoryModel;
     private final TranslationsBusinessInterface translationsModel;
 
@@ -42,10 +40,10 @@ public class CommandHandler implements CommandBusinessInterface {
     @Override
     public CommandResult execute(String commandLine, Client client) {
         try {
-            // the commands the client does not offer are not found, like the unknown ones
+            //Tenta di parsare il comando (se esiste)
             Optional<ParsedCommand> parsedCommand = this.parser.parse(commandLine, this.registry.getSynopses(client));
 
-            // a blank command line does nothing, like in a terminal
+            // Se va torna il comando parsato altrimenti non fa nulla
             return parsedCommand.isPresent() ? this.execute(parsedCommand.get(), client) : CommandResult.none();
         } catch (MiniGitException e) {
             // the message is translated, the command names and synopses in it are not
