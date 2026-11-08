@@ -1,6 +1,7 @@
 package ch.supsi.minigit.backend.application.controller;
 
 import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
+import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,12 +14,14 @@ import static org.mockito.Mockito.*;
 class BranchControllerTest {
 
     private BranchBusinessInterface branchService;
+    private TranslationsBusinessInterface translationModel;
     private BranchController controller;
 
     @BeforeEach
     void setUp() {
         this.branchService = mock(BranchBusinessInterface.class);
-        this.controller = new BranchController(this.branchService);
+        this.translationModel = mock(TranslationsBusinessInterface.class);
+        this.controller = new BranchController(this.branchService, this.translationModel);
     }
 
     @Test

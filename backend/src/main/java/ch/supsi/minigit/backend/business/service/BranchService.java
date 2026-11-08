@@ -6,6 +6,7 @@ import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
+import ch.supsi.minigit.backend.business.exceptions.BranchAlreadyExistsException;
 import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.exceptions.UncommittedChangesException;
@@ -92,7 +93,7 @@ public class BranchService implements BranchBusinessInterface {
                 .orElseThrow(() -> new BranchNotFoundException(branchName));
 
         if (this.hasPendingModifications()) {
-            throw new UncommittedChangesException(List.of(branchName));
+            throw new UncommittedChangesException(List.of(repository.getCurrentBranchName()));
         }
 
         repository.setCurrentBranch(branch);
@@ -109,7 +110,11 @@ public class BranchService implements BranchBusinessInterface {
         }
 
         if (this.hasPendingModifications()) {
-            throw new UncommittedChangesException(List.of(branchName));
+            throw new UncommittedChangesException(List.of(repository.getCurrentBranchName()));
+        }
+
+        if (repository.findBranchByName(branchName).orElse(null) != null){
+            throw new BranchAlreadyExistsException(branchName);
         }
 
         Branch currentBranch = repository.getCurrentBranch();
