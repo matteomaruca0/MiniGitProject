@@ -20,9 +20,6 @@ public class Branch {
     @Column(name = "name", length = 50, nullable = false)
     private String nameBranch;
 
-    @Column(name = "last_commit_message", length = 200)
-    private String lastCommitMessage;
-
     @OneToMany(mappedBy = "branch", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @Fetch(FetchMode.SUBSELECT) //visto che è una lista annidata potrebbe dare MultipleBagFetchException
     @JsonManagedReference
@@ -54,10 +51,6 @@ public class Branch {
         return nameBranch;
     }
 
-    public String getLastCommitMessage() {
-        return lastCommitMessage;
-    }
-
     public List<File> getFiles() {
         return files;
     }
@@ -71,10 +64,6 @@ public class Branch {
     }
 
     //Setter
-    public void setLastCommitMessage(String lastCommitMessage) {
-        this.lastCommitMessage = lastCommitMessage;
-    }
-
     public void setRepository(Repository repository) {
         this.repository = repository;
     }
@@ -85,14 +74,6 @@ public class Branch {
             return this.files.add(file);
         else
             return false;
-    }
-
-    public void commit(String message) {
-        this.lastCommitMessage = message;
-        for (File file : this.files) {
-            file.setCommittedContent(file.getContentFile());
-        }
-        this.deletedFiles.clear();
     }
 
     @Override

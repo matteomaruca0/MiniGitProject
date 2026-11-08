@@ -1,5 +1,6 @@
 package ch.supsi.minigit.backend.business.entity;
 
+import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
@@ -21,6 +22,9 @@ public class Repository {
 
     @Column(name = "current_branch_name", length = 50)
     private String currentBranchName;
+
+    @Column(name = "last_commit_message", length = 200)
+    private String lastCommitMessage;
 
     @OneToMany(mappedBy = "repository", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JsonManagedReference
@@ -55,6 +59,10 @@ public class Repository {
 
     public String getCurrentBranchName() {
         return currentBranchName;
+    }
+
+    public String getLastCommitMessage() {
+        return lastCommitMessage;
     }
 
     @JsonIgnore
@@ -96,6 +104,21 @@ public class Repository {
             return false;
 
         return this.branches.add(branch);
+    }
+
+    public void commit(String message) {
+        Branch currentBranch = getCurrentBranch();
+        if (currentBranch == null) {
+            throw new BranchNotFoundException(currentBranchName);
+        }
+
+        this.lastCommitMessage = message;
+
+        for (File file : currentBranch.getFiles()) {
+            file.setCommittedContent(file.getContentFile());
+        }
+
+        currentBranch.getDeletedFiles().clear();
     }
 
     @Override

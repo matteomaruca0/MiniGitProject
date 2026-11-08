@@ -69,7 +69,7 @@ class BranchServiceTest {
 
         fileService.addFiles("file1.txt");
         // commit changes
-        repository.getCurrentBranch().commit("Initial commit");
+        repository.commit("Initial commit");
 
         // now modify file1.txt
         fileService.saveFileContent(new SaveFileRequest("file1.txt", "new content"));
@@ -87,7 +87,7 @@ class BranchServiceTest {
 
         fileService.addFiles("file1.txt");
         // commit changes
-        repository.getCurrentBranch().commit("Initial commit");
+        repository.commit("Initial commit");
 
         // remove file1.txt
         fileService.removeFiles("file1.txt");
@@ -105,7 +105,7 @@ class BranchServiceTest {
 
         // Add 2 files and commit
         fileService.addFiles("a.txt", "b.txt");
-        repository.getCurrentBranch().commit("Commit 1");
+        repository.commit("Commit 1");
 
         // Modify a.txt, delete b.txt, add c.txt
         fileService.saveFileContent(new SaveFileRequest("a.txt", "modified content"));
@@ -118,7 +118,7 @@ class BranchServiceTest {
         assertEquals(List.of("b.txt"), beforeCommit.deletedFiles());
 
         // Commit all changes
-        repository.getCurrentBranch().commit("Commit all changes");
+        repository.commit("Commit all changes");
 
         // Acceptance criteria: Status is empty right after a commit of all changes
         BranchStatusDTO afterCommit = branchService.branchStatus();
@@ -127,4 +127,3 @@ class BranchServiceTest {
         assertTrue(afterCommit.deletedFiles().isEmpty());
     }
 }
-
