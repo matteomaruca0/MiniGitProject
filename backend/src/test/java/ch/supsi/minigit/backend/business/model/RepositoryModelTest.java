@@ -155,7 +155,7 @@ public class RepositoryFsDataAccessTest {
         repositoryBusiness.newRepository();
 
         //save as
-        assertTrue(repositoryBusiness.saveRepositoryAs(repositoryPath.toString()));
+        assertTrue(repositoryBusiness.saveRepositoryAs(repositoryPath.toString(), ""));
 
         //verify the repo's name
         assertEquals("repo", repositoryBusiness.getCurrentRepositoryName().orElse(null));
@@ -170,13 +170,13 @@ public class RepositoryFsDataAccessTest {
         repositoryBusiness.newRepository();
 
         //save as
-        assertTrue(repositoryBusiness.saveRepositoryAs(repositoryPath.toString()));
+        assertTrue(repositoryBusiness.saveRepositoryAs(repositoryPath.toString(), ""));
 
         //modify
         repositoryBusiness.getCurrentRepository().addBranch(new Branch("sprint/01", repositoryBusiness.getCurrentRepository()));
 
         //save
-        assertTrue(repositoryBusiness.saveRepository());
+        assertTrue(repositoryBusiness.saveRepository(""));
     }
 
     //load
@@ -188,13 +188,13 @@ public class RepositoryFsDataAccessTest {
         repositoryBusiness.newRepository();
 
         //save as
-        assertTrue(repositoryBusiness.saveRepositoryAs(repositoryPath.toString()));
+        assertTrue(repositoryBusiness.saveRepositoryAs(repositoryPath.toString(), ""));
 
         //modify
         repositoryBusiness.getCurrentRepository().addBranch(new Branch("sprint/01", repositoryBusiness.getCurrentRepository()));
 
         //save
-        assertTrue(repositoryBusiness.saveRepository());
+        assertTrue(repositoryBusiness.saveRepository(""));
 
         //quit the old repo
         this.repositoryBusiness.newRepository();

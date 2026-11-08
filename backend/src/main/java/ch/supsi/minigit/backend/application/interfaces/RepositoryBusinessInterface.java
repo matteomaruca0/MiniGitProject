@@ -9,9 +9,10 @@ public interface RepositoryBusinessInterface {
 
     void setCurrentRepository(Repository currentRepository);
     Repository getCurrentRepository();
+    void commit(String message);
     boolean newRepository();
-    boolean saveRepository();
-    boolean saveRepositoryAs(String repositoryName);
+    boolean saveRepository(String commitMessage);
+    boolean saveRepositoryAs(String repositoryName, String commitMessage);
     boolean loadRepository(String repositoryInfo);
 
     //Getter

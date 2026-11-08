@@ -52,31 +52,31 @@ class RepositoryControllerTest {
 
     @Test
     void theFeedbackSaysThatTheRepositoryHasBeenSaved() {
-        when(this.repositoryModel.saveRepository()).thenReturn(true);
+        when(this.repositoryModel.saveRepository("")).thenReturn(true);
 
-        assertEquals("saved", this.controller.saveRepository());
+        assertEquals("saved", this.controller.saveRepository(""));
     }
 
     @Test
     void theFeedbackSaysThatThePersistenceHasNotSavedTheRepository() {
-        when(this.repositoryModel.saveRepository()).thenReturn(false);
+        when(this.repositoryModel.saveRepository("")).thenReturn(false);
 
-        assertEquals("not saved", this.controller.saveRepository());
+        assertEquals("not saved", this.controller.saveRepository(""));
     }
 
     @Test
     void savingWithoutAnOpenRepositoryIsTheFeedbackInsteadOfBeingThrown() {
-        when(this.repositoryModel.saveRepository()).thenThrow(new NoRepositoryOpenException());
+        when(this.repositoryModel.saveRepository("")).thenThrow(new NoRepositoryOpenException());
 
-        assertEquals("not open", this.controller.saveRepository());
+        assertEquals("not open", this.controller.saveRepository(""));
     }
 
     @Test
     void anErrorOfThePersistenceIsTheFeedbackInsteadOfBeingThrown() {
-        when(this.repositoryModel.saveRepository())
+        when(this.repositoryModel.saveRepository(""))
                 .thenThrow(PersistenceException.saveFailed("minigit", new RuntimeException("connection refused")));
 
-        assertEquals("persistence error", this.controller.saveRepository());
+        assertEquals("persistence error", this.controller.saveRepository(""));
     }
 
     @Test

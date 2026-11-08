@@ -7,8 +7,8 @@ public interface RepositoryControllerInterface {
     // the translated feedback for the user: the repository has been created, or the message of the error
     String newRepository();
     // the translated feedback for the user: the repository has been saved, or the message of the error
-    String saveRepository();
-    String saveRepositoryAs(String repositoryName);
+    String saveRepository(String commitMessage);
+    String saveRepositoryAs(String repositoryName, String commitMessage);
     String loadRepository(String repositoryInfo);
     boolean isOpenRepo();
     Optional<String> getCurrentRepositoryName();

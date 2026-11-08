@@ -5,8 +5,8 @@ import java.util.Optional;
 
 public interface RepositoryEventHandler {
     void newRepository();
-    void saveRepository();
-    void saveRepositoryAs(String repositoryName);
+    void saveRepository(String commitMessage);
+    void saveRepositoryAs(String repositoryName, String commitMessage);
     void openRepository(String repositoryInfo);
 
     boolean isOpenRepo();

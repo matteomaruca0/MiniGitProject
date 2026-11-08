@@ -5,6 +5,7 @@ import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterfa
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
+import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.exceptions.PersistenceException;
 import ch.supsi.minigit.backend.business.interfaces.RepositoryDataAccessInterface;
@@ -47,11 +48,32 @@ public class RepositoryModel implements RepositoryBusinessInterface {
     }
 
     @Override
-    public boolean saveRepositoryAs(String repositoryName) {
+    public void commit(String message) {
+        if (this.currentRepository == null) {
+            throw new NoRepositoryOpenException();
+        }
+
+        Branch currentBranch = this.currentRepository.getCurrentBranch();
+        if (currentBranch == null) {
+            throw new BranchNotFoundException(this.currentRepository.getCurrentBranchName());
+        }
+
+        this.currentRepository.setLastCommitMessage(message);
+
+        for (File file : currentBranch.getFiles()) {
+            file.setCommittedContent(file.getContentFile());
+        }
+
+        currentBranch.getDeletedFiles().clear();
+    }
+
+    @Override
+    public boolean saveRepositoryAs(String repositoryName, String commitMessage) {
         if (this.currentRepository == null)
             throw new NoRepositoryOpenException();
 
         String previousName = this.currentRepository.getNameRepo();
+        this.commit(commitMessage);
 
         try {
             Repository saved = this.repositoryDataAccess.saveAs(this.currentRepository, repositoryName);
@@ -80,9 +102,11 @@ public class RepositoryModel implements RepositoryBusinessInterface {
     }
 
     @Override
-    public boolean saveRepository() {
+    public boolean saveRepository(String commitMessage) {
         if (this.currentRepository == null)
             throw new NoRepositoryOpenException();
+
+        this.commit(commitMessage);
 
         try {
             if (this.currentRepository.getNameRepo() != null

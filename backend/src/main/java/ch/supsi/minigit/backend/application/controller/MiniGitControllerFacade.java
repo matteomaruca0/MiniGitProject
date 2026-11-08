@@ -132,13 +132,13 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public String saveRepository(){
-        return this.repositoryController.saveRepository();
+    public String saveRepository(String commitMessage){
+        return this.repositoryController.saveRepository(commitMessage);
     }
 
     @Override
-    public String saveRepositoryAs(String repositoryName) {
-        return this.repositoryController.saveRepositoryAs(repositoryName);
+    public String saveRepositoryAs(String repositoryName, String commitMessage) {
+        return this.repositoryController.saveRepositoryAs(repositoryName, commitMessage);
     }
 
     @Override

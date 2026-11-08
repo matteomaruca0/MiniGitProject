@@ -12,6 +12,6 @@ public class SaveRepositoryCommand implements Command{
 
     @Override
     public void execute() {
-        receiver.saveRepository();
+        receiver.requestSaveRepository();
     }
 }

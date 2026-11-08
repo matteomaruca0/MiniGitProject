@@ -63,6 +63,6 @@ class QuitControllerTest {
         inOrder.verify(this.model).quit();
         inOrder.verify(this.quitView).close();
         inOrder.verify(this.view).update();
-        verify(this.model, never()).saveRepository();
+        verify(this.model, never()).saveRepository(org.mockito.ArgumentMatchers.anyString());
     }
 }

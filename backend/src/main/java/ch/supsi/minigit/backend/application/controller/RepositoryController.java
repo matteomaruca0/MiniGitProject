@@ -30,9 +30,9 @@ public class RepositoryController implements RepositoryControllerInterface {
     }
 
     @Override
-    public String saveRepositoryAs(String repositoryName) {
+    public String saveRepositoryAs(String repositoryName, String commitMessage) {
         try {
-            boolean savedAs = this.repositoryModel.saveRepositoryAs(repositoryName);
+            boolean savedAs = this.repositoryModel.saveRepositoryAs(repositoryName, commitMessage);
             return this.translationsModel.translate(savedAs ? "repository.save" : "repository.not.save");
         } catch (MiniGitException e){
             return this.translationsModel.translate(e);
@@ -48,9 +48,9 @@ public class RepositoryController implements RepositoryControllerInterface {
     }
 
     @Override
-    public String saveRepository(){
+    public String saveRepository(String commitMessage){
         try {
-            if (this.repositoryModel.saveRepository())
+            if (this.repositoryModel.saveRepository(commitMessage))
                 return this.translationsModel.translate("repository.save");
 
             // the persistence did not save the repository, without an error of its own

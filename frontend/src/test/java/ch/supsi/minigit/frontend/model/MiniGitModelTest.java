@@ -547,11 +547,11 @@ class MiniGitModelTest {
 
     @Test
     void theRepositoryIsSavedByTheBackendWhichGivesTheFeedback() {
-        when(this.backend.saveRepository()).thenReturn("not open");
+        when(this.backend.saveRepository("")).thenReturn("not open");
 
-        this.model.saveRepository();
+        this.model.saveRepository("");
 
-        verify(this.backend).saveRepository();
+        verify(this.backend).saveRepository("");
         assertEquals(List.of("not open"), this.model.getFeedbackMessages());
     }
 

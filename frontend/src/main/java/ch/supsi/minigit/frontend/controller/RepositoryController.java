@@ -4,8 +4,8 @@ import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.view.DataView;
 import ch.supsi.minigit.frontend.view.DialogView;
+import ch.supsi.minigit.frontend.view.CommitMessageView;
 
-import java.nio.file.Path;
 import java.util.List;
 
 public class RepositoryController implements RepositoryEventController {
@@ -15,11 +15,16 @@ public class RepositoryController implements RepositoryEventController {
 
     private DialogView saveRepoAsView;
     private DialogView fileChooserView;
+    private CommitMessageView commitMessageView;
 
     private List<DataView> views;
 
     protected RepositoryController() {
-        this.repositoryModel = MiniGitModel.getInstance();
+        this(MiniGitModel.getInstance());
+    }
+
+    protected RepositoryController(RepositoryEventHandler repositoryModel) {
+        this.repositoryModel = repositoryModel;
     }
 
     public static RepositoryController getInstance(){
@@ -30,9 +35,11 @@ public class RepositoryController implements RepositoryEventController {
     }
 
     @Override
-    public void initialize(DialogView saveRepoAsView, DialogView fileChooserView, List<DataView> views){
+    public void initialize(DialogView saveRepoAsView, DialogView fileChooserView, CommitMessageView commitMessageView,
+                           List<DataView> views){
         this.fileChooserView = fileChooserView;
         this.saveRepoAsView = saveRepoAsView;
+        this.commitMessageView = commitMessageView;
         this.views = views;
     }
 
@@ -56,15 +63,29 @@ public class RepositoryController implements RepositoryEventController {
     }
 
     @Override
-    public void saveRepository() {
-        repositoryModel.saveRepository();
+    public void requestSaveRepository() {
+        this.commitMessageView.show(this::saveRepositoryWithMessage);
+    }
+
+    @Override
+    public void saveRepository(String commitMessage) {
+        repositoryModel.saveRepository(commitMessage);
 
         this.views.forEach(DataView::update);
     }
 
+    private void saveRepositoryWithMessage(String commitMessage) {
+        this.saveRepository(commitMessage);
+    }
+
     @Override
-    public void saveRepositoryAs(String repositoryName) {
-        repositoryModel.saveRepositoryAs(repositoryName);
+    public void requestSaveRepositoryAs(String repositoryName) {
+        this.commitMessageView.show(message -> this.saveRepositoryAs(repositoryName, message));
+    }
+
+    @Override
+    public void saveRepositoryAs(String repositoryName, String commitMessage) {
+        repositoryModel.saveRepositoryAs(repositoryName, commitMessage);
 
         this.saveRepoAsView.close();
 

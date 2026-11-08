@@ -16,6 +16,6 @@ public class SaveRepositoryAsCommand implements Command{
 
     @Override
     public void execute() {
-        receiver.saveRepositoryAs(repositoryName);
+        receiver.requestSaveRepositoryAs(repositoryName);
     }
 }

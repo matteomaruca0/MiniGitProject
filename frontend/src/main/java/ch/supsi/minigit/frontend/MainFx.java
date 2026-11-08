@@ -55,6 +55,7 @@ public class MainFx extends Application {
     final private DialogFxView newFileView;
     final private DialogFxView unsavedFileView;
     final private DialogFxView deleteFileView;
+    final private CommitMessageView commitMessageView;
     final private ApplicationEventController applicationController;
     final private CommandEventController commandExecutionController;
     final private PreferencesEventController preferencesController;
@@ -92,6 +93,7 @@ public class MainFx extends Application {
         //creation with the factory pattern (db -> dbView / fs -> fsView)
         this.fileChooserView = FileChooserFactory.create(miniGitModel.getPersistence());
         this.saveRepositoryAsView = SaveRepositoryAsFactory.create(miniGitModel.getPersistence());
+        this.commitMessageView = CommitMessageViewFxml.getInstance();
 
         // CONTROLLERS
         this.applicationController = ApplicationController.getInstance();
@@ -205,6 +207,7 @@ public class MainFx extends Application {
         this.userFeedbackView.initialize(this.miniGitModel);
         this.preferencesView.initialize(commands, this.miniGitModel);
         this.saveRepositoryAsView.initialize(commands, this.miniGitModel);
+        this.commitMessageView.initialize(commands, this.miniGitModel);
         this.helpView.initialize(commands, this.miniGitModel);
         this.aboutView.initialize(commands, this.miniGitModel);
         this.quitView.initialize(commands, this.miniGitModel);
@@ -238,7 +241,7 @@ public class MainFx extends Application {
                 this.userFeedbackView
         ));
 
-        this.repositoryController.initialize(this.saveRepositoryAsView, this.fileChooserView, List.of(
+        this.repositoryController.initialize(this.saveRepositoryAsView, this.fileChooserView, this.commitMessageView, List.of(
                 this.menuBarView,
                 this.userFeedbackView,
                 this.toolBarView,
@@ -320,6 +323,7 @@ public class MainFx extends Application {
         // DIALOGS are shown over the main window
         this.preferencesView.initOwner(primaryStage);
         this.saveRepositoryAsView.initOwner(primaryStage);
+        this.commitMessageView.initOwner(primaryStage);
         this.helpView.initOwner(primaryStage);
         this.aboutView.initOwner(primaryStage);
         this.saveRepositoryAsView.initOwner(primaryStage);

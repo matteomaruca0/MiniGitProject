@@ -53,9 +53,9 @@ public interface MiniGitControllerFacadeInterface {
      * @return the translated feedback for the user: the repository has been saved,
      * or the message of the error (no repository open, or the persistence cannot save it)
      */
-    String saveRepository();
+    String saveRepository(String commitMessage);
 
-    String saveRepositoryAs(String repositoryName);
+    String saveRepositoryAs(String repositoryName, String commitMessage);
 
     boolean isOpenRepo();
 

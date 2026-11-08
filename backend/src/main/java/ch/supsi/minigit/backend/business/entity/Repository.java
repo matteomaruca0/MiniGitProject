@@ -1,6 +1,5 @@
 package ch.supsi.minigit.backend.business.entity;
 
-import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
@@ -86,6 +85,10 @@ public class Repository {
         this.currentBranchName = currentBranchName;
     }
 
+    public void setLastCommitMessage(String lastCommitMessage) {
+        this.lastCommitMessage = lastCommitMessage;
+    }
+
     public void setName(String repositoryName) {
         this.nameRepo = repositoryName;
     }
@@ -104,21 +107,6 @@ public class Repository {
             return false;
 
         return this.branches.add(branch);
-    }
-
-    public void commit(String message) {
-        Branch currentBranch = getCurrentBranch();
-        if (currentBranch == null) {
-            throw new BranchNotFoundException(currentBranchName);
-        }
-
-        this.lastCommitMessage = message;
-
-        for (File file : currentBranch.getFiles()) {
-            file.setCommittedContent(file.getContentFile());
-        }
-
-        currentBranch.getDeletedFiles().clear();
     }
 
     @Override
