@@ -115,6 +115,8 @@ public interface MiniGitControllerFacadeInterface {
 
     // BRANCHES
 
+    String checkoutNewBranch(String branchName);
+
     List<String> listBranches();
 
     BranchStatusDTO branchStatus();
@@ -182,4 +184,6 @@ public interface MiniGitControllerFacadeInterface {
 
     // the developers of the application, for the credits of the about
     List<String> getDevelopers();
+
+    String checkoutBranch(String branchName);
 }

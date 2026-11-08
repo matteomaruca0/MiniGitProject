@@ -26,6 +26,16 @@ public class BranchController implements BranchControllerInterface {
     }
 
     @Override
+    public List<String> checkoutNewBranch(String branchName) {
+        return List.of(this.branchService.newBranch(branchName), this.branchService.checkout(branchName));
+    }
+
+    @Override
+    public String checkoutBranch(String branchName) {
+        return this.branchService.checkout(branchName);
+    }
+
+    @Override
     public List<String> listBranches() {
         return this.branchService.listBranches();
     }

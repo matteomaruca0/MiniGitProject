@@ -9,4 +9,8 @@ public interface BranchControllerInterface {
     List<String> listBranches();
 
     BranchStatusDTO branchStatus();
+
+    List<String> checkoutNewBranch(String branchName);
+
+    String checkoutBranch(String branchName);
 }

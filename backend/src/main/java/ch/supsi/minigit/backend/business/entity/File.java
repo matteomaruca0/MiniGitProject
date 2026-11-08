@@ -113,6 +113,19 @@ public class File {
         this.branch = branch;
     }
 
+    //DeepCopy
+    public File deepCopy(Branch newBranch){
+        File copy = new File();
+        copy.nameFile = this.nameFile;
+        copy.contentFile = this.contentFile;
+        copy.savedContent = this.savedContent;
+        copy.committedContent = this.committedContent;
+        copy.lastModified = this.lastModified;
+        copy.lastCommit = this.lastCommit;
+        copy.branch = newBranch;
+        return copy;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;

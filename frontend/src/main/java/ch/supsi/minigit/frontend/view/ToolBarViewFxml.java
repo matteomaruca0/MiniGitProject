@@ -81,6 +81,9 @@ public class ToolBarViewFxml implements ControlledFxView {
         //this.newButton.setOnAction(event -> commands.get("showNewRepoCommand").execute());
         this.newButton.setOnAction(event -> commands.get("newRepositoryCommand").execute());
 
+        //branch
+        this.newBranchButton.setOnAction(event -> commands.get("showNewBranchCommand").execute());
+
         // save
         this.saveButton.setOnAction(event -> commands.get("saveRepositoryCommand").execute());
         this.saveAsButton.setOnAction(event -> commands.get("showSaveRepoAsCommand").execute());
@@ -120,9 +123,11 @@ public class ToolBarViewFxml implements ControlledFxView {
             if (repositoryModel.getCurrentRepositoryName().orElse(null) != null){
                 saveAsButton.setDisable(true);
                 saveButton.setDisable(false);
+                newBranchButton.setDisable(false);
             } else {
                 saveAsButton.setDisable(false);
                 saveButton.setDisable(true);
+                newBranchButton.setDisable(true);
             }
         }
 

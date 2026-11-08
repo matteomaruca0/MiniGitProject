@@ -95,6 +95,14 @@ public class Branch {
         this.deletedFiles.clear();
     }
 
+    public Branch deepCopy(String newName){
+        Branch copy = new Branch(newName, this.repository);
+        for (File f : this.files) {
+            copy.getFiles().add(f.deepCopy(copy));
+        }
+        return copy;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;

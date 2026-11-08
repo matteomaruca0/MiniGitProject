@@ -172,6 +172,19 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     // BRANCHES
+    @Override
+    public String checkoutNewBranch(String branchName){
+        StringBuilder sb = new StringBuilder();
+        for (String s : this.branchController.checkoutNewBranch(branchName))
+            sb.append(translationsController.translate(s) + " " + branchName + "\n");
+
+        return sb.toString();
+    }
+
+    @Override
+    public String checkoutBranch(String branchName) {
+        return translationsController.translate(this.branchController.checkoutBranch(branchName));
+    }
 
     @Override
     public List<String> listBranches() {

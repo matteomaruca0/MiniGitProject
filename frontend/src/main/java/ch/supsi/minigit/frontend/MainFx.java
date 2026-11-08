@@ -1,22 +1,7 @@
 package ch.supsi.minigit.frontend;
 
 import ch.supsi.minigit.frontend.command.*;
-import ch.supsi.minigit.frontend.controller.AboutController;
-import ch.supsi.minigit.frontend.controller.AboutEventController;
-import ch.supsi.minigit.frontend.controller.ApplicationController;
-import ch.supsi.minigit.frontend.controller.ApplicationEventController;
-import ch.supsi.minigit.frontend.controller.CommandEventController;
-import ch.supsi.minigit.frontend.controller.CommandExecutionController;
-import ch.supsi.minigit.frontend.controller.FileController;
-import ch.supsi.minigit.frontend.controller.FileEventController;
-import ch.supsi.minigit.frontend.controller.HelpController;
-import ch.supsi.minigit.frontend.controller.HelpEventController;
-import ch.supsi.minigit.frontend.controller.PreferencesController;
-import ch.supsi.minigit.frontend.controller.PreferencesEventController;
-import ch.supsi.minigit.frontend.controller.QuitController;
-import ch.supsi.minigit.frontend.controller.QuitEventController;
-import ch.supsi.minigit.frontend.controller.RepositoryController;
-import ch.supsi.minigit.frontend.controller.RepositoryEventController;
+import ch.supsi.minigit.frontend.controller.*;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.*;
@@ -55,6 +40,7 @@ public class MainFx extends Application {
     final private DialogFxView newFileView;
     final private DialogFxView unsavedFileView;
     final private DialogFxView deleteFileView;
+    final private DialogFxView newBranchView;
     final private ApplicationEventController applicationController;
     final private CommandEventController commandExecutionController;
     final private PreferencesEventController preferencesController;
@@ -63,6 +49,7 @@ public class MainFx extends Application {
     final private HelpEventController helpController;
     final private AboutEventController aboutController;
     final private QuitEventController quitController;
+    final private BranchEventController branchController;
 
     // the close button of the window does the same as the quit command and the quit menu
     final private Command quitCommand;
@@ -88,6 +75,7 @@ public class MainFx extends Application {
         this.newFileView = NewFileViewFxml.getInstance();
         this.unsavedFileView = UnsavedFileViewFxml.getInstance();
         this.deleteFileView = DeleteFileViewFxml.getInstance();
+        this.newBranchView = NewBranchViewFxml.getInstance();
 
         //creation with the factory pattern (db -> dbView / fs -> fsView)
         this.fileChooserView = FileChooserFactory.create(miniGitModel.getPersistence());
@@ -102,6 +90,7 @@ public class MainFx extends Application {
         this.helpController = HelpController.getInstance();
         this.aboutController = AboutController.getInstance();
         this.quitController = QuitController.getInstance();
+        this.branchController = BranchController.getInstance();
 
         // COMMANDS
         HashMap<String, Command> commands = new HashMap<>();
@@ -126,7 +115,7 @@ public class MainFx extends Application {
         Command showSaveRepoAsCommand = new ShowSaveRepoAsCommand(this.repositoryController);
         commands.put("showSaveRepoAsCommand", showSaveRepoAsCommand);
 
-        //Create the repo with the name default
+        //Create the repo
         // the pending edits of the edited file are saved or discarded before leaving the repository
         Command newRepositoryCommand = new AfterPendingEditsCommand(this.fileController,
                 new NewRepositoryCommand(this.repositoryController));
@@ -195,6 +184,14 @@ public class MainFx extends Application {
         Command confirmQuitCommand = new ConfirmQuitCommand(this.quitController);
         commands.put("confirmQuitCommand", confirmQuitCommand);
 
+        //Show the newBranch dialog
+        Command showNewBranchCommand = new ShowNewBranchCommand(this.branchController);
+        commands.put("showNewBranchCommand", showNewBranchCommand);
+
+        //Checkout new Branch
+        Command checkoutNewBranchCommand = new CheckoutNewBranchCommand(this.branchController);
+        commands.put("checkoutNewBranchCommand", checkoutNewBranchCommand);
+
 
         // SCAFFOLDING of M-V-C
         this.menuBarView.initialize(commands, this.miniGitModel);
@@ -214,6 +211,7 @@ public class MainFx extends Application {
         this.newFileView.initialize(commands, this.miniGitModel);
         this.unsavedFileView.initialize(commands, this.miniGitModel);
         this.deleteFileView.initialize(commands, this.miniGitModel);
+        this.newBranchView.initialize(commands, this.miniGitModel);
 
         this.applicationController.initialize(List.of(
                 this.menuBarView,
@@ -266,6 +264,11 @@ public class MainFx extends Application {
         // the quit view also closes the main window when the application quits
         this.quitController.initialize(this.quitView, List.of(
                 this.quitView
+        ));
+
+        this.branchController.initialize(this.newBranchView, List.of(
+                this.currentBranchView,
+                this.userFeedbackView
         ));
     }
 

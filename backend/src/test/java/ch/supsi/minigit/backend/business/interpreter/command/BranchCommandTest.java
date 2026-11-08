@@ -1,6 +1,7 @@
 package ch.supsi.minigit.backend.business.interpreter.command;
 
 import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
+import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
 import ch.supsi.minigit.backend.business.interpreter.Client;
 import ch.supsi.minigit.backend.business.interpreter.CommandResult;
@@ -18,12 +19,13 @@ import static org.mockito.Mockito.*;
 class BranchCommandTest {
 
     private BranchBusinessInterface branchService;
+    private TranslationsBusinessInterface translationsBusinessInterface;
     private BranchCommand command;
 
     @BeforeEach
     void setUp() {
         this.branchService = mock(BranchBusinessInterface.class);
-        this.command = new BranchCommand(this.branchService);
+        this.command = new BranchCommand(this.branchService/*, this.translationsBusinessInterface*/);
     }
 
     @Test

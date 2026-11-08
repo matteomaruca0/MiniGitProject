@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 @Entity
 @Table(name = "repository")
@@ -96,6 +97,12 @@ public class Repository {
             return false;
 
         return this.branches.add(branch);
+    }
+
+    public Optional<Branch> findBranchByName(String branchName){
+        return branches.stream()
+                .filter(branch -> branch.getNameBranch().equals(branchName))
+                .findFirst();
     }
 
     @Override

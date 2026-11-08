@@ -400,4 +400,15 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     public Instant getBackendBuildDate() {
         return this.backend.getBackendBuildDate();
     }
+
+    //Branch //TODO non esiste un bottone per cambiare branch ma solo da commandLine (New Branch ne crea uno nuovo)
+    @Override
+    public void checkoutBranch(String branchName) {
+        this.feedbackMessages.add(backend.checkoutBranch(branchName));
+    }
+
+    @Override
+    public void checkoutNewBranch(String branchName) {
+       this.feedbackMessages.add(backend.checkoutNewBranch(branchName));
+    }
 }

@@ -6,7 +6,9 @@ import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
+import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
+import ch.supsi.minigit.backend.business.exceptions.UncommittedChangesException;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
 
 import java.util.ArrayList;
@@ -60,7 +62,7 @@ public class BranchService implements BranchBusinessInterface {
 
         // Scansiono dei file presenti nel branch
         for (File file : currentBranch.getFiles()) {
-            if (file.getCommittedContent() == null) {
+            if (file.getCommittedContent() == null) { //qui si controlla se la repository abbia quel file già (quindi si loada dalla persistenza la repo e si vede se ha quel file)
                 addedFiles.add(file.getNameFile());
             } else if (!file.getContentFile().equals(file.getCommittedContent())) {
                 modifiedFiles.add(file.getNameFile());
@@ -76,6 +78,54 @@ public class BranchService implements BranchBusinessInterface {
                 modifiedFiles.stream().sorted().toList(),
                 deletedFiles.stream().sorted().toList()
         );
+    }
+
+    @Override
+    public String checkout(String branchName){
+        Repository repository = this.repositoryModel.getCurrentRepository();
+
+        if (repository == null) {
+            throw new NoRepositoryOpenException();
+        }
+
+        Branch branch = repository.findBranchByName(branchName)
+                .orElseThrow(() -> new BranchNotFoundException(branchName));
+
+        if (this.hasPendingModifications()) {
+            throw new UncommittedChangesException(List.of(branchName));
+        }
+
+        repository.setCurrentBranch(branch);
+        return "branch.checkout";
+    }
+
+    //NewBranch
+    @Override
+    public String newBranch(String branchName) {
+        Repository repository = this.repositoryModel.getCurrentRepository();
+
+        if (repository == null) {
+            throw new NoRepositoryOpenException();
+        }
+
+        if (this.hasPendingModifications()) {
+            throw new UncommittedChangesException(List.of(branchName));
+        }
+
+        Branch currentBranch = repository.getCurrentBranch();
+
+        Branch newBranch = currentBranch.deepCopy(branchName);
+
+        repository.addBranch(newBranch);
+        return "branch.new";
+    }
+
+
+    //hasmodifications
+    private boolean hasPendingModifications() throws NoRepositoryOpenException {
+        BranchStatusDTO branchStatusDTO = this.branchStatus();
+
+        return !(branchStatusDTO.addedFiles().isEmpty() && branchStatusDTO.deletedFiles().isEmpty() && branchStatusDTO.modifiedFiles().isEmpty());
     }
 }
 

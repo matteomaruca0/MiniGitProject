@@ -1,16 +1,6 @@
 package ch.supsi.minigit.backend.business.interpreter;
 
-import ch.supsi.minigit.backend.business.interpreter.command.AboutCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.BranchCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.CatCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.ClearCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.HelpCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.LsCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.NotImplementedCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.PreferencesCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.QuitCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.RmCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.TouchCommand;
+import ch.supsi.minigit.backend.business.interpreter.command.*;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -84,8 +74,10 @@ public class CommandRegistry implements CommandRegistryInterface {
 
         this.register(new BranchCommand());
 
-        List.of("checkout", "merge")
-                .forEach(name -> this.register(new NotImplementedCommand(name)));
+//        List.of("checkout", "merge")
+//                .forEach(name -> this.register(new NotImplementedCommand(name)));
+        this.register(new CheckoutCommand());
+        this.register(new NotImplementedCommand("merge"));
 
         this.register(new ClearCommand());
         this.register(new HelpCommand());
