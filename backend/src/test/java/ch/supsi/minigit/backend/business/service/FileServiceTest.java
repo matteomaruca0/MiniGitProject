@@ -6,6 +6,8 @@ import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.exceptions.FileAlreadyExistsException;
 import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
+import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
+import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import org.junit.jupiter.api.Test;
 
@@ -52,6 +54,48 @@ class FileServiceTest {
     }
 
     @Test
+    void addFilesMarksTheRepositoryAsUnsaved() {
+        Repository repository = new Repository("minigit");
+        RepositoryModel.getInstance().setCurrentRepository(repository);
+
+        FileService.getInstance().addFiles("README.md");
+
+        assertTrue(repository.hasUnsavedChanges());
+    }
+
+    @Test
+    void addFilesThrowsForBlankOrTooLongNamesWithoutAddingThem() {
+        Repository repository = new Repository("minigit");
+        RepositoryModel.getInstance().setCurrentRepository(repository);
+        FileService service = FileService.getInstance();
+
+        assertThrows(InvalidNameException.class, () -> service.addFiles(""));
+        assertThrows(InvalidNameException.class, () -> service.addFiles("   "));
+        assertThrows(InvalidNameException.class, () -> service.addFiles((String) null));
+        assertThrows(InvalidNameException.class, () -> service.addFiles("a".repeat(File.MAX_NAME_LENGTH + 1)));
+
+        assertTrue(repository.getCurrentBranch().getFiles().isEmpty());
+        assertFalse(repository.hasUnsavedChanges());
+    }
+
+    @Test
+    void addFilesAcceptsTheLongestName() {
+        Repository repository = new Repository("minigit");
+        RepositoryModel.getInstance().setCurrentRepository(repository);
+
+        FileService.getInstance().addFiles("a".repeat(File.MAX_NAME_LENGTH));
+
+        assertEquals(1, repository.getCurrentBranch().getFiles().size());
+    }
+
+    @Test
+    void addFilesThrowsWithoutAnOpenRepository() {
+        RepositoryModel.getInstance().setCurrentRepository(null);
+
+        assertThrows(NoRepositoryOpenException.class, () -> FileService.getInstance().addFiles("README.md"));
+    }
+
+    @Test
     void removeFilesThrowsForMissingFile() {
         RepositoryModel repositoryModel = RepositoryModel.getInstance();
         repositoryModel.setCurrentRepository(new Repository("minigit"));
@@ -70,7 +114,8 @@ class FileServiceTest {
 
         List<FileItemDTO> items = FileService.getInstance().listFiles();
 
-        assertEquals(List.of(new FileItemDTO("README.md", true, file.getLastModified())), items);
+        // saved and never committed
+        assertEquals(List.of(new FileItemDTO("README.md", false, null)), items);
     }
 
     @Test

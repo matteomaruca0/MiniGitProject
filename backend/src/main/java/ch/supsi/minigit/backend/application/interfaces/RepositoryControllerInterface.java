@@ -10,8 +10,11 @@ public interface RepositoryControllerInterface {
     String saveRepository();
     String saveRepositoryAs(String repositoryName);
     String loadRepository(String repositoryInfo);
-    List<String> listRepositories();
     boolean isOpenRepo();
     Optional<String> getCurrentRepositoryName();
     Optional<String> getCurrentBranchName();
+    // the names of the files of the current branch, none without an open repository
+    List<String> getCurrentBranchFileNames();
+    // true if the open repository has changes that are not saved yet, false without one
+    boolean hasUnsavedChanges();
 }

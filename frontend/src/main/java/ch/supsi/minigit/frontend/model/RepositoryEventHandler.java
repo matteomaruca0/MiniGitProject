@@ -11,11 +11,13 @@ public interface RepositoryEventHandler {
 
     boolean isOpenRepo();
 
-    List<String> getListRepositories();
     // the name of the open repository, empty if none is open (Q&A 7: the clients start without one)
     Optional<String> getCurrentRepositoryName();
 
     // the name of the current branch of the open repository, empty if none is open
     Optional<String> getCurrentBranchName();
+
+    // true if the open repository has changes that are not saved yet: quitting asks the user first
+    boolean hasUnsavedChanges();
 
 }

@@ -1,8 +1,10 @@
 package ch.supsi.minigit.backend.application.interfaces;
 
+import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
 import ch.supsi.minigit.backend.business.dto.FileItemDTO;
 import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -59,8 +61,6 @@ public interface MiniGitControllerFacadeInterface {
 
     String loadRepository(String repositoryInfo);
 
-    List<String> listRepositories();
-
     // COMMANDS
 
     /**
@@ -82,7 +82,7 @@ public interface MiniGitControllerFacadeInterface {
     // HELP
 
     /**
-     * The help shown by both clients, after the help command ({@link CommandResultInterface#opensHelp()})
+     * The help shown by both clients, after the help command ({@link CommandAction#OPEN_HELP})
      * or the help menu of the GUI.
      *
      * @return every command, also the ones for the CLI only (marked as such), one per line:
@@ -98,17 +98,92 @@ public interface MiniGitControllerFacadeInterface {
     // the name of the current branch of the open repository, empty if none is open
     Optional<String> getCurrentBranchName();
 
+    /**
+     * The files shown by the file manager of the GUI, refreshed after every change.
+     *
+     * @return the names of the files of the current branch, in alphabetical order: none if no repository is open
+     */
+    List<String> getCurrentBranchFileNames();
+
+    /**
+     * Whether quitting loses some work: the clients ask the user before quitting (user story 4).
+     *
+     * @return true if the open repository has changes that are not saved yet (e.g. a new repository, or a new file),
+     * false if it is saved or no repository is open
+     */
+    boolean hasUnsavedChanges();
+
+    // BRANCHES
+
+    String checkoutNewBranch(String branchName);
+
+    List<String> listBranches();
+
+    BranchStatusDTO branchStatus();
+
     // FILES
 
-    void addFiles(String... names);
+    /**
+     * Creates new empty files in the current branch, e.g. with the new file dialog of the GUI (user story 9):
+     * the repository then has unsaved changes.
+     *
+     * @return the translated feedback for the user: the files have been created,
+     * or the message of the error (no repository open, an invalid name, or a file with the same name)
+     */
+    String addFiles(String... names);
 
-    void removeFiles(String... names);
+    /**
+     * Removes files from the current branch, e.g. with "Delete file" of the GUI (user story 12):
+     * the repository then has unsaved changes.
+     *
+     * @return the translated feedback for the user: the files have been deleted,
+     * or the message of the error (no repository open, or a file that is not in the current branch)
+     */
+    String removeFiles(String... names);
 
     List<FileItemDTO> listFiles(String... names);
 
     String readContent(String name);
 
+    /**
+     * The pending edits of a file typed in the text editor of the GUI: the file is unsaved (e.g. {@code ls -l} marks it
+     * with an asterisk like the file manager) until it is saved or reset; the repository state does not change.
+     */
+    void changeFileContent(String name, String content);
+
     boolean saveFileContent(SaveFileRequest request);
 
     void resetFileContent(String name);
+
+    /**
+     * Saves the content of a file edited in the text editor of the GUI into the repository state:
+     * it becomes its last saved content, and the repository then has unsaved changes.
+     *
+     * @return the translated feedback for the user: the file has been saved,
+     * or the message of the error (no repository open, or a file that is not in the current branch)
+     */
+    String saveFile(String name, String content);
+
+    /**
+     * Discards the pending edits of a file: it goes back to its last saved content, NOT to the last committed one
+     * (Q&A: the reset file operation).
+     *
+     * @return the translated feedback for the user: the file has been reset,
+     * or the message of the error (no repository open, or a file that is not in the current branch)
+     */
+    String resetFile(String name);
+
+    // VERSION INFO
+
+    public String getApplicationName();
+
+    public String getBackendVersion();
+
+    // shown with translate, e.g. in the about: the date format is the one of the language
+    public Instant getBackendBuildDate();
+
+    // the developers of the application, for the credits of the about
+    List<String> getDevelopers();
+
+    String checkoutBranch(String branchName);
 }

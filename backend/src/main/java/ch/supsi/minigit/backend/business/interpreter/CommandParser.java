@@ -50,6 +50,7 @@ public class CommandParser implements CommandParserInterface {
             return Optional.empty();
         }
 
+        //Prende il nome del comando e controlla tutti i suoi possibili parametri e li ritorna
         String command = words.getFirst();
         List<CommandSynopsis> synopses = CommandSynopsis.of(command).stream()
                 .filter(availableSynopses::contains)
@@ -58,8 +59,9 @@ public class CommandParser implements CommandParserInterface {
             throw new CommandNotFoundException(command);
         }
 
-        // e.g. checkout -b dev has the flags of checkout -b BRANCH but not of checkout BRANCH
+        // Prende tutti i parametri del comando inserito
         List<String> parameters = words.subList(1, words.size());
+        // prende tutti i possibili parametri
         List<ParsedCommand> withRightFlags = synopses.stream()
                 .map(synopsis -> readFlags(synopsis, parameters))
                 .flatMap(Optional::stream)
@@ -145,6 +147,7 @@ public class CommandParser implements CommandParserInterface {
             }
         }
 
+        //qui dopo aver diviso i suoi argomenti e flag, verifica che ci siano tutti i flag richiesti
         boolean requiredFlagsGiven = synopsis.getFlags().stream()
                 .filter(CommandSynopsis.Flag::required)
                 .allMatch(flag -> flags.containsKey(flag.name()));
@@ -153,6 +156,7 @@ public class CommandParser implements CommandParserInterface {
             return Optional.empty();
         }
 
+        //ritorna il comando parsato composto da comando + flag + argomenti
         return Optional.of(new ParsedCommand(synopsis, flags, arguments));
     }
 }

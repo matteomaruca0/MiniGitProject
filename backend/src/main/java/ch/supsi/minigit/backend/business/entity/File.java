@@ -11,11 +11,14 @@ import java.util.Objects;
 @Table(name = "files")
 public class File {
 
+    // the longest name the database can save
+    public static final int MAX_NAME_LENGTH = 50;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "name", length = 50, nullable = false)
+    @Column(name = "name", length = MAX_NAME_LENGTH, nullable = false)
     private String nameFile;
 
     @Column(name = "content", columnDefinition = "TEXT", nullable = false)
@@ -30,6 +33,10 @@ public class File {
     @Column(name = "last_modified", nullable = false)
     private LocalDateTime lastModified;
 
+    // null if the file was never committed
+    @Column(name = "last_commit")
+    private LocalDateTime lastCommit;
+
     @ManyToOne
     @JoinColumn(name = "branch_id", nullable = false)
     @JsonBackReference
@@ -42,8 +49,9 @@ public class File {
         this.nameFile = nameFile;
         this.contentFile = contentFile;
         this.savedContent = contentFile;
-        this.committedContent = "";
+        this.committedContent = null;
         this.lastModified = LocalDateTime.now();
+        this.lastCommit = null;
         this.branch = branch;
     }
 
@@ -72,6 +80,10 @@ public class File {
         return lastModified;
     }
 
+    public LocalDateTime getLastCommit() {
+        return lastCommit;
+    }
+
     public Branch getBranch() {
         return branch;
     }
@@ -93,8 +105,25 @@ public class File {
         this.lastModified = lastModified;
     }
 
+    public void setLastCommit(LocalDateTime lastCommit) {
+        this.lastCommit = lastCommit;
+    }
+
     public void setBranch(Branch branch) {
         this.branch = branch;
+    }
+
+    //DeepCopy
+    public File deepCopy(Branch newBranch){
+        File copy = new File();
+        copy.nameFile = this.nameFile;
+        copy.contentFile = this.contentFile;
+        copy.savedContent = this.savedContent;
+        copy.committedContent = this.committedContent;
+        copy.lastModified = this.lastModified;
+        copy.lastCommit = this.lastCommit;
+        copy.branch = newBranch;
+        return copy;
     }
 
     @Override

@@ -7,6 +7,7 @@ import ch.supsi.minigit.backend.business.exceptions.PersistenceException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -76,5 +77,12 @@ class RepositoryControllerTest {
                 .thenThrow(PersistenceException.saveFailed("minigit", new RuntimeException("connection refused")));
 
         assertEquals("persistence error", this.controller.saveRepository());
+    }
+
+    @Test
+    void theFilesAreTheOnesOfTheCurrentBranchOfTheModel() {
+        when(this.repositoryModel.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
+
+        assertEquals(List.of("a.txt", "b.txt"), this.controller.getCurrentBranchFileNames());
     }
 }

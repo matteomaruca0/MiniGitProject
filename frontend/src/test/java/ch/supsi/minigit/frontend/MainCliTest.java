@@ -3,10 +3,12 @@ package ch.supsi.minigit.frontend;
 import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.controller.CommandExecutionController;
 import ch.supsi.minigit.frontend.controller.PreferencesController;
+import ch.supsi.minigit.frontend.controller.QuitController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.AboutViewCli;
 import ch.supsi.minigit.frontend.view.HelpViewCli;
 import ch.supsi.minigit.frontend.view.PreferencesViewCli;
+import ch.supsi.minigit.frontend.view.QuitViewCli;
 import ch.supsi.minigit.frontend.view.TerminalViewCli;
 import ch.supsi.minigit.frontend.view.UserFeedbackViewCli;
 import org.junit.jupiter.api.AfterEach;
@@ -44,9 +46,11 @@ class MainCliTest {
         BaseFxTest.setSingleton(PreferencesViewCli.class, null);
         BaseFxTest.setSingleton(HelpViewCli.class, null);
         BaseFxTest.setSingleton(AboutViewCli.class, null);
+        BaseFxTest.setSingleton(QuitViewCli.class, null);
         BaseFxTest.setSingleton(UserFeedbackViewCli.class, null);
         BaseFxTest.setSingleton(CommandExecutionController.class, null);
         BaseFxTest.setSingleton(PreferencesController.class, null);
+        BaseFxTest.setSingleton(QuitController.class, null);
         BaseFxTest.setSingleton(MiniGitModel.class, null);
     }
 
@@ -124,11 +128,11 @@ class MainCliTest {
         String output = run("help");
 
         // the synopses of the requirements, never translated, with their translated description
-        String cliOnly = " " + translate("help.cliOnly");
         Map<String, String> descriptions = new LinkedHashMap<>();
         descriptions.put("touch FILE...", translate("help.touch"));
         descriptions.put("rm FILE...", translate("help.rm"));
-        descriptions.put("ls [-l] FILE...", translate("help.ls") + cliOnly);
+        descriptions.put("ls [-l] [FILE...]", translate("help.ls"));
+        descriptions.put("cat FILE...", translate("help.cat"));
         descriptions.put("commit -m \"message\" FILE...", translate("help.commit"));
         descriptions.put("branch -l", translate("help.branch.list"));
         descriptions.put("branch -s", translate("help.branch.status"));
@@ -140,6 +144,7 @@ class MainCliTest {
         descriptions.put("help", translate("help.help"));
         descriptions.put("about", translate("help.about"));
         descriptions.put("preferences", translate("help.preferences"));
+        descriptions.put("quit", translate("help.quit"));
 
         // the descriptions start after the longest synopsis, commit -m "message" FILE... (27 characters)
         List<String> lines = descriptions.entrySet().stream()
@@ -152,13 +157,33 @@ class MainCliTest {
     void aboutShowsTheApplicationInfo() {
         String output = run("about");
 
-        assertEquals(session(translate("about.placeholder")), output);
+        // the name, the developers and the client and backend versions with their build date, like the about dialog
+        MiniGitModel model = MiniGitModel.getInstance();
+        List<String> lines = List.of(
+                model.getApplicationName(),
+                translate("about.developers") + ": " + String.join(", ", model.getDevelopers()),
+                translate("about.clientVersion") + ": "
+                        + translate("about.versionWithBuildDate", model.getClientVersion(), model.getClientBuildDate()),
+                translate("about.backendVersion") + ": "
+                        + translate("about.versionWithBuildDate", model.getBackendVersion(), model.getBackendBuildDate()));
+        assertEquals(session(String.join(System.lineSeparator(), lines)), output);
+    }
+
+    @Test
+    void quitWithoutUnsavedChangesEndsTheCliAtOnce() {
+        // Q&A 7: the CLI starts without a repository, so there is nothing to save
+        String output = run("help", "quit", "about");
+
+        // the commands after quit are not executed, and the line of the prompt was ended by the Enter of quit
+        String help = String.join(System.lineSeparator(), MiniGitModel.getInstance().getHelp());
+        assertEquals(translate("cli.welcome") + System.lineSeparator() + "minigit> " + help + System.lineSeparator()
+                + "minigit> ", output);
     }
 
     @Test
     void everyRequiredCommandIsKnownByTheCliAndNeedsAnOpenRepository() {
         // Q&A 7: the CLI starts without a repository
-        String[] commandLines = {"touch a.txt", "rm a.txt", "ls a.txt", "ls -l a.txt", "commit -m \"message\" a.txt",
+        String[] commandLines = {"touch a.txt", "rm a.txt", "ls", "ls -l", "ls a.txt", "ls -l a.txt", "cat a.txt", "commit -m \"message\" a.txt",
                 "branch -l", "branch -s", "branch -d dev", "checkout dev", "checkout -b dev", "merge dev"};
 
         String output = run(commandLines);

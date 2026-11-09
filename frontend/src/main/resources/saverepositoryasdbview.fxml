@@ -13,7 +13,7 @@
     </padding>
 
     <GridPane hgap="11" vgap="7">
-        <Label fx:id="enterLabel" text="%repository.new.name" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <Label fx:id="enterLabel" text="%repository.load.name" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
 
         <TextField fx:id="nameRepoTextField" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="200"/>
     </GridPane>

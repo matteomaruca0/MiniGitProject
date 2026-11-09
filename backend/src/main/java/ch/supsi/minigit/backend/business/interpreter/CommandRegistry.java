@@ -1,10 +1,6 @@
 package ch.supsi.minigit.backend.business.interpreter;
 
-import ch.supsi.minigit.backend.business.interpreter.command.AboutCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.ClearCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.HelpCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.NotImplementedCommand;
-import ch.supsi.minigit.backend.business.interpreter.command.PreferencesCommand;
+import ch.supsi.minigit.backend.business.interpreter.command.*;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -13,7 +9,7 @@ import java.util.Optional;
 
 /**
  * The commands known by the {@link CommandHandler}, by name. There is a single registry for the GUI and the CLI:
- * the commands a client does not offer (e.g. {@code ls} in the GUI) are filtered out by {@link #getSynopses(Client)}.
+ * the commands a client does not offer (the ones for the CLI only) are filtered out by {@link #getSynopses(Client)}.
  */
 public class CommandRegistry implements CommandRegistryInterface {
 
@@ -68,13 +64,25 @@ public class CommandRegistry implements CommandRegistryInterface {
 
     // in the order of the requirements
     private void registerRequiredCommands() {
+        this.register(new TouchCommand());
+        this.register(new RmCommand());
+        this.register(new LsCommand());
+        this.register(new CatCommand());
+
         // TODO: replace each NotImplementedCommand with the real command when it is implemented
-        List.of("touch", "rm", "ls", "commit", "branch", "checkout", "merge")
-                .forEach(name -> this.register(new NotImplementedCommand(name)));
+        this.register(new NotImplementedCommand("commit"));
+
+        this.register(new BranchCommand());
+
+//        List.of("checkout", "merge")
+//                .forEach(name -> this.register(new NotImplementedCommand(name)));
+        this.register(new CheckoutCommand());
+        this.register(new MergeCommand());
 
         this.register(new ClearCommand());
         this.register(new HelpCommand());
         this.register(new AboutCommand());
         this.register(new PreferencesCommand());
+        this.register(new QuitCommand());
     }
 }

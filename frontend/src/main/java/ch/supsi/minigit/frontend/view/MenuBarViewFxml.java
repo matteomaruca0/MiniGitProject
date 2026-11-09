@@ -2,7 +2,9 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
+import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
+import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -19,6 +21,10 @@ public class MenuBarViewFxml implements ControlledFxView {
     private static MenuBarViewFxml myself;
 
     private ApplicationEventHandler applicationModel;
+
+    private RepositoryEventHandler repositoryModel;
+
+    private FileEventHandler fileModel;
 
     @FXML
     private MenuBar menuBar;
@@ -47,7 +53,7 @@ public class MenuBarViewFxml implements ControlledFxView {
     @FXML
     private MenuItem editFileMenuItem;
     @FXML
-    private MenuItem saveFileMenutItem;
+    private MenuItem saveFileMenuItem;
     @FXML
     private MenuItem resetFileMenuItem;
     @FXML
@@ -85,6 +91,10 @@ public class MenuBarViewFxml implements ControlledFxView {
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
         this.applicationModel = model;
+        this.repositoryModel = model;
+        this.fileModel = model;
+        // the view is a singleton, initialized again by every application (e.g. in the tests): it starts from the model
+        this.update();
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
@@ -97,12 +107,26 @@ public class MenuBarViewFxml implements ControlledFxView {
         // save
         this.saveMenuItem.setOnAction(event -> commands.get("saveFileSystem").execute());
 
+        // quit: the same as the quit command and the close button of the window
+        this.quitMenuItem.setOnAction(event -> commands.get("quitCommand").execute());
+
         // preferences
         this.preferencesMenuItem.setOnAction(event -> commands.get("showPreferencesCommand").execute());
 
         // help and about: the same dialogs as the help and about commands
         this.helpMenuItem.setOnAction(event -> commands.get("showHelpCommand").execute());
         this.aboutMenuItem.setOnAction(event -> commands.get("showAboutCommand").execute());
+
+        // new file: the same dialog as the new file button of the tool bar
+        this.newFileMenuItem.setOnAction(event -> commands.get("showNewFileCommand").execute());
+
+        // edit, save and reset file: the same as the buttons of the tool bar and the context menu of the file manager
+        this.editFileMenuItem.setOnAction(event -> commands.get("editFileCommand").execute());
+        this.saveFileMenuItem.setOnAction(event -> commands.get("saveFileCommand").execute());
+        this.resetFileMenuItem.setOnAction(event -> commands.get("resetFileCommand").execute());
+
+        // delete file: the dialog asks to confirm first
+        this.deleteFileMenuItem.setOnAction(event -> commands.get("showDeleteFileCommand").execute());
 
         // add event handlers for all necessary menu items
         // ...
@@ -115,10 +139,17 @@ public class MenuBarViewFxml implements ControlledFxView {
 
     @Override
     public void update() {
-        // if needed...
-        // get your data from the model
-        // then update this view here
-        System.out.println(this.getClass().getSimpleName() + " updated on..." + System.currentTimeMillis());
+        // a file is created in the current branch of the open repository (Q&A 7: the GUI starts without one)
+        this.newFileMenuItem.setDisable(!this.repositoryModel.isOpenRepo());
+
+        // the selected file can be edited, then saved or reset only in edit mode
+        boolean editMode = this.fileModel.getEditedFile().isPresent();
+        this.editFileMenuItem.setDisable(this.fileModel.getSelectedFile().isEmpty() || editMode);
+        this.saveFileMenuItem.setDisable(!editMode);
+        this.resetFileMenuItem.setDisable(!editMode);
+
+        // a file is deleted only when it is selected (user story 12)
+        this.deleteFileMenuItem.setDisable(this.fileModel.getSelectedFile().isEmpty());
     }
 
 }

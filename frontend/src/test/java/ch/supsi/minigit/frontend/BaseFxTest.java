@@ -2,7 +2,9 @@ package ch.supsi.minigit.frontend;
 
 import ch.supsi.minigit.frontend.controller.ApplicationController;
 import ch.supsi.minigit.frontend.controller.CommandExecutionController;
+import ch.supsi.minigit.frontend.controller.FileController;
 import ch.supsi.minigit.frontend.controller.PreferencesController;
+import ch.supsi.minigit.frontend.controller.QuitController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.DialogFxView;
 import javafx.scene.Scene;
@@ -27,6 +29,8 @@ public abstract class BaseFxTest {
         setSingleton(ApplicationController.class, null);
         setSingleton(CommandExecutionController.class, null);
         setSingleton(PreferencesController.class, null);
+        setSingleton(QuitController.class, null);
+        setSingleton(FileController.class, null);
     }
 
     // Sostituisce l'istanza di un singleton (campo statico "myself")
@@ -36,8 +40,11 @@ public abstract class BaseFxTest {
         instanceField.set(null, instance);
     }
 
-    // Vero se la finestra del dialog è aperta (la scena esiste solo dopo la prima apertura)
+    // Vero se la finestra del dialog è aperta (il nodo e la scena esistono solo dopo la prima apertura)
     protected static boolean isShowing(DialogFxView dialog) {
+        if (dialog.getNode() == null) {
+            return false;
+        }
         Scene scene = dialog.getNode().getScene();
         return scene != null && scene.getWindow() != null && scene.getWindow().isShowing();
     }

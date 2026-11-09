@@ -9,14 +9,17 @@ import java.util.Optional;
  * <p>
  * A command can have more than one synopsis (e.g. {@code checkout BRANCH} and {@code checkout -b BRANCH}):
  * the parser picks the one followed by the command line.
- * The commands are the same for both clients, except the ones {@link #isCliOnly() for the CLI only}.
+ * The commands are the same for both clients, except the ones {@link #isCliOnly() for the CLI only} (none at the moment).
  */
 public enum CommandSynopsis {
 
     // FILESYSTEM
     TOUCH("touch", "FILE..."),
     RM("rm", "FILE..."),
-    LS("ls", "FILE...", Flag.optional("-l")),
+    // the requirements give ls [-l] FILE..., but without files it lists all of them, like in a terminal
+    LS("ls", "[FILE...]", Flag.optional("-l")),
+    // not in the requirements: the CLI shows the content of a file like the text editor of the GUI
+    CAT("cat", "FILE..."),
 
     // VCS
     COMMIT("commit", "FILE...", Flag.of("-m", "\"message\"")),
@@ -33,13 +36,19 @@ public enum CommandSynopsis {
     ABOUT("about", null),
 
     // PREFERENCES
-    PREFERENCES("preferences", null);
+    PREFERENCES("preferences", null),
+
+    // APPLICATION
+    QUIT("quit", null);
 
     private static final String VARIADIC = "...";
 
+    private static final String OPTIONAL_PREFIX = "[";
+
     private final String command;
 
-    // the name of the arguments, null if there are none: NAME... stands for one or more arguments, NAME for exactly one
+    // the name of the arguments, null if there are none: NAME... stands for one or more arguments, NAME for exactly one,
+    // [NAME...] for zero or more
     private final String arguments;
 
     private final List<Flag> flags;
@@ -71,9 +80,9 @@ public enum CommandSynopsis {
                 .findFirst();
     }
 
-    // ls is for the CLI only: the GUI already provides a file manager
+    // the requirements leave ls to the CLI, but the GUI command line offers it too: no command is for the CLI only
     public boolean isCliOnly() {
-        return this == LS;
+        return false;
     }
 
     // the key of the description shown by help, e.g. help.checkout.new.branch for checkout -b BRANCH
@@ -86,10 +95,14 @@ public enum CommandSynopsis {
             return count == 0;
         }
 
+        if (this.arguments.startsWith(OPTIONAL_PREFIX)) {
+            return true;
+        }
+
         return this.arguments.endsWith(VARIADIC) ? count >= 1 : count == 1;
     }
 
-    // the synopsis as written in the requirements, e.g. ls [-l] FILE...
+    // the synopsis as written in the requirements, e.g. commit -m "message" FILE...
     @Override
     public String toString() {
         StringBuilder synopsis = new StringBuilder(this.command);

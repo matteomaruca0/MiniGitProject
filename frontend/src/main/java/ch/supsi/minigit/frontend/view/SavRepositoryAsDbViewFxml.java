@@ -20,12 +20,12 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.HashMap;
 
-public class SavRepositoryAsViewFxml implements DialogFxView{
+public class SavRepositoryAsDbViewFxml implements SaveRepositoryAsInterface{
 
     //Value for the translation
     private static final String INSERT_NEW_REPO_KEY = "action.newRepository";
 
-    private static SavRepositoryAsViewFxml myself;
+    private static SavRepositoryAsDbViewFxml myself;
 
     //No usage
     //private RepositoryEventHandler repositoryModel;
@@ -51,15 +51,15 @@ public class SavRepositoryAsViewFxml implements DialogFxView{
     private Button makeRepoButton;
 
 
-    private SavRepositoryAsViewFxml() {
+    private SavRepositoryAsDbViewFxml() {
     }
 
-    public static SavRepositoryAsViewFxml getInstance(){
+    public static SavRepositoryAsDbViewFxml getInstance(){
         if (myself == null){
-            myself = new SavRepositoryAsViewFxml();
+            myself = new SavRepositoryAsDbViewFxml();
 
             try {
-                URL fxmlUrl = SavRepositoryAsViewFxml.class.getResource("/saverepositoryasview.fxml");
+                URL fxmlUrl = SavRepositoryAsDbViewFxml.class.getResource("/saverepositoryasdbview.fxml");
                 if (fxmlUrl != null) {
                     FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
                     fxmlLoader.setController(myself);

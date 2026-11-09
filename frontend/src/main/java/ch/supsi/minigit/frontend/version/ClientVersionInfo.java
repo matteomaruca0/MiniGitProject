@@ -1,29 +1,48 @@
-package ch.supsi.minigit.frontend;
+package ch.supsi.minigit.frontend.version;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.Properties;
 
-public class ClientVersionInfo {
+public class ClientVersionInfo implements ClientVersionInfoInterface {
 
+    // filled by Maven at build time with the project version and the build timestamp
     private static final String RESOURCE = "frontend/version.properties";
+
+    private static ClientVersionInfo myself;
 
     private final Properties properties;
 
-    public ClientVersionInfo() {
+    protected ClientVersionInfo() {
         this.properties = loadProperties();
     }
 
-    public String getApplicationName() {
-        return getRequired("application.name");
+    public static ClientVersionInfo getInstance() {
+        if (myself == null) {
+            myself = new ClientVersionInfo();
+        }
+
+        return myself;
     }
 
+    @Override
     public String getVersion() {
         return getRequired("application.version");
     }
 
-    public String getBuildDate() {
-        return getRequired("application.build.date");
+    @Override
+    public Instant getBuildDate() {
+        String buildDate = getRequired("application.build.date");
+
+        try {
+            // the format of maven.build.timestamp.format in the pom, e.g. 2026-09-24T11:43:00Z
+            return OffsetDateTime.parse(buildDate).toInstant();
+        } catch (DateTimeParseException e) {
+            throw new IllegalStateException("Invalid build date '" + buildDate + "' in " + RESOURCE, e);
+        }
     }
 
     private Properties loadProperties() {

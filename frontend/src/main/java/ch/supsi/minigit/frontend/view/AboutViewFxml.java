@@ -1,6 +1,7 @@
 package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
+import ch.supsi.minigit.frontend.model.AboutEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
 import javafx.fxml.FXML;
@@ -8,6 +9,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -22,7 +24,12 @@ public class AboutViewFxml implements DialogFxView {
 
     private static final String TITLE_KEY = "action.about";
 
+    // a version with its build date, e.g. 1.0 (build del 24-09-2026 alle 13:43)
+    private static final String VERSION_KEY = "about.versionWithBuildDate";
+
     private static AboutViewFxml myself;
+
+    private AboutEventHandler aboutModel;
 
     private TranslationsEventHandler translationsModel;
 
@@ -33,6 +40,18 @@ public class AboutViewFxml implements DialogFxView {
 
     @FXML
     private VBox aboutContainerPane;
+
+    @FXML
+    private Label applicationNameLabel;
+
+    @FXML
+    private Label developersLabel;
+
+    @FXML
+    private Label clientVersionLabel;
+
+    @FXML
+    private Label backendVersionLabel;
 
     @FXML
     private Button closeButton;
@@ -62,6 +81,7 @@ public class AboutViewFxml implements DialogFxView {
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.closeButton.setOnAction(event -> this.close());
+        this.aboutModel = model;
         this.translationsModel = model;
     }
 
@@ -104,7 +124,12 @@ public class AboutViewFxml implements DialogFxView {
 
     @Override
     public void update() {
-        // TODO: get the application info (name, developers, release number and build date) from the model
+        this.applicationNameLabel.setText(this.aboutModel.getApplicationName());
+        this.developersLabel.setText(String.join("\n", this.aboutModel.getDevelopers()));
+        this.clientVersionLabel.setText(
+                this.translationsModel.translate(VERSION_KEY, this.aboutModel.getClientVersion(), this.aboutModel.getClientBuildDate()));
+        this.backendVersionLabel.setText(
+                this.translationsModel.translate(VERSION_KEY, this.aboutModel.getBackendVersion(), this.aboutModel.getBackendBuildDate()));
     }
 
 }

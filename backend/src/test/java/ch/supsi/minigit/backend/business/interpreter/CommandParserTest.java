@@ -35,6 +35,7 @@ class CommandParserTest {
         examples.put("touch a.txt", CommandSynopsis.TOUCH);
         examples.put("rm a.txt", CommandSynopsis.RM);
         examples.put("ls a.txt", CommandSynopsis.LS);
+        examples.put("cat a.txt", CommandSynopsis.CAT);
         examples.put("commit -m \"message\" a.txt", CommandSynopsis.COMMIT);
         examples.put("branch -l", CommandSynopsis.BRANCH_LIST);
         examples.put("branch -s", CommandSynopsis.BRANCH_STATUS);
@@ -46,6 +47,7 @@ class CommandParserTest {
         examples.put("help", CommandSynopsis.HELP);
         examples.put("about", CommandSynopsis.ABOUT);
         examples.put("preferences", CommandSynopsis.PREFERENCES);
+        examples.put("quit", CommandSynopsis.QUIT);
 
         // a new synopsis needs an example here
         assertEquals(Set.of(CommandSynopsis.values()), Set.copyOf(examples.values()));
@@ -53,8 +55,8 @@ class CommandParserTest {
     }
 
     @Test
-    void lsIsParsedAlsoIfItIsForTheCliOnly() {
-        // the parser is the same for both clients: refusing ls in the GUI is up to the execution of the commands
+    void lsIsParsedInBothClients() {
+        // the parser is the same for both clients: refusing a command in a client is up to the execution of the commands
         assertEquals(CommandSynopsis.LS, parse("ls a.txt").synopsis());
     }
 
@@ -159,13 +161,13 @@ class CommandParserTest {
     @Test
     void unknownFlagsAreWrong() {
         assertUsage("touch -l a.txt", "touch FILE...");
-        assertUsage("ls -a a.txt", "ls [-l] FILE...");
+        assertUsage("ls -a a.txt", "ls [-l] [FILE...]");
         assertUsage("branch -x", "branch -l | branch -s | branch -d BRANCH");
     }
 
     @Test
     void repeatedFlagsAreWrong() {
-        assertUsage("ls -l -l a.txt", "ls [-l] FILE...");
+        assertUsage("ls -l -l a.txt", "ls [-l] [FILE...]");
         assertUsage("commit -m one -m two a.txt", "commit -m \"message\" FILE...");
     }
 
@@ -203,9 +205,16 @@ class CommandParserTest {
     }
 
     @Test
-    void lsWithoutFilesIsWrong() {
-        assertUsage("ls", "ls [-l] FILE...");
-        assertUsage("ls -l", "ls [-l] FILE...");
+    void lsWithoutFilesIsRight() {
+        // without files ls lists all of them, like in a terminal
+        assertTrue(parse("ls").arguments().isEmpty());
+        assertTrue(parse("ls -l").hasFlag("-l"));
+    }
+
+    @Test
+    void catTakesOneOrMoreFiles() {
+        assertEquals(List.of("a.txt", "b.txt"), parse("cat a.txt b.txt").arguments());
+        assertUsage("cat", "cat FILE...");
     }
 
     // VCS COMMANDS
