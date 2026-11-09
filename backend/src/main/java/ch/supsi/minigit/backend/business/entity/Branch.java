@@ -103,6 +103,21 @@ public class Branch {
         return copy;
     }
 
+    public void mergeFrom(Branch source){
+        this.lastCommitMessage = source.lastCommitMessage;
+
+        if (this == source) {
+            return;
+        }
+
+        List<File> copied = source.files.stream()
+                .map(file -> file.deepCopy(this))
+                .toList();
+
+        this.files.clear();
+        this.files.addAll(copied);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;

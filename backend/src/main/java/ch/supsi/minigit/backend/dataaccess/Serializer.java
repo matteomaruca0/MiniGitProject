@@ -1,11 +1,8 @@
 package ch.supsi.minigit.backend.dataaccess;
 
-import ch.supsi.minigit.backend.business.entity.Repository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-
-import java.nio.file.Path;
 
 //Like as a static class has not to be instantiated
 public class Serializer {

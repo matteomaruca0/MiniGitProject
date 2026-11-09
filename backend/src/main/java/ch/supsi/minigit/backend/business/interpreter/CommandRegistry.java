@@ -77,7 +77,7 @@ public class CommandRegistry implements CommandRegistryInterface {
 //        List.of("checkout", "merge")
 //                .forEach(name -> this.register(new NotImplementedCommand(name)));
         this.register(new CheckoutCommand());
-        this.register(new NotImplementedCommand("merge"));
+        this.register(new MergeCommand());
 
         this.register(new ClearCommand());
         this.register(new HelpCommand());

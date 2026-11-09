@@ -125,6 +125,26 @@ public class BranchService implements BranchBusinessInterface {
         return "branch.new";
     }
 
+    public String mergeBranch(String branchName){
+        Repository repository = repositoryModel.getCurrentRepository();
+
+        if (repository == null) {
+            throw new NoRepositoryOpenException();
+        }
+
+        if (this.hasPendingModifications()) {
+            throw new UncommittedChangesException(List.of(repository.getCurrentBranchName()));
+        }
+
+        Branch sourceBranch = repository.findBranchByName(branchName)
+                .orElseThrow(() -> new BranchNotFoundException(branchName));
+
+        Branch targetBranch = repository.getCurrentBranch();
+
+        targetBranch.mergeFrom(sourceBranch);
+
+        return "branch.merge";
+    }
 
     //hasmodifications
     private boolean hasPendingModifications() throws NoRepositoryOpenException {

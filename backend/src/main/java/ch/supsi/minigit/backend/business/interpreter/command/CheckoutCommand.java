@@ -34,7 +34,7 @@ public class CheckoutCommand extends RepositoryCommand{
         //Il nome del branch in input fa parte del parsed command
         String branchName = command.arguments().stream().findFirst().orElse(null);
 
-        if (branchName != null) {
+        if (branchName != null && !branchName.isBlank()) {
             if (command.synopsis() == CommandSynopsis.CHECKOUT){
                 try {
                     return CommandResult.of(this.translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName);

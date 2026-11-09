@@ -15,5 +15,7 @@ public interface BranchBusinessInterface {
     String checkout(String branchName);
 
     String newBranch(String branchName);
+
+    String mergeBranch(String branchName);
 }
 
