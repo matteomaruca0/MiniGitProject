@@ -7,7 +7,7 @@ public interface CommandEventHandler extends EventHandler {
     // a command line of the GUI command line
     void executeCommand(String command);
 
-    // a command line of the CLI, which also offers the commands for the CLI only (ls)
+    // a command line of the CLI, which also offers the commands for the CLI only (none at the moment)
     void executeCliCommand(String command);
 
     String getCurrentCommand();
@@ -26,6 +26,9 @@ public interface CommandEventHandler extends EventHandler {
 
     // true if the current command asks to show the application info (about)
     boolean hasRequestedAbout();
+
+    // true if the current command asks to quit the application (quit)
+    boolean hasRequestedQuit();
 
     // every command with its synopsis and its translated description, the same in both clients
     List<String> getHelp();

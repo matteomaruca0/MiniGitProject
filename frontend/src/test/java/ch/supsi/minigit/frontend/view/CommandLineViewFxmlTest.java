@@ -72,11 +72,12 @@ class CommandLineViewFxmlTest extends BaseFxTest {
         assertEquals(this.model.translate("command.error.notFound", "push"), feedbackText(robot));
     }
 
+    // the requirements leave ls to the CLI, but the GUI command line offers it too
     @Test
-    void lsIsNotACommandOfTheGui(FxRobot robot) {
-        enter(robot, "ls a.txt");
+    void lsIsACommandOfTheGuiToo(FxRobot robot) {
+        enter(robot, "ls -a");
 
-        assertEquals(this.model.translate("command.error.notFound", "ls"), feedbackText(robot));
+        assertEquals(this.model.translate("command.error.usage", "ls [-l] [FILE...]"), feedbackText(robot));
     }
 
     // DIALOGS: preferences, help and about open the same dialogs as the menu, without feedback
@@ -90,7 +91,7 @@ class CommandLineViewFxmlTest extends BaseFxTest {
     }
 
     @Test
-    void helpOpensTheHelpDialogWithEveryCommandAlsoTheOnesForTheCliOnly(FxRobot robot) {
+    void helpOpensTheHelpDialogWithEveryCommand(FxRobot robot) {
         enter(robot, "help");
 
         assertTrue(isShowing(HelpViewFxml.getInstance()));
@@ -100,9 +101,9 @@ class CommandLineViewFxmlTest extends BaseFxTest {
         List<String> synopses = helpText(robot).lines()
                 .map(line -> line.substring(0, line.indexOf(" -> ")).stripTrailing())
                 .toList();
-        assertEquals(List.of("touch FILE...", "rm FILE...", "ls [-l] FILE...", "commit -m \"message\" FILE...",
+        assertEquals(List.of("touch FILE...", "rm FILE...", "ls [-l] [FILE...]", "cat FILE...", "commit -m \"message\" FILE...",
                 "branch -l", "branch -s", "branch -d BRANCH", "checkout BRANCH", "checkout -b BRANCH", "merge BRANCH",
-                "clear", "help", "about", "preferences"), synopses);
+                "clear", "help", "about", "preferences", "quit"), synopses);
     }
 
     @Test

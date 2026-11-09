@@ -1,12 +1,13 @@
 package ch.supsi.minigit.backend.application.controller;
 
-import ch.supsi.minigit.backend.application.BackendVersionInfo;
 import ch.supsi.minigit.backend.application.interfaces.*;
+import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
 import ch.supsi.minigit.backend.business.dto.FileItemDTO;
 import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.interpreter.Client;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -26,7 +27,8 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     private final CommandControllerInterface commandController;
     private final HelpControllerInterface helpController;
     private final FileControllerInterface fileController;
-    private final BackendVersionInfo versionInfo;
+    private final VersionControllerInterface versionController;
+    private final BranchControllerInterface branchController;
 
 
     protected MiniGitControllerFacade() {
@@ -37,8 +39,9 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         this.repositoryController = RepositoryController.getInstance();
         this.commandController = CommandController.getInstance();
         this.helpController = HelpController.getInstance();
-        this.versionInfo = new BackendVersionInfo();
+        this.versionController = VersionController.getInstance();
         this.fileController = FileController.getInstance();
+        this.branchController = BranchController.getInstance();
 
         String startupPersistence = this.preferencesController.getPersistence();
         if (startupPersistence.equals("database"))
@@ -149,11 +152,6 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public List<String> listRepositories() {
-        return this.repositoryController.listRepositories();
-    }
-
-    @Override
     public Optional<String> getCurrentRepositoryName() {
         return this.repositoryController.getCurrentRepositoryName();
     }
@@ -163,28 +161,69 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         return this.repositoryController.getCurrentBranchName();
     }
 
+    @Override
+    public List<String> getCurrentBranchFileNames() {
+        return this.repositoryController.getCurrentBranchFileNames();
+    }
+
+    @Override
+    public boolean hasUnsavedChanges() {
+        return this.repositoryController.hasUnsavedChanges();
+    }
+
+    // BRANCHES
+    @Override
+    public String checkoutNewBranch(String branchName){
+        return this.branchController.checkoutNewBranch(branchName);
+    }
+
+    @Override
+    public String checkoutBranch(String branchName) {
+        return this.branchController.checkoutBranch(branchName);
+    }
+
+    @Override
+    public List<String> listBranches() {
+        return this.branchController.listBranches();
+    }
+
+    @Override
+    public BranchStatusDTO branchStatus() {
+        return this.branchController.branchStatus();
+    }
+
+    // VERSION INFO
+
+    @Override
     public String getApplicationName() {
-        return this.versionInfo.getApplicationName();
+        return this.versionController.getApplicationName();
     }
 
+    @Override
     public String getBackendVersion() {
-        return this.versionInfo.getVersion();
+        return this.versionController.getVersion();
     }
 
-    public String getBackendBuildDate() {
-        return this.versionInfo.getBuildDate();
+    @Override
+    public Instant getBackendBuildDate() {
+        return this.versionController.getBuildDate();
+    }
+
+    @Override
+    public List<String> getDevelopers() {
+        return this.versionController.getDevelopers();
     }
 
     // FILES
 
     @Override
-    public void addFiles(String... names) {
-        fileController.addFiles(names);
+    public String addFiles(String... names) {
+        return fileController.addFiles(names);
     }
 
     @Override
-    public void removeFiles(String... names) {
-        fileController.removeFiles(names);
+    public String removeFiles(String... names) {
+        return fileController.removeFiles(names);
     }
 
     @Override
@@ -198,6 +237,11 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
+    public void changeFileContent(String name, String content) {
+        fileController.changeFileContent(name, content);
+    }
+
+    @Override
     public boolean saveFileContent(SaveFileRequest request) {
         return fileController.saveFileContent(request);
     }
@@ -205,6 +249,16 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     @Override
     public void resetFileContent(String name) {
         fileController.resetFileContent(name);
+    }
+
+    @Override
+    public String saveFile(String name, String content) {
+        return fileController.saveFile(name, content);
+    }
+
+    @Override
+    public String resetFile(String name) {
+        return fileController.resetFile(name);
     }
 
 }

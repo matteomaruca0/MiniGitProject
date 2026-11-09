@@ -3,6 +3,7 @@ package ch.supsi.minigit.backend.business.model;
 import ch.supsi.minigit.backend.application.interfaces.PreferencesBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
 import ch.supsi.minigit.backend.business.entity.Branch;
+import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.exceptions.PersistenceException;
@@ -18,8 +19,8 @@ public class RepositoryModel implements RepositoryBusinessInterface {
     private static RepositoryModel myself;
 
     private Repository currentRepository;
+    private String destination;
 
-    //Da vedere se è ok
     private final PreferencesBusinessInterface preferencesModel;
     private final RepositoryDataAccessInterface repositoryDataAccess;
 
@@ -47,9 +48,27 @@ public class RepositoryModel implements RepositoryBusinessInterface {
 
     @Override
     public boolean saveRepositoryAs(String repositoryName) {
-        this.currentRepository.setName(repositoryName);
-        boolean saved = saveRepository();
-        return saved;
+        if (this.currentRepository == null)
+            throw new NoRepositoryOpenException();
+
+        String previousName = this.currentRepository.getNameRepo();
+
+        try {
+
+            //TODO vedere se va bene
+            this.setUpPersistence();
+
+            Repository saved = this.repositoryDataAccess.saveAs(this.currentRepository, repositoryName);
+            if (saved != null) {
+                this.currentRepository.clearUnsavedChanges();
+                this.currentRepository = saved;
+            }
+
+            return saved != null;
+        } catch (Exception e){
+            this.currentRepository.setName(previousName);
+            throw PersistenceException.saveFailed(repositoryName, e);
+        }
     }
 
     @Override
@@ -58,6 +77,8 @@ public class RepositoryModel implements RepositoryBusinessInterface {
             return false;
         } else {
             this.currentRepository = new Repository(null);
+            // a new repository is not saved (user story 1): quitting without saving it loses it
+            this.currentRepository.markUnsavedChanges();
             return true;
         }
     }
@@ -67,14 +88,18 @@ public class RepositoryModel implements RepositoryBusinessInterface {
         if (this.currentRepository == null)
             throw new NoRepositoryOpenException();
 
+        //TODO verificare se va bene
+        this.setUpPersistence();
+
         try {
             if (this.currentRepository.getNameRepo() != null
                     && !this.currentRepository.getNameRepo().isBlank()) {
-                boolean saved = this.repositoryDataAccess.save(this.currentRepository);
-                if (saved) {
+                Repository saved = this.repositoryDataAccess.save(this.currentRepository);
+                if (saved != null) {
                     this.currentRepository.clearUnsavedChanges();
+                    this.currentRepository = saved;
                 }
-                return saved;
+                return saved != null;
             }
         } catch (Exception e) {
             throw PersistenceException.saveFailed(this.currentRepository.getNameRepo(), e);
@@ -82,22 +107,23 @@ public class RepositoryModel implements RepositoryBusinessInterface {
         return false;
     }
 
-    @Override
-    public boolean loadRepository(String repositoryInfo) {
-        try {
-            this.currentRepository = this.repositoryDataAccess.load(repositoryInfo);
-            return true;
-        } catch (Exception e){
-            throw PersistenceException.loadFailed(repositoryInfo, e);
+    private void setUpPersistence(){
+        for (Branch b : this.getCurrentRepository().getBranches()){
+            for (File f : b.getFiles()){
+                f.setCommittedContent(f.getSavedContent());
+            }
         }
     }
 
     @Override
-    public List<String> listRepositories() {
+    public boolean loadRepository(String repositoryInfo) {
         try {
-            return this.repositoryDataAccess.listNames();
-        } catch (Exception e) {
-            return List.of();
+            this.currentRepository = this.repositoryDataAccess.load(repositoryInfo);
+            // the repository is as it was saved, also if the persistence kept the flag it had before being saved
+            this.currentRepository.clearUnsavedChanges();
+            return true;
+        } catch (Exception e){
+            throw PersistenceException.loadFailed(repositoryInfo, e);
         }
     }
 
@@ -112,5 +138,21 @@ public class RepositoryModel implements RepositoryBusinessInterface {
         return Optional.ofNullable(this.currentRepository)
                 .map(Repository::getCurrentBranch)
                 .map(Branch::getNameBranch);
+    }
+
+    @Override
+    public List<String> getCurrentBranchFileNames() {
+        return Optional.ofNullable(this.currentRepository)
+                .map(Repository::getCurrentBranch)
+                .map(branch -> branch.getFiles().stream()
+                        .map(File::getNameFile)
+                        .sorted()
+                        .toList())
+                .orElse(List.of());
+    }
+
+    @Override
+    public boolean hasUnsavedChanges() {
+        return this.currentRepository != null && this.currentRepository.hasUnsavedChanges();
     }
 }

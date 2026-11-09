@@ -31,8 +31,12 @@ public class RepositoryController implements RepositoryControllerInterface {
 
     @Override
     public String saveRepositoryAs(String repositoryName) {
-        boolean savedAs = this.repositoryModel.saveRepositoryAs(repositoryName);
-        return this.translationsModel.translate(savedAs ? "repository.save" : "repository.not.save");
+        try {
+            boolean savedAs = this.repositoryModel.saveRepositoryAs(repositoryName);
+            return this.translationsModel.translate(savedAs ? "repository.save" : "repository.not.save");
+        } catch (MiniGitException e){
+            return this.translationsModel.translate(e);
+        }
     }
 
     //Method to create a new Repo
@@ -75,11 +79,6 @@ public class RepositoryController implements RepositoryControllerInterface {
     }
 
     @Override
-    public List<String> listRepositories() {
-        return this.repositoryModel.listRepositories();
-    }
-
-    @Override
     public Optional<String> getCurrentRepositoryName() {
         return this.repositoryModel.getCurrentRepositoryName();
     }
@@ -87,6 +86,16 @@ public class RepositoryController implements RepositoryControllerInterface {
     @Override
     public Optional<String> getCurrentBranchName() {
         return this.repositoryModel.getCurrentBranchName();
+    }
+
+    @Override
+    public List<String> getCurrentBranchFileNames() {
+        return this.repositoryModel.getCurrentBranchFileNames();
+    }
+
+    @Override
+    public boolean hasUnsavedChanges() {
+        return this.repositoryModel.hasUnsavedChanges();
     }
 
 }

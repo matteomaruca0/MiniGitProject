@@ -1,18 +1,7 @@
 package ch.supsi.minigit.frontend;
 
 import ch.supsi.minigit.frontend.command.*;
-import ch.supsi.minigit.frontend.controller.AboutController;
-import ch.supsi.minigit.frontend.controller.AboutEventController;
-import ch.supsi.minigit.frontend.controller.ApplicationController;
-import ch.supsi.minigit.frontend.controller.ApplicationEventController;
-import ch.supsi.minigit.frontend.controller.CommandEventController;
-import ch.supsi.minigit.frontend.controller.CommandExecutionController;
-import ch.supsi.minigit.frontend.controller.HelpController;
-import ch.supsi.minigit.frontend.controller.HelpEventController;
-import ch.supsi.minigit.frontend.controller.PreferencesController;
-import ch.supsi.minigit.frontend.controller.PreferencesEventController;
-import ch.supsi.minigit.frontend.controller.RepositoryController;
-import ch.supsi.minigit.frontend.controller.RepositoryEventController;
+import ch.supsi.minigit.frontend.controller.*;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.*;
@@ -43,16 +32,27 @@ public class MainFx extends Application {
     final private ControlledFxView textEditorView;
     final private UncontrolledFxView userFeedbackView;
     final private DialogFxView preferencesView;
-    final private DialogFxView newRepoView;
+    final private DialogFxView saveRepositoryAsView;
     final private DialogFxView helpView;
     final private DialogFxView aboutView;
     final private DialogFxView fileChooserView;
+    final private DialogFxView quitView;
+    final private DialogFxView newFileView;
+    final private DialogFxView unsavedFileView;
+    final private DialogFxView deleteFileView;
+    final private DialogFxView newBranchView;
     final private ApplicationEventController applicationController;
     final private CommandEventController commandExecutionController;
     final private PreferencesEventController preferencesController;
     final private RepositoryEventController repositoryController;
+    final private FileEventController fileController;
     final private HelpEventController helpController;
     final private AboutEventController aboutController;
+    final private QuitEventController quitController;
+    final private BranchEventController branchController;
+
+    // the close button of the window does the same as the quit command and the quit menu
+    final private Command quitCommand;
 
     public MainFx() {
         // MODELS
@@ -68,20 +68,29 @@ public class MainFx extends Application {
         this.textEditorView = TextEditorViewFxml.getInstance();
         this.userFeedbackView = UserFeedbackViewFxml.getInstance();
         this.preferencesView = PreferencesViewFxml.getInstance();
-        this.newRepoView = SavRepositoryAsViewFxml.getInstance();
+
         this.helpView = HelpViewFxml.getInstance();
         this.aboutView = AboutViewFxml.getInstance();
+        this.quitView = QuitViewFxml.getInstance();
+        this.newFileView = NewFileViewFxml.getInstance();
+        this.unsavedFileView = UnsavedFileViewFxml.getInstance();
+        this.deleteFileView = DeleteFileViewFxml.getInstance();
+        this.newBranchView = NewBranchViewFxml.getInstance();
 
         //creation with the factory pattern (db -> dbView / fs -> fsView)
         this.fileChooserView = FileChooserFactory.create(miniGitModel.getPersistence());
+        this.saveRepositoryAsView = SaveRepositoryAsFactory.create(miniGitModel.getPersistence());
 
         // CONTROLLERS
         this.applicationController = ApplicationController.getInstance();
         this.commandExecutionController = CommandExecutionController.getInstance();
         this.preferencesController = PreferencesController.getInstance();
         this.repositoryController = RepositoryController.getInstance();
+        this.fileController = FileController.getInstance();
         this.helpController = HelpController.getInstance();
         this.aboutController = AboutController.getInstance();
+        this.quitController = QuitController.getInstance();
+        this.branchController = BranchController.getInstance();
 
         // COMMANDS
         HashMap<String, Command> commands = new HashMap<>();
@@ -106,8 +115,10 @@ public class MainFx extends Application {
         Command showSaveRepoAsCommand = new ShowSaveRepoAsCommand(this.repositoryController);
         commands.put("showSaveRepoAsCommand", showSaveRepoAsCommand);
 
-        //Create the repo with the name default
-        Command newRepositoryCommand = new NewRepositoryCommand(this.repositoryController);
+        //Create the repo
+        // the pending edits of the edited file are saved or discarded before leaving the repository
+        Command newRepositoryCommand = new AfterPendingEditsCommand(this.fileController,
+                new NewRepositoryCommand(this.repositoryController));
         commands.put("newRepositoryCommand", newRepositoryCommand);
 
         //Save the repository with name
@@ -122,8 +133,64 @@ public class MainFx extends Application {
         Command openRepositoryCommand = new OpenRepositoryCommand(this.repositoryController);
         commands.put("openRepositoryCommand", openRepositoryCommand);
 
-        Command showOpenRepositoryCommand = new ShowOpenRepositoryCommand(this.repositoryController);
+        Command showOpenRepositoryCommand = new AfterPendingEditsCommand(this.fileController,
+                new ShowOpenRepositoryCommand(this.repositoryController));
         commands.put("showOpenRepositoryCommand", showOpenRepositoryCommand);
+
+        // the file selected in the file manager, on which the file actions work
+        Command selectFileCommand = new SelectFileCommand(this.fileController);
+        commands.put("selectFileCommand", selectFileCommand);
+
+        // new file: from the edit menu or from the tool bar, the dialog asks its name
+        Command showNewFileCommand = new ShowNewFileCommand(this.fileController);
+        commands.put("showNewFileCommand", showNewFileCommand);
+
+        Command newFileCommand = new NewFileCommand(this.fileController);
+        commands.put("newFileCommand", newFileCommand);
+
+        // edit and save file: from the edit menu, from the tool bar or from the file manager
+        Command editFileCommand = new EditFileCommand(this.fileController);
+        commands.put("editFileCommand", editFileCommand);
+
+        Command changeFileContentCommand = new ChangeFileContentCommand(this.fileController);
+        commands.put("changeFileContentCommand", changeFileContentCommand);
+
+        Command saveFileCommand = new SaveFileCommand(this.fileController);
+        commands.put("saveFileCommand", saveFileCommand);
+
+        // reset file: the pending edits are discarded
+        Command resetFileCommand = new ResetFileCommand(this.fileController);
+        commands.put("resetFileCommand", resetFileCommand);
+
+        // delete file: from the edit menu, from the tool bar or from the file manager, the dialog asks to confirm first
+        Command showDeleteFileCommand = new ShowDeleteFileCommand(this.fileController);
+        commands.put("showDeleteFileCommand", showDeleteFileCommand);
+
+        Command deleteFileCommand = new DeleteFileCommand(this.fileController);
+        commands.put("deleteFileCommand", deleteFileCommand);
+
+        // the answers of the dialog shown when leaving the edited file with unsaved edits
+        Command saveFileEditsCommand = new SaveFileEditsCommand(this.fileController);
+        commands.put("saveFileEditsCommand", saveFileEditsCommand);
+
+        Command discardFileEditsCommand = new DiscardFileEditsCommand(this.fileController);
+        commands.put("discardFileEditsCommand", discardFileEditsCommand);
+
+        // quit: from the menu, from the command line or from the close button of the window,
+        // once the pending edits of the edited file are saved or discarded
+        this.quitCommand = new AfterPendingEditsCommand(this.fileController, new QuitCommand(this.quitController));
+        commands.put("quitCommand", this.quitCommand);
+
+        Command confirmQuitCommand = new ConfirmQuitCommand(this.quitController);
+        commands.put("confirmQuitCommand", confirmQuitCommand);
+
+        //Show the newBranch dialog
+        Command showNewBranchCommand = new ShowNewBranchCommand(this.branchController);
+        commands.put("showNewBranchCommand", showNewBranchCommand);
+
+        //Checkout new Branch
+        Command checkoutNewBranchCommand = new CheckoutNewBranchCommand(this.branchController);
+        commands.put("checkoutNewBranchCommand", checkoutNewBranchCommand);
 
 
         // SCAFFOLDING of M-V-C
@@ -134,22 +201,34 @@ public class MainFx extends Application {
         this.textEditorView.initialize(commands, this.miniGitModel);
         this.userFeedbackView.initialize(this.miniGitModel);
         this.preferencesView.initialize(commands, this.miniGitModel);
-        this.newRepoView.initialize(commands, this.miniGitModel);
+        this.saveRepositoryAsView.initialize(commands, this.miniGitModel);
         this.helpView.initialize(commands, this.miniGitModel);
         this.aboutView.initialize(commands, this.miniGitModel);
+        this.quitView.initialize(commands, this.miniGitModel);
         this.currentBranchView.initialize(this.miniGitModel);
+        this.currentFileView.initialize(this.miniGitModel);
         this.fileChooserView.initialize(commands, this.miniGitModel);
+        this.newFileView.initialize(commands, this.miniGitModel);
+        this.unsavedFileView.initialize(commands, this.miniGitModel);
+        this.deleteFileView.initialize(commands, this.miniGitModel);
+        this.newBranchView.initialize(commands, this.miniGitModel);
 
         this.applicationController.initialize(List.of(
                 this.menuBarView,
                 this.commandLineView,
+                this.fileManagerView,
                 this.userFeedbackView
         ));
 
+        // the commands change the files and the branch too (touch, rm, checkout)
         this.commandExecutionController.initialize(List.of(
                 this.menuBarView,
                 this.toolBarView,
                 this.commandLineView,
+                this.currentBranchView,
+                this.fileManagerView,
+                this.currentFileView,
+                this.textEditorView,
                 this.userFeedbackView
         ));
 
@@ -157,30 +236,51 @@ public class MainFx extends Application {
                 this.userFeedbackView
         ));
 
-        this.repositoryController.initialize(this.newRepoView, this.fileChooserView, List.of(
+        this.repositoryController.initialize(this.saveRepositoryAsView, this.fileChooserView, List.of(
+                this.menuBarView,
                 this.userFeedbackView,
                 this.toolBarView,
-                this.currentBranchView
+                this.currentBranchView,
+                this.fileManagerView,
+                this.currentFileView,
+                this.textEditorView
+        ));
+
+        // the file actions of the menu, of the tool bar and of the file manager work on the selected file,
+        // a new file is selected in the file manager with its feedback in the feedback area,
+        // the selected file is shown by the text editor, its pending edits are saved or discarded before leaving it
+        this.fileController.initialize(this.newFileView, this.unsavedFileView, this.deleteFileView, List.of(
+                this.menuBarView,
+                this.toolBarView,
+                this.fileManagerView,
+                this.currentFileView,
+                this.textEditorView,
+                this.userFeedbackView
         ));
 
         this.helpController.initialize(this.helpView);
         this.aboutController.initialize(this.aboutView);
+
+        // the quit view also closes the main window when the application quits
+        this.quitController.initialize(this.quitView, List.of(
+                this.quitView
+        ));
+
+        this.branchController.initialize(this.newBranchView, List.of(
+                this.currentBranchView,
+                this.userFeedbackView
+        ));
     }
 
     @Override
     public void start(Stage primaryStage) throws Exception {
-        // handle the main window close request
-        // in real life, this event should not be dealt with here!
-        // it should actually be delegated to a suitable ExitController!
+        // the close button of the window: the quit controller asks the user first if there are unsaved changes
         primaryStage.setOnCloseRequest(
                 windowEvent -> {
                     // consume the window event (the main window would be closed otherwise no matter what)
                     windowEvent.consume();
 
-                    // quit the app
-                    // remove this hard close
-                    // delegate the work to a suitable controller
-                    primaryStage.close();
+                    this.quitCommand.execute();
                 }
         );
 
@@ -222,11 +322,15 @@ public class MainFx extends Application {
 
         // DIALOGS are shown over the main window
         this.preferencesView.initOwner(primaryStage);
-        this.newRepoView.initOwner(primaryStage);
+        this.saveRepositoryAsView.initOwner(primaryStage);
         this.helpView.initOwner(primaryStage);
         this.aboutView.initOwner(primaryStage);
-        this.newRepoView.initOwner(primaryStage);
+        this.saveRepositoryAsView.initOwner(primaryStage);
         this.fileChooserView.initOwner(primaryStage);
+        this.quitView.initOwner(primaryStage);
+        this.newFileView.initOwner(primaryStage);
+        this.unsavedFileView.initOwner(primaryStage);
+        this.deleteFileView.initOwner(primaryStage);
 
         primaryStage.toFront();
         primaryStage.show();

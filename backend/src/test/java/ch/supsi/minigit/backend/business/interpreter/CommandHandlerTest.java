@@ -1,5 +1,6 @@
 package ch.supsi.minigit.backend.business.interpreter;
 
+import ch.supsi.minigit.backend.application.interfaces.CommandAction;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.entity.Repository;
@@ -169,10 +170,11 @@ class CommandHandlerTest {
     @Test
     void theGeneralPurposeCommandsAndPreferencesDoNotNeedARepository() {
         for (Client client : Client.values()) {
-            assertTrue(this.handler.execute("clear", client).clearsOutput(), "clear in the " + client);
-            assertTrue(this.handler.execute("help", client).opensHelp(), "help in the " + client);
-            assertTrue(this.handler.execute("about", client).opensAbout(), "about in the " + client);
-            assertTrue(this.handler.execute("preferences", client).opensPreferences(), "preferences in the " + client);
+            assertEquals(CommandAction.CLEAR_OUTPUT, this.handler.execute("clear", client).action(), "clear in the " + client);
+            assertEquals(CommandAction.OPEN_HELP, this.handler.execute("help", client).action(), "help in the " + client);
+            assertEquals(CommandAction.OPEN_ABOUT, this.handler.execute("about", client).action(), "about in the " + client);
+            assertEquals(CommandAction.OPEN_PREFERENCES, this.handler.execute("preferences", client).action(), "preferences in the " + client);
+            assertEquals(CommandAction.QUIT, this.handler.execute("quit", client).action(), "quit in the " + client);
         }
     }
 
@@ -192,12 +194,10 @@ class CommandHandlerTest {
     // CLI ONLY
 
     @Test
-    void lsIsNotFoundInTheGui() {
-        assertEquals(List.of("ls: command not found"), output("ls a.txt", Client.GUI));
-
-        // also with a wrong syntax: the GUI does not know its usage
-        assertEquals(List.of("ls: command not found"), output("ls", Client.GUI));
-        assertEquals(List.of("usage: ls [-l] FILE..."), output("ls", Client.CLI));
+    void lsIsFoundInBothClients() {
+        // the requirements leave ls to the CLI, but the GUI command line offers it too
+        assertEquals(List.of("usage: ls [-l] [FILE...]"), output("ls -a", Client.GUI));
+        assertEquals(List.of("usage: ls [-l] [FILE...]"), output("ls -a", Client.CLI));
     }
 
     @Test
@@ -213,7 +213,7 @@ class CommandHandlerTest {
     void clearClearsTheOutputWithoutShowingAnything() {
         CommandResult result = this.handler.execute("clear", Client.CLI);
 
-        assertTrue(result.clearsOutput());
+        assertEquals(CommandAction.CLEAR_OUTPUT, result.action());
         assertTrue(result.output().isEmpty());
     }
 
@@ -228,15 +228,30 @@ class CommandHandlerTest {
         }
     }
 
+    // QUIT: the client asks the user first if there are unsaved changes
+
+    @Test
+    void quitOnlyAsksTheClientToQuitInBothClients() {
+        for (Client client : Client.values()) {
+            assertEquals(CommandResult.quit(), this.handler.execute("quit", client), "quit in the " + client);
+        }
+    }
+
+    @Test
+    void quitHasNoArguments() {
+        assertOutput("usage: quit", "quit now");
+    }
+
     @Test
     void theOtherCommandsDoNotAskForADialog() {
         CommandResult clear = this.handler.execute("clear", Client.GUI);
         CommandResult wrongHelp = this.handler.execute("help touch", Client.GUI);
 
         for (CommandResult result : List.of(clear, wrongHelp)) {
-            assertFalse(result.opensHelp());
-            assertFalse(result.opensAbout());
-            assertFalse(result.opensPreferences());
+            assertNotEquals(CommandAction.OPEN_HELP, result.action());
+            assertNotEquals(CommandAction.OPEN_ABOUT, result.action());
+            assertNotEquals(CommandAction.OPEN_PREFERENCES, result.action());
+            assertNotEquals(CommandAction.QUIT, result.action());
         }
     }
 }

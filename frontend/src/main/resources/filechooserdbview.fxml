@@ -10,17 +10,20 @@
 <VBox xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
       fx:id="dbChooserContainerPane"
-      spacing="10" prefWidth="400" prefHeight="350">
+      spacing="11">
 
     <padding>
-        <Insets top="15" right="15" bottom="15" left="15"/>
+        <Insets top="11" right="11" bottom="11" left="11"/>
     </padding>
 
-    <Label fx:id="chooseLabel" text="%repository.load.choose"/>
-    <ListView fx:id="repoListView" VBox.vgrow="ALWAYS"/>
+    <GridPane hgap="11" vgap="7">
+        <Label fx:id="enterLabel" text="%repository.load.name" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
 
-    <HBox spacing="10" alignment="CENTER_RIGHT">
-        <Button fx:id="cancelButton" text="%preferences.cancel"/>
-        <Button fx:id="loadButton" text="%repository.load.open"/>
+        <TextField fx:id="nameRepoTextField" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="200"/>
+    </GridPane>
+
+    <HBox alignment="CENTER_RIGHT" spacing="7">
+        <Button fx:id="cancelButton" mnemonicParsing="false" cancelButton="true" text="%repository.new.cancel" />
+        <Button fx:id="loadButton" mnemonicParsing="false" defaultButton="true" text="%repository.load.open" />
     </HBox>
 </VBox>

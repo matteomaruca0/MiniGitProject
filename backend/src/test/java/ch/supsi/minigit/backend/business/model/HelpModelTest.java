@@ -21,7 +21,7 @@ class HelpModelTest {
         return new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), language) {};
     }
 
-    // the help of a registry that knows only clear, help and ls, in the given language;
+    // the help of a registry that knows only clear, help and ls, in the given language (no command is for the CLI only);
     // the protected constructor of the empty registry is reached through an anonymous subclass
     private static HelpModel helpModel(String language) {
         CommandRegistry registry = new CommandRegistry() {};
@@ -33,7 +33,7 @@ class HelpModelTest {
     }
 
     @Test
-    void theHelpShowsEveryCommandAlsoTheOnesForTheCliOnly() {
+    void theHelpShowsEveryCommand() {
         HelpModel helpModel = new HelpModel(CommandRegistry.getInstance(), translations("en-US"));
 
         // the synopses at the start of the lines, without the padding before the descriptions
@@ -41,26 +41,26 @@ class HelpModelTest {
                 .map(line -> line.substring(0, line.indexOf(" -> ")).stripTrailing())
                 .toList();
 
-        assertEquals(List.of("touch FILE...", "rm FILE...", "ls [-l] FILE...", "commit -m \"message\" FILE...",
+        assertEquals(List.of("touch FILE...", "rm FILE...", "ls [-l] [FILE...]", "cat FILE...", "commit -m \"message\" FILE...",
                 "branch -l", "branch -s", "branch -d BRANCH", "checkout BRANCH", "checkout -b BRANCH", "merge BRANCH",
-                "clear", "help", "about", "preferences"), synopses);
+                "clear", "help", "about", "preferences", "quit"), synopses);
     }
 
     @Test
-    void theHelpDescribesEveryCommandInTheSameColumnAndMarksTheOnesForTheCliOnly() {
+    void theHelpDescribesEveryCommandInTheSameColumn() {
         assertEquals(List.of(
-                "clear           -> Clear the output area",
-                "help            -> Show the available commands",
-                "ls [-l] FILE... -> List file(s) in the repository (CLI only)"
+                "clear             -> Clear the output area",
+                "help              -> Show the available commands",
+                "ls [-l] [FILE...] -> List file(s) in the repository"
         ), helpModel("en-US").getHelp());
     }
 
     @Test
     void theDescriptionsAreTranslatedButTheSynopsesAreNot() {
         assertEquals(List.of(
-                "clear           -> Pulisce l'area di output",
-                "help            -> Mostra i comandi disponibili",
-                "ls [-l] FILE... -> Elenca i file del repository (solo CLI)"
+                "clear             -> Pulisce l'area di output",
+                "help              -> Mostra i comandi disponibili",
+                "ls [-l] [FILE...] -> Elenca i file del repository"
         ), helpModel("it-CH").getHelp());
     }
 

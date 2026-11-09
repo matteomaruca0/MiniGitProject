@@ -11,8 +11,8 @@ import java.util.List;
 //Salvataggio del Repository -> va a persistere tutto o sul DB o sull'unico file serializzato
 
 public interface RepositoryDataAccessInterface {
-    boolean save(Repository repository) throws Exception;
+    Repository save(Repository repository) throws Exception;
+    Repository saveAs(Repository repository, String destination) throws Exception;
     Repository load(String repositoryInfo) throws Exception;
-    boolean exists(String repositoryName) throws Exception;
-    List<String> listNames() throws Exception;
+    boolean exists(String repositoryInfo) throws Exception;
 }

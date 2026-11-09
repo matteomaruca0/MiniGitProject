@@ -3,6 +3,7 @@ package ch.supsi.minigit.frontend.view;
 import ch.supsi.minigit.frontend.BaseFxTest;
 import ch.supsi.minigit.frontend.MainFx;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextArea;
@@ -12,7 +13,11 @@ import org.junit.jupiter.api.Test;
 import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.Start;
 
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MenuBarViewFxmlTest extends BaseFxTest {
@@ -45,10 +50,32 @@ class MenuBarViewFxmlTest extends BaseFxTest {
     }
 
     @Test
-    void theAboutMenuOpensTheAboutDialog(FxRobot robot) {
+    void theAboutMenuOpensTheAboutDialogWithTheApplicationInfo(FxRobot robot) {
         robot.interact(() -> menuItem(robot, "aboutMenuItem").fire());
 
         assertTrue(isShowing(AboutViewFxml.getInstance()));
+        assertEquals("MiniGit", aboutLabel(robot, "#applicationNameLabel"));
+        assertEquals("Matteo Maruca\nAndrea Pezzolla\nGiovanni Davide Russo", aboutLabel(robot, "#developersLabel"));
+        assertEquals(this.model.translate("about.versionWithBuildDate", this.model.getClientVersion(), this.model.getClientBuildDate()),
+                aboutLabel(robot, "#clientVersionLabel"));
+        assertEquals(this.model.translate("about.versionWithBuildDate", this.model.getBackendVersion(), this.model.getBackendBuildDate()),
+                aboutLabel(robot, "#backendVersionLabel"));
+    }
+
+    // the versions and the build dates are the ones of the build: Maven filled the resources of both jars
+    @Test
+    void theVersionsOfTheAboutAreTheOnesOfTheBuild() {
+        for (String version : List.of(this.model.getClientVersion(), this.model.getBackendVersion())) {
+            assertFalse(version.contains("${"), version);
+        }
+
+        // the build dates would not be parsed if Maven had not filled them
+        assertDoesNotThrow(this.model::getClientBuildDate);
+        assertDoesNotThrow(this.model::getBackendBuildDate);
+    }
+
+    private static String aboutLabel(FxRobot robot, String id) {
+        return robot.from(AboutViewFxml.getInstance().getNode()).lookup(id).queryAs(Label.class).getText();
     }
 
     // the menu items are not nodes: they are found through the menus of the menu bar

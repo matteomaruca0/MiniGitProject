@@ -18,5 +18,6 @@ public class NotImplementedCommand extends RepositoryCommand {
     @Override
     public CommandResult execute(ParsedCommand command, Client client) {
         throw new UnsupportedOperationException("The command " + this.getName() + " is not implemented yet");
+        //return CommandResult.of("The command " + this.getName() + " is not implemented yet");
     }
 }

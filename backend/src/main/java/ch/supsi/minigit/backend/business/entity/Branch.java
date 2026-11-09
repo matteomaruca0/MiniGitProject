@@ -3,14 +3,14 @@ package ch.supsi.minigit.backend.business.entity;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
-
-import java.io.Serializable;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 @Entity
-@Table(name = "branches")
+@Table(name = "branches", uniqueConstraints = @UniqueConstraint(columnNames = {"repository_id", "name"}))
 public class Branch {
 
     @Id
@@ -23,13 +23,18 @@ public class Branch {
     @Column(name = "last_commit_message", length = 200)
     private String lastCommitMessage;
 
-    @OneToMany(mappedBy = "branch", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "branch", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT) //visto che è una lista annidata potrebbe dare MultipleBagFetchException
     @JsonManagedReference
     private List<File> files = new ArrayList<>();
 
     @ManyToOne
+    @JoinColumn(name = "repository_id", nullable = false)
     @JsonBackReference
     private Repository repository;
+
+    @Transient
+    private List<String> deletedFiles = new ArrayList<>();
 
     public Branch() {
     }
@@ -61,9 +66,17 @@ public class Branch {
         return repository;
     }
 
+    public List<String> getDeletedFiles() {
+        return deletedFiles;
+    }
+
     //Setter
     public void setLastCommitMessage(String lastCommitMessage) {
         this.lastCommitMessage = lastCommitMessage;
+    }
+
+    public void setRepository(Repository repository) {
+        this.repository = repository;
     }
 
     //Methods
@@ -72,6 +85,37 @@ public class Branch {
             return this.files.add(file);
         else
             return false;
+    }
+
+    public void commit(String message) {
+        this.lastCommitMessage = message;
+        for (File file : this.files) {
+            file.setCommittedContent(file.getContentFile());
+        }
+        this.deletedFiles.clear();
+    }
+
+    public Branch deepCopy(String newName){
+        Branch copy = new Branch(newName, this.repository);
+        for (File f : this.files) {
+            copy.getFiles().add(f.deepCopy(copy));
+        }
+        return copy;
+    }
+
+    public void mergeFrom(Branch source){
+        this.lastCommitMessage = source.lastCommitMessage;
+
+        if (this == source) {
+            return;
+        }
+
+        List<File> copied = source.files.stream()
+                .map(file -> file.deepCopy(this))
+                .toList();
+
+        this.files.clear();
+        this.files.addAll(copied);
     }
 
     @Override
