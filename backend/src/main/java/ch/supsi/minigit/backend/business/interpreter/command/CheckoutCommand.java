@@ -30,34 +30,31 @@ public class CheckoutCommand extends RepositoryCommand{
     }
 
     @Override
-    public CommandResult execute(ParsedCommand command, Client client) {
+    public List<String> execute(ParsedCommand command) {
         //Il nome del branch in input fa parte del parsed command
         String branchName = command.arguments().stream().findFirst().orElse(null);
 
         if (branchName != null && !branchName.isBlank()) {
             if (command.synopsis() == CommandSynopsis.CHECKOUT){
                 try {
-                    return CommandResult.of(this.translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName);
+                    return List.of(this.translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName);
                 } catch (NoRepositoryOpenException | BranchNotFoundException | UncommittedChangesException e) {
-                    return CommandResult.of(this.translationModel.translate(e));
+                    return List.of(this.translationModel.translate(e));
                 }
             }
 
             if (command.synopsis() == CommandSynopsis.CHECKOUT_NEW_BRANCH){
                 try {
 
-                    return CommandResult.of(List.of(
-                            this.translationModel.translate(this.branchService.newBranch(branchName)) + " " + branchName,
-                            this.translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName
-                    ));
+                    return List.of(this.translationModel.translate(this.branchService.newBranch(branchName)) + " " + branchName, this.translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName);
                 } catch (NoRepositoryOpenException | BranchNotFoundException | UncommittedChangesException e) {
-                    return CommandResult.of(this.translationModel.translate(e));
+                    return List.of(this.translationModel.translate(e));
                 }
             }
 
         }
 
-        return CommandResult.of("branch.checkout.invalid");
+        return List.of(this.translationModel.translate("branch.checkout.invalid"));
 
     }
 }

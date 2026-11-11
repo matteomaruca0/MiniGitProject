@@ -5,6 +5,8 @@ import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 import ch.supsi.minigit.backend.business.interpreter.InterpreterCommand;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 
+import java.util.List;
+
 // preferences: the client asks the user the new preferences and saves them:
 // the GUI in its preferences dialog, the CLI with questions on the terminal
 public class PreferencesCommand implements InterpreterCommand {
@@ -20,7 +22,7 @@ public class PreferencesCommand implements InterpreterCommand {
     }
 
     @Override
-    public CommandResult execute(ParsedCommand command, Client client) {
-        return CommandResult.openPreferences();
+    public List<String> execute(ParsedCommand command) {
+        return List.of("get.preferences");
     }
 }

@@ -31,10 +31,5 @@ public interface InterpreterCommand {
      */
     default void validate(ParsedCommand command) {}
 
-    /**
-     * @param client the client the command line comes from, e.g. to show only the commands it offers
-     * @return the output for the user, none after a successful command, unless it shows something
-     * @throws MiniGitException if the command cannot be executed
-     */
-    CommandResult execute(ParsedCommand command, Client client);
+    List<String> execute(ParsedCommand command);
 }

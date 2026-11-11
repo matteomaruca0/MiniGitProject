@@ -6,6 +6,8 @@ import ch.supsi.minigit.backend.business.interpreter.Client;
 import ch.supsi.minigit.backend.business.interpreter.CommandHandler;
 import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 
+import java.util.List;
+
 public class CommandController implements CommandControllerInterface {
 
     private static CommandController myself;
@@ -25,7 +27,7 @@ public class CommandController implements CommandControllerInterface {
     }
 
     @Override
-    public CommandResult executeCommand(String commandLine, Client client) {
-        return this.commandHandler.execute(commandLine, client);
+    public List<String> executeCommand(String commandLine) {
+        return this.commandHandler.execute(commandLine);
     }
 }

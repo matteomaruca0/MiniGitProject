@@ -70,14 +70,16 @@ public interface MiniGitControllerFacadeInterface {
      * {@code <command>: command not found} for an unknown command, {@code usage: <command synopsis>} for a wrong syntax,
      * the translated message of the error otherwise
      */
-    CommandResultInterface executeGuiCommand(String commandLine);
+    //CommandResultInterface executeGuiCommand(String commandLine);
 
     /**
      * Executes a command line of the CLI, which offers all the commands.
      *
-     * @return the translated output for the user, as for {@link #executeGuiCommand(String)}
+     * @return the translated output for the user, as for {@link #(String)}
      */
-    CommandResultInterface executeCliCommand(String commandLine);
+    //CommandResultInterface executeCliCommand(String commandLine);
+
+    List<String> executeCommand(String commandLine);
 
     // HELP
 

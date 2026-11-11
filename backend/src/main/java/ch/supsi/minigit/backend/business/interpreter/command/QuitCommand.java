@@ -5,6 +5,8 @@ import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 import ch.supsi.minigit.backend.business.interpreter.InterpreterCommand;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 
+import java.util.List;
+
 // quit: the client quits, like the quit menu and the close button of the GUI;
 // with unsaved changes it first asks the user to quit without saving: the GUI in a dialog, the CLI on the terminal
 public class QuitCommand implements InterpreterCommand {
@@ -20,7 +22,7 @@ public class QuitCommand implements InterpreterCommand {
     }
 
     @Override
-    public CommandResult execute(ParsedCommand command, Client client) {
-        return CommandResult.quit();
+    public List<String> execute(ParsedCommand command) {
+        return List.of("quit");
     }
 }

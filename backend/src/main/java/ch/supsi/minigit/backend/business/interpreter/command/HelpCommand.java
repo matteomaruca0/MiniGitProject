@@ -5,6 +5,8 @@ import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 import ch.supsi.minigit.backend.business.interpreter.InterpreterCommand;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 
+import java.util.List;
+
 // help: the client shows the help (HelpModel), like the help menu of the GUI:
 // the GUI in its help dialog, the CLI on the terminal
 public class HelpCommand implements InterpreterCommand {
@@ -20,7 +22,7 @@ public class HelpCommand implements InterpreterCommand {
     }
 
     @Override
-    public CommandResult execute(ParsedCommand command, Client client) {
-        return CommandResult.openHelp();
+    public List<String> execute(ParsedCommand command) {
+        return List.of("get.help");
     }
 }

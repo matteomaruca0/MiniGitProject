@@ -309,24 +309,19 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     // COMMANDS
     @Override
     public void executeCommand(String command) {
-        this.showResult(command, this.backend.executeGuiCommand(command));
+        this.showResult(command, this.backend.executeCommand(command));
     }
 
     @Override
     public void executeCliCommand(String command) {
-        this.showResult(command, this.backend.executeCliCommand(command));
+        this.showResult(command, this.backend.executeCommand(command));
     }
 
     // the backend parses and executes the command, its output (already translated) goes to the feedback area
-    private void showResult(String command, CommandResultInterface result) {
+    private void showResult(String command, List<String> result) {
         this.currentCommand = command;
-        this.currentCommandOutput = result.output();
-        this.commandAction = result.action();
 
-        if (this.commandAction == CommandAction.CLEAR_OUTPUT) {
-            this.feedbackMessages.clear();
-        }
-        this.feedbackMessages.addAll(this.currentCommandOutput);
+        this.feedbackMessages.addAll(result);
 
         this.forgetRemovedFiles();
     }

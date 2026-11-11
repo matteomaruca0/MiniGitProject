@@ -108,14 +108,19 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
 
     // the client of the command line stays in the backend: the frontend chooses the method of its client
 
-    @Override
-    public CommandResultInterface executeGuiCommand(String commandLine) {
-        return this.commandController.executeCommand(commandLine, Client.GUI);
-    }
+//    @Override
+//    public CommandResultInterface executeGuiCommand(String commandLine) {
+//        return this.commandController.executeCommand(commandLine, Client.GUI);
+//    }
+//
+//    @Override
+//    public CommandResultInterface executeCliCommand(String commandLine) {
+//        return this.commandController.executeCommand(commandLine, Client.CLI);
+//    }
 
     @Override
-    public CommandResultInterface executeCliCommand(String commandLine) {
-        return this.commandController.executeCommand(commandLine, Client.CLI);
+    public List<String> executeCommand(String commandLine) {
+        return this.commandController.executeCommand(commandLine);
     }
 
     // HELP

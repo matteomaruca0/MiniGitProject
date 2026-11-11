@@ -32,7 +32,7 @@ public abstract class FileCommand extends RepositoryCommand {
      * The action on every file, in the given order: the output has the lines of every file, in the same order,
      * the ones given by the action or the translated error.
      */
-    protected CommandResult forEachFile(List<String> names, Function<String, List<String>> action) {
+    protected List<String> forEachFile(List<String> names, Function<String, List<String>> action) {
         List<String> output = new ArrayList<>();
 
         for (String name : names) {
@@ -43,7 +43,7 @@ public abstract class FileCommand extends RepositoryCommand {
             }
         }
 
-        return CommandResult.of(output);
+        return output;
     }
 
     /**
@@ -55,7 +55,7 @@ public abstract class FileCommand extends RepositoryCommand {
      *
      * @param successKey the feedback of a file handled successfully, with the name of the file as argument
      */
-    protected CommandResult forEachFile(List<String> names, Consumer<String> action, String successKey) {
+    protected List<String> forEachFile(List<String> names, Consumer<String> action, String successKey) {
         return this.forEachFile(names, name -> {
             action.accept(name);
             return List.of(this.translationsModel.translate(successKey, name));

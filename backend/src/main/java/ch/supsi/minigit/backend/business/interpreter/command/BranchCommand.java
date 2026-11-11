@@ -4,6 +4,7 @@ import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
 import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
+import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.interpreter.Client;
 import ch.supsi.minigit.backend.business.interpreter.CommandResult;
@@ -18,35 +19,45 @@ import java.util.List;
 public class BranchCommand extends RepositoryCommand {
 
     private final BranchBusinessInterface branchService;
+    private final TranslationsBusinessInterface translationModel;
 
     public BranchCommand() {
-        this(BranchService.getInstance());
+        this(BranchService.getInstance(), TranslationsModel.getInstance());
     }
 
-    protected BranchCommand(BranchBusinessInterface branchService) {
+    protected BranchCommand(BranchBusinessInterface branchService, TranslationsBusinessInterface translationModel) {
         super("branch");
         this.branchService = branchService;
+        this.translationModel = translationModel;
     }
 
-    //TODO mettere aposto io toglierei i CommandResult (vediamo se mettere tutto l'interpreter nel frontend)
     @Override
-    public CommandResult execute(ParsedCommand command, Client client) {
+    public List<String> execute(ParsedCommand command) {
+
         if (command.synopsis() == CommandSynopsis.BRANCH_LIST) {
-            //try e catch
-            return CommandResult.of(this.branchService.listBranches());
+            try {
+                return this.branchService.listBranches();
+            }catch (NoRepositoryOpenException e){
+                return List.of(translationModel.translate(e));
+            }
         }
 
         if (command.synopsis() == CommandSynopsis.BRANCH_STATUS) {
-//            try {
-                BranchStatusDTO status = this.branchService.branchStatus();
-//            } catch (NoRepositoryOpenException e){
-//                return CommandResult.of(this.translationModel.translate(e));
-//            }
-            List<String> output = new ArrayList<>();
-            status.addedFiles().forEach(file -> output.add("Added " + file));
-            status.modifiedFiles().forEach(file -> output.add("Modified " + file));
-            status.deletedFiles().forEach(file -> output.add("Deleted " + file));
-            return CommandResult.of(output);
+            BranchStatusDTO status = null;
+
+            try {
+                status = this.branchService.branchStatus();
+            } catch (NoRepositoryOpenException e){
+                return List.of(this.translationModel.translate(e));
+            }
+
+            if (status != null) {
+                List<String> list = new ArrayList<>();
+                status.addedFiles().forEach(file -> list.add("Added " + file));
+                status.modifiedFiles().forEach(file -> list.add("Modified " + file));
+                status.deletedFiles().forEach(file -> list.add("Deleted " + file));
+                return list;
+            }
         }
 
         throw new UnsupportedOperationException("The command " + command.synopsis() + " is not implemented yet");
