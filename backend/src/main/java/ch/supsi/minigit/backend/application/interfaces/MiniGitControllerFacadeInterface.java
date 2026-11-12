@@ -117,7 +117,7 @@ public interface MiniGitControllerFacadeInterface {
 
     // BRANCHES
 
-    String checkoutNewBranch(String branchName);
+    List<String> checkoutNewBranch(String branchName);
 
     List<String> listBranches();
 

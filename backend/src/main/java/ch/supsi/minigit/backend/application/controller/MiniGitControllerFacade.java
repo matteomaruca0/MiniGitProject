@@ -178,7 +178,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
 
     // BRANCHES
     @Override
-    public String checkoutNewBranch(String branchName){
+    public List<String> checkoutNewBranch(String branchName){
         return this.branchController.checkoutNewBranch(branchName);
     }
 

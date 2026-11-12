@@ -6,6 +6,7 @@ import ch.supsi.minigit.backend.application.controller.MiniGitControllerFacade;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.frontend.version.ClientVersionInfo;
 import ch.supsi.minigit.frontend.version.ClientVersionInfoInterface;
+import com.sun.source.tree.IfTree;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -320,8 +321,10 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     // the backend parses and executes the command, its output (already translated) goes to the feedback area
     private void showResult(String command, List<String> result) {
         this.currentCommand = command;
+        this.currentCommandOutput = List.copyOf(result);
 
-        this.feedbackMessages.addAll(result);
+        if (!result.isEmpty())
+            this.feedbackMessages.addAll(result);
 
         this.forgetRemovedFiles();
     }
@@ -396,7 +399,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         return this.backend.getBackendBuildDate();
     }
 
-    //Branch //TODO non esiste un bottone per cambiare branch ma solo da commandLine (New Branch ne crea uno nuovo)
+    //Branch //TODO non esiste un bottone per cambiare branch ma solo da commandLine (New Branch ne crea uno nuovo) (mi sa da rimuovere)
     @Override
     public void checkoutBranch(String branchName) {
         this.feedbackMessages.add(backend.checkoutBranch(branchName));
@@ -404,6 +407,6 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public void checkoutNewBranch(String branchName) {
-       this.feedbackMessages.add(backend.checkoutNewBranch(branchName));
+       this.feedbackMessages.addAll(backend.checkoutNewBranch(branchName));
     }
 }

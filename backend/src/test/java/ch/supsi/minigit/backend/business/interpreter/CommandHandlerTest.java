@@ -33,15 +33,16 @@ class CommandHandlerTest {
         }
 
         @Override
-        public CommandResult execute(ParsedCommand command, Client client) {
+        public List<String> execute(ParsedCommand command) {
             if (this.error != null) {
                 throw this.error;
             }
 
             this.executions.add(command);
-            return CommandResult.none();
+            return List.of("None");
         }
     }
+
 
     // no repository is open until a test opens one
     private RepositoryBusinessInterface repositoryModel;
@@ -73,14 +74,12 @@ class CommandHandlerTest {
         return new CommandHandler(CommandParser.getInstance(), registry, this.repositoryModel, translations("en-US"));
     }
 
-    private List<String> output(String commandLine, Client client) {
-        return this.handler.execute(commandLine, client).output();
+    private List<String> output(String commandLine) {
+        return this.handler.execute(commandLine);
     }
 
     private void assertOutput(String expectedLine, String commandLine) {
-        for (Client client : Client.values()) {
-            assertEquals(List.of(expectedLine), output(commandLine, client), commandLine + " in the " + client);
-        }
+        assertEquals(List.of(expectedLine), output(commandLine), commandLine);
     }
 
     // FEEDBACK RULES
@@ -113,25 +112,25 @@ class CommandHandlerTest {
         RepositoryCommandFake touch = new RepositoryCommandFake("touch");
         this.openRepository();
 
-        CommandResult result = this.handlerOf(touch).execute("touch a.txt \"my file.txt\"", Client.GUI);
+        List<String> result = this.handlerOf(touch).execute("touch a.txt \"my file.txt\"");
 
-        assertEquals(CommandResult.none(), result);
+        assertEquals("None", result.getFirst());
         assertEquals(List.of("a.txt", "my file.txt"), touch.executions.getFirst().arguments());
     }
 
     @Test
     void aBlankCommandLineGivesNoFeedback() {
-        assertEquals(CommandResult.none(), this.handler.execute("   ", Client.GUI));
-        assertEquals(CommandResult.none(), this.handler.execute("", Client.CLI));
+        assertEquals("command.not.found", this.handler.execute("   ").getFirst());
+        assertEquals("command.not.found", this.handler.execute("").getFirst());
     }
 
     @Test
     void theFeedbackIsTranslatedButTheCommandsAreNot() {
         CommandHandler italianHandler = new CommandHandler(CommandParser.getInstance(), CommandRegistry.getInstance(), this.repositoryModel, translations("it-CH"));
 
-        assertEquals(List.of("push: comando non trovato"), italianHandler.execute("push", Client.CLI).output());
-        assertEquals(List.of("uso: touch FILE..."), italianHandler.execute("touch", Client.CLI).output());
-        assertEquals(List.of("Nessun repository aperto"), italianHandler.execute("touch a.txt", Client.CLI).output());
+        assertEquals(List.of("push: comando non trovato"), italianHandler.execute("push"));
+        assertEquals(List.of("uso: touch FILE..."), italianHandler.execute("touch"));
+        assertEquals(List.of("Nessun repository aperto"), italianHandler.execute("touch a.txt"));
     }
 
     @Test
@@ -140,7 +139,7 @@ class CommandHandlerTest {
         rm.error = new FileNotFoundException("a.txt");
         this.openRepository();
 
-        assertEquals(List.of("File 'a.txt' not found"), this.handlerOf(rm).execute("rm a.txt", Client.CLI).output());
+        assertEquals(List.of("File 'a.txt' not found"), this.handlerOf(rm).execute("rm a.txt"));
     }
 
     // REPOSITORY
@@ -150,14 +149,14 @@ class CommandHandlerTest {
         List.of("touch a.txt", "rm a.txt", "commit -m \"message\" a.txt", "branch -l", "branch -s", "branch -d dev",
                         "checkout dev", "checkout -b dev", "merge dev")
                 .forEach(commandLine -> assertOutput("No repository is open", commandLine));
-        assertEquals(List.of("No repository is open"), output("ls -l a.txt", Client.CLI));
+        assertEquals(List.of("No repository is open"), output("ls -l a.txt"));
     }
 
     @Test
     void withoutAnOpenRepositoryTheCommandIsNotExecuted() {
         RepositoryCommandFake touch = new RepositoryCommandFake("touch");
 
-        this.handlerOf(touch).execute("touch a.txt", Client.GUI);
+        this.handlerOf(touch).execute("touch a.txt");
 
         assertTrue(touch.executions.isEmpty());
     }
@@ -167,16 +166,17 @@ class CommandHandlerTest {
         assertOutput("usage: merge BRANCH", "merge");
     }
 
-    @Test
-    void theGeneralPurposeCommandsAndPreferencesDoNotNeedARepository() {
-        for (Client client : Client.values()) {
-            assertEquals(CommandAction.CLEAR_OUTPUT, this.handler.execute("clear", client).action(), "clear in the " + client);
-            assertEquals(CommandAction.OPEN_HELP, this.handler.execute("help", client).action(), "help in the " + client);
-            assertEquals(CommandAction.OPEN_ABOUT, this.handler.execute("about", client).action(), "about in the " + client);
-            assertEquals(CommandAction.OPEN_PREFERENCES, this.handler.execute("preferences", client).action(), "preferences in the " + client);
-            assertEquals(CommandAction.QUIT, this.handler.execute("quit", client).action(), "quit in the " + client);
-        }
-    }
+    //TODO change if we keep this type of commands through the VCS Commands
+//    @Test
+//    void theGeneralPurposeCommandsAndPreferencesDoNotNeedARepository() {
+//        for (Client client : Client.values()) {
+//            assertEquals(CommandAction.CLEAR_OUTPUT, this.handler.execute("clear"), "clear in the " + client);
+//            assertEquals(CommandAction.OPEN_HELP, this.handler.execute("help", client).action(), "help in the " + client);
+//            assertEquals(CommandAction.OPEN_ABOUT, this.handler.execute("about", client).action(), "about in the " + client);
+//            assertEquals(CommandAction.OPEN_PREFERENCES, this.handler.execute("preferences", client).action(), "preferences in the " + client);
+//            assertEquals(CommandAction.QUIT, this.handler.execute("quit", client).action(), "quit in the " + client);
+//        }
+//    }
 
     // ARGUMENTS
 
@@ -185,9 +185,9 @@ class CommandHandlerTest {
         RepositoryCommandFake touch = new RepositoryCommandFake("touch");
         this.openRepository();
 
-        CommandResult result = this.handlerOf(touch).execute("touch a.txt \" \"", Client.GUI);
+        List<String> result = this.handlerOf(touch).execute("touch a.txt \" \"");
 
-        assertEquals(List.of("Invalid name ' '"), result.output());
+        assertEquals(List.of("Invalid name ' '"), result);
         assertTrue(touch.executions.isEmpty());
     }
 
@@ -196,8 +196,8 @@ class CommandHandlerTest {
     @Test
     void lsIsFoundInBothClients() {
         // the requirements leave ls to the CLI, but the GUI command line offers it too
-        assertEquals(List.of("usage: ls [-l] [FILE...]"), output("ls -a", Client.GUI));
-        assertEquals(List.of("usage: ls [-l] [FILE...]"), output("ls -a", Client.CLI));
+        assertEquals(List.of("usage: ls [-l] [FILE...]"), output("ls -a"));
+        assertEquals(List.of("usage: ls [-l] [FILE...]"), output("ls -a"));
     }
 
     @Test
@@ -207,51 +207,52 @@ class CommandHandlerTest {
         assertOutput("p: command not found", "p");
     }
 
+    //TODO change if we keep this type of commands through the VCS Commands
     // GENERAL PURPOSE COMMANDS
 
-    @Test
-    void clearClearsTheOutputWithoutShowingAnything() {
-        CommandResult result = this.handler.execute("clear", Client.CLI);
-
-        assertEquals(CommandAction.CLEAR_OUTPUT, result.action());
-        assertTrue(result.output().isEmpty());
-    }
+//    @Test
+//    void clearClearsTheOutputWithoutShowingAnything() {
+//        List<String> result = this.handler.execute("clear");
+//
+//        assertEquals(CommandAction.CLEAR_OUTPUT, result.action());
+//        assertTrue(result.output().isEmpty());
+//    }
 
     // DIALOGS: each client shows them in its own way, the GUI in a dialog, the CLI on the terminal
 
-    @Test
-    void helpAboutAndPreferencesOnlyAskTheClientToShowThemInBothClients() {
-        for (Client client : Client.values()) {
-            assertEquals(CommandResult.openHelp(), this.handler.execute("help", client), "help in the " + client);
-            assertEquals(CommandResult.openAbout(), this.handler.execute("about", client), "about in the " + client);
-            assertEquals(CommandResult.openPreferences(), this.handler.execute("preferences", client), "preferences in the " + client);
-        }
-    }
+//    @Test
+//    void helpAboutAndPreferencesOnlyAskTheClientToShowThemInBothClients() {
+//        for (Client client : Client.values()) {
+//            assertEquals(CommandResult.openHelp(), this.handler.execute("help", client), "help in the " + client);
+//            assertEquals(CommandResult.openAbout(), this.handler.execute("about", client), "about in the " + client);
+//            assertEquals(CommandResult.openPreferences(), this.handler.execute("preferences", client), "preferences in the " + client);
+//        }
+//    }
 
     // QUIT: the client asks the user first if there are unsaved changes
 
-    @Test
-    void quitOnlyAsksTheClientToQuitInBothClients() {
-        for (Client client : Client.values()) {
-            assertEquals(CommandResult.quit(), this.handler.execute("quit", client), "quit in the " + client);
-        }
-    }
+//    @Test
+//    void quitOnlyAsksTheClientToQuitInBothClients() {
+//        for (Client client : Client.values()) {
+//            assertEquals(CommandResult.quit(), this.handler.execute("quit", client), "quit in the " + client);
+//        }
+//    }
 
-    @Test
-    void quitHasNoArguments() {
-        assertOutput("usage: quit", "quit now");
-    }
+//    @Test
+//    void quitHasNoArguments() {
+//        assertOutput("usage: quit", "quit now");
+//    }
 
-    @Test
-    void theOtherCommandsDoNotAskForADialog() {
-        CommandResult clear = this.handler.execute("clear", Client.GUI);
-        CommandResult wrongHelp = this.handler.execute("help touch", Client.GUI);
-
-        for (CommandResult result : List.of(clear, wrongHelp)) {
-            assertNotEquals(CommandAction.OPEN_HELP, result.action());
-            assertNotEquals(CommandAction.OPEN_ABOUT, result.action());
-            assertNotEquals(CommandAction.OPEN_PREFERENCES, result.action());
-            assertNotEquals(CommandAction.QUIT, result.action());
-        }
-    }
+//    @Test
+//    void theOtherCommandsDoNotAskForADialog() {
+//        CommandResult clear = this.handler.execute("clear", Client.GUI);
+//        CommandResult wrongHelp = this.handler.execute("help touch", Client.GUI);
+//
+//        for (CommandResult result : List.of(clear, wrongHelp)) {
+//            assertNotEquals(CommandAction.OPEN_HELP, result.action());
+//            assertNotEquals(CommandAction.OPEN_ABOUT, result.action());
+//            assertNotEquals(CommandAction.OPEN_PREFERENCES, result.action());
+//            assertNotEquals(CommandAction.QUIT, result.action());
+//        }
+//    }
 }

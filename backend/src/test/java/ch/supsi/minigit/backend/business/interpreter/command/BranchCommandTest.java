@@ -25,7 +25,7 @@ class BranchCommandTest {
     @BeforeEach
     void setUp() {
         this.branchService = mock(BranchBusinessInterface.class);
-        this.command = new BranchCommand(this.branchService/*, this.translationsBusinessInterface*/);
+        this.command = new BranchCommand(this.branchService, this.translationsBusinessInterface);
     }
 
     @Test
@@ -39,9 +39,9 @@ class BranchCommandTest {
         when(this.branchService.listBranches()).thenReturn(List.of("* main", "dev"));
         ParsedCommand parsed = new ParsedCommand(CommandSynopsis.BRANCH_LIST, Map.of(), List.of());
 
-        CommandResult result = this.command.execute(parsed, Client.CLI);
+        List<String> result = this.command.execute(parsed);
 
-        assertEquals(List.of("* main", "dev"), result.output());
+        assertEquals(List.of("* main", "dev"), result);
         verify(this.branchService).listBranches();
     }
 
@@ -52,9 +52,9 @@ class BranchCommandTest {
         );
         ParsedCommand parsed = new ParsedCommand(CommandSynopsis.BRANCH_STATUS, Map.of(), List.of());
 
-        CommandResult result = this.command.execute(parsed, Client.CLI);
+        List<String> result = this.command.execute(parsed);
 
-        assertEquals(List.of("Added add.txt", "Modified mod.txt", "Deleted del.txt"), result.output());
+        assertEquals(List.of("Added add.txt", "Modified mod.txt", "Deleted del.txt"), result);
         verify(this.branchService).branchStatus();
     }
 
@@ -62,7 +62,7 @@ class BranchCommandTest {
     void executeBranchDeleteThrowsUnsupportedOperation() {
         ParsedCommand parsed = new ParsedCommand(CommandSynopsis.BRANCH_DELETE, Map.of(), List.of("dev"));
 
-        assertThrows(UnsupportedOperationException.class, () -> this.command.execute(parsed, Client.CLI));
+        assertThrows(UnsupportedOperationException.class, () -> this.command.execute(parsed));
     }
 }
 

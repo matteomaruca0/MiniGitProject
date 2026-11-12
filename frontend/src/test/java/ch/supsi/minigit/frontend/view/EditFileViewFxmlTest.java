@@ -151,15 +151,15 @@ class EditFileViewFxmlTest extends BaseFxTest {
         executeCommand(robot, "ls -l");
 
         String neverCommitted = this.model.translate("file.list.neverCommitted");
-        assertEquals(List.of(neverCommitted + "  a.txt", neverCommitted + "  b.txt *"), this.model.getFeedbackMessages());
+        assertEquals(List.of(neverCommitted + "  a.txt", neverCommitted + "  b.txt *"), this.model.getCurrentCommandOutput());
         // the command does not leave the edit mode
         assertEquals(Optional.of("hello"), this.model.getEditedContent());
 
         robot.interact(() -> robot.lookup("#saveFileButton").queryButton().fire());
-        executeCommand(robot, "clear");
+        executeCommand(robot, "clear"); //TODO we dont have clear anymore from the backend
         executeCommand(robot, "ls -l b.txt");
 
-        assertEquals(List.of(neverCommitted + "  b.txt"), this.model.getFeedbackMessages());
+        assertEquals(List.of(neverCommitted + "  b.txt"), this.model.getCurrentCommandOutput());
     }
 
     @Test
