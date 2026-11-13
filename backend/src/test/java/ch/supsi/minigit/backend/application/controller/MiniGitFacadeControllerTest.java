@@ -1,7 +1,5 @@
 package ch.supsi.minigit.backend.application.controller;
 
-import ch.supsi.minigit.backend.application.interfaces.CommandAction;
-import ch.supsi.minigit.backend.application.interfaces.CommandResultInterface;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;

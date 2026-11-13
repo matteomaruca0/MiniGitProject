@@ -2,8 +2,6 @@ package ch.supsi.minigit.backend.business.interpreter.command;
 
 import ch.supsi.minigit.backend.application.interfaces.FileBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
-import ch.supsi.minigit.backend.business.interpreter.Client;
-import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 import ch.supsi.minigit.backend.business.model.TranslationsModel;
 import ch.supsi.minigit.backend.business.service.FileService;

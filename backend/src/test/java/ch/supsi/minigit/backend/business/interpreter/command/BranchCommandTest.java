@@ -3,8 +3,6 @@ package ch.supsi.minigit.backend.business.interpreter.command;
 import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
-import ch.supsi.minigit.backend.business.interpreter.Client;
-import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 import ch.supsi.minigit.backend.business.interpreter.CommandSynopsis;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 import org.junit.jupiter.api.BeforeEach;

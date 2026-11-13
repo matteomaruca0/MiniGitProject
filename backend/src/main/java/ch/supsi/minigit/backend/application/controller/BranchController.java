@@ -8,7 +8,6 @@ import ch.supsi.minigit.backend.business.exceptions.BranchAlreadyExistsException
 import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.exceptions.UncommittedChangesException;
-import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 import ch.supsi.minigit.backend.business.model.TranslationsModel;
 import ch.supsi.minigit.backend.business.service.BranchService;
 

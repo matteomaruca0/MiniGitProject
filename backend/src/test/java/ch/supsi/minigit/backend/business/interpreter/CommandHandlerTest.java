@@ -1,6 +1,5 @@
 package ch.supsi.minigit.backend.business.interpreter;
 
-import ch.supsi.minigit.backend.application.interfaces.CommandAction;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.entity.Repository;

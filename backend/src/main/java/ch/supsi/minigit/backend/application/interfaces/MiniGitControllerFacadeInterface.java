@@ -82,14 +82,6 @@ public interface MiniGitControllerFacadeInterface {
     List<String> executeCommand(String commandLine);
 
     // HELP
-
-    /**
-     * The help shown by both clients, after the help command ({@link CommandAction#OPEN_HELP})
-     * or the help menu of the GUI.
-     *
-     * @return every command, also the ones for the CLI only (marked as such), one per line:
-     * its synopsis and its translated description
-     */
     List<String> getHelp();
 
     // REPOSITORY

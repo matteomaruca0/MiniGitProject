@@ -5,8 +5,6 @@ import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInter
 import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.exceptions.UncommittedChangesException;
-import ch.supsi.minigit.backend.business.interpreter.Client;
-import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 import ch.supsi.minigit.backend.business.interpreter.CommandSynopsis;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 import ch.supsi.minigit.backend.business.model.TranslationsModel;

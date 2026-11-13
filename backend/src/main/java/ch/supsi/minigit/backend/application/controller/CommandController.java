@@ -2,9 +2,7 @@ package ch.supsi.minigit.backend.application.controller;
 
 import ch.supsi.minigit.backend.application.interfaces.CommandBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.CommandControllerInterface;
-import ch.supsi.minigit.backend.business.interpreter.Client;
 import ch.supsi.minigit.backend.business.interpreter.CommandHandler;
-import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 
 import java.util.List;
 

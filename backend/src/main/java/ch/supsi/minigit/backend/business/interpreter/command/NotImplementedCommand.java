@@ -1,7 +1,5 @@
 package ch.supsi.minigit.backend.business.interpreter.command;
 
-import ch.supsi.minigit.backend.business.interpreter.Client;
-import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 
 import java.util.List;

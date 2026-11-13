@@ -3,7 +3,6 @@ package ch.supsi.minigit.backend.business.interpreter.command;
 import ch.supsi.minigit.backend.application.interfaces.FileBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
-import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 
 import java.util.ArrayList;
 import java.util.List;

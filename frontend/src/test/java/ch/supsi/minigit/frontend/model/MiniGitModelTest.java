@@ -1,7 +1,5 @@
 package ch.supsi.minigit.frontend.model;
 
-import ch.supsi.minigit.backend.application.interfaces.CommandResultInterface;
-import ch.supsi.minigit.backend.application.interfaces.CommandAction;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.frontend.version.ClientVersionInfoInterface;
 import org.junit.jupiter.api.BeforeEach;

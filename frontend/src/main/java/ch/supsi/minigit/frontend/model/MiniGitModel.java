@@ -1,12 +1,9 @@
 package ch.supsi.minigit.frontend.model;
 
-import ch.supsi.minigit.backend.application.interfaces.CommandResultInterface;
-import ch.supsi.minigit.backend.application.interfaces.CommandAction;
 import ch.supsi.minigit.backend.application.controller.MiniGitControllerFacade;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.frontend.version.ClientVersionInfo;
 import ch.supsi.minigit.frontend.version.ClientVersionInfoInterface;
-import com.sun.source.tree.IfTree;
 
 import java.time.Instant;
 import java.util.ArrayList;

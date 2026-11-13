@@ -5,7 +5,6 @@ import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
-import ch.supsi.minigit.backend.business.interpreter.Client;
 import ch.supsi.minigit.backend.business.interpreter.CommandHandler;
 import ch.supsi.minigit.backend.business.interpreter.CommandParser;
 import ch.supsi.minigit.backend.business.interpreter.CommandRegistry;
@@ -269,9 +268,7 @@ class FileCommandsTest {
         this.file("a.txt", "first line\nsecond line");
         this.file("b.txt", "third line\r\n");
 
-        for (Client client : Client.values()) {
-            assertEquals(List.of("first line", "second line", "third line"), output("cat a.txt b.txt"));
-        }
+        assertEquals(List.of("first line", "second line", "third line"), output("cat a.txt b.txt"));
     }
 
     @Test
