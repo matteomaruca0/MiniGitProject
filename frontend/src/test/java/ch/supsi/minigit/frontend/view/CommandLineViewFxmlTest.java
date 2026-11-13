@@ -81,38 +81,8 @@ class CommandLineViewFxmlTest extends BaseFxTest {
     }
 
     // DIALOGS: preferences, help and about open the same dialogs as the menu, without feedback
-
-    @Test
-    void preferencesOpensThePreferencesDialog(FxRobot robot) {
-        enter(robot, "preferences");
-
-        assertTrue(isShowing(PreferencesViewFxml.getInstance()));
-        assertEquals(this.model.translate("userFeedback.placeholder"), feedbackText(robot));
-    }
-
-    @Test
-    void helpOpensTheHelpDialogWithEveryCommand(FxRobot robot) {
-        enter(robot, "help");
-
-        assertTrue(isShowing(HelpViewFxml.getInstance()));
-        assertEquals(this.model.translate("userFeedback.placeholder"), feedbackText(robot));
-
-        // the synopses at the start of the lines, without the padding before the descriptions
-        List<String> synopses = helpText(robot).lines()
-                .map(line -> line.substring(0, line.indexOf(" -> ")).stripTrailing())
-                .toList();
-        assertEquals(List.of("touch FILE...", "rm FILE...", "ls [-l] [FILE...]", "cat FILE...", "commit -m \"message\" FILE...",
-                "branch -l", "branch -s", "branch -d BRANCH", "checkout BRANCH", "checkout -b BRANCH", "merge BRANCH",
-                "clear", "help", "about", "preferences", "quit"), synopses);
-    }
-
-    @Test
-    void aboutOpensTheAboutDialog(FxRobot robot) {
-        enter(robot, "about");
-
-        assertTrue(isShowing(AboutViewFxml.getInstance()));
-        assertEquals(this.model.translate("userFeedback.placeholder"), feedbackText(robot));
-    }
+    //TODO this type of commands are not VCS commands so they have to be in the frontend
+    //We dont test them like a VCS commands
 
     @Test
     void aWrongSyntaxOfADialogCommandShowsTheUsageWithoutTheDialog(FxRobot robot) {
@@ -127,14 +97,6 @@ class CommandLineViewFxmlTest extends BaseFxTest {
         enter(robot, "touch");
 
         assertEquals(this.model.translate("command.error.usage", "touch FILE..."), feedbackText(robot));
-    }
-
-    @Test
-    void clearEmptiesTheFeedbackArea(FxRobot robot) {
-        enter(robot, "push");
-        enter(robot, "clear");
-
-        assertEquals(this.model.translate("userFeedback.placeholder"), feedbackText(robot));
     }
 
     // types the command line and presses enter

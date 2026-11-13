@@ -101,12 +101,14 @@ class FileManagerViewFxmlTest extends BaseFxTest {
     @Test
     void touchShowsTheNewFilesWithTheirFeedback(FxRobot robot) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
-        executeCommand(robot, "clear");
+        //executeCommand(robot, "clear");
 
         executeCommand(robot, "touch b.txt a.txt");
 
         assertEquals(List.of("a.txt", "b.txt"), fileManager(robot).getItems());
-        assertEquals(this.model.translate("file.new.created", "b.txt") + "\n" + this.model.translate("file.new.created", "a.txt"),
+        assertEquals(this.model.translate("repository.new.created")+ "\n" +
+                        this.model.translate("file.new.created", "b.txt") + "\n" +
+                        this.model.translate("file.new.created", "a.txt"),
                 feedbackText(robot));
     }
 
@@ -126,11 +128,14 @@ class FileManagerViewFxmlTest extends BaseFxTest {
     void lsListsTheFilesInTheFeedbackArea(FxRobot robot) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
         executeCommand(robot, "touch b.txt a.txt");
-        executeCommand(robot, "clear");
+        //executeCommand(robot, "clear"); TODO we dont have this VCS commands
 
         executeCommand(robot, "ls");
 
-        assertEquals("a.txt\nb.txt", feedbackText(robot));
+        assertEquals(this.model.translate("repository.new.created")+ "\n" +
+                this.model.translate("file.new.created", "b.txt") + "\n" +
+                this.model.translate("file.new.created", "a.txt") + "\n" +
+                "a.txt\nb.txt", feedbackText(robot));
     }
 
     @Test
@@ -138,12 +143,17 @@ class FileManagerViewFxmlTest extends BaseFxTest {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
         executeCommand(robot, "touch a.txt b.txt c.txt");
 
-        executeCommand(robot, "clear");
+        //executeCommand(robot, "clear"); TODO we dont have this VCS commands
 
         executeCommand(robot, "rm a.txt missing.txt");
 
         assertEquals(List.of("b.txt", "c.txt"), fileManager(robot).getItems());
-        assertEquals(this.model.translate("file.deleted", "a.txt") + "\n" + this.model.translate("file.error.notFound", "missing.txt"),
+        assertEquals(this.model.translate("repository.new.created")+ "\n"
+                        + this.model.translate("file.new.created", "a.txt") + "\n"
+                        + this.model.translate("file.new.created", "b.txt") + "\n"
+                        + this.model.translate("file.new.created", "c.txt") + "\n"
+                        + this.model.translate("file.deleted", "a.txt") + "\n"
+                        + this.model.translate("file.error.notFound", "missing.txt"),
                 feedbackText(robot));
     }
 
