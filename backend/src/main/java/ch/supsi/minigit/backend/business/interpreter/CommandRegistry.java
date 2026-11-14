@@ -57,10 +57,7 @@ public class CommandRegistry implements CommandRegistryInterface {
         this.register(new RmCommand());
         this.register(new LsCommand());
         this.register(new CatCommand());
-
-        // TODO: replace each NotImplementedCommand with the real command when it is implemented
-        this.register(new NotImplementedCommand("commit"));
-
+        this.register(new CommitCommand());
         this.register(new BranchCommand());
 
 //        List.of("checkout", "merge")

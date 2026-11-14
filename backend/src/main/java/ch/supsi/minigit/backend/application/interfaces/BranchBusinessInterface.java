@@ -17,5 +17,6 @@ public interface BranchBusinessInterface {
     String newBranch(String branchName);
 
     String mergeBranch(String branchName);
-}
 
+    void commit(String message, List<String> fileNames);
+}

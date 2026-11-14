@@ -8,12 +8,15 @@ import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.exceptions.BranchAlreadyExistsException;
 import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
+import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
+import ch.supsi.minigit.backend.business.exceptions.NothingToCommitException;
 import ch.supsi.minigit.backend.business.exceptions.UncommittedChangesException;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class BranchService implements BranchBusinessInterface {
 
@@ -146,6 +149,39 @@ public class BranchService implements BranchBusinessInterface {
         return "branch.merge";
     }
 
+    @Override
+    public void commit(String message, List<String> fileNames) {
+        Repository repository = this.repositoryModel.getCurrentRepository();
+        if (repository == null || repository.getCurrentBranch() == null) {
+            throw new NoRepositoryOpenException();
+        }
+
+        // Controllo quali file esistono e quali no, se c'è anche solo un file inesistente non faccio il commit
+        Branch branch = repository.getCurrentBranch();
+        for (String fileName : fileNames) {
+            boolean exists = branch.getFiles().stream()
+                    .anyMatch(file -> file.getNameFile().equals(fileName));
+            if (!exists && !branch.getDeletedFiles().contains(fileName)) {
+                throw new FileNotFoundException(fileName);
+            }
+        }
+
+        // Controllo che tutti i file abbiano modifiche, altrimenti annullo l'intero commit
+        boolean allFilesHavePendingChanges = fileNames.stream().allMatch(fileName ->
+                // Controllo se il file è stato eliminato o se il contenuto attuale è diverso dal contenuto committato
+                branch.getDeletedFiles().contains(fileName)
+                        || branch.getFiles().stream()
+                        .filter(file -> file.getNameFile().equals(fileName))
+                        .anyMatch(file -> file.getCommittedContent() == null
+                                || !Objects.equals(file.getContentFile(), file.getCommittedContent())));
+        if (!allFilesHavePendingChanges) {
+            throw new NothingToCommitException();
+        }
+
+        branch.commit(message, fileNames);
+        repository.markUnsavedChanges();
+    }
+
     //hasmodifications
     private boolean hasPendingModifications() throws NoRepositoryOpenException {
         BranchStatusDTO branchStatusDTO = this.branchStatus();
@@ -153,4 +189,3 @@ public class BranchService implements BranchBusinessInterface {
         return !(branchStatusDTO.addedFiles().isEmpty() && branchStatusDTO.deletedFiles().isEmpty() && branchStatusDTO.modifiedFiles().isEmpty());
     }
 }
-

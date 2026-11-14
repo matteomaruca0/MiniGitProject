@@ -8,6 +8,7 @@ import org.hibernate.annotations.FetchMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "branches", uniqueConstraints = @UniqueConstraint(columnNames = {"repository_id", "name"}))
@@ -87,12 +88,19 @@ public class Branch {
             return false;
     }
 
-    public void commit(String message) {
+    public void commit(String message, List<String> fileNames) {
         this.lastCommitMessage = message;
-        for (File file : this.files) {
-            file.setCommittedContent(file.getContentFile());
+        for (String fileName : fileNames) {
+            for (File file : files) {
+                if (file.getNameFile().equals(fileName)) {
+                        file.setCommittedContent(file.getContentFile());
+                        file.setLastCommit(LocalDateTime.now());
+                    break;
+                }
+            }
+            // rimuovo il nome dalla lista dei file cancellati, se presente
+            this.deletedFiles.remove(fileName);
         }
-        this.deletedFiles.clear();
     }
 
     public Branch deepCopy(String newName){
