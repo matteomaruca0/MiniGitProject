@@ -11,11 +11,12 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 class CommitCommandTest {
 
-    //verifica che la traduzione sia stata chiamata dopo il commit corretto
+    // Verifica che un commit valido venga eseguito sui file indicati e restituisca il messaggio di successo tradotto.
     @Test
     void successfulCommit() {
         BranchBusinessInterface service = mock(BranchBusinessInterface.class);
@@ -30,19 +31,15 @@ class CommitCommandTest {
         verify(translations).translate("commit.success");
     }
 
-    //verifica che la traduzione sia stata chiamata dopo il commit fallito
+    // Verifica che l'eccezione del servizio venga propagata senza essere catturata o tradotta dal comando.
     @Test
     void commitErrors() {
         BranchBusinessInterface service = mock(BranchBusinessInterface.class);
-        TranslationsBusinessInterface translations = mock(TranslationsBusinessInterface.class);
-        CommitCommand command = new CommitCommand(service, translations);
+        CommitCommand command = new CommitCommand(service, mock(TranslationsBusinessInterface.class));
         ParsedCommand parsed = new ParsedCommand(
                 CommandSynopsis.COMMIT, Map.of("-m", "initial"), List.of("missing.txt"));
         NothingToCommitException exception = new NothingToCommitException();
         doThrow(exception).when(service).commit("initial", List.of("missing.txt"));
-        when(translations.translate(exception)).thenReturn("nothing");
-
-        assertEquals(List.of("nothing"), command.execute(parsed));
-        verify(translations).translate(exception);
+        assertThrows(NothingToCommitException.class, () -> command.execute(parsed));
     }
 }

@@ -2,9 +2,6 @@ package ch.supsi.minigit.backend.business.interpreter.command;
 
 import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
-import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
-import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
-import ch.supsi.minigit.backend.business.exceptions.UncommittedChangesException;
 import ch.supsi.minigit.backend.business.interpreter.CommandSynopsis;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 import ch.supsi.minigit.backend.business.model.TranslationsModel;
@@ -34,20 +31,11 @@ public class CheckoutCommand extends RepositoryCommand{
 
         if (branchName != null && !branchName.isBlank()) {
             if (command.synopsis() == CommandSynopsis.CHECKOUT){
-                try {
-                    return List.of(this.translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName);
-                } catch (NoRepositoryOpenException | BranchNotFoundException | UncommittedChangesException e) {
-                    return List.of(this.translationModel.translate(e));
-                }
+                return List.of(this.translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName);
             }
 
             if (command.synopsis() == CommandSynopsis.CHECKOUT_NEW_BRANCH){
-                try {
-
-                    return List.of(this.translationModel.translate(this.branchService.newBranch(branchName)) + " " + branchName, this.translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName);
-                } catch (NoRepositoryOpenException | BranchNotFoundException | UncommittedChangesException e) {
-                    return List.of(this.translationModel.translate(e));
-                }
+                return List.of(this.translationModel.translate(this.branchService.newBranch(branchName)) + " " + branchName, this.translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName);
             }
 
         }
