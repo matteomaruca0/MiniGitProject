@@ -4,6 +4,7 @@ import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.ExecuteUserCommandCommand;
 import ch.supsi.minigit.frontend.model.CommandEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
+import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -21,6 +22,8 @@ public class CommandLineViewFxml implements ControlledFxView {
     private static CommandLineViewFxml myself;
 
     private CommandEventHandler commandModel;
+
+    private RepositoryEventHandler repositoryModel;
 
     private Command showPreferencesCommand;
 
@@ -70,6 +73,9 @@ public class CommandLineViewFxml implements ControlledFxView {
 
         // useful in case we need to fetch extra info from our filesystem model
         this.commandModel = model;
+        this.repositoryModel = model;
+        // the view is a singleton, initialized again by every application (e.g. in the tests): it starts from the model
+        this.update();
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
@@ -111,8 +117,10 @@ public class CommandLineViewFxml implements ControlledFxView {
 
     @Override
     public void update() {
-        // get your data from the model, if needed
-        // then update this view here
+        // the commands work on the open repository: the command line is disabled until one is created or opened (Q&A 7)
+        boolean openRepo = this.repositoryModel.isOpenRepo();
+        this.commandTextField.setDisable(!openRepo);
+        this.enterButton.setDisable(!openRepo);
     }
 
 }
