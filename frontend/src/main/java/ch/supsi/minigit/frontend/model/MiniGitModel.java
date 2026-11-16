@@ -320,6 +320,9 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         this.currentCommand = command;
         this.currentCommandOutput = List.copyOf(result);
 
+        if(!result.isEmpty() && result.getFirst().equals("clear"))
+            this.commandAction = CommandAction.CLEAR_OUTPUT;
+
         if (!result.isEmpty())
             this.feedbackMessages.addAll(result);
 
