@@ -15,7 +15,7 @@ import static org.mockito.Mockito.*;
 
 class BranchServiceCommitTest {
 
-    // Verifica che il commit di un file modificato venga completato senza errori.
+    // Verifica che il commit aggiorni il file modificato e lo stato del repository.
     @Test
     void commitsOneModifiedFileWithoutErrors() {
         RepositoryBusinessInterface model = mock(RepositoryBusinessInterface.class);
@@ -35,6 +35,52 @@ class BranchServiceCommitTest {
         assertEquals("new content", file.getCommittedContent());
         assertNotNull(file.getLastCommit());
         assertTrue(repository.hasUnsavedChanges());
+    }
+
+    // Verifica che un commit valido crei una versione con i dati richiesti.
+    @Test
+    void commitsOneModifiedFileAndCreatesVersion() {
+        RepositoryBusinessInterface model = mock(RepositoryBusinessInterface.class);
+        Repository repository = new Repository("repo");
+        Branch branch = repository.getCurrentBranch();
+        File file = new File("a.txt", "new content", branch);
+        BranchService service = new BranchService(model);
+
+        file.setCommittedContent("old content");
+        branch.addFile(file);
+
+        when(model.getCurrentRepository()).thenReturn(repository);
+
+        service.commit("initial", List.of("a.txt"));
+
+        assertEquals(1, branch.getVersions().size());
+        assertEquals(1, branch.getVersions().getFirst().getNumber());
+        assertEquals("initial", branch.getVersions().getFirst().getMessage());
+        assertEquals("new content",
+                branch.getVersions().getFirst().getFiles().get("a.txt"));
+    }
+
+    // Verifica che due commit consecutivi producano versioni con snapshot distinti.
+    @Test
+    void createsImmutableHistoryForConsecutiveCommits() {
+        RepositoryBusinessInterface model = mock(RepositoryBusinessInterface.class);
+        Repository repository = new Repository("repo");
+        Branch branch = repository.getCurrentBranch();
+        File file = new File("a.txt", "first content", branch);
+        file.setCommittedContent(null);
+        branch.addFile(file);
+        when(model.getCurrentRepository()).thenReturn(repository);
+        BranchService service = new BranchService(model);
+
+        service.commit("first", List.of("a.txt"));
+        file.setContentFile("second content");
+        service.commit("second", List.of("a.txt"));
+
+        assertEquals(2, branch.getVersions().size());
+        assertEquals("first content",
+                branch.getVersions().getFirst().getFiles().get("a.txt"));
+        assertEquals("second content",
+                branch.getVersions().get(1).getFiles().get("a.txt"));
     }
 
     // Verifica che il commit venga rifiutato quando il file indicato non esiste.
