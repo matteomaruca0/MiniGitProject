@@ -2,11 +2,6 @@ package ch.supsi.minigit.backend.business.interpreter.command;
 
 import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
-import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
-import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
-import ch.supsi.minigit.backend.business.exceptions.UncommittedChangesException;
-import ch.supsi.minigit.backend.business.interpreter.Client;
-import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 import ch.supsi.minigit.backend.business.interpreter.CommandSynopsis;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 import ch.supsi.minigit.backend.business.model.TranslationsModel;
@@ -30,34 +25,22 @@ public class CheckoutCommand extends RepositoryCommand{
     }
 
     @Override
-    public CommandResult execute(ParsedCommand command, Client client) {
+    public List<String> execute(ParsedCommand command) {
         //Il nome del branch in input fa parte del parsed command
         String branchName = command.arguments().stream().findFirst().orElse(null);
 
         if (branchName != null && !branchName.isBlank()) {
             if (command.synopsis() == CommandSynopsis.CHECKOUT){
-                try {
-                    return CommandResult.of(this.translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName);
-                } catch (NoRepositoryOpenException | BranchNotFoundException | UncommittedChangesException e) {
-                    return CommandResult.of(this.translationModel.translate(e));
-                }
+                return List.of(this.translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName);
             }
 
             if (command.synopsis() == CommandSynopsis.CHECKOUT_NEW_BRANCH){
-                try {
-
-                    return CommandResult.of(List.of(
-                            this.translationModel.translate(this.branchService.newBranch(branchName)) + " " + branchName,
-                            this.translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName
-                    ));
-                } catch (NoRepositoryOpenException | BranchNotFoundException | UncommittedChangesException e) {
-                    return CommandResult.of(this.translationModel.translate(e));
-                }
+                return List.of(this.translationModel.translate(this.branchService.newBranch(branchName)) + " " + branchName, this.translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName);
             }
 
         }
 
-        return CommandResult.of("branch.checkout.invalid");
+        return List.of(this.translationModel.translate("branch.checkout.invalid"));
 
     }
 }

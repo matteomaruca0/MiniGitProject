@@ -236,10 +236,12 @@ public class MainFx extends Application {
                 this.userFeedbackView
         ));
 
+        // the actions of the menu, of the tool bar and the command line are enabled once a repository is open
         this.repositoryController.initialize(this.saveRepositoryAsView, this.fileChooserView, List.of(
                 this.menuBarView,
                 this.userFeedbackView,
                 this.toolBarView,
+                this.commandLineView,
                 this.currentBranchView,
                 this.fileManagerView,
                 this.currentFileView,
@@ -267,6 +269,8 @@ public class MainFx extends Application {
         ));
 
         this.branchController.initialize(this.newBranchView, List.of(
+                this.menuBarView,
+                this.toolBarView,
                 this.currentBranchView,
                 this.userFeedbackView
         ));

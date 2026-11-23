@@ -1,7 +1,9 @@
 package ch.supsi.minigit.frontend.view;
 
+import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import ch.supsi.minigit.frontend.BaseFxTest;
 import ch.supsi.minigit.frontend.MainFx;
+import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuBar;
@@ -28,6 +30,11 @@ class MenuBarViewFxmlTest extends BaseFxTest {
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
+        // @Start runs before the @BeforeEach of BaseFxTest: the application must get a new model and a new controller,
+        // and the repository of the backend, shared by all the tests, must be closed as when the GUI starts (Q&A 7)
+        RepositoryModel.getInstance().setCurrentRepository(null);
+        setSingleton(MiniGitModel.class, null);
+        setSingleton(RepositoryController.class, null);
         this.model = MiniGitModel.getInstance();
         new MainFx().start(stage);
     }
@@ -38,6 +45,36 @@ class MenuBarViewFxmlTest extends BaseFxTest {
             HelpViewFxml.getInstance().close();
             AboutViewFxml.getInstance().close();
         });
+        RepositoryModel.getInstance().setCurrentRepository(null);
+    }
+
+    // Q&A 7: the GUI starts without a repository, only new, open, quit, preferences, about and help are enabled
+    @Test
+    void withoutARepositoryOnlyTheApplicationActionsAreEnabled(FxRobot robot) {
+        for (String item : List.of("newMenuItem", "openMenuItem", "quitMenuItem", "preferencesMenuItem",
+                "aboutMenuItem", "helpMenuItem")) {
+            assertFalse(menuItem(robot, item).isDisable(), item);
+        }
+        for (String item : List.of("saveMenuItem", "saveAsMenuItem", "newBranchMenuItem", "newFileMenuItem",
+                "editFileMenuItem", "saveFileMenuItem", "resetFileMenuItem", "deleteFileMenuItem")) {
+            assertTrue(menuItem(robot, item).isDisable(), item);
+        }
+    }
+
+    @Test
+    void aNewRepositoryEnablesSaveAsNewBranchAndNewFile(FxRobot robot) {
+        robot.interact(() -> menuItem(robot, "newMenuItem").fire());
+
+        // the new repository has no name yet: save as gives it one
+        assertTrue(menuItem(robot, "saveMenuItem").isDisable());
+        assertFalse(menuItem(robot, "saveAsMenuItem").isDisable());
+        // it is already in its main branch
+        assertFalse(menuItem(robot, "newBranchMenuItem").isDisable());
+        assertFalse(menuItem(robot, "newFileMenuItem").isDisable());
+        // no file is selected
+        for (String item : List.of("editFileMenuItem", "saveFileMenuItem", "resetFileMenuItem", "deleteFileMenuItem")) {
+            assertTrue(menuItem(robot, item).isDisable(), item);
+        }
     }
 
     @Test

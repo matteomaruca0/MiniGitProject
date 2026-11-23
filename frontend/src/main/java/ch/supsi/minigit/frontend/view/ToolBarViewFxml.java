@@ -107,8 +107,16 @@ public class ToolBarViewFxml implements ControlledFxView {
 
     @Override
     public void update() {
-        // a file is created in the current branch of the open repository (Q&A 7: the GUI starts without one)
-        newFileButton.setDisable(!repositoryModel.isOpenRepo());
+        // new is always enabled: the other actions need an open repository (Q&A 7: the GUI starts without one)
+        boolean openRepo = repositoryModel.isOpenRepo();
+
+        // save needs the name of the repository, given by save as: save as is enabled also for a repository that has one, like in a text editor
+        saveButton.setDisable(!openRepo || repositoryModel.getCurrentRepositoryName().isEmpty());
+        saveAsButton.setDisable(!openRepo);
+
+        // a new repository already has its main branch: branches and files can be created right away
+        newBranchButton.setDisable(!openRepo);
+        newFileButton.setDisable(!openRepo);
 
         // the selected file can be edited, then saved or reset only in edit mode
         boolean editMode = fileModel.getEditedFile().isPresent();
@@ -118,20 +126,6 @@ public class ToolBarViewFxml implements ControlledFxView {
 
         // a file is deleted only when it is selected (user story 12)
         deleteFileButton.setDisable(fileModel.getSelectedFile().isEmpty());
-
-        if (repositoryModel.isOpenRepo()){
-            if (repositoryModel.getCurrentRepositoryName().orElse(null) != null){
-                saveAsButton.setDisable(true);
-                saveButton.setDisable(false);
-                newBranchButton.setDisable(false);
-            } else {
-                saveAsButton.setDisable(false);
-                saveButton.setDisable(true);
-                newBranchButton.setDisable(true);
-            }
-        }
-
-        //TODO da fare bene con l'observer perche ci sono vari stati OpenWithoutName(appena premuto newrepository (sbloccato solo saveAs)), OpenWithName(sbloccato solo Save)
     }
 
 }

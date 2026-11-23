@@ -7,10 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * The commands known by the {@link CommandHandler}, by name. There is a single registry for the GUI and the CLI:
- * the commands a client does not offer (the ones for the CLI only) are filtered out by {@link #getSynopses(Client)}.
- */
 public class CommandRegistry implements CommandRegistryInterface {
 
     private static CommandRegistry myself;
@@ -55,23 +51,13 @@ public class CommandRegistry implements CommandRegistryInterface {
                 .toList();
     }
 
-    @Override
-    public List<CommandSynopsis> getSynopses(Client client) {
-        return this.getSynopses().stream()
-                .filter(client::offers)
-                .toList();
-    }
-
     // in the order of the requirements
     private void registerRequiredCommands() {
         this.register(new TouchCommand());
         this.register(new RmCommand());
         this.register(new LsCommand());
         this.register(new CatCommand());
-
-        // TODO: replace each NotImplementedCommand with the real command when it is implemented
-        this.register(new NotImplementedCommand("commit"));
-
+        this.register(new CommitCommand());
         this.register(new BranchCommand());
 
 //        List.of("checkout", "merge")
@@ -79,6 +65,7 @@ public class CommandRegistry implements CommandRegistryInterface {
         this.register(new CheckoutCommand());
         this.register(new MergeCommand());
 
+        //TODO refactor beacuse will be not a VCS command but only a menu choose in the frontend
         this.register(new ClearCommand());
         this.register(new HelpCommand());
         this.register(new AboutCommand());

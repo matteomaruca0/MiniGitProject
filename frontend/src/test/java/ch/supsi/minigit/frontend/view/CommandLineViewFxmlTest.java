@@ -1,7 +1,10 @@
 package ch.supsi.minigit.frontend.view;
 
+import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import ch.supsi.minigit.frontend.BaseFxTest;
 import ch.supsi.minigit.frontend.MainFx;
+import ch.supsi.minigit.frontend.controller.CommandExecutionController;
+import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import javafx.event.ActionEvent;
 import javafx.scene.control.TextArea;
@@ -26,6 +29,12 @@ class CommandLineViewFxmlTest extends BaseFxTest {
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
+        // @Start runs before the @BeforeEach of BaseFxTest: the application must get a new model and new controllers,
+        // and the repository of the backend, shared by all the tests, must be closed as when the GUI starts (Q&A 7)
+        RepositoryModel.getInstance().setCurrentRepository(null);
+        setSingleton(MiniGitModel.class, null);
+        setSingleton(CommandExecutionController.class, null);
+        setSingleton(RepositoryController.class, null);
         this.model = MiniGitModel.getInstance();
         new MainFx().start(stage);
     }
@@ -37,10 +46,28 @@ class CommandLineViewFxmlTest extends BaseFxTest {
             HelpViewFxml.getInstance().close();
             AboutViewFxml.getInstance().close();
         });
+        RepositoryModel.getInstance().setCurrentRepository(null);
+    }
+
+    // Q&A 7: the GUI starts without a repository, the commands are enabled once one is created or opened
+
+    @Test
+    void theCommandLineIsDisabledWithoutARepository(FxRobot robot) {
+        assertTrue(robot.lookup("#commandTextField").queryAs(TextField.class).isDisabled());
+        assertTrue(robot.lookup("#enterButton").queryButton().isDisabled());
+    }
+
+    @Test
+    void theCommandLineIsEnabledByANewRepository(FxRobot robot) {
+        newRepository(robot);
+
+        assertFalse(robot.lookup("#commandTextField").queryAs(TextField.class).isDisabled());
+        assertFalse(robot.lookup("#enterButton").queryButton().isDisabled());
     }
 
     @Test
     void theEnterButtonSendsTheCommandToTheModel(FxRobot robot) {
+        newRepository(robot);
         TextField commandTextField = robot.lookup("#commandTextField").queryAs(TextField.class);
 
         robot.interact(() -> {
@@ -53,6 +80,7 @@ class CommandLineViewFxmlTest extends BaseFxTest {
 
     @Test
     void pressingEnterInTheCommandLineSendsTheCommandToTheModel(FxRobot robot) {
+        newRepository(robot);
         TextField commandTextField = robot.lookup("#commandTextField").queryAs(TextField.class);
 
         robot.interact(() -> {
@@ -81,38 +109,8 @@ class CommandLineViewFxmlTest extends BaseFxTest {
     }
 
     // DIALOGS: preferences, help and about open the same dialogs as the menu, without feedback
-
-    @Test
-    void preferencesOpensThePreferencesDialog(FxRobot robot) {
-        enter(robot, "preferences");
-
-        assertTrue(isShowing(PreferencesViewFxml.getInstance()));
-        assertEquals(this.model.translate("userFeedback.placeholder"), feedbackText(robot));
-    }
-
-    @Test
-    void helpOpensTheHelpDialogWithEveryCommand(FxRobot robot) {
-        enter(robot, "help");
-
-        assertTrue(isShowing(HelpViewFxml.getInstance()));
-        assertEquals(this.model.translate("userFeedback.placeholder"), feedbackText(robot));
-
-        // the synopses at the start of the lines, without the padding before the descriptions
-        List<String> synopses = helpText(robot).lines()
-                .map(line -> line.substring(0, line.indexOf(" -> ")).stripTrailing())
-                .toList();
-        assertEquals(List.of("touch FILE...", "rm FILE...", "ls [-l] [FILE...]", "cat FILE...", "commit -m \"message\" FILE...",
-                "branch -l", "branch -s", "branch -d BRANCH", "checkout BRANCH", "checkout -b BRANCH", "merge BRANCH",
-                "clear", "help", "about", "preferences", "quit"), synopses);
-    }
-
-    @Test
-    void aboutOpensTheAboutDialog(FxRobot robot) {
-        enter(robot, "about");
-
-        assertTrue(isShowing(AboutViewFxml.getInstance()));
-        assertEquals(this.model.translate("userFeedback.placeholder"), feedbackText(robot));
-    }
+    //TODO this type of commands are not VCS commands so they have to be in the frontend
+    //We dont test them like a VCS commands
 
     @Test
     void aWrongSyntaxOfADialogCommandShowsTheUsageWithoutTheDialog(FxRobot robot) {
@@ -129,16 +127,13 @@ class CommandLineViewFxmlTest extends BaseFxTest {
         assertEquals(this.model.translate("command.error.usage", "touch FILE..."), feedbackText(robot));
     }
 
-    @Test
-    void clearEmptiesTheFeedbackArea(FxRobot robot) {
-        enter(robot, "push");
-        enter(robot, "clear");
-
-        assertEquals(this.model.translate("userFeedback.placeholder"), feedbackText(robot));
+    private static void newRepository(FxRobot robot) {
+        robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
     }
 
-    // types the command line and presses enter
+    // types the command line and presses enter, in a new repository
     private void enter(FxRobot robot, String commandLine) {
+        newRepository(robot);
         TextField commandTextField = robot.lookup("#commandTextField").queryAs(TextField.class);
 
         robot.interact(() -> {
@@ -147,8 +142,10 @@ class CommandLineViewFxmlTest extends BaseFxTest {
         });
     }
 
+    // the feedback area shows the feedback of the new repository too: the one of the command is the last
     private String feedbackText(FxRobot robot) {
-        return robot.lookup("#userFeedbackBar").queryAs(TextArea.class).getText();
+        List<String> messages = robot.lookup("#userFeedbackBar").queryAs(TextArea.class).getText().lines().toList();
+        return messages.get(messages.size() - 1);
     }
 
     private String helpText(FxRobot robot) {

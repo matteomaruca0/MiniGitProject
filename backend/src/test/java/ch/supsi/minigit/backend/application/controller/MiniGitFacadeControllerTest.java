@@ -1,7 +1,5 @@
 package ch.supsi.minigit.backend.application.controller;
 
-import ch.supsi.minigit.backend.application.interfaces.CommandAction;
-import ch.supsi.minigit.backend.application.interfaces.CommandResultInterface;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
@@ -55,8 +53,8 @@ public class MiniGitFacadeControllerTest {
         miniGitControllerFacade.newRepository();
 
         // touch "" gets to the check of the file name only if the command handler sees the open repository
-        CommandResultInterface result = miniGitControllerFacade.executeCliCommand("touch \"\"");
-        assertEquals(List.of(miniGitControllerFacade.translate("name.error.invalid", "")), result.output());
+        List<String> result = miniGitControllerFacade.executeCommand("touch \"\"");
+        assertEquals(List.of(miniGitControllerFacade.translate("name.error.invalid", "")), result);
         assertEquals(Optional.empty(), miniGitControllerFacade.getCurrentRepositoryName());
         assertEquals(Optional.of("main"), miniGitControllerFacade.getCurrentBranchName());
     }
@@ -85,8 +83,8 @@ public class MiniGitFacadeControllerTest {
     public void theHelpCommandAsksToShowTheHelpOfTheFacade(){
         MiniGitControllerFacade miniGitControllerFacade = new MiniGitControllerFacade();
 
-        assertEquals(CommandAction.OPEN_HELP, miniGitControllerFacade.executeGuiCommand("help").action());
-        assertEquals(CommandAction.OPEN_HELP, miniGitControllerFacade.executeCliCommand("help").action());
+        assertEquals("get.help", miniGitControllerFacade.executeCommand("help").getFirst());
+        assertEquals("get.help", miniGitControllerFacade.executeCommand("help").getFirst());
         assertTrue(miniGitControllerFacade.getHelp().getFirst().startsWith("touch FILE..."));
     }
 

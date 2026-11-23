@@ -4,8 +4,6 @@ import ch.supsi.minigit.backend.application.interfaces.FileBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.dto.FileItemDTO;
 import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
-import ch.supsi.minigit.backend.business.interpreter.Client;
-import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 import ch.supsi.minigit.backend.business.model.TranslationsModel;
 import ch.supsi.minigit.backend.business.service.FileService;
@@ -44,7 +42,7 @@ public class LsCommand extends FileCommand {
     }
 
     @Override
-    public CommandResult execute(ParsedCommand command, Client client) {
+    public List<String> execute(ParsedCommand command) {
         List<String> names = command.arguments();
         List<FileItemDTO> files = this.fileService.listFiles(names.toArray(String[]::new));
 
@@ -58,7 +56,8 @@ public class LsCommand extends FileCommand {
 
         output.addAll(command.hasFlag(LONG_FLAG) ? this.longFormat(files) : files.stream().map(FileItemDTO::name).toList());
 
-        return CommandResult.of(output);
+
+        return output;
     }
 
     // the dates are aligned in a column, also if "never committed" is longer or shorter than a date in the language of the user

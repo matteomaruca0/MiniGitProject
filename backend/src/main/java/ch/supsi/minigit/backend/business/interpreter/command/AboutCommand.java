@@ -1,9 +1,11 @@
 package ch.supsi.minigit.backend.business.interpreter.command;
 
-import ch.supsi.minigit.backend.business.interpreter.Client;
-import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 import ch.supsi.minigit.backend.business.interpreter.InterpreterCommand;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
+
+import java.util.List;
+
+//TODO vedere se da tenere (Maru non la terrebbe inutile e ridondante)
 
 // about: the client shows the application info, like the about menu of the GUI:
 // the GUI in its about dialog, the CLI on the terminal
@@ -20,7 +22,7 @@ public class AboutCommand implements InterpreterCommand {
     }
 
     @Override
-    public CommandResult execute(ParsedCommand command, Client client) {
-        return CommandResult.openAbout();
+    public List<String> execute(ParsedCommand command) {
+        return List.of("get.about");
     }
 }

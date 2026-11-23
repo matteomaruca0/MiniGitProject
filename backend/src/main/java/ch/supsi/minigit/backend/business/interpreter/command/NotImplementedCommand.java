@@ -1,8 +1,8 @@
 package ch.supsi.minigit.backend.business.interpreter.command;
 
-import ch.supsi.minigit.backend.business.interpreter.Client;
-import ch.supsi.minigit.backend.business.interpreter.CommandResult;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
+
+import java.util.List;
 
 /**
  * A repository command of the requirements whose execution is not implemented yet.
@@ -16,8 +16,8 @@ public class NotImplementedCommand extends RepositoryCommand {
     }
 
     @Override
-    public CommandResult execute(ParsedCommand command, Client client) {
+    public List<String> execute(ParsedCommand command) {
         throw new UnsupportedOperationException("The command " + this.getName() + " is not implemented yet");
-        //return CommandResult.of("The command " + this.getName() + " is not implemented yet");
+        //return "The command " + this.getName() + " is not implemented yet";
     }
 }

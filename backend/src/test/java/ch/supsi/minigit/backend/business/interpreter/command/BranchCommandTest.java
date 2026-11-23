@@ -1,10 +1,8 @@
 package ch.supsi.minigit.backend.business.interpreter.command;
 
 import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
-import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
-import ch.supsi.minigit.backend.business.interpreter.Client;
-import ch.supsi.minigit.backend.business.interpreter.CommandResult;
+import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.interpreter.CommandSynopsis;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,13 +17,12 @@ import static org.mockito.Mockito.*;
 class BranchCommandTest {
 
     private BranchBusinessInterface branchService;
-    private TranslationsBusinessInterface translationsBusinessInterface;
     private BranchCommand command;
 
     @BeforeEach
     void setUp() {
         this.branchService = mock(BranchBusinessInterface.class);
-        this.command = new BranchCommand(this.branchService/*, this.translationsBusinessInterface*/);
+        this.command = new BranchCommand(this.branchService);
     }
 
     @Test
@@ -39,9 +36,9 @@ class BranchCommandTest {
         when(this.branchService.listBranches()).thenReturn(List.of("* main", "dev"));
         ParsedCommand parsed = new ParsedCommand(CommandSynopsis.BRANCH_LIST, Map.of(), List.of());
 
-        CommandResult result = this.command.execute(parsed, Client.CLI);
+        List<String> result = this.command.execute(parsed);
 
-        assertEquals(List.of("* main", "dev"), result.output());
+        assertEquals(List.of("* main", "dev"), result);
         verify(this.branchService).listBranches();
     }
 
@@ -52,17 +49,32 @@ class BranchCommandTest {
         );
         ParsedCommand parsed = new ParsedCommand(CommandSynopsis.BRANCH_STATUS, Map.of(), List.of());
 
-        CommandResult result = this.command.execute(parsed, Client.CLI);
+        List<String> result = this.command.execute(parsed);
 
-        assertEquals(List.of("Added add.txt", "Modified mod.txt", "Deleted del.txt"), result.output());
+        assertEquals(List.of("Added add.txt", "Modified mod.txt", "Deleted del.txt"), result);
         verify(this.branchService).branchStatus();
+    }
+
+    @Test
+    void executeBranchListPropagatesRepositoryErrors() {
+        when(this.branchService.listBranches()).thenThrow(new NoRepositoryOpenException());
+        ParsedCommand parsed = new ParsedCommand(CommandSynopsis.BRANCH_LIST, Map.of(), List.of());
+
+        assertThrows(NoRepositoryOpenException.class, () -> this.command.execute(parsed));
+    }
+
+    @Test
+    void executeBranchStatusPropagatesRepositoryErrors() {
+        when(this.branchService.branchStatus()).thenThrow(new NoRepositoryOpenException());
+        ParsedCommand parsed = new ParsedCommand(CommandSynopsis.BRANCH_STATUS, Map.of(), List.of());
+
+        assertThrows(NoRepositoryOpenException.class, () -> this.command.execute(parsed));
     }
 
     @Test
     void executeBranchDeleteThrowsUnsupportedOperation() {
         ParsedCommand parsed = new ParsedCommand(CommandSynopsis.BRANCH_DELETE, Map.of(), List.of("dev"));
 
-        assertThrows(UnsupportedOperationException.class, () -> this.command.execute(parsed, Client.CLI));
+        assertThrows(UnsupportedOperationException.class, () -> this.command.execute(parsed));
     }
 }
-

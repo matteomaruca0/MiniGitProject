@@ -5,7 +5,6 @@ import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
-import ch.supsi.minigit.backend.business.interpreter.Client;
 import ch.supsi.minigit.backend.business.interpreter.CommandHandler;
 import ch.supsi.minigit.backend.business.interpreter.CommandParser;
 import ch.supsi.minigit.backend.business.interpreter.CommandRegistry;
@@ -47,8 +46,8 @@ class FileCommandsTest {
         return new CommandHandler(CommandParser.getInstance(), registry, RepositoryModel.getInstance(), translations) {};
     }
 
-    private static List<String> output(String commandLine, Client client) {
-        return handler("en-US").execute(commandLine, client).output();
+    private static List<String> output(String commandLine) {
+        return handler("en-US").execute(commandLine);
     }
 
     @BeforeEach
@@ -77,16 +76,14 @@ class FileCommandsTest {
 
     @Test
     void touchAddsEmptyFilesWithAFeedbackForEachInBothClients() {
-        for (Client client : Client.values()) {
-            this.setUp();
+        this.setUp();
 
-            assertEquals(List.of("File 'a.txt' created", "File 'my file.txt' created"),
-                    output("touch a.txt \"my file.txt\"", client), "touch in the " + client);
+        assertEquals(List.of("File 'a.txt' created", "File 'my file.txt' created"),
+                output("touch a.txt \"my file.txt\""));
 
-            assertEquals(List.of("a.txt", "my file.txt"), this.fileNames());
-            assertTrue(this.branch.getFiles().stream().allMatch(file -> file.getContentFile().isEmpty()));
-            assertTrue(this.repository.hasUnsavedChanges());
-        }
+        assertEquals(List.of("a.txt", "my file.txt"), this.fileNames());
+        assertTrue(this.branch.getFiles().stream().allMatch(file -> file.getContentFile().isEmpty()));
+        assertTrue(this.repository.hasUnsavedChanges());
     }
 
     @Test
@@ -94,7 +91,7 @@ class FileCommandsTest {
         File existing = this.file("a.txt");
         existing.setContentFile("content");
 
-        assertEquals(List.of("File 'a.txt' already exists", "File 'b.txt' created"), output("touch a.txt b.txt", Client.GUI));
+        assertEquals(List.of("File 'a.txt' already exists", "File 'b.txt' created"), output("touch a.txt b.txt"));
 
         assertEquals(List.of("a.txt", "b.txt"), this.fileNames());
         assertEquals("content", existing.getContentFile());
@@ -102,7 +99,7 @@ class FileCommandsTest {
 
     @Test
     void touchingTheSameFileTwicePrintsThatItExists() {
-        assertEquals(List.of("File 'a.txt' created", "File 'a.txt' already exists"), output("touch a.txt a.txt", Client.CLI));
+        assertEquals(List.of("File 'a.txt' created", "File 'a.txt' already exists"), output("touch a.txt a.txt"));
 
         assertEquals(List.of("a.txt"), this.fileNames());
     }
@@ -111,7 +108,7 @@ class FileCommandsTest {
     void touchPrintsATooLongNameAndAddsTheOthers() {
         String tooLong = "a".repeat(File.MAX_NAME_LENGTH + 1);
 
-        assertEquals(List.of("Invalid name '" + tooLong + "'", "File 'b.txt' created"), output("touch " + tooLong + " b.txt", Client.CLI));
+        assertEquals(List.of("Invalid name '" + tooLong + "'", "File 'b.txt' created"), output("touch " + tooLong + " b.txt"));
 
         assertEquals(List.of("b.txt"), this.fileNames());
     }
@@ -121,25 +118,24 @@ class FileCommandsTest {
         this.file("a.txt");
 
         assertEquals(List.of("Il file 'a.txt' esiste già", "File 'b.txt' creato"),
-                handler("it-CH").execute("touch a.txt b.txt", Client.CLI).output());
-        assertEquals(List.of("File 'a.txt' eliminato"), handler("it-CH").execute("rm a.txt", Client.CLI).output());
+                handler("it-CH").execute("touch a.txt b.txt"));
+        assertEquals(List.of("File 'a.txt' eliminato"), handler("it-CH").execute("rm a.txt"));
     }
 
     // RM
 
     @Test
     void rmRemovesFilesWithAFeedbackForEachInBothClients() {
-        for (Client client : Client.values()) {
-            this.setUp();
-            this.file("a.txt");
-            this.file("b.txt");
-            this.file("c.txt");
+        this.setUp();
+        this.file("a.txt");
+        this.file("b.txt");
+        this.file("c.txt");
 
-            assertEquals(List.of("File 'a.txt' deleted", "File 'c.txt' deleted"), output("rm a.txt c.txt", client), "rm in the " + client);
+        assertEquals(List.of("File 'a.txt' deleted", "File 'c.txt' deleted"), output("rm a.txt c.txt"));
 
-            assertEquals(List.of("b.txt"), this.fileNames());
-            assertTrue(this.repository.hasUnsavedChanges());
-        }
+        assertEquals(List.of("b.txt"), this.fileNames());
+        assertTrue(this.repository.hasUnsavedChanges());
+
     }
 
     @Test
@@ -147,7 +143,7 @@ class FileCommandsTest {
         this.file("a.txt");
         this.file("b.txt");
 
-        assertEquals(List.of("File 'missing.txt' not found", "File 'b.txt' deleted"), output("rm missing.txt b.txt", Client.GUI));
+        assertEquals(List.of("File 'missing.txt' not found", "File 'b.txt' deleted"), output("rm missing.txt b.txt"));
 
         assertEquals(List.of("a.txt"), this.fileNames());
     }
@@ -156,8 +152,8 @@ class FileCommandsTest {
     void aFileRemovedWithRmCanBeTouchedAgainEmpty() {
         this.file("a.txt").setContentFile("content");
 
-        output("rm a.txt", Client.CLI);
-        output("touch a.txt", Client.CLI);
+        output("rm a.txt");
+        output("touch a.txt");
 
         assertEquals("", this.branch.getFiles().getFirst().getContentFile());
     }
@@ -170,7 +166,7 @@ class FileCommandsTest {
         this.file("a.txt");
         this.file("b.txt");
 
-        assertEquals(List.of("a.txt", "b.txt", "c.txt"), output("ls", Client.CLI));
+        assertEquals(List.of("a.txt", "b.txt", "c.txt"), output("ls"));
     }
 
     @Test
@@ -179,28 +175,28 @@ class FileCommandsTest {
         this.file("b.txt");
         this.file("c.txt");
 
-        assertEquals(List.of("File 'missing.txt' not found", "a.txt", "c.txt"), output("ls c.txt missing.txt a.txt", Client.CLI));
+        assertEquals(List.of("File 'missing.txt' not found", "a.txt", "c.txt"), output("ls c.txt missing.txt a.txt"));
     }
 
     @Test
     void lsListsAFileGivenTwiceOnce() {
         this.file("a.txt");
 
-        assertEquals(List.of("a.txt"), output("ls a.txt a.txt", Client.CLI));
-        assertEquals(List.of("File 'x' not found"), output("ls x x", Client.CLI));
+        assertEquals(List.of("a.txt"), output("ls a.txt a.txt"));
+        assertEquals(List.of("File 'x' not found"), output("ls x x"));
     }
 
     @Test
     void lsOfAnEmptyBranchPrintsNothing() {
-        assertTrue(output("ls", Client.CLI).isEmpty());
-        assertTrue(output("ls -l", Client.CLI).isEmpty());
+        assertTrue(output("ls").isEmpty());
+        assertTrue(output("ls -l").isEmpty());
     }
 
     @Test
     void lsDoesNotChangeTheRepository() {
         this.file("a.txt");
 
-        output("ls -l", Client.CLI);
+        output("ls -l");
 
         assertFalse(this.repository.hasUnsavedChanges());
     }
@@ -210,10 +206,8 @@ class FileCommandsTest {
         this.file("b.txt");
         this.file("a.txt");
 
-        for (Client client : Client.values()) {
-            assertEquals(List.of("a.txt", "b.txt"), output("ls", client), "ls in the " + client);
-            assertEquals(List.of("never committed  a.txt"), output("ls -l a.txt", client), "ls -l in the " + client);
-        }
+        assertEquals(List.of("a.txt", "b.txt"), output("ls"));
+        assertEquals(List.of("never committed  a.txt"), output("ls -l a.txt"));
     }
 
     @Test
@@ -223,14 +217,14 @@ class FileCommandsTest {
 
         // e.g. typed in the text editor of the GUI
         service.changeFileContent("a.txt", "pending");
-        assertEquals(List.of("never committed  a.txt *"), output("ls -l", Client.GUI));
+        assertEquals(List.of("never committed  a.txt *"), output("ls -l"));
 
         service.resetFileContent("a.txt");
-        assertEquals(List.of("never committed  a.txt"), output("ls -l", Client.GUI));
+        assertEquals(List.of("never committed  a.txt"), output("ls -l"));
 
         service.changeFileContent("a.txt", "pending");
         service.saveFileContent(new SaveFileRequest("a.txt", "pending"));
-        assertEquals(List.of("never committed  a.txt"), output("ls -l", Client.GUI));
+        assertEquals(List.of("never committed  a.txt"), output("ls -l"));
     }
 
     @Test
@@ -245,7 +239,7 @@ class FileCommandsTest {
                 "11-06-2026 14:30  committed.txt",
                 "never committed   new.txt",
                 "01-02-2025 09:05  unsaved.txt *"
-        ), output("ls -l", Client.CLI));
+        ), output("ls -l"));
     }
 
     @Test
@@ -253,7 +247,7 @@ class FileCommandsTest {
         this.file("a.txt").setLastCommit(LocalDateTime.of(2026, 11, 6, 14, 30));
         this.file("b.txt");
 
-        assertEquals(List.of("11-06-2026 14:30  a.txt"), output("ls a.txt -l", Client.CLI));
+        assertEquals(List.of("11-06-2026 14:30  a.txt"), output("ls a.txt -l"));
     }
 
     @Test
@@ -264,7 +258,7 @@ class FileCommandsTest {
         assertEquals(List.of(
                 "06-11-2026 14:30  a.txt",
                 "mai committato    b.txt"
-        ), handler("it-CH").execute("ls -l", Client.CLI).output());
+        ), handler("it-CH").execute("ls -l"));
     }
 
     // CAT
@@ -274,24 +268,22 @@ class FileCommandsTest {
         this.file("a.txt", "first line\nsecond line");
         this.file("b.txt", "third line\r\n");
 
-        for (Client client : Client.values()) {
-            assertEquals(List.of("first line", "second line", "third line"), output("cat a.txt b.txt", client), "cat in the " + client);
-        }
+        assertEquals(List.of("first line", "second line", "third line"), output("cat a.txt b.txt"));
     }
 
     @Test
     void catOfAnEmptyFilePrintsNothing() {
         this.file("a.txt");
 
-        assertTrue(output("cat a.txt", Client.CLI).isEmpty());
+        assertTrue(output("cat a.txt").isEmpty());
     }
 
     @Test
     void catPrintsAMissingFileAndShowsTheOthers() {
         this.file("a.txt", "hello");
 
-        assertEquals(List.of("File 'missing.txt' not found", "hello"), output("cat missing.txt a.txt", Client.CLI));
-        assertEquals(List.of("File 'missing.txt' non trovato"), handler("it-CH").execute("cat missing.txt", Client.CLI).output());
+        assertEquals(List.of("File 'missing.txt' not found", "hello"), output("cat missing.txt a.txt"));
+        assertEquals(List.of("File 'missing.txt' non trovato"), handler("it-CH").execute("cat missing.txt"));
     }
 
     @Test
@@ -301,14 +293,14 @@ class FileCommandsTest {
         // e.g. typed in the text editor of the GUI
         FileService.getInstance().changeFileContent("a.txt", "pending");
 
-        assertEquals(List.of("saved"), output("cat a.txt", Client.GUI));
+        assertEquals(List.of("saved"), output("cat a.txt"));
     }
 
     @Test
     void catDoesNotChangeTheRepository() {
         this.file("a.txt", "hello");
 
-        output("cat a.txt", Client.CLI);
+        output("cat a.txt");
 
         assertFalse(this.repository.hasUnsavedChanges());
     }
@@ -319,9 +311,9 @@ class FileCommandsTest {
     void withoutAnOpenRepositoryNothingIsDone() {
         RepositoryModel.getInstance().setCurrentRepository(null);
 
-        assertEquals(List.of("No repository is open"), output("touch a.txt", Client.GUI));
-        assertEquals(List.of("No repository is open"), output("rm a.txt", Client.GUI));
-        assertEquals(List.of("No repository is open"), output("ls", Client.CLI));
-        assertEquals(List.of("No repository is open"), output("cat a.txt", Client.CLI));
+        assertEquals(List.of("No repository is open"), output("touch a.txt"));
+        assertEquals(List.of("No repository is open"), output("rm a.txt"));
+        assertEquals(List.of("No repository is open"), output("ls"));
+        assertEquals(List.of("No repository is open"), output("cat a.txt"));
     }
 }

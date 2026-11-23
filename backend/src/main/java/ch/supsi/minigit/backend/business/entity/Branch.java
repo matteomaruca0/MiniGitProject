@@ -6,8 +6,11 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
+import java.time.LocalDateTime;
+import java.util.Map;
 
 @Entity
 @Table(name = "branches", uniqueConstraints = @UniqueConstraint(columnNames = {"repository_id", "name"}))
@@ -27,6 +30,11 @@ public class Branch {
     @Fetch(FetchMode.SUBSELECT) //visto che è una lista annidata potrebbe dare MultipleBagFetchException
     @JsonManagedReference
     private List<File> files = new ArrayList<>();
+
+    @OneToMany(mappedBy = "branch", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
+    @JsonManagedReference
+    private List<Version> versions = new ArrayList<>();
 
     @ManyToOne
     @JoinColumn(name = "repository_id", nullable = false)
@@ -62,6 +70,10 @@ public class Branch {
         return files;
     }
 
+    public List<Version> getVersions() {
+        return versions;
+    }
+
     public Repository getRepository() {
         return repository;
     }
@@ -87,12 +99,50 @@ public class Branch {
             return false;
     }
 
-    public void commit(String message) {
+    public boolean addVersion(Version version) {
+        if (version == null || version.getBranch() != this)
+            return false;
+        return this.versions.add(version);
+    }
+
+    public void commit(String message, List<String> fileNames) {
         this.lastCommitMessage = message;
-        for (File file : this.files) {
-            file.setCommittedContent(file.getContentFile());
+        LocalDateTime committedAt = LocalDateTime.now();
+
+        for (String fileName : fileNames) {
+            commitFile(fileName, committedAt);
         }
-        this.deletedFiles.clear();
+
+        addVersion(createVersion(message, committedAt));
+    }
+
+    private void commitFile(String fileName, LocalDateTime committedAt) {
+        for (File file : files) {
+            if (file.getNameFile().equals(fileName)) {
+                file.setCommittedContent(file.getContentFile());
+                file.setLastCommit(committedAt);
+                break;
+            }
+        }
+        deletedFiles.remove(fileName);
+    }
+
+    private Version createVersion(String message, LocalDateTime committedAt) {
+        Map<String, String> committedFiles = new LinkedHashMap<>();
+        for (File file : files) {
+            if (file.getCommittedContent() != null) {
+                committedFiles.put(file.getNameFile(), file.getCommittedContent());
+            }
+        }
+
+        return new Version(nextVersionNumber(), message, committedFiles, committedAt, this);
+    }
+
+    private int nextVersionNumber() {
+        return versions.stream()
+                .mapToInt(Version::getNumber)
+                .max()
+                .orElse(0) + 1;
     }
 
     public Branch deepCopy(String newName){
