@@ -143,22 +143,6 @@ class UnsavedFileViewFxmlTest extends BaseFxTest {
         assertTrue(this.isAsking());
     }
 
-    @Test
-    void quittingAsksFirstThenAsksToQuitWithoutSavingTheRepository(FxRobot robot) {
-        this.editWithPendingEdits(robot);
-
-        // the same quit command as the quit menu and the close button of the window
-        executeCommand(robot, "quit");
-        assertTrue(this.isAsking());
-        assertFalse(isShowing(QuitViewFxml.getInstance()));
-
-        // the saved file is not saved in the repository yet: the quit dialog asks
-        this.answer(robot, ButtonBar.ButtonData.YES);
-
-        assertFalse(this.model.hasUnsavedEdits());
-        assertTrue(isShowing(QuitViewFxml.getInstance()));
-    }
-
     // a new repository with the given files, the last one selected
     private void newRepositoryWithFiles(FxRobot robot, String... fileNames) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());

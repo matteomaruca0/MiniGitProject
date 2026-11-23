@@ -12,13 +12,13 @@
         <MenuItem fx:id="quitMenuItem" mnemonicParsing="false" disable="false" text="%action.quit"/>
     </Menu>
     <Menu fx:id="editMenu" mnemonicParsing="false" text="%menu.edit">
-        <MenuItem fx:id="newBranchMenuItem" mnemonicParsing="false" disable="false" text="%action.newBranch"/>
+        <MenuItem fx:id="newBranchMenuItem" mnemonicParsing="false" disable="true" text="%action.newBranch"/>
         <SeparatorMenuItem fx:id="sep3" mnemonicParsing="false"/>
         <MenuItem fx:id="newFileMenuItem" mnemonicParsing="false" disable="true" text="%action.newFile"/>
-        <MenuItem fx:id="editFileMenuItem" mnemonicParsing="false" disable="false" text="%action.editFile"/>
-        <MenuItem fx:id="saveFileMenuItem" mnemonicParsing="false" disable="false" text="%action.saveFile"/>
-        <MenuItem fx:id="resetFileMenuItem" mnemonicParsing="false" disable="false" text="%action.resetFile"/>
-        <MenuItem fx:id="deleteFileMenuItem" mnemonicParsing="false" disable="false" text="%action.deleteFile"/>
+        <MenuItem fx:id="editFileMenuItem" mnemonicParsing="false" disable="true" text="%action.editFile"/>
+        <MenuItem fx:id="saveFileMenuItem" mnemonicParsing="false" disable="true" text="%action.saveFile"/>
+        <MenuItem fx:id="resetFileMenuItem" mnemonicParsing="false" disable="true" text="%action.resetFile"/>
+        <MenuItem fx:id="deleteFileMenuItem" mnemonicParsing="false" disable="true" text="%action.deleteFile"/>
         <SeparatorMenuItem fx:id="sep4" mnemonicParsing="false"/>
         <MenuItem fx:id="preferencesMenuItem" mnemonicParsing="false" disable="false" text="%action.preferences"/>
     </Menu>

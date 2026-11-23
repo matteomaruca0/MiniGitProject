@@ -1,6 +1,8 @@
 package ch.supsi.minigit.backend.dataaccess;
 
 import ch.supsi.minigit.backend.business.entity.Repository;
+import ch.supsi.minigit.backend.business.entity.Branch;
+import ch.supsi.minigit.backend.business.entity.Version;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 import ch.supsi.minigit.backend.dataaccess.db.repository.RepositoryDao;
 import org.junit.jupiter.api.AfterAll;
@@ -81,6 +83,31 @@ public class RepositoryDaoTest {
         Optional<Repository> deleted = repositoryDao.findByName("memory");
         assertTrue(deleted.isEmpty());
 
+    }
+
+    @Test
+    void testSaveAndLoadBranchVersions() {
+        // Verifica che un commit valido crei una versione con i dati richiesti e che sia possibile salvarla e recuperarla dal database.
+        Repository entity = new Repository("minigit");
+        Branch branch = entity.getCurrentBranch();
+        Version version = new Version(
+                1,
+                "initial commit",
+                java.util.Map.of("README.md", "hello"),
+                branch
+        );
+        branch.addVersion(version);
+
+        Repository saved = repositoryDao.save(entity);
+        Optional<Repository> found = repositoryDao.findById(saved.getId());
+
+        assertTrue(found.isPresent());
+        Branch foundBranch = found.get().getCurrentBranch();
+        assertEquals(1, foundBranch.getVersions().size());
+        assertEquals(1, foundBranch.getVersions().getFirst().getNumber());
+        assertEquals("initial commit", foundBranch.getVersions().getFirst().getMessage());
+        assertEquals("hello",
+                foundBranch.getVersions().getFirst().getFiles().get("README.md"));
     }
 
 }

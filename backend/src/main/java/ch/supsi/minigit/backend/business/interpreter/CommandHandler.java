@@ -8,6 +8,7 @@ import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import ch.supsi.minigit.backend.business.model.TranslationsModel;
 
+import java.util.List;
 import java.util.Optional;
 
 public class CommandHandler implements CommandBusinessInterface {
@@ -38,20 +39,22 @@ public class CommandHandler implements CommandBusinessInterface {
     }
 
     @Override
-    public CommandResult execute(String commandLine, Client client) {
+    public List<String> execute(String commandLine) {
         try {
             //Tenta di parsare il comando (se esiste)
-            Optional<ParsedCommand> parsedCommand = this.parser.parse(commandLine, this.registry.getSynopses(client));
+            Optional<ParsedCommand> parsedCommand = this.parser.parse(commandLine);
 
             // Se va torna il comando parsato altrimenti non fa nulla
-            return parsedCommand.isPresent() ? this.execute(parsedCommand.get(), client) : CommandResult.none();
+            return parsedCommand.isPresent() ?
+                    this.execute(parsedCommand.get()) :
+                    List.of(translationsModel.translate("command.not.found")); //TODO add to i18n
         } catch (MiniGitException e) {
             // the message is translated, the command names and synopses in it are not
-            return CommandResult.of(this.translationsModel.translate(e));
+            return List.of(this.translationsModel.translate(e));
         }
     }
 
-    private CommandResult execute(ParsedCommand parsedCommand, Client client) {
+    private List<String> execute(ParsedCommand parsedCommand) {
         // the parser knows only the synopses of the registered commands
         InterpreterCommand command = this.registry.get(parsedCommand.synopsis().getCommand()).orElseThrow();
 
@@ -61,6 +64,6 @@ public class CommandHandler implements CommandBusinessInterface {
 
         command.validate(parsedCommand);
 
-        return command.execute(parsedCommand, client);
+        return command.execute(parsedCommand);
     }
 }

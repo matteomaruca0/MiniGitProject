@@ -15,24 +15,15 @@ class CommandRegistryTest {
     @Test
     void everyCommandOfTheRequirementsIsRegistered() {
         // every synopsis is offered by at least one client
-        Set<CommandSynopsis> offered = new HashSet<>(CommandRegistry.getInstance().getSynopses(Client.GUI));
-        offered.addAll(CommandRegistry.getInstance().getSynopses(Client.CLI));
+        Set<CommandSynopsis> offered = new HashSet<>(CommandRegistry.getInstance().getSynopses());
 
         assertEquals(Set.of(CommandSynopsis.values()), offered);
     }
 
     @Test
-    void theGuiDoesNotOfferTheCommandsOfTheCliOnly() {
-        List<CommandSynopsis> guiSynopses = CommandRegistry.getInstance().getSynopses(Client.GUI);
-
-        assertTrue(guiSynopses.stream().noneMatch(CommandSynopsis::isCliOnly));
-        assertTrue(guiSynopses.containsAll(List.of(CommandSynopsis.HELP, CommandSynopsis.ABOUT, CommandSynopsis.PREFERENCES)));
-    }
-
-    @Test
     void theCliOffersEveryCommand() {
         // in the order of the requirements
-        assertEquals(List.of(CommandSynopsis.values()), CommandRegistry.getInstance().getSynopses(Client.CLI));
+        assertEquals(List.of(CommandSynopsis.values()), CommandRegistry.getInstance().getSynopses());
     }
 
     @Test

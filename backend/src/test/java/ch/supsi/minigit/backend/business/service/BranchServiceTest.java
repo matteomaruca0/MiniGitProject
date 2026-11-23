@@ -75,7 +75,7 @@ class BranchServiceTest {
 
         fileService.addFiles("file1.txt");
         // commit changes
-        repository.getCurrentBranch().commit("Initial commit");
+        repository.getCurrentBranch().commit("Initial commit", List.of("file1.txt"));
 
         // now modify file1.txt
         fileService.saveFileContent(new SaveFileRequest("file1.txt", "new content"));
@@ -93,7 +93,7 @@ class BranchServiceTest {
 
         fileService.addFiles("file1.txt");
         // commit changes
-        repository.getCurrentBranch().commit("Initial commit");
+        repository.getCurrentBranch().commit("Initial commit", List.of("file1.txt"));
 
         // remove file1.txt
         fileService.removeFiles("file1.txt");
@@ -111,7 +111,7 @@ class BranchServiceTest {
 
         // Add 2 files and commit
         fileService.addFiles("a.txt", "b.txt");
-        repository.getCurrentBranch().commit("Commit 1");
+        repository.getCurrentBranch().commit("Commit 1", List.of("a.txt", "b.txt"));
 
         // Modify a.txt, delete b.txt, add c.txt
         fileService.saveFileContent(new SaveFileRequest("a.txt", "modified content"));
@@ -124,7 +124,7 @@ class BranchServiceTest {
         assertEquals(List.of("b.txt"), beforeCommit.deletedFiles());
 
         // Commit all changes
-        repository.getCurrentBranch().commit("Commit all changes");
+        repository.getCurrentBranch().commit("Commit all changes", List.of("a.txt", "b.txt", "c.txt"));
 
         // Acceptance criteria: Status is empty right after a commit of all changes
         BranchStatusDTO afterCommit = branchService.branchStatus();
@@ -216,7 +216,7 @@ class BranchServiceTest {
         Branch currentBranch = repository.getCurrentBranch();
         File file = new File("file.txt", "content", currentBranch);
         currentBranch.addFile(file);
-        currentBranch.commit("Initial commit");
+        currentBranch.commit("Initial commit", List.of("file.txt"));
 
         when(repositoryModel.getCurrentRepository()).thenReturn(repository);
 

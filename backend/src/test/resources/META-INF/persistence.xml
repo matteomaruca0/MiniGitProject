@@ -10,6 +10,7 @@
         <class>ch.supsi.minigit.backend.business.entity.Repository</class>
         <class>ch.supsi.minigit.backend.business.entity.Branch</class>
         <class>ch.supsi.minigit.backend.business.entity.File</class>
+        <class>ch.supsi.minigit.backend.business.entity.Version</class>
 
         <properties>
             <!-- In-Memory H2 DB for testing without Docker running -->

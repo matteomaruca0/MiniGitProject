@@ -104,8 +104,12 @@ public class MenuBarViewFxml implements ControlledFxView {
         //open
         this.openMenuItem.setOnAction(event -> commands.get("showOpenRepositoryCommand").execute());
 
-        // save
-        this.saveMenuItem.setOnAction(event -> commands.get("saveFileSystem").execute());
+        // save and save as: the same as the buttons of the tool bar
+        this.saveMenuItem.setOnAction(event -> commands.get("saveRepositoryCommand").execute());
+        this.saveAsMenuItem.setOnAction(event -> commands.get("showSaveRepoAsCommand").execute());
+
+        // new branch: the same dialog as the new branch button of the tool bar
+        this.newBranchMenuItem.setOnAction(event -> commands.get("showNewBranchCommand").execute());
 
         // quit: the same as the quit command and the close button of the window
         this.quitMenuItem.setOnAction(event -> commands.get("quitCommand").execute());
@@ -139,8 +143,17 @@ public class MenuBarViewFxml implements ControlledFxView {
 
     @Override
     public void update() {
-        // a file is created in the current branch of the open repository (Q&A 7: the GUI starts without one)
-        this.newFileMenuItem.setDisable(!this.repositoryModel.isOpenRepo());
+        // new, open, quit, preferences, about and help are always enabled: the other actions need an open repository
+        // (Q&A 7: the GUI starts without one)
+        boolean openRepo = this.repositoryModel.isOpenRepo();
+
+        // save needs the name of the repository, given by save as: save as is enabled also for a repository that has one, like in a text editor
+        this.saveMenuItem.setDisable(!openRepo || this.repositoryModel.getCurrentRepositoryName().isEmpty());
+        this.saveAsMenuItem.setDisable(!openRepo);
+
+        // a new repository already has its main branch: branches and files can be created right away
+        this.newBranchMenuItem.setDisable(!openRepo);
+        this.newFileMenuItem.setDisable(!openRepo);
 
         // the selected file can be edited, then saved or reset only in edit mode
         boolean editMode = this.fileModel.getEditedFile().isPresent();

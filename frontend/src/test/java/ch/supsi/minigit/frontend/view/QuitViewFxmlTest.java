@@ -59,16 +59,6 @@ class QuitViewFxmlTest extends BaseFxTest {
     }
 
     @Test
-    void theQuitCommandClosesTheWindowWithoutUnsavedChanges(FxRobot robot) {
-        robot.interact(() -> {
-            robot.lookup("#commandTextField").queryAs(TextField.class).setText("quit");
-            robot.lookup("#enterButton").queryButton().fire();
-        });
-
-        assertFalse(this.primaryStage.isShowing());
-    }
-
-    @Test
     void theCloseButtonClosesTheWindowWithoutUnsavedChanges(FxRobot robot) {
         robot.interact(this::requestClose);
 

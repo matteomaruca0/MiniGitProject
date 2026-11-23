@@ -72,6 +72,7 @@ public class TerminalViewCli implements ControlledCliView {
         this.translationsModel = model;
     }
 
+    //TODO need to change because at the moment take only VCS command not normal command Menu (open, save, about, help...)
     @Override
     public void run() {
         // in the language of the preferences, applied at startup

@@ -1,4 +1,4 @@
-package ch.supsi.minigit.backend.application.interfaces;
+package ch.supsi.minigit.frontend.model;
 
 public enum CommandAction {
     NONE,
