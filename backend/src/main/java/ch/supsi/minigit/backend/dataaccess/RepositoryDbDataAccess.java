@@ -23,15 +23,10 @@ public class RepositoryDbDataAccess implements RepositoryDataAccessInterface {
         return myself;
     }
 
+    // the location is the name of the repository
     @Override
-    public Repository saveAs(Repository repository, String destination) throws Exception {
-        repository.setName(destination);
-        return this.save(repository);
-    }
-
-    @Override
-    public Repository save(Repository repository) throws Exception {
-        return this.repositoryDao.save(repository);
+    public Repository save(Repository repository, String repositoryName) throws Exception {
+        return this.repositoryDao.saveAs(repository, repositoryName);
     }
 
     @Override
@@ -42,5 +37,10 @@ public class RepositoryDbDataAccess implements RepositoryDataAccessInterface {
     @Override
     public boolean exists(String repositoryName) throws Exception {
         return repositoryDao.findByName(repositoryName).isPresent();
+    }
+
+    @Override
+    public List<String> listSaved() throws Exception {
+        return repositoryDao.findAllNames();
     }
 }

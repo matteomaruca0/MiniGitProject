@@ -141,8 +141,8 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public String saveRepositoryAs(String repositoryName) {
-        return this.repositoryController.saveRepositoryAs(repositoryName);
+    public String saveRepositoryAs(String repositoryInfo, boolean overwrite) {
+        return this.repositoryController.saveRepositoryAs(repositoryInfo, overwrite);
     }
 
     @Override
@@ -153,6 +153,21 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     @Override
     public String loadRepository(String repositoryInfo) {
         return this.repositoryController.loadRepository(repositoryInfo);
+    }
+
+    @Override
+    public boolean isRepositorySaved() {
+        return this.repositoryController.isRepositorySaved();
+    }
+
+    @Override
+    public boolean repositoryExists(String repositoryInfo) {
+        return this.repositoryController.repositoryExists(repositoryInfo);
+    }
+
+    @Override
+    public List<String> listSavedRepositories() {
+        return this.repositoryController.listSavedRepositories();
     }
 
     @Override

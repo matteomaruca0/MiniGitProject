@@ -99,6 +99,19 @@ public class Repository {
         return this.branches.add(branch);
     }
 
+    // a copy of the whole repository under another name, without the ids of the database:
+    // "save as" saves the copy, so the repository saved under the old name is not renamed
+    public Repository copyAs(String repositoryName){
+        Repository copy = new Repository();
+        copy.nameRepo = repositoryName;
+        copy.currentBranchName = this.currentBranchName;
+        copy.unsavedChanges = this.unsavedChanges;
+        for (Branch branch : this.branches) {
+            copy.branches.add(branch.copyFor(copy));
+        }
+        return copy;
+    }
+
     public Optional<Branch> findBranchByName(String branchName){
         return branches.stream()
                 .filter(branch -> branch.getNameBranch().equals(branchName))

@@ -153,6 +153,22 @@ public class Branch {
         return copy;
     }
 
+    // a copy of the whole branch (files, versions and last commit) for another repository, without the ids of the database
+    public Branch copyFor(Repository newRepository){
+        Branch copy = new Branch(this.nameBranch, newRepository);
+        copy.lastCommitMessage = this.lastCommitMessage;
+        for (File f : this.files) {
+            copy.files.add(f.deepCopy(copy));
+        }
+        for (Version v : this.versions) {
+            Version versionCopy = v.copy();
+            versionCopy.setBranch(copy);
+            copy.versions.add(versionCopy);
+        }
+        copy.deletedFiles.addAll(this.deletedFiles);
+        return copy;
+    }
+
     public void mergeFrom(Branch source){
         this.lastCommitMessage = source.lastCommitMessage;
 

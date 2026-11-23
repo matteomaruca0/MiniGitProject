@@ -9,8 +9,9 @@ import java.util.List;
 
 public class RepositoryFsDataAccess implements RepositoryDataAccessInterface {
 
+    private static final String EXTENSION = ".json";
+
     private static RepositoryFsDataAccess myself;
-    private Path currentPath;
 
     protected RepositoryFsDataAccess() {}
 
@@ -21,57 +22,50 @@ public class RepositoryFsDataAccess implements RepositoryDataAccessInterface {
         return myself;
     }
 
+    // the location is the path of the JSON file, the name of the repository is the one of the file
     @Override
-    public Repository saveAs(Repository repository, String destination) throws Exception {
-        Path path = Path.of(destination);
-        String fileName = path.getFileName().toString();
-        if (!fileName.toLowerCase().endsWith(".json")) {
-            path = path.resolveSibling(fileName + ".json");
-        }
+    public Repository save(Repository repository, String destination) throws Exception {
+        Path path = toJsonPath(destination);
 
         String oldName = repository.getNameRepo();
-        Path oldPath = this.currentPath;
-
-        this.currentPath = path;
-        repository.setName(extractName(path.toString()));
+        repository.setName(extractName(path));
         try {
-            return save(repository);
+            Files.writeString(path, Serializer.serialize(repository));
+            return repository;
         } catch (Exception e) {
-            this.currentPath = oldPath;
             repository.setName(oldName);
             throw e;
         }
     }
 
-    //Only in this repo because we pass an info (the path) and we want the name
-    private String extractName(String destination) {
-        String fileName = Path.of(destination).getFileName().toString();
-        return fileName.replaceFirst("(?i)\\.json$", "");
-    }
-
-    @Override
-    public Repository save(Repository repository) throws Exception {
-        if (this.currentPath == null)
-            throw new IllegalStateException("Nessun file associato: usare prima saveAs");
-
-        String serialized = Serializer.serialize(repository);
-
-        Files.writeString(this.currentPath, serialized);
-        return repository;
-    }
-
     @Override
     public Repository load(String repositoryInfo) throws Exception {
-        Path currentPath1 = Path.of(repositoryInfo);
-        String serialized = Files.readString(currentPath1);
-
-        this.currentPath = currentPath1;
-
+        String serialized = Files.readString(Path.of(repositoryInfo));
         return Serializer.deserialize(serialized, Repository.class);
     }
 
     @Override
     public boolean exists(String repositoryInfo) throws Exception {
-        return Files.exists(Path.of(repositoryInfo));
+        return Files.exists(toJsonPath(repositoryInfo));
+    }
+
+    // Q&A 8: the user remembers where the repository was saved, the GUI chooses the file with the file chooser
+    @Override
+    public List<String> listSaved() {
+        return List.of();
+    }
+
+    private static Path toJsonPath(String destination) {
+        Path path = Path.of(destination);
+        String fileName = path.getFileName().toString();
+        if (!fileName.toLowerCase().endsWith(EXTENSION)) {
+            path = path.resolveSibling(fileName + EXTENSION);
+        }
+        return path;
+    }
+
+    //Only in this repo because we pass an info (the path) and we want the name
+    private static String extractName(Path path) {
+        return path.getFileName().toString().replaceFirst("(?i)\\.json$", "");
     }
 }

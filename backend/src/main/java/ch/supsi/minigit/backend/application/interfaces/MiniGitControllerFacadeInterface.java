@@ -55,11 +55,32 @@ public interface MiniGitControllerFacadeInterface {
      */
     String saveRepository();
 
-    String saveRepositoryAs(String repositoryName);
+    /**
+     * Saves the open repository at the given location (the path of the file or the name in the database).
+     *
+     * @param overwrite true if the user has confirmed to replace the repository already saved there
+     * @return the translated feedback for the user: the repository has been saved,
+     * or the message of the error (e.g. a repository already saved there, if overwrite is false)
+     */
+    String saveRepositoryAs(String repositoryInfo, boolean overwrite);
 
     boolean isOpenRepo();
 
+    /**
+     * Opens a saved repository, replacing the open one.
+     *
+     * @return the translated feedback for the user: the repository has been opened, or the message of the error
+     */
     String loadRepository(String repositoryInfo);
+
+    // true if the open repository has been opened or saved: otherwise "save" behaves as "save as"
+    boolean isRepositorySaved();
+
+    // true if a repository is already saved at the location: "save as" asks the user to overwrite it
+    boolean repositoryExists(String repositoryInfo);
+
+    // the names of the saved repositories for the chooser (Q&A 8), none with the file system (the GUI chooses a file)
+    List<String> listSavedRepositories();
 
     // COMMANDS
 
