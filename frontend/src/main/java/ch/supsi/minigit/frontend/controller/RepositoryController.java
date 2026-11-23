@@ -57,14 +57,20 @@ public class RepositoryController implements RepositoryEventController {
 
     @Override
     public void saveRepository() {
+        // a repository never saved does not know where to be saved: save behaves as save as
+        if (this.repositoryModel.isOpenRepo() && !this.repositoryModel.isRepositorySaved()) {
+            this.showSaveRepoAsDialog();
+            return;
+        }
+
         repositoryModel.saveRepository();
 
         this.views.forEach(DataView::update);
     }
 
     @Override
-    public void saveRepositoryAs(String repositoryName) {
-        repositoryModel.saveRepositoryAs(repositoryName);
+    public void saveRepositoryAs(String repositoryInfo, boolean overwrite) {
+        repositoryModel.saveRepositoryAs(repositoryInfo, overwrite);
 
         this.saveRepoAsView.close();
 

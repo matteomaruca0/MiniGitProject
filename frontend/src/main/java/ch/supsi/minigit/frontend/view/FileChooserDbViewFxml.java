@@ -43,6 +43,10 @@ public class FileChooserDbViewFxml implements FileChooserInterface{
     @FXML
     private TextField nameRepoTextField;
 
+    // the saved repositories (Q&A 8): choosing one writes its name in the text field
+    @FXML
+    private ListView<String> savedRepositoriesListView;
+
     @FXML
     private Button cancelButton;
 
@@ -86,6 +90,12 @@ public class FileChooserDbViewFxml implements FileChooserInterface{
         });
 
         this.cancelButton.setOnAction(event -> this.close());
+
+        this.savedRepositoriesListView.getSelectionModel().selectedItemProperty().addListener(
+                (observable, oldName, newName) -> {
+                    if (newName != null)
+                        this.nameRepoTextField.setText(newName);
+                });
     }
 
     private Stage createStage() {
@@ -127,5 +137,6 @@ public class FileChooserDbViewFxml implements FileChooserInterface{
 
     @Override
     public void update() {
+        this.savedRepositoriesListView.setItems(FXCollections.observableArrayList(this.model.listSavedRepositories()));
     }
 }

@@ -70,6 +70,8 @@ public class SaveRepositoryAsFsViewFxml implements SaveRepositoryAsInterface {
             String destination = selectedFile.getAbsolutePath();
 
             this.saveRepositoryAsCommand.setRepositoryName(destination);
+            // the file chooser has already asked the user to replace an existing file
+            this.saveRepositoryAsCommand.setOverwrite(true);
             this.saveRepositoryAsCommand.execute();
         }
     }

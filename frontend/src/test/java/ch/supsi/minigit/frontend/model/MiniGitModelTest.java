@@ -464,6 +464,28 @@ class MiniGitModelTest {
     }
 
     @Test
+    void theRepositoryIsSavedAsByTheBackendWithTheConfirmationToOverwrite() {
+        when(this.backend.saveRepositoryAs("minigit", true)).thenReturn("saved");
+
+        this.model.saveRepositoryAs("minigit", true);
+
+        verify(this.backend).saveRepositoryAs("minigit", true);
+        assertEquals(List.of("saved"), this.model.getFeedbackMessages());
+    }
+
+    @Test
+    void theSavedRepositoriesAndWhetherTheyExistAreTheOnesOfTheBackend() {
+        when(this.backend.listSavedRepositories()).thenReturn(List.of("a", "b"));
+        when(this.backend.repositoryExists("a")).thenReturn(true);
+        when(this.backend.isRepositorySaved()).thenReturn(true);
+
+        assertEquals(List.of("a", "b"), this.model.listSavedRepositories());
+        assertTrue(this.model.repositoryExists("a"));
+        assertFalse(this.model.repositoryExists("c"));
+        assertTrue(this.model.isRepositorySaved());
+    }
+
+    @Test
     void feedbackMessagesAreKeptInOrder() {
         when(this.backend.savePreferences("en-US", "filesystem")).thenReturn("unchanged");
         when(this.backend.savePreferences("it-CH", "filesystem")).thenReturn("saved");

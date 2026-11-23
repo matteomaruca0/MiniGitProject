@@ -3,12 +3,15 @@ package ch.supsi.minigit.frontend.view;
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.SaveRepositoryAsCommand;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
+import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
@@ -27,8 +30,7 @@ public class SavRepositoryAsDbViewFxml implements SaveRepositoryAsInterface{
 
     private static SavRepositoryAsDbViewFxml myself;
 
-    //No usage
-    //private RepositoryEventHandler repositoryModel;
+    private RepositoryEventHandler repositoryModel;
     private TranslationsEventHandler translationModel;
 
     private Window owner;
@@ -77,7 +79,7 @@ public class SavRepositoryAsDbViewFxml implements SaveRepositoryAsInterface{
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
-        //this.repositoryModel = model;
+        this.repositoryModel = model;
         this.translationModel = model;
     }
 
@@ -85,11 +87,29 @@ public class SavRepositoryAsDbViewFxml implements SaveRepositoryAsInterface{
         SaveRepositoryAsCommand command = (SaveRepositoryAsCommand) commands.get("saveRepositoryAsCommand");
 
         this.makeRepoButton.setOnAction(event -> {
-            command.setRepositoryName(nameRepoTextField.getText());
+            String repositoryName = nameRepoTextField.getText();
+
+            // a repository already saved with that name is replaced only if the user confirms it
+            boolean exists = this.repositoryModel.repositoryExists(repositoryName);
+            if (exists && !this.confirmOverwrite(repositoryName))
+                return;
+
+            command.setRepositoryName(repositoryName);
+            command.setOverwrite(exists);
             command.execute();
         });
 
         this.cancelButton.setOnAction(event -> this.close());
+    }
+
+    private boolean confirmOverwrite(String repositoryName) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
+                this.translationModel.translate("repository.overwrite.confirm", repositoryName),
+                ButtonType.YES, ButtonType.NO);
+        alert.initOwner(this.stage);
+        alert.setTitle(this.translationModel.translate("repository.overwrite.title"));
+        alert.setHeaderText(null);
+        return alert.showAndWait().filter(ButtonType.YES::equals).isPresent();
     }
 
     private Stage createStage() {

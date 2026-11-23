@@ -18,7 +18,8 @@ public interface RepositoryEventController extends EventController {
 
     void saveRepository();
 
-    void saveRepositoryAs(String repositoryName);
+    // overwrite: the user has confirmed to replace the repository already saved there
+    void saveRepositoryAs(String repositoryInfo, boolean overwrite);
 
     void showFileChooserDialog();
 
