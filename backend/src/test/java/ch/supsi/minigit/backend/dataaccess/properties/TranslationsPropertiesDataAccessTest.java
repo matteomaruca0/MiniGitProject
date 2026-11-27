@@ -36,7 +36,7 @@ class TranslationsPropertiesDataAccessTest {
     void translationsAreReadAsUtf8() {
         ResourceBundle translations = dao.getTranslations(Locale.forLanguageTag("it-CH"));
 
-        assertEquals("Questa è l'area dei messaggi per l'utente...", translations.getString("userFeedback.placeholder"));
+        assertEquals("Modifica", translations.getString("menu.edit"));
     }
 
     @Test

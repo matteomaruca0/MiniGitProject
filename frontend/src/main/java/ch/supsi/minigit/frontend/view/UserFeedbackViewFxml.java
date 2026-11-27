@@ -2,7 +2,6 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.model.FeedbackEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
-import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -18,8 +17,6 @@ public class UserFeedbackViewFxml implements UncontrolledFxView {
     private static UserFeedbackViewFxml myself;
 
     private FeedbackEventHandler feedbackModel;
-
-    private TranslationsEventHandler translationsModel;
 
     @FXML
     private ScrollPane userFeedbackBarContainerPane;
@@ -52,7 +49,6 @@ public class UserFeedbackViewFxml implements UncontrolledFxView {
     @Override
     public void initialize(MiniGitEventHandler model) {
         this.feedbackModel = model;
-        this.translationsModel = model;
         this.update();
     }
 
@@ -63,11 +59,11 @@ public class UserFeedbackViewFxml implements UncontrolledFxView {
 
     @Override
     public void update() {
-        // the feedback area shows all the feedback messages of the model, the placeholder until there is one
+        // the feedback area shows all the feedback messages of the model, empty until there is one
         List<String> feedbackMessages = this.feedbackModel.getFeedbackMessages();
 
         if (feedbackMessages.isEmpty()) {
-            this.userFeedbackBar.setText(this.translationsModel.translate("userFeedback.placeholder"));
+            this.userFeedbackBar.clear();
             return;
         }
 
