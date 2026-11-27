@@ -83,6 +83,58 @@ class MiniGitModelTest {
     }
 
     @Test
+    void theKeywordOfAnActionBecomesTheRequestedActionAndNotAnOutput() {
+        when(this.backend.executeCommand("preferences")).thenReturn(List.of("get.preferences"));
+        when(this.backend.executeCommand("help")).thenReturn(List.of("get.help"));
+        when(this.backend.executeCommand("about")).thenReturn(List.of("get.about"));
+        when(this.backend.executeCommand("quit")).thenReturn(List.of("quit"));
+
+        this.model.executeCliCommand("preferences");
+        assertEquals(Optional.of(CommandAction.OPEN_PREFERENCES), this.model.getRequestedAction());
+        this.model.executeCliCommand("help");
+        assertEquals(Optional.of(CommandAction.OPEN_HELP), this.model.getRequestedAction());
+        this.model.executeCliCommand("about");
+        assertEquals(Optional.of(CommandAction.OPEN_ABOUT), this.model.getRequestedAction());
+        this.model.executeCliCommand("quit");
+        assertEquals(Optional.of(CommandAction.QUIT), this.model.getRequestedAction());
+
+        assertTrue(this.model.getCurrentCommandOutput().isEmpty());
+        assertTrue(this.model.getFeedbackMessages().isEmpty());
+    }
+
+    @Test
+    void theOtherCommandsRequestNoAction() {
+        when(this.backend.executeCommand("preferences")).thenReturn(List.of("get.preferences"));
+        when(this.backend.executeCommand("branch -l")).thenReturn(List.of("main"));
+
+        this.model.executeCliCommand("preferences");
+        this.model.executeCliCommand("branch -l");
+
+        assertTrue(this.model.getRequestedAction().isEmpty());
+        assertEquals(List.of("main"), this.model.getCurrentCommandOutput());
+    }
+
+    @Test
+    void clearClearsTheOutputOfThePreviousCommandsOnly() {
+        when(this.backend.executeCommand("push")).thenReturn(List.of("push: command not found"));
+        when(this.backend.executeCommand("clear")).thenReturn(List.of("clear"));
+        when(this.backend.executeCommand("branch -l")).thenReturn(List.of("main"));
+
+        this.model.executeCliCommand("push");
+        this.model.executeCliCommand("clear");
+
+        assertTrue(this.model.hasClearedOutput());
+        assertTrue(this.model.getCurrentCommandOutput().isEmpty());
+        assertTrue(this.model.getFeedbackMessages().isEmpty());
+
+        // the next command does not clear the output again
+        this.model.executeCliCommand("branch -l");
+
+        assertFalse(this.model.hasClearedOutput());
+        assertEquals(List.of("main"), this.model.getFeedbackMessages());
+    }
+
+    @Test
     void theApplicationIsQuittingOnceTheUserQuits() {
         assertFalse(this.model.isQuitting());
 

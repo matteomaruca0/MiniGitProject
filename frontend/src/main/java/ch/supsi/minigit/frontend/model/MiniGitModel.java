@@ -25,7 +25,8 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     private List<String> currentCommandOutput = List.of();
 
-    private CommandAction commandAction = CommandAction.NONE;
+    // the action asked by the current command, null for the other commands
+    private CommandAction requestedAction;
 
     private boolean quitting;
 
@@ -77,27 +78,12 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public boolean hasClearedOutput() {
-        return this.commandAction == CommandAction.CLEAR_OUTPUT;
+        return this.requestedAction == CommandAction.CLEAR_OUTPUT;
     }
 
     @Override
-    public boolean hasRequestedPreferences() {
-        return this.commandAction == CommandAction.OPEN_PREFERENCES;
-    }
-
-    @Override
-    public boolean hasRequestedHelp() {
-        return this.commandAction == CommandAction.OPEN_HELP;
-    }
-
-    @Override
-    public boolean hasRequestedAbout() {
-        return this.commandAction == CommandAction.OPEN_ABOUT;
-    }
-
-    @Override
-    public boolean hasRequestedQuit() {
-        return this.commandAction == CommandAction.QUIT;
+    public Optional<CommandAction> getRequestedAction() {
+        return Optional.ofNullable(this.requestedAction);
     }
 
     @Override
@@ -318,14 +304,16 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     // the backend parses and executes the command, its output (already translated) goes to the feedback area
     private void showResult(String command, List<String> result) {
         this.currentCommand = command;
-        this.currentCommandOutput = List.copyOf(result);
+        // an action is answered with its keyword only; a new command forgets the action of the previous one
+        this.requestedAction = result.size() == 1 ? CommandAction.fromKeyword(result.getFirst()).orElse(null) : null;
 
-        if(!result.isEmpty() && result.getFirst().equals("clear")) {
-            this.commandAction = CommandAction.CLEAR_OUTPUT;
+        // the keyword of an action is not an output for the user: the views do the action
+        this.currentCommandOutput = this.requestedAction == null ? List.copyOf(result) : List.of();
+
+        if (this.hasClearedOutput()) {
             this.feedbackMessages.clear();
-        } else {
-            this.feedbackMessages.addAll(result);
         }
+        this.feedbackMessages.addAll(this.currentCommandOutput);
 
         this.forgetRemovedFiles();
     }

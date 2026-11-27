@@ -5,12 +5,15 @@ import ch.supsi.minigit.frontend.command.ExecuteCliCommandCommand;
 import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.console.CliConsoleInterface;
 import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
+import ch.supsi.minigit.frontend.model.CommandAction;
 import ch.supsi.minigit.frontend.model.CommandEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
 
+import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 // the terminal of the CLI: it reads the command lines of the user and shows their output
@@ -38,13 +41,8 @@ public class TerminalViewCli implements ControlledCliView {
 
     private ExecuteCliCommandCommand executeCliCommandCommand;
 
-    private Command showPreferencesCommand;
-
-    private Command showHelpCommand;
-
-    private Command showAboutCommand;
-
-    private Command quitCommand;
+    // the Command of every action asked by a command line: clear has none, the terminal is cleared by update
+    private final Map<CommandAction, Command> actionCommands = new EnumMap<>(CommandAction.class);
 
     // allows tests to use their own console
     protected TerminalViewCli(CliConsoleInterface console) {
@@ -62,10 +60,10 @@ public class TerminalViewCli implements ControlledCliView {
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.executeCliCommandCommand = (ExecuteCliCommandCommand) commands.get("executeCliCommandCommand");
-        this.showPreferencesCommand = commands.get("showPreferencesCommand");
-        this.showHelpCommand = commands.get("showHelpCommand");
-        this.showAboutCommand = commands.get("showAboutCommand");
-        this.quitCommand = commands.get("quitCommand");
+        this.actionCommands.put(CommandAction.OPEN_PREFERENCES, commands.get("showPreferencesCommand"));
+        this.actionCommands.put(CommandAction.OPEN_HELP, commands.get("showHelpCommand"));
+        this.actionCommands.put(CommandAction.OPEN_ABOUT, commands.get("showAboutCommand"));
+        this.actionCommands.put(CommandAction.QUIT, commands.get("quitCommand"));
         this.applicationModel = model;
         this.commandModel = model;
         this.repositoryModel = model;
@@ -85,21 +83,13 @@ public class TerminalViewCli implements ControlledCliView {
             this.executeCliCommandCommand.execute();
 
             // preferences, help and about: their views show them on this terminal, like the dialogs of the GUI
-            if (this.commandModel.hasRequestedPreferences()) {
-                this.showPreferencesCommand.execute();
-            }
-            if (this.commandModel.hasRequestedHelp()) {
-                this.showHelpCommand.execute();
-            }
-            if (this.commandModel.hasRequestedAbout()) {
-                this.showAboutCommand.execute();
-            }
+            this.commandModel.getRequestedAction()
+                    .map(this.actionCommands::get)
+                    .ifPresent(Command::execute);
+
             // quit asks the user first if there are unsaved changes: the user can also go back to the terminal
-            if (this.commandModel.hasRequestedQuit()) {
-                this.quitCommand.execute();
-                if (this.applicationModel.isQuitting()) {
-                    return;
-                }
+            if (this.applicationModel.isQuitting()) {
+                return;
             }
 
             // the prompt is printed after the output of the command, which can change the current branch (checkout)

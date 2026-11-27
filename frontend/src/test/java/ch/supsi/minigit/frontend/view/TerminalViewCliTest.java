@@ -12,6 +12,7 @@ import ch.supsi.minigit.frontend.controller.CommandEventController;
 import ch.supsi.minigit.frontend.controller.HelpEventController;
 import ch.supsi.minigit.frontend.controller.PreferencesEventController;
 import ch.supsi.minigit.frontend.controller.QuitEventController;
+import ch.supsi.minigit.frontend.model.CommandAction;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -127,13 +128,14 @@ class TerminalViewCliTest {
     @Test
     void clearClearsTheScreen() {
         when(this.model.hasClearedOutput()).thenReturn(true);
+        when(this.model.getRequestedAction()).thenReturn(Optional.of(CommandAction.CLEAR_OUTPUT));
 
         assertEquals(lines("welcome", "minigit> \033[H\033[2Jminigit> ", ""), run("clear"));
     }
 
     @Test
     void preferencesShowsThePreferencesAfterTheCommand() {
-        when(this.model.hasRequestedPreferences()).thenReturn(true);
+        when(this.model.getRequestedAction()).thenReturn(Optional.of(CommandAction.OPEN_PREFERENCES));
 
         run("preferences");
 
@@ -144,7 +146,7 @@ class TerminalViewCliTest {
 
     @Test
     void helpShowsTheHelpAfterTheCommand() {
-        when(this.model.hasRequestedHelp()).thenReturn(true);
+        when(this.model.getRequestedAction()).thenReturn(Optional.of(CommandAction.OPEN_HELP));
 
         run("help");
 
@@ -155,7 +157,7 @@ class TerminalViewCliTest {
 
     @Test
     void aboutShowsTheApplicationInfoAfterTheCommand() {
-        when(this.model.hasRequestedAbout()).thenReturn(true);
+        when(this.model.getRequestedAction()).thenReturn(Optional.of(CommandAction.OPEN_ABOUT));
 
         run("about");
 
@@ -198,7 +200,7 @@ class TerminalViewCliTest {
 
     @Test
     void quitEndsTheTerminalWithoutReadingTheNextLines() {
-        when(this.model.hasRequestedQuit()).thenReturn(true);
+        when(this.model.getRequestedAction()).thenReturn(Optional.of(CommandAction.QUIT));
         // the quit controller quits: there are no unsaved changes, or the user confirmed
         doAnswer(invocation -> {
             when(this.model.isQuitting()).thenReturn(true);
@@ -214,7 +216,7 @@ class TerminalViewCliTest {
     @Test
     void theTerminalGoesOnIfTheUserDoesNotQuit() {
         // the user did not quit without saving
-        when(this.model.hasRequestedQuit()).thenReturn(true, false);
+        when(this.model.getRequestedAction()).thenReturn(Optional.of(CommandAction.QUIT), Optional.empty());
 
         run("quit", "touch a.txt");
 

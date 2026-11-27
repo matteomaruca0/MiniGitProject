@@ -1,6 +1,7 @@
 package ch.supsi.minigit.frontend.model;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface CommandEventHandler extends EventHandler {
 
@@ -18,17 +19,8 @@ public interface CommandEventHandler extends EventHandler {
     // true if the current command cleared the output area (clear)
     boolean hasClearedOutput();
 
-    // true if the current command asks the user the new preferences (preferences)
-    boolean hasRequestedPreferences();
-
-    // true if the current command asks to show the help (help)
-    boolean hasRequestedHelp();
-
-    // true if the current command asks to show the application info (about)
-    boolean hasRequestedAbout();
-
-    // true if the current command asks to quit the application (quit)
-    boolean hasRequestedQuit();
+    // the action asked by the current command (clear, preferences, help, about, quit), empty for the other commands
+    Optional<CommandAction> getRequestedAction();
 
     // every command with its synopsis and its translated description, the same in both clients
     List<String> getHelp();

@@ -2,6 +2,7 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.ExecuteUserCommandCommand;
+import ch.supsi.minigit.frontend.model.CommandAction;
 import ch.supsi.minigit.frontend.model.CommandEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
@@ -15,7 +16,9 @@ import javafx.scene.layout.HBox;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.Map;
 
 public class CommandLineViewFxml implements ControlledFxView {
 
@@ -25,13 +28,8 @@ public class CommandLineViewFxml implements ControlledFxView {
 
     private RepositoryEventHandler repositoryModel;
 
-    private Command showPreferencesCommand;
-
-    private Command showHelpCommand;
-
-    private Command showAboutCommand;
-
-    private Command quitCommand;
+    // the Command of every action asked by a command line: clear has none, the feedback area follows the model
+    private final Map<CommandAction, Command> actionCommands = new EnumMap<>(CommandAction.class);
 
     @FXML
     private HBox commandLineContainerPane;
@@ -80,10 +78,12 @@ public class CommandLineViewFxml implements ControlledFxView {
 
     private void createBehaviour(HashMap<String, Command> commands) {
         ExecuteUserCommandCommand command = (ExecuteUserCommandCommand) commands.get("executeUserCommandCommand");
-        this.showPreferencesCommand = commands.get("showPreferencesCommand");
-        this.showHelpCommand = commands.get("showHelpCommand");
-        this.showAboutCommand = commands.get("showAboutCommand");
-        this.quitCommand = commands.get("quitCommand");
+        // preferences, help and about open their dialog, like the menu; quit does the same as the quit menu and the
+        // close button of the window
+        this.actionCommands.put(CommandAction.OPEN_PREFERENCES, commands.get("showPreferencesCommand"));
+        this.actionCommands.put(CommandAction.OPEN_HELP, commands.get("showHelpCommand"));
+        this.actionCommands.put(CommandAction.OPEN_ABOUT, commands.get("showAboutCommand"));
+        this.actionCommands.put(CommandAction.QUIT, commands.get("quitCommand"));
 
         this.enterButton.setOnAction(event -> this.execute(command));
         this.commandTextField.setOnAction(event -> this.execute(command));
@@ -94,20 +94,9 @@ public class CommandLineViewFxml implements ControlledFxView {
         command.execute();
         this.commandTextField.clear(); // faq 18
 
-        // preferences, help and about open their dialog, like the menu
-        if (this.commandModel.hasRequestedPreferences()) {
-            this.showPreferencesCommand.execute();
-        }
-        if (this.commandModel.hasRequestedHelp()) {
-            this.showHelpCommand.execute();
-        }
-        if (this.commandModel.hasRequestedAbout()) {
-            this.showAboutCommand.execute();
-        }
-        // quit does the same as the quit menu and the close button of the window
-        if (this.commandModel.hasRequestedQuit()) {
-            this.quitCommand.execute();
-        }
+        this.commandModel.getRequestedAction()
+                .map(this.actionCommands::get)
+                .ifPresent(Command::execute);
     }
 
     @Override
