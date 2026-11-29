@@ -108,16 +108,16 @@ class CommandLineViewFxmlTest extends BaseFxTest {
         assertEquals(this.model.translate("command.error.usage", "ls [-l] [FILE...]"), feedbackText(robot));
     }
 
-    // DIALOGS: preferences, help and about open the same dialogs as the menu, without feedback
-    //TODO this type of commands are not VCS commands so they have to be in the frontend
-    //We dont test them like a VCS commands
+    // DIALOGS: preferences, help, about and quit are only in the menu bar, the command line does not offer them
 
     @Test
-    void aWrongSyntaxOfADialogCommandShowsTheUsageWithoutTheDialog(FxRobot robot) {
-        enter(robot, "help touch");
+    void theMenuIsNotACommandOfTheCommandLine(FxRobot robot) {
+        for (String command : List.of("help", "about", "preferences", "quit", "h", "q")) {
+            enter(robot, command);
 
+            assertEquals(this.model.translate("command.error.notFound", command), feedbackText(robot), command);
+        }
         assertFalse(isShowing(HelpViewFxml.getInstance()));
-        assertEquals(this.model.translate("command.error.usage", "help"), feedbackText(robot));
     }
 
     @Test

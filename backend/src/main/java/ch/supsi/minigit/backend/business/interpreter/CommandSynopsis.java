@@ -9,7 +9,9 @@ import java.util.Optional;
  * <p>
  * A command can have more than one synopsis (e.g. {@code checkout BRANCH} and {@code checkout -b BRANCH}):
  * the parser picks the one followed by the command line.
- * The commands are the same for both clients, except the ones {@link #isCliOnly() for the CLI only} (none at the moment).
+ * The commands are the same for both clients, except the ones {@link #isCliOnly() for the CLI only}: the menu of the CLI,
+ * which has neither a menu bar nor a tool bar. The GUI command line offers only the filesystem and VCS commands (and clear):
+ * help, about, preferences and quit are in its menu bar.
  */
 public enum CommandSynopsis {
 
@@ -32,14 +34,18 @@ public enum CommandSynopsis {
 
     // GENERAL PURPOSE
     CLEAR("clear", null),
-    HELP("help", null),
-    ABOUT("about", null),
 
-    // PREFERENCES
-    PREFERENCES("preferences", null),
-
-    // APPLICATION
-    QUIT("quit", null);
+    // CLI ONLY: the menu of the CLI, not in the requirements, printed when it starts; the GUI does the same with its menu bar.
+    // n, o, s and sa do what the file menu of the GUI does; the client asks the name/path of the repository (Q&A 8)
+    NEW_REPOSITORY("n", null, true),
+    OPEN_REPOSITORY("o", null, true),
+    SAVE_REPOSITORY("s", null, true),
+    SAVE_REPOSITORY_AS("sa", null, true),
+    // preferences, help, about and quit
+    PREFERENCES("p", null, true),
+    HELP("h", null, true),
+    ABOUT("a", null, true),
+    QUIT("q", null, true);
 
     private static final String VARIADIC = "...";
 
@@ -53,10 +59,21 @@ public enum CommandSynopsis {
 
     private final List<Flag> flags;
 
+    // true if the GUI command line does not offer the command: the GUI does the same with its menu bar
+    private final boolean cliOnly;
+
     CommandSynopsis(String command, String arguments, Flag... flags) {
         this.command = command;
         this.arguments = arguments;
         this.flags = List.of(flags);
+        this.cliOnly = false;
+    }
+
+    CommandSynopsis(String command, String arguments, boolean cliOnly) {
+        this.command = command;
+        this.arguments = arguments;
+        this.flags = List.of();
+        this.cliOnly = cliOnly;
     }
 
     // the synopses of the given command in the order of the requirements, none if the command does not exist
@@ -80,9 +97,9 @@ public enum CommandSynopsis {
                 .findFirst();
     }
 
-    // the requirements leave ls to the CLI, but the GUI command line offers it too: no command is for the CLI only
+    // the requirements leave ls to the CLI, but the GUI command line offers it too: only the menu of the CLI is for the CLI only
     public boolean isCliOnly() {
-        return false;
+        return this.cliOnly;
     }
 
     // the key of the description shown by help, e.g. help.checkout.new.branch for checkout -b BRANCH

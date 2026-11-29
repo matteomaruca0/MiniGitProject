@@ -5,13 +5,13 @@ import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 
 import java.util.List;
 
-// preferences: the client asks the user the new preferences and saves them:
-// the GUI in its preferences dialog, the CLI with questions on the terminal
+// p (CLI only): the CLI asks the user the new preferences with questions on the terminal and saves them,
+// like the preferences menu of the GUI
 public class PreferencesCommand implements InterpreterCommand {
 
     @Override
     public String getName() {
-        return "preferences";
+        return "p";
     }
 
     @Override

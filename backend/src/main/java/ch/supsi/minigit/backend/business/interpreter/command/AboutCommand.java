@@ -7,13 +7,12 @@ import java.util.List;
 
 //TODO vedere se da tenere (Maru non la terrebbe inutile e ridondante)
 
-// about: the client shows the application info, like the about menu of the GUI:
-// the GUI in its about dialog, the CLI on the terminal
+// a (CLI only): the CLI shows the application info on the terminal, like the about menu of the GUI
 public class AboutCommand implements InterpreterCommand {
 
     @Override
     public String getName() {
-        return "about";
+        return "a";
     }
 
     @Override

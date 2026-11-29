@@ -8,9 +8,9 @@ import java.util.List;
 
 public interface RepositoryEventController extends EventController {
 
-    // the view that asks the name of the new repository
-    // and the views updated after the repository is created or saved
-    void initialize(DialogView fileChooserView, DialogView newRepositoryView, List<DataView> views);
+    // the view that asks the name to save the repository as, the one that asks which saved repository to open
+    // (dialogs in the GUI, questions in the CLI) and the views updated after the repository is created, opened or saved
+    void initialize(DialogView saveRepoAsView, DialogView fileChooserView, List<DataView> views);
 
     void showSaveRepoAsDialog();
 

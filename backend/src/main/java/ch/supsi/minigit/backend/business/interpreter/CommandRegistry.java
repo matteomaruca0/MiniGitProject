@@ -51,7 +51,7 @@ public class CommandRegistry implements CommandRegistryInterface {
                 .toList();
     }
 
-    // in the order of the requirements
+    // in the order of the requirements, then the menu of the CLI
     private void registerRequiredCommands() {
         this.register(new TouchCommand());
         this.register(new RmCommand());
@@ -65,11 +65,16 @@ public class CommandRegistry implements CommandRegistryInterface {
         this.register(new CheckoutCommand());
         this.register(new MergeCommand());
 
-        //TODO refactor beacuse will be not a VCS command but only a menu choose in the frontend
         this.register(new ClearCommand());
+
+        // the menu of the CLI, in the order it is printed when the CLI starts: the GUI has its menu bar
+        this.register(new NewRepositoryCommand());
+        this.register(new OpenRepositoryCommand());
+        this.register(new SaveRepositoryCommand());
+        this.register(new SaveRepositoryAsCommand());
+        this.register(new PreferencesCommand());
         this.register(new HelpCommand());
         this.register(new AboutCommand());
-        this.register(new PreferencesCommand());
         this.register(new QuitCommand());
     }
 }

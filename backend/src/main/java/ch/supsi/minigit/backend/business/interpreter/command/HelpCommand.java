@@ -5,13 +5,12 @@ import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 
 import java.util.List;
 
-// help: the client shows the help (HelpModel), like the help menu of the GUI:
-// the GUI in its help dialog, the CLI on the terminal
+// h (CLI only): the CLI shows the help (HelpModel) on the terminal, like the help menu of the GUI
 public class HelpCommand implements InterpreterCommand {
 
     @Override
     public String getName() {
-        return "help";
+        return "h";
     }
 
     @Override

@@ -6,14 +6,19 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-// the commands of the client (clear, preferences, help, about, quit): the backend answers them with a single keyword,
-// the views do the action with the Command mapped to it
+// the commands of the client (clear, preferences, help, about, quit, and the repository lifecycle of the menu of the CLI):
+// the backend answers them with a single keyword, the views do the action with the Command mapped to it
 public enum CommandAction {
     CLEAR_OUTPUT("clear"),
     OPEN_PREFERENCES("get.preferences"),
     OPEN_HELP("get.help"),
     OPEN_ABOUT("get.about"),
-    QUIT("quit");
+    QUIT("quit"),
+    // CLI only: the GUI does them with its menu bar
+    NEW_REPOSITORY("new.repository"),
+    OPEN_REPOSITORY("open.repository"),
+    SAVE_REPOSITORY("save.repository"),
+    SAVE_REPOSITORY_AS("save.repository.as");
 
     private static final Map<String, CommandAction> BY_KEYWORD = Arrays.stream(values())
             .collect(Collectors.toUnmodifiableMap(action -> action.keyword, Function.identity()));

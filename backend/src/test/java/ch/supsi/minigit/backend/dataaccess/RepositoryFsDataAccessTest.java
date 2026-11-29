@@ -67,6 +67,16 @@ public class RepositoryFsDataAccessTest {
         assertTrue(loaded.getBranches().contains(new Branch("sprint/01", loaded)));
     }
 
+    // like save and exists: the CLI opens with the same name/path it saved with
+    @Test
+    public void theExtensionCanBeLeftOutWhenLoading() throws Exception {
+        repositoryFsDataAccess.save(new Repository(null), tmpDir.resolve("repo").toString());
+
+        Repository loaded = repositoryFsDataAccess.load(tmpDir.resolve("repo").toString());
+
+        assertEquals("repo", loaded.getNameRepo());
+    }
+
     @Test
     public void aFailedSaveKeepsTheNameOfTheRepository() {
         Repository repository = new Repository("old");

@@ -28,4 +28,9 @@ public class CommandController implements CommandControllerInterface {
     public List<String> executeCommand(String commandLine) {
         return this.commandHandler.execute(commandLine);
     }
+
+    @Override
+    public List<String> executeCliCommand(String commandLine) {
+        return this.commandHandler.executeCli(commandLine);
+    }
 }

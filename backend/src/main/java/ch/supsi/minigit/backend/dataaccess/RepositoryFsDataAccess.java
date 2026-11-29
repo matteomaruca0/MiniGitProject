@@ -38,9 +38,10 @@ public class RepositoryFsDataAccess implements RepositoryDataAccessInterface {
         }
     }
 
+    // like save and exists, the extension can be left out: the CLI opens with the same name/path it saved with
     @Override
     public Repository load(String repositoryInfo) throws Exception {
-        String serialized = Files.readString(Path.of(repositoryInfo));
+        String serialized = Files.readString(toJsonPath(repositoryInfo));
         return Serializer.deserialize(serialized, Repository.class);
     }
 

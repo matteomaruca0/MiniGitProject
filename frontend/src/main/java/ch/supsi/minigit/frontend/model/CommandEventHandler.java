@@ -8,7 +8,7 @@ public interface CommandEventHandler extends EventHandler {
     // a command line of the GUI command line
     void executeCommand(String command);
 
-    // a command line of the CLI, which also offers the commands for the CLI only (none at the moment)
+    // a command line of the CLI, which also offers the commands for the CLI only (its menu)
     void executeCliCommand(String command);
 
     String getCurrentCommand();
@@ -24,5 +24,11 @@ public interface CommandEventHandler extends EventHandler {
 
     // every command with its synopsis and its translated description, the same in both clients
     List<String> getHelp();
+
+    // the menu printed when the CLI starts: the commands for the CLI only, with their translated description
+    List<String> getCliMenu();
+
+    // the commands on the open repository, with their translated description: the CLI prints them once one is open
+    List<String> getRepositoryHelp();
 
 }

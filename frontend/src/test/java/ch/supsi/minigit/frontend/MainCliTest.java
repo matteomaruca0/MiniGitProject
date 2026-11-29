@@ -4,11 +4,14 @@ import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.controller.CommandExecutionController;
 import ch.supsi.minigit.frontend.controller.PreferencesController;
 import ch.supsi.minigit.frontend.controller.QuitController;
+import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.AboutViewCli;
 import ch.supsi.minigit.frontend.view.HelpViewCli;
+import ch.supsi.minigit.frontend.view.OpenRepositoryViewCli;
 import ch.supsi.minigit.frontend.view.PreferencesViewCli;
 import ch.supsi.minigit.frontend.view.QuitViewCli;
+import ch.supsi.minigit.frontend.view.SaveRepositoryAsViewCli;
 import ch.supsi.minigit.frontend.view.TerminalViewCli;
 import ch.supsi.minigit.frontend.view.UserFeedbackViewCli;
 import org.junit.jupiter.api.AfterEach;
@@ -47,10 +50,13 @@ class MainCliTest {
         BaseFxTest.setSingleton(HelpViewCli.class, null);
         BaseFxTest.setSingleton(AboutViewCli.class, null);
         BaseFxTest.setSingleton(QuitViewCli.class, null);
+        BaseFxTest.setSingleton(OpenRepositoryViewCli.class, null);
+        BaseFxTest.setSingleton(SaveRepositoryAsViewCli.class, null);
         BaseFxTest.setSingleton(UserFeedbackViewCli.class, null);
         BaseFxTest.setSingleton(CommandExecutionController.class, null);
         BaseFxTest.setSingleton(PreferencesController.class, null);
         BaseFxTest.setSingleton(QuitController.class, null);
+        BaseFxTest.setSingleton(RepositoryController.class, null);
         BaseFxTest.setSingleton(MiniGitModel.class, null);
     }
 
@@ -74,10 +80,18 @@ class MainCliTest {
         return output.toString(StandardCharsets.UTF_8);
     }
 
-    // what the CLI prints: the welcome, every prompt followed by the output of its command (each command has one),
+    // what the CLI prints when it starts: the welcome, the menu of the CLI and the hint to list all the commands
+    private static String start() {
+        StringBuilder start = new StringBuilder(translate("cli.welcome")).append(System.lineSeparator());
+        MiniGitModel.getInstance().getCliMenu().forEach(line -> start.append(line).append(System.lineSeparator()));
+
+        return start.append(translate("cli.helpHint")).append(System.lineSeparator()).toString();
+    }
+
+    // what the CLI prints: the start, every prompt followed by the output of its command (each command has one),
     // then the last prompt, ended by Ctrl+D
     private static String session(String... commandOutputs) {
-        StringBuilder session = new StringBuilder(translate("cli.welcome")).append(System.lineSeparator());
+        StringBuilder session = new StringBuilder(start());
         for (String commandOutput : commandOutputs) {
             session.append("minigit> ").append(commandOutput).append(System.lineSeparator());
         }
@@ -121,6 +135,34 @@ class MainCliTest {
         String output = run();
 
         assertEquals(session(), output);
+    }
+
+    @Test
+    void theCliStartsWithItsMenu() {
+        // the synopses are never translated
+        List<String> menu = MiniGitModel.getInstance().getCliMenu().stream()
+                .map(line -> line.substring(0, line.indexOf(" -> ")).stripTrailing())
+                .toList();
+
+        assertEquals(List.of("n", "o", "s", "sa", "p", "h", "a", "q"), menu);
+        assertTrue(run().contains(MiniGitModel.getInstance().getCliMenu().getFirst()));
+    }
+
+    @Test
+    void theFullNamesOfTheMenuAreNotCommands() {
+        // h, a, p and q: help, about, preferences and quit are not commands (the GUI has its menu bar)
+        String output = run("help", "about", "preferences", "quit");
+
+        assertEquals(session(translate("command.error.notFound", "help"), translate("command.error.notFound", "about"),
+                translate("command.error.notFound", "preferences"), translate("command.error.notFound", "quit")), output);
+    }
+
+    @Test
+    void saveAndSaveAsNeedAnOpenRepository() {
+        // Q&A 7: the CLI starts without a repository
+        String output = run("s", "sa");
+
+        assertEquals(session(translate("repository.error.notOpen"), translate("repository.error.notOpen")), output);
     }
 
     //TODO change because this command is not anymore a VCS command managed from the backend

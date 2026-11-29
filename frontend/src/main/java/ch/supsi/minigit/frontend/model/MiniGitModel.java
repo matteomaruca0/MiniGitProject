@@ -92,6 +92,16 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         return this.backend.getHelp();
     }
 
+    @Override
+    public List<String> getCliMenu() {
+        return this.backend.getCliMenu();
+    }
+
+    @Override
+    public List<String> getRepositoryHelp() {
+        return this.backend.getRepositoryHelp();
+    }
+
     // REPOSITORY
 
     @Override
@@ -298,7 +308,8 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public void executeCliCommand(String command) {
-        this.showResult(command, this.backend.executeCommand(command));
+        // the CLI offers also its menu (e.g. n for a new repository), the GUI command line does not
+        this.showResult(command, this.backend.executeCliCommand(command));
     }
 
     // the backend parses and executes the command, its output (already translated) goes to the feedback area

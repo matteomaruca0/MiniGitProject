@@ -5,13 +5,13 @@ import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 
 import java.util.List;
 
-// quit: the client quits, like the quit menu and the close button of the GUI;
-// with unsaved changes it first asks the user to quit without saving: the GUI in a dialog, the CLI on the terminal
+// q (CLI only): the CLI quits, like the quit menu and the close button of the GUI;
+// with unsaved changes it first asks the user on the terminal to quit without saving
 public class QuitCommand implements InterpreterCommand {
 
     @Override
     public String getName() {
-        return "quit";
+        return "q";
     }
 
     @Override

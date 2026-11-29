@@ -44,10 +44,14 @@ class CommandParserTest {
         examples.put("checkout -b dev", CommandSynopsis.CHECKOUT_NEW_BRANCH);
         examples.put("merge dev", CommandSynopsis.MERGE);
         examples.put("clear", CommandSynopsis.CLEAR);
-        examples.put("help", CommandSynopsis.HELP);
-        examples.put("about", CommandSynopsis.ABOUT);
-        examples.put("preferences", CommandSynopsis.PREFERENCES);
-        examples.put("quit", CommandSynopsis.QUIT);
+        examples.put("n", CommandSynopsis.NEW_REPOSITORY);
+        examples.put("o", CommandSynopsis.OPEN_REPOSITORY);
+        examples.put("s", CommandSynopsis.SAVE_REPOSITORY);
+        examples.put("sa", CommandSynopsis.SAVE_REPOSITORY_AS);
+        examples.put("p", CommandSynopsis.PREFERENCES);
+        examples.put("h", CommandSynopsis.HELP);
+        examples.put("a", CommandSynopsis.ABOUT);
+        examples.put("q", CommandSynopsis.QUIT);
 
         // a new synopsis needs an example here
         assertEquals(Set.of(CommandSynopsis.values()), Set.copyOf(examples.values()));
@@ -305,9 +309,9 @@ class CommandParserTest {
     @Test
     void clearHelpAndAboutTakeNothing() {
         assertUsage("clear all", "clear");
-        assertUsage("help touch", "help");
-        assertUsage("help -l", "help");
-        assertUsage("about minigit", "about");
+        assertUsage("h touch", "h");
+        assertUsage("h -l", "h");
+        assertUsage("a minigit", "a");
     }
 
     // PREFERENCES
@@ -315,7 +319,15 @@ class CommandParserTest {
     @Test
     void preferencesTakesNothing() {
         // the values of the preferences are asked by the client, not given on the command line
-        assertUsage("preferences language it-CH", "preferences");
-        assertUsage("preferences -l", "preferences");
+        assertUsage("p language it-CH", "p");
+        assertUsage("p -l", "p");
+    }
+
+    @Test
+    void theFullNamesOfTheMenuAreNotCommands() {
+        // help, about, preferences and quit: the GUI has its menu bar, the CLI the letters of its menu
+        for (String command : List.of("help", "about", "preferences", "quit")) {
+            assertThrows(CommandNotFoundException.class, () -> this.parser.parse(command), command);
+        }
     }
 }

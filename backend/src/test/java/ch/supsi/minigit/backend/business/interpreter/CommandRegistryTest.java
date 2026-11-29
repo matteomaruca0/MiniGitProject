@@ -39,7 +39,7 @@ class CommandRegistryTest {
         registry.register(clear);
 
         assertEquals(clear, registry.get("clear").orElseThrow());
-        assertTrue(registry.get("help").isEmpty());
+        assertTrue(registry.get("h").isEmpty());
     }
 
     @Test

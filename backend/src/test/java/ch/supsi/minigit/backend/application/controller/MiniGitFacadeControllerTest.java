@@ -78,13 +78,13 @@ public class MiniGitFacadeControllerTest {
         assertEquals(miniGitControllerFacade.translate("repository.error.notOpen"), miniGitControllerFacade.addFiles("a.txt"));
     }
 
-    // help asks both clients to show the help, which the facade gives to both
+    // h asks the CLI to show the help, which the facade gives to both clients (the GUI shows it from its menu)
     @Test
     public void theHelpCommandAsksToShowTheHelpOfTheFacade(){
         MiniGitControllerFacade miniGitControllerFacade = new MiniGitControllerFacade();
 
-        assertEquals("get.help", miniGitControllerFacade.executeCommand("help").getFirst());
-        assertEquals("get.help", miniGitControllerFacade.executeCommand("help").getFirst());
+        assertEquals("get.help", miniGitControllerFacade.executeCliCommand("h").getFirst());
+        assertEquals("h: command not found", miniGitControllerFacade.executeCommand("h").getFirst());
         assertTrue(miniGitControllerFacade.getHelp().getFirst().startsWith("touch FILE..."));
     }
 
