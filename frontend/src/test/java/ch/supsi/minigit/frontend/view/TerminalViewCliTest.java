@@ -13,6 +13,7 @@ import ch.supsi.minigit.frontend.controller.HelpEventController;
 import ch.supsi.minigit.frontend.controller.PreferencesEventController;
 import ch.supsi.minigit.frontend.controller.QuitEventController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.view.CLI.TerminalViewCli;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;

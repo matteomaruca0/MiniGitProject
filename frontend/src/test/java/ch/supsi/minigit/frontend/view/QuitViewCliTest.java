@@ -5,6 +5,7 @@ import ch.supsi.minigit.frontend.command.ConfirmQuitCommand;
 import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.controller.QuitEventController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.view.CLI.QuitViewCli;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

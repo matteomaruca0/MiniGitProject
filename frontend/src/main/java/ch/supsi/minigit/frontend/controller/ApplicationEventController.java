@@ -4,6 +4,7 @@ import ch.supsi.minigit.frontend.view.DataView;
 
 import java.util.List;
 
+//TODO delete we dont use
 public interface ApplicationEventController extends EventController {
 
     // the views updated after every action

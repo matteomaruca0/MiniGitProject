@@ -5,6 +5,8 @@ import ch.supsi.minigit.frontend.BaseFxTest;
 import ch.supsi.minigit.frontend.MainFx;
 import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.view.GUI.AboutViewFxml;
+import ch.supsi.minigit.frontend.view.GUI.HelpViewFxml;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;

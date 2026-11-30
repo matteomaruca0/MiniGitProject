@@ -6,6 +6,7 @@ import ch.supsi.minigit.backend.dataaccess.properties.TranslationsPropertiesData
 import ch.supsi.minigit.frontend.BaseFxTest;
 import ch.supsi.minigit.frontend.MainFx;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.view.GUI.PreferencesViewFxml;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.MenuBar;

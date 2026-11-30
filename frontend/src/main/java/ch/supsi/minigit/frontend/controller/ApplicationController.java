@@ -6,6 +6,7 @@ import ch.supsi.minigit.frontend.view.DataView;
 
 import java.util.List;
 
+//TODO delete we dont use
 public class ApplicationController implements ApplicationEventController {
 
     private static ApplicationController myself;

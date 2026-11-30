@@ -36,6 +36,7 @@ public class RepositoryController implements RepositoryEventController {
         this.views = views;
     }
 
+    //Show dialog
     @Override
     public void showSaveRepoAsDialog() {
         this.saveRepoAsView.update();
@@ -48,6 +49,7 @@ public class RepositoryController implements RepositoryEventController {
         this.fileChooserView.show();
     }
 
+    //Method called from commands
     @Override
     public void newRepository() {
         repositoryModel.newRepository();

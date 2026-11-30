@@ -6,7 +6,7 @@ import ch.supsi.minigit.frontend.controller.FileController;
 import ch.supsi.minigit.frontend.controller.PreferencesController;
 import ch.supsi.minigit.frontend.controller.QuitController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
-import ch.supsi.minigit.frontend.view.DialogFxView;
+import ch.supsi.minigit.frontend.view.GUI.DialogFxView;
 import javafx.scene.Scene;
 import org.junit.jupiter.api.BeforeEach;
 import org.testfx.framework.junit5.ApplicationExtension;

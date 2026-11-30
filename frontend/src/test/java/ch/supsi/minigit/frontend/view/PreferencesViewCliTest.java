@@ -5,6 +5,7 @@ import ch.supsi.minigit.frontend.command.SavePreferencesCommand;
 import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.controller.PreferencesEventController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.view.CLI.PreferencesViewCli;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

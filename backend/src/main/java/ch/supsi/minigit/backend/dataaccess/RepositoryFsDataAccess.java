@@ -2,6 +2,7 @@ package ch.supsi.minigit.backend.dataaccess;
 
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.interfaces.RepositoryDataAccessInterface;
+import ch.supsi.minigit.backend.serializer.Serializer;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

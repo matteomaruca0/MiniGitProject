@@ -2,9 +2,12 @@ package ch.supsi.minigit.frontend;
 
 import ch.supsi.minigit.frontend.command.*;
 import ch.supsi.minigit.frontend.controller.*;
+import ch.supsi.minigit.frontend.event.*;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.observer.Observable;
 import ch.supsi.minigit.frontend.view.*;
+import ch.supsi.minigit.frontend.view.GUI.*;
 import javafx.application.Application;
 import javafx.geometry.Orientation;
 import javafx.scene.Scene;
@@ -23,24 +26,29 @@ public class MainFx extends Application {
 
     // the concrete classes appear only where the instances are created (getInstance): then they are used through their interfaces
     final private MiniGitEventHandler miniGitModel;
+
+    //Controlled/UncontrolledFxView
     final private ControlledFxView menuBarView;
     final private ControlledFxView toolBarView;
     final private ControlledFxView commandLineView;
-    final private UncontrolledFxView currentBranchView;
-    final private ControlledFxView fileManagerView;
-    final private UncontrolledFxView currentFileView;
-    final private ControlledFxView textEditorView;
-    final private UncontrolledFxView userFeedbackView;
-    final private DialogFxView preferencesView;
+    final private CurrentBranchViewFxml currentBranchView;
+    final private FileManagerViewFxml fileManagerView;
+    final private CurrentFileViewFxml currentFileView;
+    final private TextEditorViewFxml textEditorView;
+    final private UserFeedbackViewFxml userFeedbackView;
+
+    //DialogFxView
+    final private PreferencesViewFxml preferencesView;
     final private DialogFxView saveRepositoryAsView;
-    final private DialogFxView helpView;
-    final private DialogFxView aboutView;
+    final private HelpViewFxml helpView;
+    final private AboutViewFxml aboutView;
     final private DialogFxView fileChooserView;
-    final private DialogFxView quitView;
-    final private DialogFxView newFileView;
-    final private DialogFxView unsavedFileView;
-    final private DialogFxView deleteFileView;
-    final private DialogFxView newBranchView;
+    final private QuitViewFxml quitView;
+    final private NewFileViewFxml newFileView;
+    final private UnsavedFileViewFxml unsavedFileView;
+    final private DeleteFileViewFxml deleteFileView;
+    final private NewBranchViewFxml newBranchView;
+
     final private ApplicationEventController applicationController;
     final private CommandEventController commandExecutionController;
     final private PreferencesEventController preferencesController;
@@ -251,14 +259,7 @@ public class MainFx extends Application {
         // the file actions of the menu, of the tool bar and of the file manager work on the selected file,
         // a new file is selected in the file manager with its feedback in the feedback area,
         // the selected file is shown by the text editor, its pending edits are saved or discarded before leaving it
-        this.fileController.initialize(this.newFileView, this.unsavedFileView, this.deleteFileView, List.of(
-                this.menuBarView,
-                this.toolBarView,
-                this.fileManagerView,
-                this.currentFileView,
-                this.textEditorView,
-                this.userFeedbackView
-        ));
+        this.fileController.initialize(this.newFileView, this.unsavedFileView, this.deleteFileView);
 
         this.helpController.initialize(this.helpView);
         this.aboutController.initialize(this.aboutView);
@@ -274,6 +275,20 @@ public class MainFx extends Application {
                 this.currentBranchView,
                 this.userFeedbackView
         ));
+
+        //Observer bind
+        this.miniGitModel.addObserver(fileManagerView::onFileEditStateChanged, FileEditStateChangedEvent.class);
+        this.miniGitModel.addObserver(fileManagerView::onFileListChanged, FileListChangedEvent.class);
+        this.miniGitModel.addObserver(fileManagerView::onFileSelectedChanged, FileSelectedChangedEvent.class);
+
+        this.miniGitModel.addObserver(userFeedbackView::onNewFeedbackMessage, FeedbackAddEvent.class);
+
+        this.miniGitModel.addObserver(currentBranchView::onChangeBranch, RepositoryChangeEvent.class);
+
+        this.miniGitModel.addObserver(currentFileView::onFileEditStateChange, FileEditStateChangedEvent.class);
+        this.miniGitModel.addObserver(currentFileView::onFileSelectedChange, FileSelectedChangedEvent.class);
+
+        this.miniGitModel.addObserver(textEditorView::onFileContentChange, FileContentChangeEvent.class);
     }
 
     @Override

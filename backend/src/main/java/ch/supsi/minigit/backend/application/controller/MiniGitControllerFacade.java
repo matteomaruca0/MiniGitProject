@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
+//TODO implement the Json serializer to give Json answert to frontend
 public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface {
 
     // this class implements the façade design pattern
