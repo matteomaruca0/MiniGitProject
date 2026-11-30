@@ -3,6 +3,7 @@ package ch.supsi.minigit.backend.application.controller;
 import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
+import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -43,6 +44,18 @@ class BranchControllerTest {
 
         assertEquals(status, result);
         verify(this.branchService).branchStatus();
+    }
+
+    @Test
+    void anInvalidBranchNameIsTheFeedbackInsteadOfBeingThrown() {
+        InvalidNameException exception = new InvalidNameException(" ");
+        when(this.branchService.newBranch(" ")).thenThrow(exception);
+        when(this.translationModel.translate(exception)).thenReturn("invalid name");
+
+        List<String> result = this.controller.checkoutNewBranch(" ");
+
+        assertEquals(List.of("invalid name"), result);
+        verify(this.branchService, never()).checkout(anyString());
     }
 }
 

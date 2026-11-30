@@ -20,7 +20,9 @@ public class Branch {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "name", length = 50, nullable = false)
+    public static final int MAX_NAME_LENGTH = 50;
+
+    @Column(name = "name", length = MAX_NAME_LENGTH, nullable = false)
     private String nameBranch;
 
     @Column(name = "last_commit_message", length = 200)

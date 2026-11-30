@@ -6,6 +6,7 @@ import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInter
 import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
 import ch.supsi.minigit.backend.business.exceptions.BranchAlreadyExistsException;
 import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
+import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.exceptions.UncommittedChangesException;
 import ch.supsi.minigit.backend.business.model.TranslationsModel;
@@ -37,7 +38,7 @@ public class BranchController implements BranchControllerInterface {
     public List<String> checkoutNewBranch(String branchName) {
         try {
            return List.of(translationModel.translate(this.branchService.newBranch(branchName)) + " " + branchName, translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName);
-        } catch (NoRepositoryOpenException | UncommittedChangesException | BranchAlreadyExistsException | BranchNotFoundException e) {
+        } catch (NoRepositoryOpenException | UncommittedChangesException | BranchAlreadyExistsException | BranchNotFoundException | InvalidNameException e) {
             return List.of(translationModel.translate(e));
         }
     }

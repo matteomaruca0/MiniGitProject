@@ -6,7 +6,10 @@ import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
+import ch.supsi.minigit.backend.business.exceptions.BranchAlreadyExistsException;
 import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
+import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
+import ch.supsi.minigit.backend.business.exceptions.MergeIntoItselfException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.exceptions.UncommittedChangesException;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
@@ -273,6 +276,133 @@ class BranchServiceTest {
                 NoRepositoryOpenException.class,
                 () -> service.newBranch("dev")
         );
+    }
+
+    @Test
+    void newBranchThrowsForAnExistingBranchWithoutAddingIt() {
+        // creare un branch con un nome già esistente da errore
+        RepositoryBusinessInterface repositoryModel = mock(RepositoryBusinessInterface.class);
+        BranchService service = new BranchService(repositoryModel);
+
+        Repository repository = new Repository("minigit");
+        repository.addBranch(new Branch("dev", repository));
+
+        when(repositoryModel.getCurrentRepository()).thenReturn(repository);
+
+        BranchAlreadyExistsException exception = assertThrows(
+                BranchAlreadyExistsException.class,
+                () -> service.newBranch("dev")
+        );
+
+        assertArrayEquals(new Object[]{"dev"}, exception.getMessageArguments());
+        assertEquals(List.of("main", "dev"),
+                repository.getBranches().stream().map(Branch::getNameBranch).toList());
+    }
+
+    @Test
+    void mergeBranchDoesNotShareFilesWithTheSourceBranch() {
+        // se un file non è committato il merge non va
+        RepositoryBusinessInterface repositoryModel = mock(RepositoryBusinessInterface.class);
+        BranchService service = new BranchService(repositoryModel);
+
+        Repository repository = new Repository("minigit");
+        Branch dev = new Branch("dev", repository);
+        dev.addFile(new File("a.txt", "dev content", dev));
+        dev.commit("dev commit", List.of("a.txt"));
+        repository.addBranch(dev);
+
+        when(repositoryModel.getCurrentRepository()).thenReturn(repository);
+
+        service.mergeBranch("dev");
+
+        Branch main = repository.getCurrentBranch();
+        File merged = main.getFiles().getFirst();
+        assertNotSame(dev.getFiles().getFirst(), merged);
+        assertSame(main, merged.getBranch());
+
+        // a change on main after the merge does not touch dev
+        merged.setContentFile("changed on main");
+        assertEquals("dev content", contentOf(dev, "a.txt"));
+    }
+
+
+    @Test
+    void mergeBranchThrowsForAnUnknownBranch() {
+        // merge in un branch che non esiste da errore
+        RepositoryBusinessInterface repositoryModel = mock(RepositoryBusinessInterface.class);
+        BranchService service = new BranchService(repositoryModel);
+
+        Repository repository = new Repository("minigit");
+
+        when(repositoryModel.getCurrentRepository()).thenReturn(repository);
+
+        BranchNotFoundException exception = assertThrows(
+                BranchNotFoundException.class,
+                () -> service.mergeBranch("dev")
+        );
+        assertArrayEquals(new Object[]{"dev"}, exception.getMessageArguments());
+    }
+
+    @Test
+    void newBranchThrowsForBlankOrTooLongNamesWithoutAddingThem() {
+        // creare branch con nomi vuoti o lunghi da errore
+        RepositoryBusinessInterface repositoryModel = mock(RepositoryBusinessInterface.class);
+        BranchService service = new BranchService(repositoryModel);
+
+        Repository repository = new Repository("minigit");
+
+        when(repositoryModel.getCurrentRepository()).thenReturn(repository);
+
+        assertThrows(InvalidNameException.class, () -> service.newBranch(""));
+        assertThrows(InvalidNameException.class, () -> service.newBranch("   "));
+        assertThrows(InvalidNameException.class, () -> service.newBranch(null));
+        assertThrows(InvalidNameException.class, () -> service.newBranch("a".repeat(Branch.MAX_NAME_LENGTH + 1)));
+
+        assertEquals(List.of("main"),
+                repository.getBranches().stream().map(Branch::getNameBranch).toList());
+    }
+
+    @Test
+    void mergeBranchThrowsWhenMergingTheCurrentBranchIntoItself() {
+        // non puoi mergiare dentro te stesso
+        RepositoryBusinessInterface repositoryModel = mock(RepositoryBusinessInterface.class);
+        BranchService service = new BranchService(repositoryModel);
+
+        Repository repository = new Repository("minigit");
+        Branch main = repository.getCurrentBranch();
+        File file = new File("a.txt", "content", main);
+        main.addFile(file);
+        main.commit("initial commit", List.of("a.txt"));
+
+        when(repositoryModel.getCurrentRepository()).thenReturn(repository);
+
+        MergeIntoItselfException exception = assertThrows(
+                MergeIntoItselfException.class,
+                () -> service.mergeBranch("main")
+        );
+
+        assertArrayEquals(new Object[]{"main"}, exception.getMessageArguments());
+        assertSame(file, main.getFiles().getFirst());
+        assertEquals("initial commit", main.getLastCommitMessage());
+    }
+
+    @Test
+    void mergeBranchThrowsWhenNoRepositoryIsOpen() {
+        //merge senza repo aperta da errore
+        RepositoryBusinessInterface repositoryModel = mock(RepositoryBusinessInterface.class);
+        BranchService service = new BranchService(repositoryModel);
+
+        when(repositoryModel.getCurrentRepository()).thenReturn(null);
+
+        assertThrows(NoRepositoryOpenException.class, () -> service.mergeBranch("dev"));
+    }
+
+    private static String contentOf(Branch branch, String fileName) {
+        return branch.getFiles().stream()
+                .filter(file -> file.getNameFile().equals(fileName))
+                .findFirst()
+                .orElseThrow()
+                .getContentFile();
     }
 
 }

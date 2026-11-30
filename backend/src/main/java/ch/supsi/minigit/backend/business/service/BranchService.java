@@ -9,6 +9,8 @@ import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.exceptions.BranchAlreadyExistsException;
 import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
+import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
+import ch.supsi.minigit.backend.business.exceptions.MergeIntoItselfException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.exceptions.NothingToCommitException;
 import ch.supsi.minigit.backend.business.exceptions.UncommittedChangesException;
@@ -112,6 +114,10 @@ public class BranchService implements BranchBusinessInterface {
             throw new NoRepositoryOpenException();
         }
 
+        if (branchName == null || branchName.isBlank() || branchName.length() > Branch.MAX_NAME_LENGTH) {
+            throw new InvalidNameException(branchName);
+        }
+
         if (this.hasPendingModifications()) {
             throw new UncommittedChangesException(List.of(repository.getCurrentBranchName()));
         }
@@ -144,6 +150,10 @@ public class BranchService implements BranchBusinessInterface {
 
         Branch targetBranch = repository.getCurrentBranch();
 
+        if (sourceBranch == targetBranch) {
+            throw new MergeIntoItselfException(branchName);
+        }
+
         targetBranch.mergeFrom(sourceBranch);
 
         return "branch.merge";
@@ -154,6 +164,11 @@ public class BranchService implements BranchBusinessInterface {
         Repository repository = this.repositoryModel.getCurrentRepository();
         if (repository == null || repository.getCurrentBranch() == null) {
             throw new NoRepositoryOpenException();
+        }
+
+        // Un commit senza file non ha nulla da committare
+        if (fileNames == null || fileNames.isEmpty()) {
+            throw new NothingToCommitException();
         }
 
         // Controllo quali file esistono e quali no, se c'è anche solo un file inesistente non faccio il commit

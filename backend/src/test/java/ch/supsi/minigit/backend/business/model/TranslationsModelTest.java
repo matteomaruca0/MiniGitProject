@@ -7,6 +7,7 @@ import ch.supsi.minigit.backend.business.exceptions.CommandSyntaxException;
 import ch.supsi.minigit.backend.business.exceptions.FileAlreadyExistsException;
 import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
+import ch.supsi.minigit.backend.business.exceptions.MergeIntoItselfException;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.exceptions.NothingToCommitException;
@@ -172,6 +173,7 @@ class TranslationsModelTest {
                 new FileAlreadyExistsException("a.txt"),
                 new BranchNotFoundException("dev"),
                 new BranchAlreadyExistsException("dev"),
+                new MergeIntoItselfException("dev"),
                 new UncommittedChangesException(List.of("a.txt", "b.txt")),
                 new NothingToCommitException(),
                 new InvalidNameException("a/b"),

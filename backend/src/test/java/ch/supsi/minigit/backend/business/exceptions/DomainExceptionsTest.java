@@ -30,6 +30,7 @@ class DomainExceptionsTest {
     void branchExceptionsCarryTheBranchName() {
         assertKeyAndArguments(new BranchNotFoundException("dev"), "branch.error.notFound", "dev");
         assertKeyAndArguments(new BranchAlreadyExistsException("dev"), "branch.error.alreadyExists", "dev");
+        assertKeyAndArguments(new MergeIntoItselfException("dev"), "branch.error.mergeIntoItself", "dev");
     }
 
     @Test
