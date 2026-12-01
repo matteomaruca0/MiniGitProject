@@ -1,7 +1,5 @@
 package ch.supsi.minigit.backend.business.entity;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
-
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -19,7 +17,6 @@ public class Version {
 
     private Map<String, String> files = new LinkedHashMap<>(); // nomeFile -> contenutoFile
 
-    @JsonBackReference
     private Branch branch;
 
     public Version() {

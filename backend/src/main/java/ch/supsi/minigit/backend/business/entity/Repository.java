@@ -1,7 +1,5 @@
 package ch.supsi.minigit.backend.business.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -15,7 +13,6 @@ public class Repository {
 
     private String currentBranchName;
 
-    @JsonManagedReference
     private List<Branch> branches = new ArrayList<>();
 
     public Repository() {
@@ -49,7 +46,6 @@ public class Repository {
         return currentBranchName;
     }
 
-    @JsonIgnore
     public Branch getCurrentBranch(){
         return branches.stream()
                 .filter(b -> b.getNameBranch().equals(currentBranchName))

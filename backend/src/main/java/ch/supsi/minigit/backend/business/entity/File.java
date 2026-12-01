@@ -1,7 +1,5 @@
 package ch.supsi.minigit.backend.business.entity;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
-
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -26,7 +24,6 @@ public class File {
     // null if the file was never committed
     private LocalDateTime lastCommit;
 
-    @JsonBackReference
     private Branch branch;
 
     public File() {

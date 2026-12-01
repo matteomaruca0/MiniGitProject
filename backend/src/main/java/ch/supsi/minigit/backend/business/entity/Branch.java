@@ -1,7 +1,5 @@
 package ch.supsi.minigit.backend.business.entity;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,13 +17,10 @@ public class Branch {
 
     private String lastCommitMessage;
 
-    @JsonManagedReference
     private List<File> files = new ArrayList<>();
 
-    @JsonManagedReference
     private List<Version> versions = new ArrayList<>();
 
-    @JsonBackReference
     private Repository repository;
 
     private List<String> deletedFiles = new ArrayList<>();
