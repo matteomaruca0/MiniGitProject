@@ -2,28 +2,19 @@ package ch.supsi.minigit.backend.business.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
-import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-@Entity
-@Table(name = "repository")
 public class Repository {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(name = "name", nullable = false, length = 50, unique = true)
     private String nameRepo;
 
-    @Transient
     private boolean unsavedChanges;
 
-    @Column(name = "current_branch_name", length = 50)
     private String currentBranchName;
 
-    @OneToMany(mappedBy = "repository", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JsonManagedReference
     private List<Branch> branches = new ArrayList<>();
 
