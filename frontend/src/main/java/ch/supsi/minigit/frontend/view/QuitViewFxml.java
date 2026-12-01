@@ -21,8 +21,6 @@ public class QuitViewFxml implements DialogFxView {
 
     private static final String QUESTION_KEY = "quit.question";
 
-    private static QuitViewFxml myself;
-
     private ApplicationEventHandler applicationModel;
 
     private TranslationsEventHandler translationsModel;
@@ -37,15 +35,7 @@ public class QuitViewFxml implements DialogFxView {
 
     private ButtonType yesButtonType;
 
-    private QuitViewFxml() {}
-
-    public static QuitViewFxml getInstance() {
-        if (myself == null) {
-            myself = new QuitViewFxml();
-        }
-
-        return myself;
-    }
+    protected QuitViewFxml() {}
 
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {

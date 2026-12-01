@@ -17,6 +17,13 @@
     </properties>
 
     <dependencies>
+        <!-- DEPENDENCY INJECTION -->
+        <dependency>
+            <groupId>com.google.inject</groupId>
+            <artifactId>guice</artifactId>
+            <version>7.0.0</version>
+        </dependency>
+
         <!-- PERSISTENCE (JPA / HIBERNATE / POSTGRESQL) -->
         <dependency>
             <groupId>jakarta.persistence</groupId>

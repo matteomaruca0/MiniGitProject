@@ -13,17 +13,7 @@ public class TranslationsPropertiesDataAccess implements TranslationsDataAccessI
     // i18n/messages_<language>.properties, read as UTF-8 (default for properties bundles since Java 9)
     private static final String TRANSLATIONS_BUNDLE = "i18n.messages";
 
-    private static TranslationsPropertiesDataAccess myself;
-
     protected TranslationsPropertiesDataAccess() {}
-
-    public static TranslationsPropertiesDataAccess getInstance() {
-        if (myself == null) {
-            myself = new TranslationsPropertiesDataAccess();
-        }
-
-        return myself;
-    }
 
     @Override
     public ResourceBundle getTranslations(Locale locale) {

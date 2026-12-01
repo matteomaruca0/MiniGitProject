@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CommandParserTest {
 
-    private final CommandParser parser = CommandParser.getInstance();
+    private final CommandParser parser = new CommandParser();
 
     // parses a command line that must be valid
     private ParsedCommand parse(String commandLine) {

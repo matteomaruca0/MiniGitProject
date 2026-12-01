@@ -4,27 +4,18 @@ package ch.supsi.minigit.backend.business.model;
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
-import ch.supsi.minigit.backend.business.interfaces.RepositoryDataAccessInterface;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
 
 public class RepositoryModelTest {
 
-    @BeforeEach
-    void resetRepository() {
-        RepositoryModel.getInstance().setCurrentRepository(null);
-    }
-
-    // the data access is mocked: nothing is saved
+    // a new model for every test: no repository is open
     private static RepositoryModel newRepositoryModel() {
-        //return new RepositoryModel(mock(RepositoryDataAccessInterface.class));
-        return RepositoryModel.getInstance();
+        return new RepositoryModel();
     }
 
     //Has to create a new Repo with the initial main branch

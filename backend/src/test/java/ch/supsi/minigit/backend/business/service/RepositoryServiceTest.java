@@ -187,7 +187,7 @@ class RepositoryServiceTest {
         assertFalse(this.service.repositoryExists("other"));
     }
 
-    // the open repository, like RepositoryModel but without its singleton
+    // the open repository, like RepositoryModel
     private static class InMemoryRepositoryModel implements RepositoryBusinessInterface {
         private Repository current;
 

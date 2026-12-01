@@ -28,7 +28,7 @@ class MiniGitModelTest {
         when(this.backend.executeCommand(anyString())).thenReturn(List.of());
         when(this.backend.executeCliCommand(anyString())).thenReturn(List.of());
 
-        this.model = new MiniGitModel(this.backend);
+        this.model = new MiniGitModel(this.backend, mock(ClientVersionInfoInterface.class));
     }
 
     @Test

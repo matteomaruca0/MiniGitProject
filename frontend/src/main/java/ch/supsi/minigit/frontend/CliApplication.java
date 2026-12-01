@@ -5,40 +5,27 @@ import ch.supsi.minigit.frontend.command.ConfirmQuitCommand;
 import ch.supsi.minigit.frontend.command.ExecuteCliCommandCommand;
 import ch.supsi.minigit.frontend.command.NewRepositoryCommand;
 import ch.supsi.minigit.frontend.command.OpenRepositoryCommand;
+import ch.supsi.minigit.frontend.command.QuitCommand;
+import ch.supsi.minigit.frontend.command.SavePreferencesCommand;
 import ch.supsi.minigit.frontend.command.SaveRepositoryAsCommand;
 import ch.supsi.minigit.frontend.command.SaveRepositoryCommand;
-import ch.supsi.minigit.frontend.command.SavePreferencesCommand;
-import ch.supsi.minigit.frontend.command.QuitCommand;
 import ch.supsi.minigit.frontend.command.ShowAboutCommand;
 import ch.supsi.minigit.frontend.command.ShowHelpCommand;
 import ch.supsi.minigit.frontend.command.ShowOpenRepositoryCommand;
 import ch.supsi.minigit.frontend.command.ShowPreferencesCommand;
 import ch.supsi.minigit.frontend.command.ShowSaveRepoAsCommand;
-import ch.supsi.minigit.frontend.controller.AboutController;
 import ch.supsi.minigit.frontend.controller.AboutEventController;
 import ch.supsi.minigit.frontend.controller.CommandEventController;
-import ch.supsi.minigit.frontend.controller.CommandExecutionController;
-import ch.supsi.minigit.frontend.controller.HelpController;
 import ch.supsi.minigit.frontend.controller.HelpEventController;
-import ch.supsi.minigit.frontend.controller.PreferencesController;
 import ch.supsi.minigit.frontend.controller.PreferencesEventController;
-import ch.supsi.minigit.frontend.controller.QuitController;
 import ch.supsi.minigit.frontend.controller.QuitEventController;
-import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.controller.RepositoryEventController;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
-import ch.supsi.minigit.frontend.model.MiniGitModel;
-import ch.supsi.minigit.frontend.view.AboutViewCli;
 import ch.supsi.minigit.frontend.view.ControlledCliView;
 import ch.supsi.minigit.frontend.view.DialogView;
-import ch.supsi.minigit.frontend.view.HelpViewCli;
-import ch.supsi.minigit.frontend.view.OpenRepositoryViewCli;
-import ch.supsi.minigit.frontend.view.PreferencesViewCli;
-import ch.supsi.minigit.frontend.view.QuitViewCli;
-import ch.supsi.minigit.frontend.view.SaveRepositoryAsViewCli;
-import ch.supsi.minigit.frontend.view.TerminalViewCli;
 import ch.supsi.minigit.frontend.view.UncontrolledView;
-import ch.supsi.minigit.frontend.view.UserFeedbackViewCli;
+import com.google.inject.Inject;
+import com.google.inject.name.Named;
 
 import java.util.HashMap;
 import java.util.List;
@@ -46,47 +33,65 @@ import java.util.List;
 // the CLI client: the same models and controllers of the GUI, with the views of the terminal
 public class CliApplication {
 
-    private static CliApplication myself;
+    // the concrete classes appear only in the modules of the dependency injection (CliDiModule):
+    // here the model, the views and the controllers are injected through their interfaces
+    private final MiniGitEventHandler miniGitModel;
 
-    // the concrete classes appear only where the instances are created (getInstance): then they are used through their interfaces
-    final private MiniGitEventHandler miniGitModel;
-    final private ControlledCliView terminalView;
-    final private DialogView preferencesView;
-    final private DialogView helpView;
-    final private DialogView aboutView;
-    final private DialogView quitView;
-    final private DialogView openRepositoryView;
-    final private DialogView saveRepositoryAsView;
-    final private UncontrolledView userFeedbackView;
-    final private CommandEventController commandExecutionController;
-    final private PreferencesEventController preferencesController;
-    final private HelpEventController helpController;
-    final private AboutEventController aboutController;
-    final private QuitEventController quitController;
-    final private RepositoryEventController repositoryController;
+    // VIEWS
+    private final ControlledCliView terminalView;
+    private final DialogView preferencesView;
+    private final DialogView helpView;
+    private final DialogView aboutView;
+    private final DialogView quitView;
+    private final DialogView openRepositoryView;
+    private final DialogView saveRepositoryAsView;
+    private final UncontrolledView userFeedbackView;
 
-    protected CliApplication() {
+    // CONTROLLERS
+    private final CommandEventController commandExecutionController;
+    private final PreferencesEventController preferencesController;
+    private final HelpEventController helpController;
+    private final AboutEventController aboutController;
+    private final QuitEventController quitController;
+    private final RepositoryEventController repositoryController;
+
+    @Inject
+    protected CliApplication(MiniGitEventHandler miniGitModel,
+                             @Named("terminal") ControlledCliView terminalView,
+                             @Named("preferences") DialogView preferencesView,
+                             @Named("help") DialogView helpView,
+                             @Named("about") DialogView aboutView,
+                             @Named("quit") DialogView quitView,
+                             @Named("openRepository") DialogView openRepositoryView,
+                             @Named("saveRepositoryAs") DialogView saveRepositoryAsView,
+                             @Named("userFeedback") UncontrolledView userFeedbackView,
+                             CommandEventController commandExecutionController,
+                             PreferencesEventController preferencesController,
+                             HelpEventController helpController,
+                             AboutEventController aboutController,
+                             QuitEventController quitController,
+                             RepositoryEventController repositoryController) {
         // MODELS
-        this.miniGitModel = MiniGitModel.getInstance();
+        this.miniGitModel = miniGitModel;
 
         // VIEWS
-        this.terminalView = TerminalViewCli.getInstance();
-        this.preferencesView = PreferencesViewCli.getInstance();
-        this.helpView = HelpViewCli.getInstance();
-        this.aboutView = AboutViewCli.getInstance();
-        this.quitView = QuitViewCli.getInstance();
+        this.terminalView = terminalView;
+        this.preferencesView = preferencesView;
+        this.helpView = helpView;
+        this.aboutView = aboutView;
+        this.quitView = quitView;
         // the same questions with both persistences: the saved repositories are numbered, none with the file system
-        this.openRepositoryView = OpenRepositoryViewCli.getInstance();
-        this.saveRepositoryAsView = SaveRepositoryAsViewCli.getInstance();
-        this.userFeedbackView = UserFeedbackViewCli.getInstance();
+        this.openRepositoryView = openRepositoryView;
+        this.saveRepositoryAsView = saveRepositoryAsView;
+        this.userFeedbackView = userFeedbackView;
 
         // CONTROLLERS
-        this.commandExecutionController = CommandExecutionController.getInstance();
-        this.preferencesController = PreferencesController.getInstance();
-        this.helpController = HelpController.getInstance();
-        this.aboutController = AboutController.getInstance();
-        this.quitController = QuitController.getInstance();
-        this.repositoryController = RepositoryController.getInstance();
+        this.commandExecutionController = commandExecutionController;
+        this.preferencesController = preferencesController;
+        this.helpController = helpController;
+        this.aboutController = aboutController;
+        this.quitController = quitController;
+        this.repositoryController = repositoryController;
 
         // COMMANDS
         HashMap<String, Command> commands = new HashMap<>();
@@ -161,14 +166,6 @@ public class CliApplication {
         this.repositoryController.initialize(this.saveRepositoryAsView, this.openRepositoryView, List.of(
                 this.userFeedbackView
         ));
-    }
-
-    public static CliApplication getInstance() {
-        if (myself == null) {
-            myself = new CliApplication();
-        }
-
-        return myself;
     }
 
     public void start() {

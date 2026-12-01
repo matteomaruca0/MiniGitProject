@@ -2,10 +2,10 @@ package ch.supsi.minigit.backend.business.model;
 
 import ch.supsi.minigit.backend.application.interfaces.HelpBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
-import ch.supsi.minigit.backend.business.interpreter.CommandRegistry;
 import ch.supsi.minigit.backend.business.interpreter.CommandRegistryInterface;
 import ch.supsi.minigit.backend.business.interpreter.CommandSynopsis;
 import ch.supsi.minigit.backend.business.interpreter.InterpreterCommand;
+import com.google.inject.Inject;
 
 import java.util.List;
 
@@ -17,23 +17,14 @@ public class HelpModel implements HelpBusinessInterface {
 
     private static final String CLI_ONLY_KEY = "help.cliOnly";
 
-    private static HelpModel myself;
-
     private final CommandRegistryInterface registry;
 
     private final TranslationsBusinessInterface translationsModel;
 
+    @Inject
     protected HelpModel(CommandRegistryInterface registry, TranslationsBusinessInterface translationsModel) {
         this.registry = registry;
         this.translationsModel = translationsModel;
-    }
-
-    public static HelpModel getInstance() {
-        if (myself == null) {
-            myself = new HelpModel(CommandRegistry.getInstance(), TranslationsModel.getInstance());
-        }
-
-        return myself;
     }
 
     @Override

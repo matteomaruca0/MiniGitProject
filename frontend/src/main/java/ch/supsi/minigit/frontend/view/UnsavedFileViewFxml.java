@@ -20,8 +20,6 @@ public class UnsavedFileViewFxml implements DialogFxView {
 
     private static final String QUESTION_KEY = "file.unsaved.question";
 
-    private static UnsavedFileViewFxml myself;
-
     private FileEventHandler fileModel;
 
     private TranslationsEventHandler translationsModel;
@@ -40,15 +38,7 @@ public class UnsavedFileViewFxml implements DialogFxView {
 
     private ButtonType discardButtonType;
 
-    private UnsavedFileViewFxml() {}
-
-    public static UnsavedFileViewFxml getInstance() {
-        if (myself == null) {
-            myself = new UnsavedFileViewFxml();
-        }
-
-        return myself;
-    }
+    protected UnsavedFileViewFxml() {}
 
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
@@ -56,7 +46,7 @@ public class UnsavedFileViewFxml implements DialogFxView {
         this.discardFileEditsCommand = commands.get("discardFileEditsCommand");
         this.fileModel = model;
         this.translationsModel = model;
-        // the view is a singleton, initialized again by every application (e.g. in the tests): its dialog is created again
+        // the dialog is created again if the view is initialized again
         this.alert = null;
     }
 

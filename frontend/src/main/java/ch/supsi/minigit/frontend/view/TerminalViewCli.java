@@ -2,7 +2,6 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.ExecuteCliCommandCommand;
-import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.console.CliConsoleInterface;
 import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
 import ch.supsi.minigit.frontend.model.CommandAction;
@@ -10,6 +9,7 @@ import ch.supsi.minigit.frontend.model.CommandEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import com.google.inject.Inject;
 
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -26,8 +26,6 @@ public class TerminalViewCli implements ControlledCliView {
 
     private static final String PROMPT_END = "> ";
 
-    private static TerminalViewCli myself;
-
     private final CliConsoleInterface console;
 
     private ApplicationEventHandler applicationModel;
@@ -43,17 +41,10 @@ public class TerminalViewCli implements ControlledCliView {
     // the Command of every action asked by a command line: clear has none, a terminal is not cleared
     private final Map<CommandAction, Command> actionCommands = new EnumMap<>(CommandAction.class);
 
-    // allows tests to use their own console
+    // the single console of the CLI (see CliDiModule): the tests use their own console
+    @Inject
     protected TerminalViewCli(CliConsoleInterface console) {
         this.console = console;
-    }
-
-    public static TerminalViewCli getInstance() {
-        if (myself == null) {
-            myself = new TerminalViewCli(CliConsole.getInstance());
-        }
-
-        return myself;
     }
 
     @Override

@@ -18,15 +18,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class FileServiceTest {
 
+    // the service works on the repository open in its model
+    private final RepositoryModel repositoryModel = new RepositoryModel() {};
+
+    private final FileService fileService = new FileService(this.repositoryModel);
+
     @Test
     void addFilesCreatesEmptyFileWithTimestamp() {
         Repository repository = new Repository("minigit");
-        RepositoryModel repositoryModel = RepositoryModel.getInstance();
-        repositoryModel.setCurrentRepository(repository);
-        FileService service = FileService.getInstance();
+        this.repositoryModel.setCurrentRepository(repository);
 
         LocalDateTime before = LocalDateTime.now();
-        service.addFiles("README.md");
+        this.fileService.addFiles("README.md");
         LocalDateTime after = LocalDateTime.now();
 
         File file = repository.getCurrentBranch().getFiles().getFirst();
@@ -40,13 +43,11 @@ class FileServiceTest {
         Repository repository = new Repository("minigit");
         File file = new File("README.md", "content", repository.getCurrentBranch());
         repository.getCurrentBranch().addFile(file);
-        RepositoryModel repositoryModel = RepositoryModel.getInstance();
-        repositoryModel.setCurrentRepository(repository);
-        FileService service = FileService.getInstance();
+        this.repositoryModel.setCurrentRepository(repository);
         LocalDateTime previousTimestamp = file.getLastModified();
         int previousFileCount = repository.getCurrentBranch().getFiles().size();
 
-        assertThrows(FileAlreadyExistsException.class, () -> service.addFiles("README.md"));
+        assertThrows(FileAlreadyExistsException.class, () -> this.fileService.addFiles("README.md"));
 
         assertEquals("content", file.getContentFile());
         assertEquals(previousTimestamp, file.getLastModified());
@@ -56,9 +57,9 @@ class FileServiceTest {
     @Test
     void addFilesMarksTheRepositoryAsUnsaved() {
         Repository repository = new Repository("minigit");
-        RepositoryModel.getInstance().setCurrentRepository(repository);
+        this.repositoryModel.setCurrentRepository(repository);
 
-        FileService.getInstance().addFiles("README.md");
+        this.fileService.addFiles("README.md");
 
         assertTrue(repository.hasUnsavedChanges());
     }
@@ -66,13 +67,12 @@ class FileServiceTest {
     @Test
     void addFilesThrowsForBlankOrTooLongNamesWithoutAddingThem() {
         Repository repository = new Repository("minigit");
-        RepositoryModel.getInstance().setCurrentRepository(repository);
-        FileService service = FileService.getInstance();
+        this.repositoryModel.setCurrentRepository(repository);
 
-        assertThrows(InvalidNameException.class, () -> service.addFiles(""));
-        assertThrows(InvalidNameException.class, () -> service.addFiles("   "));
-        assertThrows(InvalidNameException.class, () -> service.addFiles((String) null));
-        assertThrows(InvalidNameException.class, () -> service.addFiles("a".repeat(File.MAX_NAME_LENGTH + 1)));
+        assertThrows(InvalidNameException.class, () -> this.fileService.addFiles(""));
+        assertThrows(InvalidNameException.class, () -> this.fileService.addFiles("   "));
+        assertThrows(InvalidNameException.class, () -> this.fileService.addFiles((String) null));
+        assertThrows(InvalidNameException.class, () -> this.fileService.addFiles("a".repeat(File.MAX_NAME_LENGTH + 1)));
 
         assertTrue(repository.getCurrentBranch().getFiles().isEmpty());
         assertFalse(repository.hasUnsavedChanges());
@@ -81,27 +81,25 @@ class FileServiceTest {
     @Test
     void addFilesAcceptsTheLongestName() {
         Repository repository = new Repository("minigit");
-        RepositoryModel.getInstance().setCurrentRepository(repository);
+        this.repositoryModel.setCurrentRepository(repository);
 
-        FileService.getInstance().addFiles("a".repeat(File.MAX_NAME_LENGTH));
+        this.fileService.addFiles("a".repeat(File.MAX_NAME_LENGTH));
 
         assertEquals(1, repository.getCurrentBranch().getFiles().size());
     }
 
     @Test
     void addFilesThrowsWithoutAnOpenRepository() {
-        RepositoryModel.getInstance().setCurrentRepository(null);
+        this.repositoryModel.setCurrentRepository(null);
 
-        assertThrows(NoRepositoryOpenException.class, () -> FileService.getInstance().addFiles("README.md"));
+        assertThrows(NoRepositoryOpenException.class, () -> this.fileService.addFiles("README.md"));
     }
 
     @Test
     void removeFilesThrowsForMissingFile() {
-        RepositoryModel repositoryModel = RepositoryModel.getInstance();
-        repositoryModel.setCurrentRepository(new Repository("minigit"));
-        FileService service = FileService.getInstance();
+        this.repositoryModel.setCurrentRepository(new Repository("minigit"));
 
-        assertThrows(FileNotFoundException.class, () -> service.removeFiles("missing.txt"));
+        assertThrows(FileNotFoundException.class, () -> this.fileService.removeFiles("missing.txt"));
     }
 
     @Test
@@ -109,10 +107,9 @@ class FileServiceTest {
         Repository repository = new Repository("minigit");
         File file = new File("README.md", "content", repository.getCurrentBranch());
         repository.getCurrentBranch().addFile(file);
-        RepositoryModel repositoryModel = RepositoryModel.getInstance();
-        repositoryModel.setCurrentRepository(repository);
+        this.repositoryModel.setCurrentRepository(repository);
 
-        List<FileItemDTO> items = FileService.getInstance().listFiles();
+        List<FileItemDTO> items = this.fileService.listFiles();
 
         // saved and never committed
         assertEquals(List.of(new FileItemDTO("README.md", false, null)), items);
@@ -123,12 +120,11 @@ class FileServiceTest {
         Repository repository = new Repository("minigit");
         File file = new File("README.md", "old content", repository.getCurrentBranch());
         repository.getCurrentBranch().addFile(file);
-        RepositoryModel.getInstance().setCurrentRepository(repository);
-        FileService service = FileService.getInstance();
+        this.repositoryModel.setCurrentRepository(repository);
         LocalDateTime previousTimestamp = file.getLastModified();
 
         LocalDateTime before = LocalDateTime.now();
-        assertTrue(service.saveFileContent(new SaveFileRequest("README.md", "new content")));
+        assertTrue(this.fileService.saveFileContent(new SaveFileRequest("README.md", "new content")));
         LocalDateTime after = LocalDateTime.now();
 
         assertEquals("new content", file.getContentFile());
@@ -141,12 +137,11 @@ class FileServiceTest {
 
     @Test
     void saveFileContentThrowsForMissingFile() {
-        RepositoryModel.getInstance().setCurrentRepository(new Repository("minigit"));
-        FileService service = FileService.getInstance();
+        this.repositoryModel.setCurrentRepository(new Repository("minigit"));
 
         assertThrows(
                 FileNotFoundException.class,
-                () -> service.saveFileContent(new SaveFileRequest("missing.txt", "content"))
+                () -> this.fileService.saveFileContent(new SaveFileRequest("missing.txt", "content"))
         );
     }
 
@@ -155,13 +150,12 @@ class FileServiceTest {
         Repository repository = new Repository("minigit");
         File file = new File("README.md", "saved content", repository.getCurrentBranch());
         repository.getCurrentBranch().addFile(file);
-        RepositoryModel.getInstance().setCurrentRepository(repository);
-        FileService service = FileService.getInstance();
+        this.repositoryModel.setCurrentRepository(repository);
 
-        service.saveFileContent(new SaveFileRequest("README.md", "new saved content"));
+        this.fileService.saveFileContent(new SaveFileRequest("README.md", "new saved content"));
         file.setContentFile("temporary editor content");
 
-        service.resetFileContent("README.md");
+        this.fileService.resetFileContent("README.md");
 
         assertEquals("new saved content", file.getContentFile());
         assertEquals("new saved content", file.getSavedContent());

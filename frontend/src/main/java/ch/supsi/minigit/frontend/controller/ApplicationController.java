@@ -1,29 +1,20 @@
 package ch.supsi.minigit.frontend.controller;
 
 import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
-import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.DataView;
+import com.google.inject.Inject;
 
 import java.util.List;
 
 public class ApplicationController implements ApplicationEventController {
 
-    private static ApplicationController myself;
-
     private final ApplicationEventHandler applicationModel;
 
     private List<DataView> views;
 
-    protected ApplicationController() {
-        this.applicationModel = MiniGitModel.getInstance();
-    }
-
-    public static ApplicationController getInstance() {
-        if (myself == null) {
-            myself = new ApplicationController();
-        }
-
-        return myself;
+    @Inject
+    protected ApplicationController(ApplicationEventHandler applicationModel) {
+        this.applicationModel = applicationModel;
     }
 
     @Override

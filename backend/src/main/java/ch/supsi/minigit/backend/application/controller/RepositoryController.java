@@ -5,16 +5,12 @@ import ch.supsi.minigit.backend.application.interfaces.RepositoryControllerInter
 import ch.supsi.minigit.backend.application.interfaces.RepositoryPersistenceBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
-import ch.supsi.minigit.backend.business.model.RepositoryModel;
-import ch.supsi.minigit.backend.business.model.TranslationsModel;
-import ch.supsi.minigit.backend.business.service.RepositoryService;
+import com.google.inject.Inject;
 
 import java.util.List;
 import java.util.Optional;
 
 public class RepositoryController implements RepositoryControllerInterface {
-    private static RepositoryController myself;
-
     private final RepositoryBusinessInterface repositoryModel;
 
     private final RepositoryPersistenceBusinessInterface repositoryService;
@@ -22,19 +18,13 @@ public class RepositoryController implements RepositoryControllerInterface {
     private final TranslationsBusinessInterface translationsModel;
 
     // allows tests to use mocked models
+    @Inject
     protected RepositoryController(RepositoryBusinessInterface repositoryModel,
                                    RepositoryPersistenceBusinessInterface repositoryService,
                                    TranslationsBusinessInterface translationsModel) {
         this.repositoryModel = repositoryModel;
         this.repositoryService = repositoryService;
         this.translationsModel = translationsModel;
-    }
-
-    public static RepositoryController getInstance(){
-        if (myself == null)
-            myself = new RepositoryController(RepositoryModel.getInstance(), RepositoryService.getInstance(),
-                    TranslationsModel.getInstance());
-        return myself;
     }
 
     //Method to create a new Repo

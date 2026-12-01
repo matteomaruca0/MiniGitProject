@@ -4,31 +4,21 @@ import ch.supsi.minigit.backend.application.interfaces.PreferencesBusinessInterf
 import ch.supsi.minigit.backend.application.interfaces.PreferencesControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
-import ch.supsi.minigit.backend.business.model.PreferencesModel;
-import ch.supsi.minigit.backend.business.model.TranslationsModel;
+import com.google.inject.Inject;
 
 import java.util.List;
 
 public class PreferencesController implements PreferencesControllerInterface {
-
-    private static PreferencesController myself;
 
     private final PreferencesBusinessInterface preferencesModel;
 
     private final TranslationsBusinessInterface translationsModel;
 
     // allows tests to use mocked models
+    @Inject
     protected PreferencesController(PreferencesBusinessInterface preferencesModel, TranslationsBusinessInterface translationsModel) {
         this.preferencesModel = preferencesModel;
         this.translationsModel = translationsModel;
-    }
-
-    public static PreferencesController getInstance() {
-        if (myself == null) {
-            myself = new PreferencesController(PreferencesModel.getInstance(), TranslationsModel.getInstance());
-        }
-
-        return myself;
     }
 
     @Override

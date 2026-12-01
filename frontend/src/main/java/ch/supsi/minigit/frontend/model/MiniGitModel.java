@@ -1,9 +1,8 @@
 package ch.supsi.minigit.frontend.model;
 
-import ch.supsi.minigit.backend.application.controller.MiniGitControllerFacade;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
-import ch.supsi.minigit.frontend.version.ClientVersionInfo;
 import ch.supsi.minigit.frontend.version.ClientVersionInfoInterface;
+import com.google.inject.Inject;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -13,8 +12,6 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 
 public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
-
-    private static MiniGitModel myself;
 
     // the backend is used only through the interface of its facade
     final private MiniGitControllerFacadeInterface backend;
@@ -41,29 +38,13 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     // messages for the user feedback area, in the order they were produced
     private final List<String> feedbackMessages = new ArrayList<>();
 
-    protected MiniGitModel() {
-        // the backend loads the preferences when it is created: the language and the persistence are applied at startup
-        this(MiniGitControllerFacade.getInstance());
-    }
-
-    // allows tests to use a mocked backend
-    protected MiniGitModel(MiniGitControllerFacadeInterface backend) {
-        this(backend, ClientVersionInfo.getInstance());
-    }
-
-    // allows tests to use a mocked backend and a mocked version of the client
+    // the backend loads the preferences when it is created: the language and the persistence are applied at startup;
+    // the tests use a mocked backend and a mocked version of the client
+    @Inject
     protected MiniGitModel(MiniGitControllerFacadeInterface backend, ClientVersionInfoInterface clientVersion) {
         super();
         this.backend = backend;
         this.clientVersion = clientVersion;
-    }
-
-    public static MiniGitModel getInstance() {
-        if (myself == null) {
-            myself = new MiniGitModel();
-        }
-
-        return myself;
     }
 
     @Override

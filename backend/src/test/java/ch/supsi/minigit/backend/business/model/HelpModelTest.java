@@ -1,12 +1,15 @@
 package ch.supsi.minigit.backend.business.model;
 
+import ch.supsi.minigit.backend.application.BackendDiModule;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.interpreter.CommandRegistry;
+import ch.supsi.minigit.backend.business.interpreter.CommandRegistryInterface;
 import ch.supsi.minigit.backend.business.interpreter.CommandSynopsis;
 import ch.supsi.minigit.backend.business.interpreter.command.ClearCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.HelpCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.NotImplementedCommand;
 import ch.supsi.minigit.backend.dataaccess.properties.TranslationsPropertiesDataAccess;
+import com.google.inject.Guice;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -15,10 +18,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HelpModelTest {
 
+    // the registry with the commands of the requirements, wired as in the application
+    private static CommandRegistryInterface requiredCommands() {
+        return Guice.createInjector(new BackendDiModule()).getInstance(CommandRegistryInterface.class);
+    }
+
     // the real translations, to check the exact descriptions;
     // the protected constructor is reached through an anonymous subclass
     private static TranslationsBusinessInterface translations(String language) {
-        return new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), language) {};
+        return new TranslationsModel(new TranslationsPropertiesDataAccess() {}, language) {};
     }
 
     // the help of a registry that knows only clear, h (for the CLI only) and ls, in the given language;
@@ -34,7 +42,7 @@ class HelpModelTest {
 
     @Test
     void theHelpShowsEveryCommand() {
-        HelpModel helpModel = new HelpModel(CommandRegistry.getInstance(), translations("en-US"));
+        HelpModel helpModel = new HelpModel(requiredCommands(), translations("en-US"));
 
         // the synopses at the start of the lines, without the padding before the descriptions
         List<String> synopses = helpModel.getHelp().stream()
@@ -48,7 +56,7 @@ class HelpModelTest {
 
     @Test
     void theCommandsForTheCliOnlyAreMarkedInTheHelp() {
-        HelpModel helpModel = new HelpModel(CommandRegistry.getInstance(), translations("en-US"));
+        HelpModel helpModel = new HelpModel(requiredCommands(), translations("en-US"));
 
         assertTrue(helpModel.getHelp().stream().anyMatch(line -> line.matches("sa +-> Save the repository with a name \\(CLI only\\)")));
         assertTrue(helpModel.getHelp().stream().anyMatch(line -> line.matches("touch FILE\\.\\.\\. +-> Add file\\(s\\) to the repository")));
@@ -56,7 +64,7 @@ class HelpModelTest {
 
     @Test
     void theMenuOfTheCliHasOnlyTheCommandsForTheCliOnlyWithoutTheMark() {
-        HelpModel helpModel = new HelpModel(CommandRegistry.getInstance(), translations("en-US"));
+        HelpModel helpModel = new HelpModel(requiredCommands(), translations("en-US"));
 
         assertEquals(List.of(
                 "n  -> Create a new repository",
@@ -72,7 +80,7 @@ class HelpModelTest {
 
     @Test
     void theRepositoryHelpHasTheCommandsOnTheOpenRepositoryOfBothClients() {
-        HelpModel helpModel = new HelpModel(CommandRegistry.getInstance(), translations("en-US"));
+        HelpModel helpModel = new HelpModel(requiredCommands(), translations("en-US"));
 
         List<String> synopses = helpModel.getRepositoryHelp().stream()
                 .map(line -> line.substring(0, line.indexOf(" -> ")).stripTrailing())

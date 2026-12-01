@@ -1,18 +1,14 @@
 package ch.supsi.minigit.frontend.view;
 
-import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import ch.supsi.minigit.frontend.BaseFxTest;
 import ch.supsi.minigit.frontend.MainFx;
-import ch.supsi.minigit.frontend.controller.QuitController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import javafx.scene.control.Button;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
-import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.Start;
@@ -29,25 +25,18 @@ class QuitViewFxmlTest extends BaseFxTest {
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // @Start runs before the @BeforeEach of BaseFxTest: without this the application would get the model
-        // of the previous test, which could be quitting already
-        setSingleton(MiniGitModel.class, null);
-        setSingleton(QuitController.class, null);
-        this.model = MiniGitModel.getInstance();
-        new MainFx().start(stage);
+        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
+        MainFx application = this.newApplication();
+        this.model = instance(MiniGitModel.class);
+        application.start(stage);
     }
 
     // the repository of the backend is shared by all the tests: each one starts without a repository, like the GUI
-    @BeforeEach
-    @AfterEach
-    void closeTheRepository() {
-        RepositoryModel.getInstance().setCurrentRepository(null);
-    }
 
     // a failed test must not leave the dialog waiting for an answer
     @AfterEach
     void closeTheDialog(FxRobot robot) {
-        robot.interact(() -> QuitViewFxml.getInstance().close());
+        robot.interact(() -> instance(QuitViewFxml.class).close());
     }
 
     @Test
@@ -92,16 +81,16 @@ class QuitViewFxmlTest extends BaseFxTest {
         robot.interact(this::requestClose);
 
         // the dialog is over the window, which is still open
-        assertTrue(isShowing(QuitViewFxml.getInstance()));
+        assertTrue(isShowing(instance(QuitViewFxml.class)));
         assertTrue(this.primaryStage.isShowing());
     }
 
     // the dialog is a window of its own: its buttons are found from its pane
     private void answer(FxRobot robot, String buttonKey) {
-        Button button = robot.from(QuitViewFxml.getInstance().getNode()).lookup(this.model.translate(buttonKey)).queryButton();
+        Button button = robot.from(instance(QuitViewFxml.class).getNode()).lookup(this.model.translate(buttonKey)).queryButton();
         robot.interact(button::fire);
 
-        assertFalse(isShowing(QuitViewFxml.getInstance()));
+        assertFalse(isShowing(instance(QuitViewFxml.class)));
     }
 
     // like the close button of the window

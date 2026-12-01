@@ -1,15 +1,13 @@
 package ch.supsi.minigit.frontend.controller;
 
-import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.model.PreferencesEventHandler;
 import ch.supsi.minigit.frontend.view.DataView;
 import ch.supsi.minigit.frontend.view.DialogView;
+import com.google.inject.Inject;
 
 import java.util.List;
 
 public class PreferencesController implements PreferencesEventController {
-
-    private static PreferencesController myself;
 
     private final PreferencesEventHandler preferencesModel;
 
@@ -18,16 +16,9 @@ public class PreferencesController implements PreferencesEventController {
 
     private List<DataView> views;
 
-    protected PreferencesController() {
-        this.preferencesModel = MiniGitModel.getInstance();
-    }
-
-    public static PreferencesController getInstance() {
-        if (myself == null) {
-            myself = new PreferencesController();
-        }
-
-        return myself;
+    @Inject
+    protected PreferencesController(PreferencesEventHandler preferencesModel) {
+        this.preferencesModel = preferencesModel;
     }
 
     @Override

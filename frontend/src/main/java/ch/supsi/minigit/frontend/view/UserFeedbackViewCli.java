@@ -1,32 +1,23 @@
 package ch.supsi.minigit.frontend.view;
 
-import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.console.CliConsoleInterface;
 import ch.supsi.minigit.frontend.model.FeedbackEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
+import com.google.inject.Inject;
 
 import java.util.List;
 
 // the feedback of the CLI actions that are not command lines, e.g. saving the preferences
 public class UserFeedbackViewCli implements UncontrolledView {
 
-    private static UserFeedbackViewCli myself;
-
     private final CliConsoleInterface console;
 
     private FeedbackEventHandler feedbackModel;
 
-    // allows tests to use their own console
+    // the single console of the CLI (see CliDiModule): the tests use their own console
+    @Inject
     protected UserFeedbackViewCli(CliConsoleInterface console) {
         this.console = console;
-    }
-
-    public static UserFeedbackViewCli getInstance() {
-        if (myself == null) {
-            myself = new UserFeedbackViewCli(CliConsole.getInstance());
-        }
-
-        return myself;
     }
 
     @Override

@@ -5,8 +5,7 @@ import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterfa
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
-import ch.supsi.minigit.backend.business.model.RepositoryModel;
-import ch.supsi.minigit.backend.business.model.TranslationsModel;
+import com.google.inject.Inject;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -18,29 +17,18 @@ import java.util.stream.Collectors;
 
 public class CommandHandler implements CommandBusinessInterface {
 
-    private static CommandHandler myself;
-
     private final CommandParserInterface parser;
     private final CommandRegistryInterface registry;
-    //Singleton
     private final RepositoryBusinessInterface repositoryModel;
     private final TranslationsBusinessInterface translationsModel;
 
+    @Inject
     protected CommandHandler(CommandParserInterface parser, CommandRegistryInterface registry,
                              RepositoryBusinessInterface repositoryModel, TranslationsBusinessInterface translationsModel) {
         this.parser = parser;
         this.registry = registry;
         this.repositoryModel = repositoryModel;
         this.translationsModel = translationsModel;
-    }
-
-    public static CommandHandler getInstance() {
-        if (myself == null) {
-            myself = new CommandHandler(CommandParser.getInstance(), CommandRegistry.getInstance(),
-                    RepositoryModel.getInstance(), TranslationsModel.getInstance());
-        }
-
-        return myself;
     }
 
     // the GUI command line does not offer the menu of the CLI: the GUI has its menu bar

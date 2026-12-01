@@ -14,7 +14,7 @@ import ch.supsi.minigit.backend.business.exceptions.MergeIntoItselfException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.exceptions.NothingToCommitException;
 import ch.supsi.minigit.backend.business.exceptions.UncommittedChangesException;
-import ch.supsi.minigit.backend.business.model.RepositoryModel;
+import com.google.inject.Inject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,22 +22,11 @@ import java.util.Objects;
 
 public class BranchService implements BranchBusinessInterface {
 
-    private static BranchService myself;
     private final RepositoryBusinessInterface repositoryModel;
 
+    @Inject
     protected BranchService(RepositoryBusinessInterface repositoryModel) {
         this.repositoryModel = repositoryModel;
-    }
-
-    private BranchService() {
-        this(RepositoryModel.getInstance());
-    }
-
-    public static BranchService getInstance() {
-        if (myself == null) {
-            myself = new BranchService();
-        }
-        return myself;
     }
 
     @Override

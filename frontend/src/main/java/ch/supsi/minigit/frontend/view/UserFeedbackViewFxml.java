@@ -2,6 +2,8 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.model.FeedbackEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
+import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import com.google.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -14,8 +16,6 @@ import java.util.List;
 
 public class UserFeedbackViewFxml implements UncontrolledFxView {
 
-    private static UserFeedbackViewFxml myself;
-
     private FeedbackEventHandler feedbackModel;
 
     @FXML
@@ -24,26 +24,20 @@ public class UserFeedbackViewFxml implements UncontrolledFxView {
     @FXML
     private TextArea userFeedbackBar;
 
-    private UserFeedbackViewFxml() {}
-
-    public static UserFeedbackViewFxml getInstance() {
-        if (myself == null) {
-            myself = new UserFeedbackViewFxml();
-
-            try {
-                URL fxmlUrl = UserFeedbackViewFxml.class.getResource("/userfeedbackbar.fxml");
-                if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
-                    fxmlLoader.setController(myself);
-                    fxmlLoader.load();
-                }
-
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
+    @Inject
+    protected UserFeedbackViewFxml(TranslationsEventHandler translations) {
+        try {
+            URL fxmlUrl = UserFeedbackViewFxml.class.getResource("/userfeedbackbar.fxml");
+            if (fxmlUrl != null) {
+                FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl, translations);
+                fxmlLoader.setController(this);
+                fxmlLoader.load();
             }
-        }
 
-        return myself;
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override

@@ -11,16 +11,7 @@ public class RepositoryFsDataAccess implements RepositoryDataAccessInterface {
 
     private static final String EXTENSION = ".json";
 
-    private static RepositoryFsDataAccess myself;
-
     protected RepositoryFsDataAccess() {}
-
-    public static RepositoryFsDataAccess getInstance(){
-        if (myself == null)
-            myself = new RepositoryFsDataAccess();
-
-        return myself;
-    }
 
     // the location is the path of the JSON file, the name of the repository is the one of the file
     @Override

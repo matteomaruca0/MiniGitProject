@@ -1,7 +1,7 @@
 package ch.supsi.minigit.backend.dataaccess;
 
-import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.entity.Branch;
+import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.entity.Version;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 import ch.supsi.minigit.backend.dataaccess.db.repository.RepositoryDao;
@@ -21,8 +21,7 @@ public class RepositoryDaoTest {
 
     @BeforeAll
     static void setUpAll() {
-        JpaManager.setPersistenceUnitName("minigit-test-pu");
-        jpaManager = JpaManager.getInstance();
+        jpaManager = new JpaManager("minigit-test-pu");
     }
 
     @AfterAll

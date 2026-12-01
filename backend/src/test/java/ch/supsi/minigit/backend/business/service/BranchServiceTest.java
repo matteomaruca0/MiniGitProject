@@ -30,10 +30,10 @@ class BranchServiceTest {
 
     @BeforeEach
     void setUp() {
-        repositoryModel = RepositoryModel.getInstance();
-        repositoryModel.setCurrentRepository(null);
-        branchService = BranchService.getInstance();
-        fileService = FileService.getInstance();
+        // the services share the model, as in the application
+        repositoryModel = new RepositoryModel() {};
+        branchService = new BranchService(repositoryModel);
+        fileService = new FileService(repositoryModel);
     }
 
     @Test

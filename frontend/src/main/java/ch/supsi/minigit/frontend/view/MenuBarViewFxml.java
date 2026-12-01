@@ -5,6 +5,8 @@ import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
 import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
+import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import com.google.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -17,8 +19,6 @@ import java.net.URL;
 import java.util.HashMap;
 
 public class MenuBarViewFxml implements ControlledFxView {
-
-    private static MenuBarViewFxml myself;
 
     private ApplicationEventHandler applicationModel;
 
@@ -65,26 +65,20 @@ public class MenuBarViewFxml implements ControlledFxView {
     @FXML
     private MenuItem helpMenuItem;
 
-    private MenuBarViewFxml() {}
-
-    public static MenuBarViewFxml getInstance() {
-        if (myself == null) {
-            myself = new MenuBarViewFxml();
-
-            try {
-                URL fxmlUrl = MenuBarViewFxml.class.getResource("/menubar.fxml");
-                if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
-                    fxmlLoader.setController(myself);
-                    fxmlLoader.load();
-                }
-
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
+    @Inject
+    protected MenuBarViewFxml(TranslationsEventHandler translations) {
+        try {
+            URL fxmlUrl = MenuBarViewFxml.class.getResource("/menubar.fxml");
+            if (fxmlUrl != null) {
+                FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl, translations);
+                fxmlLoader.setController(this);
+                fxmlLoader.load();
             }
-        }
 
-        return myself;
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
@@ -93,7 +87,7 @@ public class MenuBarViewFxml implements ControlledFxView {
         this.applicationModel = model;
         this.repositoryModel = model;
         this.fileModel = model;
-        // the view is a singleton, initialized again by every application (e.g. in the tests): it starts from the model
+        // the view starts from the state of the model
         this.update();
     }
 

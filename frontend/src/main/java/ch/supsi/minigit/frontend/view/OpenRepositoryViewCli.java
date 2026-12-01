@@ -2,11 +2,11 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.OpenRepositoryCommand;
-import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.console.CliConsoleInterface;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import com.google.inject.Inject;
 
 import java.util.HashMap;
 import java.util.List;
@@ -23,8 +23,6 @@ public class OpenRepositoryViewCli implements DialogView {
 
     private static final String PROMPT_END = "> ";
 
-    private static OpenRepositoryViewCli myself;
-
     private final CliConsoleInterface console;
 
     private RepositoryEventHandler repositoryModel;
@@ -36,17 +34,10 @@ public class OpenRepositoryViewCli implements DialogView {
     // the saved repositories, read from the model when the question is shown
     private List<String> savedRepositories = List.of();
 
-    // allows tests to use their own console
+    // the single console of the CLI (see CliDiModule): the tests use their own console
+    @Inject
     protected OpenRepositoryViewCli(CliConsoleInterface console) {
         this.console = console;
-    }
-
-    public static OpenRepositoryViewCli getInstance() {
-        if (myself == null) {
-            myself = new OpenRepositoryViewCli(CliConsole.getInstance());
-        }
-
-        return myself;
     }
 
     @Override

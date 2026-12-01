@@ -2,11 +2,11 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.SavePreferencesCommand;
-import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.console.CliConsoleInterface;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.PreferencesEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import com.google.inject.Inject;
 
 import java.util.HashMap;
 import java.util.List;
@@ -15,8 +15,6 @@ import java.util.Optional;
 // the preferences in the CLI, like the dialog of the GUI: a question for the language and one for the persistence,
 // answered with the number of a supported value
 public class PreferencesViewCli implements DialogView {
-
-    private static PreferencesViewCli myself;
 
     private final CliConsoleInterface console;
 
@@ -35,17 +33,10 @@ public class PreferencesViewCli implements DialogView {
 
     private List<String> supportedPersistences = List.of();
 
-    // allows tests to use their own console
+    // the single console of the CLI (see CliDiModule): the tests use their own console
+    @Inject
     protected PreferencesViewCli(CliConsoleInterface console) {
         this.console = console;
-    }
-
-    public static PreferencesViewCli getInstance() {
-        if (myself == null) {
-            myself = new PreferencesViewCli(CliConsole.getInstance());
-        }
-
-        return myself;
     }
 
     @Override

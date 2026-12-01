@@ -30,31 +30,36 @@ class FileCommandsTest {
     // the real translations, to check the exact messages of the requirements;
     // the protected constructor is reached through an anonymous subclass
     private static TranslationsBusinessInterface translations(String language) {
-        return new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), language) {};
+        return new TranslationsModel(new TranslationsPropertiesDataAccess() {}, language) {};
     }
 
-    // a handler with the filesystem commands in the given language, on the single repository model of the file service
-    private static CommandHandler handler(String language) {
+    // the model and the file service of the test: the commands and the test see the same open repository
+    private final RepositoryModel repositoryModel = new RepositoryModel() {};
+
+    private final FileService fileService = new FileService(this.repositoryModel) {};
+
+    // a handler with the filesystem commands in the given language, on the repository model of the file service
+    private CommandHandler handler(String language) {
         TranslationsBusinessInterface translations = translations(language);
 
         CommandRegistry registry = new CommandRegistry() {};
-        registry.register(new TouchCommand(FileService.getInstance(), translations));
-        registry.register(new RmCommand(FileService.getInstance(), translations));
-        registry.register(new LsCommand(FileService.getInstance(), translations));
-        registry.register(new CatCommand(FileService.getInstance(), translations));
+        registry.register(new TouchCommand(this.fileService, translations));
+        registry.register(new RmCommand(this.fileService, translations));
+        registry.register(new LsCommand(this.fileService, translations));
+        registry.register(new CatCommand(this.fileService, translations));
 
-        return new CommandHandler(CommandParser.getInstance(), registry, RepositoryModel.getInstance(), translations) {};
+        return new CommandHandler(new CommandParser() {}, registry, this.repositoryModel, translations) {};
     }
 
-    private static List<String> output(String commandLine) {
-        return handler("en-US").execute(commandLine);
+    private List<String> output(String commandLine) {
+        return this.handler("en-US").execute(commandLine);
     }
 
     @BeforeEach
     void setUp() {
         this.repository = new Repository("minigit");
         this.branch = this.repository.getCurrentBranch();
-        RepositoryModel.getInstance().setCurrentRepository(this.repository);
+        this.repositoryModel.setCurrentRepository(this.repository);
     }
 
     private List<String> fileNames() {
@@ -213,17 +218,16 @@ class FileCommandsTest {
     @Test
     void lsLongShowsTheFileWithPendingEditsAsUnsavedUntilItIsSavedOrReset() {
         this.file("a.txt");
-        FileService service = FileService.getInstance();
 
         // e.g. typed in the text editor of the GUI
-        service.changeFileContent("a.txt", "pending");
+        this.fileService.changeFileContent("a.txt", "pending");
         assertEquals(List.of("never committed  a.txt *"), output("ls -l"));
 
-        service.resetFileContent("a.txt");
+        this.fileService.resetFileContent("a.txt");
         assertEquals(List.of("never committed  a.txt"), output("ls -l"));
 
-        service.changeFileContent("a.txt", "pending");
-        service.saveFileContent(new SaveFileRequest("a.txt", "pending"));
+        this.fileService.changeFileContent("a.txt", "pending");
+        this.fileService.saveFileContent(new SaveFileRequest("a.txt", "pending"));
         assertEquals(List.of("never committed  a.txt"), output("ls -l"));
     }
 
@@ -291,7 +295,7 @@ class FileCommandsTest {
         this.file("a.txt", "saved");
 
         // e.g. typed in the text editor of the GUI
-        FileService.getInstance().changeFileContent("a.txt", "pending");
+        this.fileService.changeFileContent("a.txt", "pending");
 
         assertEquals(List.of("saved"), output("cat a.txt"));
     }
@@ -309,7 +313,7 @@ class FileCommandsTest {
 
     @Test
     void withoutAnOpenRepositoryNothingIsDone() {
-        RepositoryModel.getInstance().setCurrentRepository(null);
+        this.repositoryModel.setCurrentRepository(null);
 
         assertEquals(List.of("No repository is open"), output("touch a.txt"));
         assertEquals(List.of("No repository is open"), output("rm a.txt"));

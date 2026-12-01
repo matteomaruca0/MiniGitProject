@@ -4,7 +4,7 @@ import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
 import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
 import ch.supsi.minigit.backend.business.interpreter.CommandSynopsis;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
-import ch.supsi.minigit.backend.business.service.BranchService;
+import com.google.inject.Inject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,10 +13,7 @@ public class BranchCommand extends RepositoryCommand {
 
     private final BranchBusinessInterface branchService;
 
-    public BranchCommand() {
-        this(BranchService.getInstance());
-    }
-
+    @Inject
     protected BranchCommand(BranchBusinessInterface branchService) {
         super("branch");
         this.branchService = branchService;

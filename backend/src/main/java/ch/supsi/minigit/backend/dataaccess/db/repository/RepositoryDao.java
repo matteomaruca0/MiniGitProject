@@ -3,6 +3,7 @@ package ch.supsi.minigit.backend.dataaccess.db.repository;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.dataaccess.db.config.AbstractJpaDao;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
+import com.google.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
 
@@ -10,10 +11,7 @@ import java.util.List;
 import java.util.Optional;
 
 public class RepositoryDao extends AbstractJpaDao<Repository, Long> {
-    public RepositoryDao() {
-        super(Repository.class);
-    }
-
+    @Inject
     public RepositoryDao(JpaManager jpaManager) {
         super(Repository.class, jpaManager);
     }

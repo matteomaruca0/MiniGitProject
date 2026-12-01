@@ -4,6 +4,7 @@ import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.model.AboutEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import com.google.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -26,8 +27,6 @@ public class AboutViewFxml implements DialogFxView {
 
     // a version with its build date, e.g. 1.0 (build del 24-09-2026 alle 13:43)
     private static final String VERSION_KEY = "about.versionWithBuildDate";
-
-    private static AboutViewFxml myself;
 
     private AboutEventHandler aboutModel;
 
@@ -56,26 +55,20 @@ public class AboutViewFxml implements DialogFxView {
     @FXML
     private Button closeButton;
 
-    private AboutViewFxml() {}
-
-    public static AboutViewFxml getInstance() {
-        if (myself == null) {
-            myself = new AboutViewFxml();
-
-            try {
-                URL fxmlUrl = AboutViewFxml.class.getResource("/aboutview.fxml");
-                if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
-                    fxmlLoader.setController(myself);
-                    fxmlLoader.load();
-                }
-
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
+    @Inject
+    protected AboutViewFxml(TranslationsEventHandler translations) {
+        try {
+            URL fxmlUrl = AboutViewFxml.class.getResource("/aboutview.fxml");
+            if (fxmlUrl != null) {
+                FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl, translations);
+                fxmlLoader.setController(this);
+                fxmlLoader.load();
             }
-        }
 
-        return myself;
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override

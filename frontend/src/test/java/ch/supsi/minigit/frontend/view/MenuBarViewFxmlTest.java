@@ -1,9 +1,7 @@
 package ch.supsi.minigit.frontend.view;
 
-import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import ch.supsi.minigit.frontend.BaseFxTest;
 import ch.supsi.minigit.frontend.MainFx;
-import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuBar;
@@ -24,28 +22,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MenuBarViewFxmlTest extends BaseFxTest {
 
-    // the model used by the application of this test (the singleton is reset before every test)
+    // the model used by the application of this test (a new one for every test)
     private MiniGitModel model;
 
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // @Start runs before the @BeforeEach of BaseFxTest: the application must get a new model and a new controller,
-        // and the repository of the backend, shared by all the tests, must be closed as when the GUI starts (Q&A 7)
-        RepositoryModel.getInstance().setCurrentRepository(null);
-        setSingleton(MiniGitModel.class, null);
-        setSingleton(RepositoryController.class, null);
-        this.model = MiniGitModel.getInstance();
-        new MainFx().start(stage);
+        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
+        MainFx application = this.newApplication();
+        this.model = instance(MiniGitModel.class);
+        application.start(stage);
     }
 
     @AfterEach
     void closeDialogs(FxRobot robot) {
         robot.interact(() -> {
-            HelpViewFxml.getInstance().close();
-            AboutViewFxml.getInstance().close();
+            instance(HelpViewFxml.class).close();
+            instance(AboutViewFxml.class).close();
         });
-        RepositoryModel.getInstance().setCurrentRepository(null);
     }
 
     // Q&A 7: the GUI starts without a repository, only new, open, quit, preferences, about and help are enabled
@@ -81,8 +75,8 @@ class MenuBarViewFxmlTest extends BaseFxTest {
     void theHelpMenuOpensTheHelpDialogWithEveryCommand(FxRobot robot) {
         robot.interact(() -> menuItem(robot, "helpMenuItem").fire());
 
-        assertTrue(isShowing(HelpViewFxml.getInstance()));
-        TextArea helpTextArea = robot.from(HelpViewFxml.getInstance().getNode()).lookup("#helpTextArea").queryAs(TextArea.class);
+        assertTrue(isShowing(instance(HelpViewFxml.class)));
+        TextArea helpTextArea = robot.from(instance(HelpViewFxml.class).getNode()).lookup("#helpTextArea").queryAs(TextArea.class);
         assertEquals(String.join("\n", this.model.getHelp()), helpTextArea.getText());
     }
 
@@ -90,7 +84,7 @@ class MenuBarViewFxmlTest extends BaseFxTest {
     void theAboutMenuOpensTheAboutDialogWithTheApplicationInfo(FxRobot robot) {
         robot.interact(() -> menuItem(robot, "aboutMenuItem").fire());
 
-        assertTrue(isShowing(AboutViewFxml.getInstance()));
+        assertTrue(isShowing(instance(AboutViewFxml.class)));
         assertEquals("MiniGit", aboutLabel(robot, "#applicationNameLabel"));
         assertEquals("Matteo Maruca\nAndrea Pezzolla\nGiovanni Davide Russo", aboutLabel(robot, "#developersLabel"));
         assertEquals(this.model.translate("about.versionWithBuildDate", this.model.getClientVersion(), this.model.getClientBuildDate()),
@@ -111,8 +105,8 @@ class MenuBarViewFxmlTest extends BaseFxTest {
         assertDoesNotThrow(this.model::getBackendBuildDate);
     }
 
-    private static String aboutLabel(FxRobot robot, String id) {
-        return robot.from(AboutViewFxml.getInstance().getNode()).lookup(id).queryAs(Label.class).getText();
+    private String aboutLabel(FxRobot robot, String id) {
+        return robot.from(instance(AboutViewFxml.class).getNode()).lookup(id).queryAs(Label.class).getText();
     }
 
     // the menu items are not nodes: they are found through the menus of the menu bar

@@ -5,8 +5,7 @@ import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInter
 import ch.supsi.minigit.backend.business.dto.FileItemDTO;
 import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
-import ch.supsi.minigit.backend.business.model.TranslationsModel;
-import ch.supsi.minigit.backend.business.service.FileService;
+import com.google.inject.Inject;
 
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -32,11 +31,8 @@ public class LsCommand extends FileCommand {
 
     private static final String COLUMN_SEPARATOR = "  ";
 
-    public LsCommand() {
-        this(FileService.getInstance(), TranslationsModel.getInstance());
-    }
-
     // allows tests to use their own models
+    @Inject
     protected LsCommand(FileBusinessInterface fileService, TranslationsBusinessInterface translationsModel) {
         super("ls", fileService, translationsModel);
     }

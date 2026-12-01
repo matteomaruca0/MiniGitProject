@@ -1,10 +1,10 @@
 package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
-import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.console.CliConsoleInterface;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import com.google.inject.Inject;
 
 import java.util.HashMap;
 import java.util.Optional;
@@ -19,25 +19,16 @@ public class QuitViewCli implements DialogView {
 
     private static final String PROMPT = "[" + YES + "/" + NO + "]> ";
 
-    private static QuitViewCli myself;
-
     private final CliConsoleInterface console;
 
     private TranslationsEventHandler translationsModel;
 
     private Command confirmQuitCommand;
 
-    // allows tests to use their own console
+    // the single console of the CLI (see CliDiModule): the tests use their own console
+    @Inject
     protected QuitViewCli(CliConsoleInterface console) {
         this.console = console;
-    }
-
-    public static QuitViewCli getInstance() {
-        if (myself == null) {
-            myself = new QuitViewCli(CliConsole.getInstance());
-        }
-
-        return myself;
     }
 
     @Override

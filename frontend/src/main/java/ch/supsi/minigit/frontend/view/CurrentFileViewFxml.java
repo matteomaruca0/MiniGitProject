@@ -2,6 +2,8 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
+import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import com.google.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -12,8 +14,6 @@ import java.io.IOException;
 import java.net.URL;
 
 public class CurrentFileViewFxml implements UncontrolledFxView {
-
-    private static CurrentFileViewFxml myself;
 
     private FileEventHandler fileModel;
 
@@ -26,26 +26,20 @@ public class CurrentFileViewFxml implements UncontrolledFxView {
     @FXML
     private Label currentFileName;
 
-    private CurrentFileViewFxml() {}
-
-    public static CurrentFileViewFxml getInstance() {
-        if (myself == null) {
-            myself = new CurrentFileViewFxml();
-
-            try {
-                URL fxmlUrl = CurrentFileViewFxml.class.getResource("/currentfileview.fxml");
-                if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
-                    fxmlLoader.setController(myself);
-                    fxmlLoader.load();
-                }
-
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
+    @Inject
+    protected CurrentFileViewFxml(TranslationsEventHandler translations) {
+        try {
+            URL fxmlUrl = CurrentFileViewFxml.class.getResource("/currentfileview.fxml");
+            if (fxmlUrl != null) {
+                FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl, translations);
+                fxmlLoader.setController(this);
+                fxmlLoader.load();
             }
-        }
 
-        return myself;
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override

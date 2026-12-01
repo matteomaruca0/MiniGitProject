@@ -15,21 +15,12 @@ import java.util.HashMap;
 public class SaveRepositoryAsFsViewFxml implements SaveRepositoryAsInterface {
     private static final String INSERT_NEW_REPO_KEY = "action.newRepository";
 
-    private static SaveRepositoryAsFsViewFxml myself;
-
     private TranslationsEventHandler translationModel;
 
     //Commands
     SaveRepositoryAsCommand saveRepositoryAsCommand;
 
     private Window owner;
-
-    public static SaveRepositoryAsFsViewFxml getInstance(){
-        if (myself == null)
-            myself = new SaveRepositoryAsFsViewFxml();
-
-        return myself;
-    }
 
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {

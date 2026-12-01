@@ -6,29 +6,20 @@ import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInter
 import ch.supsi.minigit.backend.business.dto.FileItemDTO;
 import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
-import ch.supsi.minigit.backend.business.model.TranslationsModel;
-import ch.supsi.minigit.backend.business.service.FileService;
+import com.google.inject.Inject;
 
 import java.util.List;
 
 public class FileController implements FileControllerInterface {
-    private static FileController myself;
-
     private final FileBusinessInterface fileService;
 
     private final TranslationsBusinessInterface translationsModel;
 
     // allows tests to use mocked models
+    @Inject
     protected FileController(FileBusinessInterface fileService, TranslationsBusinessInterface translationsModel) {
         this.fileService = fileService;
         this.translationsModel = translationsModel;
-    }
-
-    public static FileController getInstance(){
-        if (myself == null)
-            myself = new FileController(FileService.getInstance(), TranslationsModel.getInstance());
-
-        return myself;
     }
 
     @Override

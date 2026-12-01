@@ -1,21 +1,8 @@
 package ch.supsi.minigit.frontend;
 
-import ch.supsi.minigit.frontend.console.CliConsole;
-import ch.supsi.minigit.frontend.controller.CommandExecutionController;
-import ch.supsi.minigit.frontend.controller.PreferencesController;
-import ch.supsi.minigit.frontend.controller.QuitController;
-import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
-import ch.supsi.minigit.frontend.view.AboutViewCli;
-import ch.supsi.minigit.frontend.view.HelpViewCli;
-import ch.supsi.minigit.frontend.view.OpenRepositoryViewCli;
-import ch.supsi.minigit.frontend.view.PreferencesViewCli;
-import ch.supsi.minigit.frontend.view.QuitViewCli;
-import ch.supsi.minigit.frontend.view.SaveRepositoryAsViewCli;
-import ch.supsi.minigit.frontend.view.TerminalViewCli;
-import ch.supsi.minigit.frontend.view.UserFeedbackViewCli;
+import com.google.inject.Guice;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
@@ -38,27 +25,6 @@ class MainCliTest {
     private final InputStream systemIn = System.in;
 
     private final PrintStream systemOut = System.out;
-
-    @BeforeEach
-    @AfterEach
-    void resetSingletons() throws Exception {
-        // every test starts a new CLI, whose console reads the System.in of the test
-        BaseFxTest.setSingleton(CliApplication.class, null);
-        BaseFxTest.setSingleton(CliConsole.class, null);
-        BaseFxTest.setSingleton(TerminalViewCli.class, null);
-        BaseFxTest.setSingleton(PreferencesViewCli.class, null);
-        BaseFxTest.setSingleton(HelpViewCli.class, null);
-        BaseFxTest.setSingleton(AboutViewCli.class, null);
-        BaseFxTest.setSingleton(QuitViewCli.class, null);
-        BaseFxTest.setSingleton(OpenRepositoryViewCli.class, null);
-        BaseFxTest.setSingleton(SaveRepositoryAsViewCli.class, null);
-        BaseFxTest.setSingleton(UserFeedbackViewCli.class, null);
-        BaseFxTest.setSingleton(CommandExecutionController.class, null);
-        BaseFxTest.setSingleton(PreferencesController.class, null);
-        BaseFxTest.setSingleton(QuitController.class, null);
-        BaseFxTest.setSingleton(RepositoryController.class, null);
-        BaseFxTest.setSingleton(MiniGitModel.class, null);
-    }
 
     @AfterEach
     void restoreSystemStreams() {
@@ -83,7 +49,7 @@ class MainCliTest {
     // what the CLI prints when it starts: the welcome, the menu of the CLI and the hint to list all the commands
     private static String start() {
         StringBuilder start = new StringBuilder(translate("cli.welcome")).append(System.lineSeparator());
-        MiniGitModel.getInstance().getCliMenu().forEach(line -> start.append(line).append(System.lineSeparator()));
+        model().getCliMenu().forEach(line -> start.append(line).append(System.lineSeparator()));
 
         return start.append(translate("cli.helpHint")).append(System.lineSeparator()).toString();
     }
@@ -99,13 +65,19 @@ class MainCliTest {
         return session.append("minigit> ").append(System.lineSeparator()).toString();
     }
 
+    // a model wired as in the CLI, with the current preferences, to build the expected output:
+    // MainCli.main() creates its own application, with a new console on the System.in of the test
+    private static MiniGitModel model() {
+        return Guice.createInjector(new MainDiModule()).getInstance(MiniGitModel.class);
+    }
+
     private static String translate(String key, Object... arguments) {
-        return MiniGitModel.getInstance().translate(key, arguments);
+        return model().translate(key, arguments);
     }
 
     // the questions of preferences with the current preferences, each followed by the prompt of its answer
     private static String preferencesQuestions() {
-        MiniGitModel model = MiniGitModel.getInstance();
+        MiniGitModel model = model();
 
         return question("preferences.question.language", model.getSupportedLanguages(), model.getLanguage())
                 + question("preferences.question.persistence", model.getSupportedPersistences(), model.getPersistence());
@@ -140,12 +112,12 @@ class MainCliTest {
     @Test
     void theCliStartsWithItsMenu() {
         // the synopses are never translated
-        List<String> menu = MiniGitModel.getInstance().getCliMenu().stream()
+        List<String> menu = model().getCliMenu().stream()
                 .map(line -> line.substring(0, line.indexOf(" -> ")).stripTrailing())
                 .toList();
 
         assertEquals(List.of("n", "o", "s", "sa", "p", "h", "a", "q"), menu);
-        assertTrue(run().contains(MiniGitModel.getInstance().getCliMenu().getFirst()));
+        assertTrue(run().contains(model().getCliMenu().getFirst()));
     }
 
     @Test
@@ -202,7 +174,7 @@ class MainCliTest {
 //        String output = run("about");
 //
 //        // the name, the developers and the client and backend versions with their build date, like the about dialog
-//        MiniGitModel model = MiniGitModel.getInstance();
+//        MiniGitModel model = model();
 //        List<String> lines = List.of(
 //                model.getApplicationName(),
 //                translate("about.developers") + ": " + String.join(", ", model.getDevelopers()),
@@ -220,7 +192,7 @@ class MainCliTest {
 //        String output = run("help", "quit", "about");
 //
 //        // the commands after quit are not executed, and the line of the prompt was ended by the Enter of quit
-//        String help = String.join(System.lineSeparator(), MiniGitModel.getInstance().getHelp());
+//        String help = String.join(System.lineSeparator(), model().getHelp());
 //        assertEquals(translate("cli.welcome") + System.lineSeparator() + "minigit> " + help + System.lineSeparator()
 //                + "minigit> ", output);
     }
@@ -275,7 +247,7 @@ class MainCliTest {
     void preferencesAsksAgainAfterAWrongAnswer() {
 //        String output = run("preferences", "9", "", "");
 //
-//        int languages = MiniGitModel.getInstance().getSupportedLanguages().size();
+//        int languages = model().getSupportedLanguages().size();
 //        assertEquals(1, count(output, translate("preferences.error.invalidChoice", languages)));
 //        assertEquals(2, count(output, translate("preferences.question.language")));
 //        assertTrue(output.endsWith(translate("preferences.unchanged") + System.lineSeparator() + "minigit> " + System.lineSeparator()));
@@ -284,8 +256,8 @@ class MainCliTest {
     //TODO change because this command is not anymore a VCS command managed from the backend
     @Test
     void aChangedPreferenceIsSavedAndNeedsARestart() {
-//        List<String> persistences = MiniGitModel.getInstance().getSupportedPersistences();
-//        String persistence = MiniGitModel.getInstance().getPersistence();
+//        List<String> persistences = model().getSupportedPersistences();
+//        String persistence = model().getPersistence();
 //        String current = String.valueOf(persistences.indexOf(persistence) + 1);
 //        String other = persistences.indexOf(persistence) == 0 ? "2" : "1";
 //
@@ -293,6 +265,6 @@ class MainCliTest {
 //        String output = run("preferences", "", other, "preferences", "", current);
 //
 //        assertEquals(2, count(output, translate("preferences.saved")));
-//        assertEquals(persistence, MiniGitModel.getInstance().getPersistence());
+//        assertEquals(persistence, model().getPersistence());
     }
 }

@@ -16,7 +16,7 @@ public class RepositoryFsDataAccessTest {
     @TempDir
     Path tmpDir;
 
-    private final RepositoryFsDataAccess repositoryFsDataAccess = RepositoryFsDataAccess.getInstance();
+    private final RepositoryFsDataAccess repositoryFsDataAccess = new RepositoryFsDataAccess();
 
     // the name of the repository is the one of the file
     @Test

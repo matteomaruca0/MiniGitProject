@@ -5,6 +5,7 @@ import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
 import ch.supsi.minigit.backend.business.dto.FileItemDTO;
 import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
+import com.google.inject.Inject;
 
 import java.time.Instant;
 import java.util.List;
@@ -18,8 +19,6 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     // it aggregates all backend controllers published methods and provides a unique API to the frontend
     // that is, all frontend models refer to this controller for their requests
 
-    private static MiniGitControllerFacade myself;
-
     private final PreferencesControllerInterface preferencesController;
     private final TranslationsControllerInterface translationsController;
     private final RepositoryControllerInterface repositoryController;
@@ -29,40 +28,40 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     private final VersionControllerInterface versionController;
     private final BranchControllerInterface branchController;
 
-
-    protected MiniGitControllerFacade() {
-        this.preferencesController = PreferencesController.getInstance();
-        this.translationsController = TranslationsController.getInstance();
-        // the repository controller and the command handler share the single repository model,
-        // which saves the repositories with the persistence of the preferences at startup
-        this.repositoryController = RepositoryController.getInstance();
-        this.commandController = CommandController.getInstance();
-        this.helpController = HelpController.getInstance();
-        this.versionController = VersionController.getInstance();
-        this.fileController = FileController.getInstance();
-        this.branchController = BranchController.getInstance();
+    // the controllers are singletons (see BackendDiModule): the repository controller and the command handler
+    // share the single repository model, which saves the repositories with the persistence of the preferences at startup
+    @Inject
+    protected MiniGitControllerFacade(PreferencesControllerInterface preferencesController,
+                                      TranslationsControllerInterface translationsController,
+                                      RepositoryControllerInterface repositoryController,
+                                      CommandControllerInterface commandController,
+                                      HelpControllerInterface helpController,
+                                      VersionControllerInterface versionController,
+                                      FileControllerInterface fileController,
+                                      BranchControllerInterface branchController,
+                                      JpaManager jpaManager) {
+        this.preferencesController = preferencesController;
+        this.translationsController = translationsController;
+        this.repositoryController = repositoryController;
+        this.commandController = commandController;
+        this.helpController = helpController;
+        this.versionController = versionController;
+        this.fileController = fileController;
+        this.branchController = branchController;
 
         String startupPersistence = this.preferencesController.getPersistence();
         if (startupPersistence.equals("database"))
-            this.initPersistence();
+            this.initPersistence(jpaManager);
     }
 
-    private void initPersistence() {
+    private void initPersistence(JpaManager jpaManager) {
         try {
             // Initializes JPA and connects to PostgreSQL Docker container (applies hbm2ddl.auto = update)
-            JpaManager.getInstance().getEntityManagerFactory();
+            jpaManager.getEntityManagerFactory();
         } catch (Exception e) {
             System.err.println("[Backend] Unable to connect to PostgreSQL database: " + e.getMessage());
             System.err.println("[Backend] Ensure the Docker container is running with 'docker compose up -d'.");
         }
-    }
-
-    public static MiniGitControllerFacade getInstance() {
-        if (myself == null) {
-            myself = new MiniGitControllerFacade();
-        }
-
-        return myself;
     }
 
     // PREFERENCES

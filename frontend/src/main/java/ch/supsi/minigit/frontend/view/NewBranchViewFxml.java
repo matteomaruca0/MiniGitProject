@@ -5,6 +5,7 @@ import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.NewFileCommand;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import com.google.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -24,8 +25,6 @@ import java.util.HashMap;
 public class NewBranchViewFxml implements DialogFxView{
 
     private static final String TITLE_KEY = "action.newBranch";
-
-    private static NewBranchViewFxml myself;
 
     private TranslationsEventHandler translationsModel;
 
@@ -49,26 +48,20 @@ public class NewBranchViewFxml implements DialogFxView{
     @FXML
     private Button createButton;
 
-    private NewBranchViewFxml() {}
-
-    public static NewBranchViewFxml getInstance() {
-        if (myself == null) {
-            myself = new NewBranchViewFxml();
-
-            try {
-                URL fxmlUrl = NewFileViewFxml.class.getResource("/newbranchview.fxml");
-                if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
-                    fxmlLoader.setController(myself);
-                    fxmlLoader.load();
-                }
-
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
+    @Inject
+    protected NewBranchViewFxml(TranslationsEventHandler translations) {
+        try {
+            URL fxmlUrl = NewFileViewFxml.class.getResource("/newbranchview.fxml");
+            if (fxmlUrl != null) {
+                FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl, translations);
+                fxmlLoader.setController(this);
+                fxmlLoader.load();
             }
-        }
 
-        return myself;
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
@@ -87,7 +80,6 @@ public class NewBranchViewFxml implements DialogFxView{
 
         this.cancelButton.setOnAction(event -> this.close());
     }
-
 
     @Override
     public void initOwner(Window owner) {

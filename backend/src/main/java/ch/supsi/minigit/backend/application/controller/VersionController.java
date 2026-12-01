@@ -2,27 +2,18 @@ package ch.supsi.minigit.backend.application.controller;
 
 import ch.supsi.minigit.backend.application.interfaces.VersionBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.VersionControllerInterface;
-import ch.supsi.minigit.backend.business.model.VersionModel;
+import com.google.inject.Inject;
 
 import java.time.Instant;
 import java.util.List;
 
 public class VersionController implements VersionControllerInterface {
 
-    private static VersionController myself;
-
     private final VersionBusinessInterface versionModel;
 
+    @Inject
     protected VersionController(VersionBusinessInterface versionModel) {
         this.versionModel = versionModel;
-    }
-
-    public static VersionController getInstance() {
-        if (myself == null) {
-            myself = new VersionController(VersionModel.getInstance());
-        }
-
-        return myself;
     }
 
     @Override

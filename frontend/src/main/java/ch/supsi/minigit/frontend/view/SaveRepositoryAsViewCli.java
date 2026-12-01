@@ -2,11 +2,11 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.SaveRepositoryAsCommand;
-import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.console.CliConsoleInterface;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import com.google.inject.Inject;
 
 import java.util.HashMap;
 import java.util.Optional;
@@ -30,8 +30,6 @@ public class SaveRepositoryAsViewCli implements DialogView {
 
     private static final String CONFIRM_PROMPT = "[" + YES + "/" + NO + "]> ";
 
-    private static SaveRepositoryAsViewCli myself;
-
     private final CliConsoleInterface console;
 
     private RepositoryEventHandler repositoryModel;
@@ -40,17 +38,10 @@ public class SaveRepositoryAsViewCli implements DialogView {
 
     private SaveRepositoryAsCommand saveRepositoryAsCommand;
 
-    // allows tests to use their own console
+    // the single console of the CLI (see CliDiModule): the tests use their own console
+    @Inject
     protected SaveRepositoryAsViewCli(CliConsoleInterface console) {
         this.console = console;
-    }
-
-    public static SaveRepositoryAsViewCli getInstance() {
-        if (myself == null) {
-            myself = new SaveRepositoryAsViewCli(CliConsole.getInstance());
-        }
-
-        return myself;
     }
 
     @Override

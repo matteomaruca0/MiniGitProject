@@ -16,7 +16,7 @@ class TranslationsPropertiesDataAccessTest {
     @TempDir
     Path tempDir;
 
-    private final TranslationsPropertiesDataAccess dao = TranslationsPropertiesDataAccess.getInstance();
+    private final TranslationsPropertiesDataAccess dao = new TranslationsPropertiesDataAccess();
 
     @Test
     void englishTranslationsAreLoaded() {

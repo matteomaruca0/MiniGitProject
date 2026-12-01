@@ -1,18 +1,16 @@
 package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
-import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.console.CliConsoleInterface;
 import ch.supsi.minigit.frontend.model.CommandEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
+import com.google.inject.Inject;
 
 import java.util.HashMap;
 import java.util.List;
 
 // the help in the CLI, like the help dialog of the GUI: every command with its description, one per line
 public class HelpViewCli implements DialogView {
-
-    private static HelpViewCli myself;
 
     private final CliConsoleInterface console;
 
@@ -21,17 +19,10 @@ public class HelpViewCli implements DialogView {
     // the help shown, read from the model when it is shown
     private List<String> help = List.of();
 
-    // allows tests to use their own console
+    // the single console of the CLI (see CliDiModule): the tests use their own console
+    @Inject
     protected HelpViewCli(CliConsoleInterface console) {
         this.console = console;
-    }
-
-    public static HelpViewCli getInstance() {
-        if (myself == null) {
-            myself = new HelpViewCli(CliConsole.getInstance());
-        }
-
-        return myself;
     }
 
     @Override

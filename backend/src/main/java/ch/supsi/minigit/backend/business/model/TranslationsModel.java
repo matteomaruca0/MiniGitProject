@@ -1,9 +1,10 @@
 package ch.supsi.minigit.backend.business.model;
 
+import ch.supsi.minigit.backend.application.interfaces.PreferencesBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import ch.supsi.minigit.backend.business.interfaces.TranslationsDataAccessInterface;
-import ch.supsi.minigit.backend.dataaccess.properties.TranslationsPropertiesDataAccess;
+import com.google.inject.Inject;
 
 import java.text.MessageFormat;
 import java.time.Instant;
@@ -14,23 +15,18 @@ import java.util.ResourceBundle;
 
 public class TranslationsModel implements TranslationsBusinessInterface {
 
-    private static TranslationsModel myself;
-
     private final Locale locale;
     private final ResourceBundle translations;
+
+    // the language is read only at startup: a change of the preferences is applied at the next start (cold reload)
+    @Inject
+    protected TranslationsModel(TranslationsDataAccessInterface translationsDao, PreferencesBusinessInterface preferencesModel) {
+        this(translationsDao, preferencesModel.getLanguage());
+    }
 
     protected TranslationsModel(TranslationsDataAccessInterface translationsDao, String language) {
         this.locale = Locale.forLanguageTag(language);
         this.translations = translationsDao.getTranslations(this.locale);
-    }
-
-    public static TranslationsModel getInstance() {
-        if (myself == null) {
-            // the language is read only at startup: a change of the preferences is applied at the next start (cold reload)
-            myself = new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), PreferencesModel.getInstance().getLanguage());
-        }
-
-        return myself;
     }
 
     @Override
