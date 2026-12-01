@@ -1,10 +1,5 @@
 package ch.supsi.minigit.backend.business.entity;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
-import jakarta.persistence.*;
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -12,38 +7,22 @@ import java.util.Objects;
 import java.time.LocalDateTime;
 import java.util.Map;
 
-@Entity
-@Table(name = "branches", uniqueConstraints = @UniqueConstraint(columnNames = {"repository_id", "name"}))
 public class Branch {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     public static final int MAX_NAME_LENGTH = 50;
 
-    @Column(name = "name", length = MAX_NAME_LENGTH, nullable = false)
     private String nameBranch;
 
-    @Column(name = "last_commit_message", length = 200)
     private String lastCommitMessage;
 
-    @OneToMany(mappedBy = "branch", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    @Fetch(FetchMode.SUBSELECT) //visto che è una lista annidata potrebbe dare MultipleBagFetchException
-    @JsonManagedReference
     private List<File> files = new ArrayList<>();
 
-    @OneToMany(mappedBy = "branch", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    @Fetch(FetchMode.SUBSELECT)
-    @JsonManagedReference
     private List<Version> versions = new ArrayList<>();
 
-    @ManyToOne
-    @JoinColumn(name = "repository_id", nullable = false)
-    @JsonBackReference
     private Repository repository;
 
-    @Transient
     private List<String> deletedFiles = new ArrayList<>();
 
     public Branch() {

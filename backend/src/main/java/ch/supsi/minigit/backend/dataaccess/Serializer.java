@@ -1,5 +1,6 @@
 package ch.supsi.minigit.backend.dataaccess;
 
+import ch.supsi.minigit.backend.dataaccess.json.EntityMixInModule;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -9,9 +10,11 @@ public class Serializer {
     private Serializer(){}
 
     //JavaTimeModule is needed to handle LocalDateTime (e.g. File.lastModified), dates are written as ISO strings
+    //EntityMixInModule holds the JSON mapping of the entities, which have no Jackson annotations
     private static ObjectMapper createMapper(){
         return new ObjectMapper()
                 .registerModule(new JavaTimeModule())
+                .registerModule(new EntityMixInModule())
                 .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
                 .enable(SerializationFeature.INDENT_OUTPUT);
     }
