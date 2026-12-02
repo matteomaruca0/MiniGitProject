@@ -1,6 +1,7 @@
 package ch.supsi.minigit.backend.business.entity;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
@@ -47,12 +48,13 @@ public class Branch {
         return lastCommitMessage;
     }
 
+    // read-only views: the lists are changed only through the methods of the branch
     public List<File> getFiles() {
-        return files;
+        return Collections.unmodifiableList(files);
     }
 
     public List<Version> getVersions() {
-        return versions;
+        return Collections.unmodifiableList(versions);
     }
 
     public Repository getRepository() {
@@ -60,7 +62,7 @@ public class Branch {
     }
 
     public List<String> getDeletedFiles() {
-        return deletedFiles;
+        return Collections.unmodifiableList(deletedFiles);
     }
 
     //Setter
@@ -73,11 +75,23 @@ public class Branch {
     }
 
     //Methods
+    // a file created again with the name of a deleted one is no longer deleted
     public boolean addFile(File file){
-        if (file != null)
-            return this.files.add(file);
-        else
+        if (file == null)
             return false;
+
+        this.deletedFiles.remove(file.getNameFile());
+        return this.files.add(file);
+    }
+
+    // a removed file that was committed is deleted: the next commit leaves it out of the version
+    public boolean removeFile(File file){
+        if (file == null || !this.files.remove(file))
+            return false;
+
+        if (file.getCommittedContent() != null && !this.deletedFiles.contains(file.getNameFile()))
+            this.deletedFiles.add(file.getNameFile());
+        return true;
     }
 
     public boolean addVersion(Version version) {
@@ -129,7 +143,7 @@ public class Branch {
     public Branch deepCopy(String newName){
         Branch copy = new Branch(newName, this.repository);
         for (File f : this.files) {
-            copy.getFiles().add(f.deepCopy(copy));
+            copy.files.add(f.deepCopy(copy));
         }
         return copy;
     }

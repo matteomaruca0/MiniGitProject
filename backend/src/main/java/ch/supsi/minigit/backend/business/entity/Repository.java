@@ -1,6 +1,7 @@
 package ch.supsi.minigit.backend.business.entity;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -54,7 +55,7 @@ public class Repository {
     }
 
     public List<Branch> getBranches() {
-        return branches;
+        return Collections.unmodifiableList(branches);
     }
 
     //Setter

@@ -37,7 +37,6 @@ public class FileService implements FileBusinessInterface {
             File file = findFile(branch, name);
             if (file == null) {
                 branch.addFile(new File(name, "", branch));
-                branch.getDeletedFiles().remove(name);
                 branch.getRepository().markUnsavedChanges();
             } else {
                 throw new FileAlreadyExistsException(name);
@@ -53,11 +52,7 @@ public class FileService implements FileBusinessInterface {
             if (file == null) {
                 throw new FileNotFoundException(name);
             }
-            // TODO (branch status): a removed file that was committed must appear as deleted in branch -s
-            branch.getFiles().remove(file);
-            if (file.getCommittedContent() != null) {
-                branch.getDeletedFiles().add(name);
-            }
+            branch.removeFile(file);
             branch.getRepository().markUnsavedChanges();
         }
     }
