@@ -1,10 +1,8 @@
 package ch.supsi.minigit.frontend.view.GUI;
 
-import ch.supsi.minigit.frontend.event.FileContentChangeEvent;
-import ch.supsi.minigit.frontend.event.FileEditStateChangedEvent;
-import ch.supsi.minigit.frontend.event.FileSelectedChangedEvent;
+import ch.supsi.minigit.frontend.event.FileEditStateChangeEvent;
+import ch.supsi.minigit.frontend.event.FileSelectedChangeEvent;
 import ch.supsi.minigit.frontend.event.snapshot.FileManagerState;
-import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
 import javafx.fxml.FXML;
@@ -66,20 +64,13 @@ public class CurrentFileViewFxml implements UncontrolledFxView {
     }
 
     @Override
-    public void update() {
-        // the name of the file shown by the text editor, none if no file is selected,
-        // with an asterisk if it has unsaved edits (user story 13)
-//        this.currentFileName.setText(this.fileModel.getSelectedFile()
-//                .map(fileName -> fileName.equals(this.fileModel.getEditedFile().orElse(null)) && this.fileModel.hasUnsavedEdits()
-//                        ? fileName + " *" : fileName)
-//                .orElse(""));
-    }
+    public void update() {}
 
-    public void onFileSelectedChange(FileSelectedChangedEvent event){
+    public void onFileSelectedChange(FileSelectedChangeEvent event){
         this.showFileName(event.getState());
     }
 
-    public void onFileEditStateChange(FileEditStateChangedEvent event){
+    public void onFileEditStateChange(FileEditStateChangeEvent event){
         this.showFileName(event.getState());
     }
 

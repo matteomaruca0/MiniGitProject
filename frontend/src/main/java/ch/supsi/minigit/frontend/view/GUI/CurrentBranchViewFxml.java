@@ -3,7 +3,6 @@ package ch.supsi.minigit.frontend.view.GUI;
 import ch.supsi.minigit.frontend.event.RepositoryChangeEvent;
 import ch.supsi.minigit.frontend.event.snapshot.RepositoryInfoState;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
-import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -64,17 +63,10 @@ public class CurrentBranchViewFxml implements UncontrolledFxView {
 
     //TODO delete update
     @Override
-    public void update() {
-        // get your data from the model, if needed, then update this view here
-
-//        if (repositoryModel.isOpenRepo())
-//            this.currentBranchName.setText(repositoryModel.getCurrentBranchName().orElse("None"));
-//        else
-//            this.currentBranchName.setText("current branch name");
-    }
+    public void update() {}
 
     public void onChangeBranch(RepositoryChangeEvent repositoryChangeEvent){
-        RepositoryInfoState repositoryInfoState = repositoryChangeEvent.getRepositoryInfoState();
+        RepositoryInfoState repositoryInfoState = repositoryChangeEvent.getState();
 
         if (repositoryInfoState.open())
             this.currentBranchName.setText(repositoryInfoState.currentBranch().orElse("None"));

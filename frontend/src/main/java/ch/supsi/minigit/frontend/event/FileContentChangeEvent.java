@@ -9,7 +9,7 @@ public class FileContentChangeEvent extends AbstractEvent{
         this.fileContentState = fileContentState;
     }
 
-    public FileContentState getFileContentState() {
+    public FileContentState getState() {
         return fileContentState;
     }
 }

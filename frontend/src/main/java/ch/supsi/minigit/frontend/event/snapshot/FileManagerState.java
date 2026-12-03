@@ -12,4 +12,8 @@ public record FileManagerState(
     public FileManagerState {
         files = List.copyOf(files);   // snapshot immutabile, uguaglianza per valore
     }
+
+    public static FileManagerState none() {
+        return new FileManagerState(List.of(), Optional.empty(), Optional.empty(), false);
+    }
 }

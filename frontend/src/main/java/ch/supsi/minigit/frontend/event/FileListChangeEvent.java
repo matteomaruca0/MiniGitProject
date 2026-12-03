@@ -2,8 +2,8 @@ package ch.supsi.minigit.frontend.event;
 
 import ch.supsi.minigit.frontend.event.snapshot.FileManagerState;
 
-public class FileListChangedEvent extends FileManagerEvent{
-    public FileListChangedEvent(FileManagerState state) {
+public class FileListChangeEvent extends FileManagerEvent{
+    public FileListChangeEvent(FileManagerState state) {
         super(state);
     }
 }

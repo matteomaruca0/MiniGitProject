@@ -2,14 +2,12 @@ package ch.supsi.minigit.frontend.view.GUI;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.SelectFileCommand;
-import ch.supsi.minigit.frontend.event.FileEditStateChangedEvent;
-import ch.supsi.minigit.frontend.event.FileListChangedEvent;
-import ch.supsi.minigit.frontend.event.FileSelectedChangedEvent;
+import ch.supsi.minigit.frontend.event.FileEditStateChangeEvent;
+import ch.supsi.minigit.frontend.event.FileListChangeEvent;
+import ch.supsi.minigit.frontend.event.FileSelectedChangeEvent;
 import ch.supsi.minigit.frontend.event.snapshot.FileManagerState;
-import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
-import ch.supsi.minigit.frontend.view.GUI.FxmlLoaderFactory;
 import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -200,7 +198,7 @@ public class FileManagerViewFxml implements ControlledFxView {
     }
 
     //Add, delete files or change the branch
-    public void onFileListChanged(FileListChangedEvent e) {
+    public void onFileListChanged(FileListChangeEvent e) {
         this.state = e.getState();
         this.updating = true;
         try {
@@ -213,13 +211,13 @@ public class FileManagerViewFxml implements ControlledFxView {
     }
 
 
-    public void onFileSelectedChanged(FileSelectedChangedEvent e) {
+    public void onFileSelectedChanged(FileSelectedChangeEvent e) {
         this.state = e.getState();
         this.showSelectedFile(this.state);
         this.updateActions(this.state);
     }
 
-    public void onFileEditStateChanged(FileEditStateChangedEvent e) {
+    public void onFileEditStateChanged(FileEditStateChangeEvent e) {
         this.state = e.getState();
         this.fileManagerView.refresh();   // l'asterisco
         this.updateActions(this.state);

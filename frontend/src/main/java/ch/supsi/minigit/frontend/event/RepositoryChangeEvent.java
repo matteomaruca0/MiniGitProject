@@ -1,7 +1,6 @@
 package ch.supsi.minigit.frontend.event;
 
 import ch.supsi.minigit.frontend.event.snapshot.RepositoryInfoState;
-import ch.supsi.minigit.frontend.event.snapshot.RepositoryViewState;
 
 public class RepositoryChangeEvent extends AbstractEvent{
     private final RepositoryInfoState repositoryInfoState;
@@ -10,7 +9,7 @@ public class RepositoryChangeEvent extends AbstractEvent{
         this.repositoryInfoState = repositoryInfoState;
     }
 
-    public RepositoryInfoState getRepositoryInfoState() {
+    public RepositoryInfoState getState() {
         return repositoryInfoState;
     }
 }

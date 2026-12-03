@@ -1,11 +1,12 @@
 package ch.supsi.minigit.frontend.view.GUI;
 
 import ch.supsi.minigit.frontend.command.Command;
-import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
-import ch.supsi.minigit.frontend.model.FileEventHandler;
+import ch.supsi.minigit.frontend.event.FileEditStateChangeEvent;
+import ch.supsi.minigit.frontend.event.FileSelectedChangeEvent;
+import ch.supsi.minigit.frontend.event.RepositoryChangeEvent;
+import ch.supsi.minigit.frontend.event.snapshot.FileManagerState;
+import ch.supsi.minigit.frontend.event.snapshot.RepositoryInfoState;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
-import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
-import ch.supsi.minigit.frontend.view.GUI.FxmlLoaderFactory;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -20,12 +21,6 @@ import java.util.HashMap;
 public class MenuBarViewFxml implements ControlledFxView {
 
     private static MenuBarViewFxml myself;
-
-    private ApplicationEventHandler applicationModel;
-
-    private RepositoryEventHandler repositoryModel;
-
-    private FileEventHandler fileModel;
 
     @FXML
     private MenuBar menuBar;
@@ -91,11 +86,10 @@ public class MenuBarViewFxml implements ControlledFxView {
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
-        this.applicationModel = model;
-        this.repositoryModel = model;
-        this.fileModel = model;
+
         // the view is a singleton, initialized again by every application (e.g. in the tests): it starts from the model
-        this.update();
+        this.showRepository(RepositoryInfoState.none());
+        this.showFileActions(FileManagerState.none());
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
@@ -143,27 +137,49 @@ public class MenuBarViewFxml implements ControlledFxView {
     }
 
     @Override
-    public void update() {
-        // new, open, quit, preferences, about and help are always enabled: the other actions need an open repository
-        // (Q&A 7: the GUI starts without one)
-        boolean openRepo = this.repositoryModel.isOpenRepo();
+    public void update() {}
 
-        // save needs the name of the repository, given by save as: save as is enabled also for a repository that has one, like in a text editor
-        this.saveMenuItem.setDisable(!openRepo || this.repositoryModel.getCurrentRepositoryName().isEmpty());
+    public void onRepositoryChange(RepositoryChangeEvent event){
+        RepositoryInfoState state = event.getState();
+
+        this.showRepository(state);
+    }
+
+    public void onFileSelectedChange(FileSelectedChangeEvent event){
+        FileManagerState state = event.getState();
+
+        this.showFileActions(state);
+    }
+
+    public void onFileEditStateChange(FileEditStateChangeEvent event){
+        FileManagerState state = event.getState();
+
+        this.showFileActions(state);
+    }
+
+    private void showRepository(RepositoryInfoState state) {
+        boolean openRepo = state.open();
+
+        // save needs the name of the repository, given by save as
+        this.saveMenuItem.setDisable(!openRepo || state.name().isEmpty());
         this.saveAsMenuItem.setDisable(!openRepo);
 
         // a new repository already has its main branch: branches and files can be created right away
         this.newBranchMenuItem.setDisable(!openRepo);
         this.newFileMenuItem.setDisable(!openRepo);
+    }
+
+    private void showFileActions(FileManagerState fileManagerState) {
+        boolean noFileSelected = fileManagerState.selectedFile().isEmpty();
+        boolean editMode = fileManagerState.editedFile().isPresent();
 
         // the selected file can be edited, then saved or reset only in edit mode
-        boolean editMode = this.fileModel.getEditedFile().isPresent();
-        this.editFileMenuItem.setDisable(this.fileModel.getSelectedFile().isEmpty() || editMode);
+        this.editFileMenuItem.setDisable(noFileSelected || editMode);
         this.saveFileMenuItem.setDisable(!editMode);
         this.resetFileMenuItem.setDisable(!editMode);
 
         // a file is deleted only when it is selected (user story 12)
-        this.deleteFileMenuItem.setDisable(this.fileModel.getSelectedFile().isEmpty());
+        this.deleteFileMenuItem.setDisable(noFileSelected);
     }
 
 }

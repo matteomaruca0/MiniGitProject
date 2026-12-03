@@ -4,7 +4,6 @@ import ch.supsi.minigit.frontend.command.ChangeFileContentCommand;
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.event.FileContentChangeEvent;
 import ch.supsi.minigit.frontend.event.snapshot.FileContentState;
-import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
@@ -20,8 +19,6 @@ import java.util.HashMap;
 public class TextEditorViewFxml implements ControlledFxView {
 
     private static TextEditorViewFxml myself;
-
-    //private FileEventHandler fileModel;
 
     private ChangeFileContentCommand changeFileContentCommand;
 
@@ -66,7 +63,6 @@ public class TextEditorViewFxml implements ControlledFxView {
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
-        //this.fileModel = model;
         this.update();
     }
 
@@ -86,27 +82,12 @@ public class TextEditorViewFxml implements ControlledFxView {
     }
 
     @Override
-    public void update() {
-        // in edit mode the pending content, otherwise the last saved content of the selected file (user story 18),
-        // nothing if no file is selected; the typed content is not set again, so the caret stays where it is
-//        this.updating = true;
-//        try {
-//            String content = this.fileModel.getEditedContent()
-//                    .or(this.fileModel::getSelectedFileContent)
-//                    .orElse("");
-//            if (!content.equals(this.fileEditor.getText())) {
-//                this.fileEditor.setText(content);
-//            }
-//        } finally {
-//            this.updating = false;
-//        }
-//
-//        // only the file in edit mode can be changed, its name cannot (user story 10)
-//        this.fileEditor.setEditable(this.fileModel.getEditedFile().isPresent());
-    }
+    public void update() {}
 
     public void onFileContentChange(FileContentChangeEvent event){
-        FileContentState state = event.getFileContentState();
+        // in edit mode the pending content, otherwise the last saved content of the selected file (user story 18),
+        // nothing if no file is selected; the typed content is not set again, so the caret stays where it is
+        FileContentState state = event.getState();
 
         this.updating = true;
         try {

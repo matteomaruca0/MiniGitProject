@@ -5,7 +5,6 @@ import ch.supsi.minigit.frontend.controller.*;
 import ch.supsi.minigit.frontend.event.*;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
-import ch.supsi.minigit.frontend.observer.Observable;
 import ch.supsi.minigit.frontend.view.*;
 import ch.supsi.minigit.frontend.view.GUI.*;
 import javafx.application.Application;
@@ -28,8 +27,8 @@ public class MainFx extends Application {
     final private MiniGitEventHandler miniGitModel;
 
     //Controlled/UncontrolledFxView
-    final private ControlledFxView menuBarView;
-    final private ControlledFxView toolBarView;
+    final private MenuBarViewFxml menuBarView;
+    final private ToolBarViewFxml toolBarView;
     final private ControlledFxView commandLineView;
     final private CurrentBranchViewFxml currentBranchView;
     final private FileManagerViewFxml fileManagerView;
@@ -277,18 +276,26 @@ public class MainFx extends Application {
         ));
 
         //Observer bind
-        this.miniGitModel.addObserver(fileManagerView::onFileEditStateChanged, FileEditStateChangedEvent.class);
-        this.miniGitModel.addObserver(fileManagerView::onFileListChanged, FileListChangedEvent.class);
-        this.miniGitModel.addObserver(fileManagerView::onFileSelectedChanged, FileSelectedChangedEvent.class);
+        this.miniGitModel.addObserver(fileManagerView::onFileEditStateChanged, FileEditStateChangeEvent.class);
+        this.miniGitModel.addObserver(fileManagerView::onFileListChanged, FileListChangeEvent.class);
+        this.miniGitModel.addObserver(fileManagerView::onFileSelectedChanged, FileSelectedChangeEvent.class);
 
         this.miniGitModel.addObserver(userFeedbackView::onNewFeedbackMessage, FeedbackAddEvent.class);
 
         this.miniGitModel.addObserver(currentBranchView::onChangeBranch, RepositoryChangeEvent.class);
 
-        this.miniGitModel.addObserver(currentFileView::onFileEditStateChange, FileEditStateChangedEvent.class);
-        this.miniGitModel.addObserver(currentFileView::onFileSelectedChange, FileSelectedChangedEvent.class);
+        this.miniGitModel.addObserver(currentFileView::onFileEditStateChange, FileEditStateChangeEvent.class);
+        this.miniGitModel.addObserver(currentFileView::onFileSelectedChange, FileSelectedChangeEvent.class);
 
         this.miniGitModel.addObserver(textEditorView::onFileContentChange, FileContentChangeEvent.class);
+
+        this.miniGitModel.addObserver(menuBarView::onRepositoryChange, RepositoryChangeEvent.class);
+        this.miniGitModel.addObserver(menuBarView::onFileSelectedChange, FileSelectedChangeEvent.class);
+        this.miniGitModel.addObserver(menuBarView::onFileEditStateChange, FileEditStateChangeEvent.class);
+
+        this.miniGitModel.addObserver(toolBarView::onRepositoryChange, RepositoryChangeEvent.class);
+        this.miniGitModel.addObserver(toolBarView::onFileSelectedChange, FileSelectedChangeEvent.class);
+        this.miniGitModel.addObserver(toolBarView::onFileEditStateChange, FileEditStateChangeEvent.class);
     }
 
     @Override
