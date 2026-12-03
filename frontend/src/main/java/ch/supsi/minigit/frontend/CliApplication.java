@@ -18,6 +18,7 @@ import ch.supsi.minigit.frontend.controller.PreferencesController;
 import ch.supsi.minigit.frontend.controller.PreferencesEventController;
 import ch.supsi.minigit.frontend.controller.QuitController;
 import ch.supsi.minigit.frontend.controller.QuitEventController;
+import ch.supsi.minigit.frontend.event.FeedbackAddEvent;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.CLI.AboutViewCli;
@@ -27,6 +28,7 @@ import ch.supsi.minigit.frontend.view.CLI.HelpViewCli;
 import ch.supsi.minigit.frontend.view.CLI.PreferencesViewCli;
 import ch.supsi.minigit.frontend.view.CLI.QuitViewCli;
 import ch.supsi.minigit.frontend.view.CLI.TerminalViewCli;
+import ch.supsi.minigit.frontend.view.GUI.UserFeedbackViewFxml;
 import ch.supsi.minigit.frontend.view.UncontrolledView;
 import ch.supsi.minigit.frontend.view.CLI.UserFeedbackViewCli;
 
@@ -45,7 +47,7 @@ public class CliApplication {
     final private DialogView helpView;
     final private DialogView aboutView;
     final private DialogView quitView;
-    final private UncontrolledView userFeedbackView;
+    final private UserFeedbackViewCli userFeedbackView;
     final private CommandEventController commandExecutionController;
     final private PreferencesEventController preferencesController;
     final private HelpEventController helpController;
@@ -102,20 +104,13 @@ public class CliApplication {
         this.aboutView.initialize(commands, this.miniGitModel);
         this.quitView.initialize(commands, this.miniGitModel);
         this.userFeedbackView.initialize(this.miniGitModel);
-
-        this.commandExecutionController.initialize(List.of(
-                this.terminalView
-        ));
-
-        this.preferencesController.initialize(this.preferencesView, List.of(
-                this.userFeedbackView
-        ));
-
+        this.preferencesController.initialize(this.preferencesView);
         this.helpController.initialize(this.helpView);
         this.aboutController.initialize(this.aboutView);
+        this.quitController.initialize(this.quitView);
 
-        // the terminal stops reading the command lines by itself, once the application quits
-        this.quitController.initialize(this.quitView, List.of());
+        // OBSERVERS: every feedback (command output, preferences) is printed by the feedback view
+        this.miniGitModel.addObserver(this.userFeedbackView::onNewFeedbackMessage, FeedbackAddEvent.class);
     }
 
     public static CliApplication getInstance() {

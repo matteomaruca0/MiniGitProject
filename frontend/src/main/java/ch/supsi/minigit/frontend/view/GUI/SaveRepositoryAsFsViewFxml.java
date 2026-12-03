@@ -79,9 +79,4 @@ public class SaveRepositoryAsFsViewFxml implements SaveRepositoryAsInterface {
     public void close() {
         //close by itself
     }
-
-    @Override
-    public void update() {
-        //nothing
-    }
 }

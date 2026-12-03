@@ -1,6 +1,7 @@
 package ch.supsi.minigit.frontend.view.GUI;
 
 import ch.supsi.minigit.frontend.command.Command;
+import ch.supsi.minigit.frontend.event.QuitEvent;
 import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
@@ -107,10 +108,9 @@ public class QuitViewFxml implements DialogFxView {
         return this.alert == null ? null : this.alert.getDialogPane();
     }
 
-    @Override
-    public void update() {
+    public void onQuit(QuitEvent event) {
         // the application quits by closing its window, which is not closed by the close request of the user
-        if (this.applicationModel.isQuitting() && this.owner != null) {
+        if (this.owner != null) {
             this.owner.hide();
         }
     }

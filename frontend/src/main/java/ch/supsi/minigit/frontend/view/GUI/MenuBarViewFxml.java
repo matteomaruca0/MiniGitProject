@@ -4,9 +4,10 @@ import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.event.FileEditStateChangeEvent;
 import ch.supsi.minigit.frontend.event.FileSelectedChangeEvent;
 import ch.supsi.minigit.frontend.event.RepositoryChangeEvent;
-import ch.supsi.minigit.frontend.event.snapshot.FileManagerState;
-import ch.supsi.minigit.frontend.event.snapshot.RepositoryInfoState;
+import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
+import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
+import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -21,6 +22,10 @@ import java.util.HashMap;
 public class MenuBarViewFxml implements ControlledFxView {
 
     private static MenuBarViewFxml myself;
+
+    private RepositoryEventHandler repositoryModel;
+
+    private FileEventHandler fileModel;
 
     @FXML
     private MenuBar menuBar;
@@ -86,10 +91,11 @@ public class MenuBarViewFxml implements ControlledFxView {
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
-
+        this.fileModel = model;
+        this.repositoryModel = model;
         // the view is a singleton, initialized again by every application (e.g. in the tests): it starts from the model
-        this.showRepository(RepositoryInfoState.none());
-        this.showFileActions(FileManagerState.none());
+        this.showRepository();
+        this.showFileActions();
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
@@ -136,32 +142,23 @@ public class MenuBarViewFxml implements ControlledFxView {
         return this.menuBar;
     }
 
-    @Override
-    public void update() {}
-
     public void onRepositoryChange(RepositoryChangeEvent event){
-        RepositoryInfoState state = event.getState();
-
-        this.showRepository(state);
+        this.showRepository();
     }
 
     public void onFileSelectedChange(FileSelectedChangeEvent event){
-        FileManagerState state = event.getState();
-
-        this.showFileActions(state);
+        this.showFileActions();
     }
 
     public void onFileEditStateChange(FileEditStateChangeEvent event){
-        FileManagerState state = event.getState();
-
-        this.showFileActions(state);
+        this.showFileActions();
     }
 
-    private void showRepository(RepositoryInfoState state) {
-        boolean openRepo = state.open();
+    private void showRepository() {
+        boolean openRepo = repositoryModel.isOpenRepo();
 
         // save needs the name of the repository, given by save as
-        this.saveMenuItem.setDisable(!openRepo || state.name().isEmpty());
+        this.saveMenuItem.setDisable(!openRepo || repositoryModel.getCurrentRepositoryName().isEmpty());
         this.saveAsMenuItem.setDisable(!openRepo);
 
         // a new repository already has its main branch: branches and files can be created right away
@@ -169,9 +166,9 @@ public class MenuBarViewFxml implements ControlledFxView {
         this.newFileMenuItem.setDisable(!openRepo);
     }
 
-    private void showFileActions(FileManagerState fileManagerState) {
-        boolean noFileSelected = fileManagerState.selectedFile().isEmpty();
-        boolean editMode = fileManagerState.editedFile().isPresent();
+    private void showFileActions() {
+        boolean noFileSelected = fileModel.getSelectedFile().isEmpty();
+        boolean editMode = fileModel.getEditedFile().isPresent();
 
         // the selected file can be edited, then saved or reset only in edit mode
         this.editFileMenuItem.setDisable(noFileSelected || editMode);

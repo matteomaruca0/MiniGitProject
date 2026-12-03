@@ -4,7 +4,6 @@ import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
-import ch.supsi.minigit.frontend.view.DataView;
 import ch.supsi.minigit.frontend.view.DialogView;
 
 import java.util.List;
@@ -21,8 +20,6 @@ public class QuitController implements QuitEventController {
     // the dialog of the GUI or the question of the CLI
     private DialogView quitView;
 
-    private List<DataView> views;
-
     // allows tests to use a mocked model
     protected QuitController(MiniGitEventHandler model) {
         this.applicationModel = model;
@@ -38,9 +35,8 @@ public class QuitController implements QuitEventController {
     }
 
     @Override
-    public void initialize(DialogView quitView, List<DataView> views) {
+    public void initialize(DialogView quitView) {
         this.quitView = quitView;
-        this.views = views;
     }
 
     @Override
@@ -51,7 +47,6 @@ public class QuitController implements QuitEventController {
         }
 
         // the view confirms with the confirm quit command, or does nothing to go back to the application
-        this.quitView.update();
         this.quitView.show();
     }
 
@@ -60,9 +55,6 @@ public class QuitController implements QuitEventController {
         this.applicationModel.quit();
 
         this.quitView.close();
-
-        // then update your views
-        this.views.forEach(DataView::update);
     }
 
 }

@@ -142,6 +142,7 @@ public class PreferencesViewFxml implements DialogFxView {
             this.stage = this.createStage();
         }
 
+        this.build();
         this.stage.show();
         this.stage.toFront();
     }
@@ -158,8 +159,7 @@ public class PreferencesViewFxml implements DialogFxView {
         return this.preferencesContainerPane;
     }
 
-    @Override
-    public void update() {
+    private void build(){
         // get the current preferences from the model, then select them in the combo boxes
         this.languageComboBox.getItems().setAll(this.preferencesModel.getSupportedLanguages());
         this.languageComboBox.setValue(this.preferencesModel.getLanguage());

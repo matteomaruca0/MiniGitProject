@@ -4,9 +4,9 @@ import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.event.FileEditStateChangeEvent;
 import ch.supsi.minigit.frontend.event.FileSelectedChangeEvent;
 import ch.supsi.minigit.frontend.event.RepositoryChangeEvent;
-import ch.supsi.minigit.frontend.event.snapshot.FileManagerState;
-import ch.supsi.minigit.frontend.event.snapshot.RepositoryInfoState;
+import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
+import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -20,6 +20,10 @@ import java.util.HashMap;
 public class ToolBarViewFxml implements ControlledFxView {
 
     private static ToolBarViewFxml myself;
+
+    private RepositoryEventHandler repositoryModel;
+
+    private FileEventHandler fileModel;
 
     @FXML
     private ToolBar toolBar;
@@ -69,8 +73,10 @@ public class ToolBarViewFxml implements ControlledFxView {
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
-        this.showRepository(RepositoryInfoState.none());
-        this.showFileActions(FileManagerState.none());
+        this.repositoryModel = model;
+        this.fileModel = model;
+        this.showRepository();
+        this.showFileActions();
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
@@ -102,52 +108,23 @@ public class ToolBarViewFxml implements ControlledFxView {
         return this.toolBar;
     }
 
-    @Override
-    public void update() {
-//        // new is always enabled: the other actions need an open repository (Q&A 7: the GUI starts without one)
-//        boolean openRepo = repositoryModel.isOpenRepo();
-//
-//        // save needs the name of the repository, given by save as: save as is enabled also for a repository that has one, like in a text editor
-//        saveButton.setDisable(!openRepo || repositoryModel.getCurrentRepositoryName().isEmpty());
-//        saveAsButton.setDisable(!openRepo);
-//
-//        // a new repository already has its main branch: branches and files can be created right away
-//        newBranchButton.setDisable(!openRepo);
-//        newFileButton.setDisable(!openRepo);
-//
-//        // the selected file can be edited, then saved or reset only in edit mode
-//        boolean editMode = fileModel.getEditedFile().isPresent();
-//        editFileButton.setDisable(fileModel.getSelectedFile().isEmpty() || editMode);
-//        saveFileButton.setDisable(!editMode);
-//        resetButton.setDisable(!editMode);
-//
-//        // a file is deleted only when it is selected (user story 12)
-//        deleteFileButton.setDisable(fileModel.getSelectedFile().isEmpty());
-    }
-
     public void onRepositoryChange(RepositoryChangeEvent event){
-        RepositoryInfoState state = event.getState();
-
-        this.showRepository(state);
+        this.showRepository();
     }
 
     public void onFileSelectedChange(FileSelectedChangeEvent event){
-        FileManagerState state = event.getState();
-
-        this.showFileActions(state);
+        this.showFileActions();
     }
 
     public void onFileEditStateChange(FileEditStateChangeEvent event){
-        FileManagerState state = event.getState();
-
-        this.showFileActions(state);
+        this.showFileActions();
     }
 
-    private void showRepository(RepositoryInfoState state) {
-        boolean openRepo = state.open();
+    private void showRepository() {
+        boolean openRepo = repositoryModel.isOpenRepo();
 
         // save needs the name of the repository, given by save as
-        this.saveButton.setDisable(!openRepo || state.name().isEmpty());
+        this.saveButton.setDisable(!openRepo || repositoryModel.getCurrentRepositoryName().isEmpty());
         this.saveAsButton.setDisable(!openRepo);
 
         // a new repository already has its main branch: branches and files can be created right away
@@ -155,9 +132,9 @@ public class ToolBarViewFxml implements ControlledFxView {
         this.newFileButton.setDisable(!openRepo);
     }
 
-    private void showFileActions(FileManagerState fileManagerState) {
-        boolean noFileSelected = fileManagerState.selectedFile().isEmpty();
-        boolean editMode = fileManagerState.editedFile().isPresent();
+    private void showFileActions() {
+        boolean noFileSelected = fileModel.getSelectedFile().isEmpty();
+        boolean editMode = fileModel.getEditedFile().isPresent();
 
         // the selected file can be edited, then saved or reset only in edit mode
         this.editFileButton.setDisable(noFileSelected || editMode);

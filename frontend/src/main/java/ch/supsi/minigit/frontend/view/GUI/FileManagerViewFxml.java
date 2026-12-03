@@ -5,7 +5,7 @@ import ch.supsi.minigit.frontend.command.SelectFileCommand;
 import ch.supsi.minigit.frontend.event.FileEditStateChangeEvent;
 import ch.supsi.minigit.frontend.event.FileListChangeEvent;
 import ch.supsi.minigit.frontend.event.FileSelectedChangeEvent;
-import ch.supsi.minigit.frontend.event.snapshot.FileManagerState;
+import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
 import javafx.beans.value.ChangeListener;
@@ -30,7 +30,7 @@ public class FileManagerViewFxml implements ControlledFxView {
 
     private TranslationsEventHandler translationsModel;
 
-    private FileManagerState state = new FileManagerState(List.of(), Optional.empty(), Optional.empty(), false);
+    private FileEventHandler fileModel;
 
     private SelectFileCommand selectFileCommand;
 
@@ -97,9 +97,8 @@ public class FileManagerViewFxml implements ControlledFxView {
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.createBehaviour(commands);
         this.translationsModel = model;
-        //this.fileModel = model;
+        this.fileModel = model;
         this.translateContextMenu();
-        this.update();
     }
 
     private void translateContextMenu() {
@@ -143,8 +142,7 @@ public class FileManagerViewFxml implements ControlledFxView {
                     if (empty) {
                         setText(null);
                     } else {
-                        FileManagerState s = FileManagerViewFxml.this.state;
-                        boolean unsaved = item.equals(s.editedFile().orElse(null)) && s.hasUnsavedEdits();
+                        boolean unsaved = item.equals(fileModel.getEditedFile().orElse(null)) && fileModel.hasUnsavedEdits();
                         setText(unsaved ? item + " *" : item);
                     }
                 }
@@ -170,64 +168,34 @@ public class FileManagerViewFxml implements ControlledFxView {
         return this.fileManagerView;
     }
 
-    @Override
-    public void update() {
-//        // the files of the current branch as the backend has them now, after every change of the GUI or of the command line
-//        this.updating = true;
-//        try {
-//            this.fileManagerView.getItems().setAll(this.fileModel.getCurrentBranchFiles());
-//            // the asterisk of the edited file may have changed, also when the files have not
-//            this.fileManagerView.refresh();
-//            this.fileModel.getSelectedFile().ifPresentOrElse(
-//                    this.fileManagerView.getSelectionModel()::select,
-//                    this.fileManagerView.getSelectionModel()::clearSelection
-//            );
-//        } finally {
-//            this.updating = false;
-//        }
-//
-//        // the file actions are enabled only when a file is selected (user stories 10 and 12),
-//        // save and reset only in edit mode
-//        boolean noFileSelected = this.fileModel.getSelectedFile().isEmpty();
-//        boolean editMode = this.fileModel.getEditedFile().isPresent();
-//
-//        this.editMenuItem.setDisable(noFileSelected || editMode);
-//        this.saveMenuItem.setDisable(!editMode);
-//        this.resetMenuItem.setDisable(!editMode);
-//        this.deleteMenuItem.setDisable(noFileSelected);
-    }
-
     //Add, delete files or change the branch
     public void onFileListChanged(FileListChangeEvent e) {
-        this.state = e.getState();
         this.updating = true;
         try {
-            this.fileManagerView.getItems().setAll(this.state.files());
+            this.fileManagerView.getItems().setAll(this.fileModel.getCurrentBranchFiles());
         } finally {
             this.updating = false;
         }
-        this.showSelectedFile(this.state);
-        this.updateActions(this.state);
+        this.showSelectedFile();
+        this.updateActions();
     }
 
 
     public void onFileSelectedChanged(FileSelectedChangeEvent e) {
-        this.state = e.getState();
-        this.showSelectedFile(this.state);
-        this.updateActions(this.state);
+        this.showSelectedFile();
+        this.updateActions();
     }
 
     public void onFileEditStateChanged(FileEditStateChangeEvent e) {
-        this.state = e.getState();
         this.fileManagerView.refresh();   // l'asterisco
-        this.updateActions(this.state);
+        this.updateActions();
     }
 
     // ===== Support methods =====
-    private void showSelectedFile(FileManagerState s) {
+    private void showSelectedFile() {
         this.updating = true;
         try {
-            s.selectedFile().ifPresentOrElse(
+            fileModel.getSelectedFile().ifPresentOrElse(
                     this.fileManagerView.getSelectionModel()::select,
                     this.fileManagerView.getSelectionModel()::clearSelection
             );
@@ -236,9 +204,9 @@ public class FileManagerViewFxml implements ControlledFxView {
         }
     }
 
-    private void updateActions(FileManagerState s) {
-        boolean noFileSelected = s.selectedFile().isEmpty();
-        boolean editMode = s.editedFile().isPresent();
+    private void updateActions() {
+        boolean noFileSelected = fileModel.getSelectedFile().isEmpty();
+        boolean editMode = fileModel.getEditedFile().isPresent();
 
         this.editMenuItem.setDisable(noFileSelected || editMode);
         this.saveMenuItem.setDisable(!editMode);

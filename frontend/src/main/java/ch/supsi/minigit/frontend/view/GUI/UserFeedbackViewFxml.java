@@ -51,16 +51,12 @@ public class UserFeedbackViewFxml implements UncontrolledFxView {
     @Override
     public void initialize(MiniGitEventHandler model) {
         this.translationsModel = model;
-        this.update();
     }
 
     @Override
     public Node getNode() {
         return this.userFeedbackBarContainerPane;
     }
-
-    @Override
-    public void update() {}
 
     public void onNewFeedbackMessage(FeedbackAddEvent event){
         List<String> feedbackMessages = event.getFeedbackMessages();

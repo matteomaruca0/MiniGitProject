@@ -2,7 +2,6 @@ package ch.supsi.minigit.frontend.controller;
 
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.model.PreferencesEventHandler;
-import ch.supsi.minigit.frontend.view.DataView;
 import ch.supsi.minigit.frontend.view.DialogView;
 
 import java.util.List;
@@ -15,8 +14,6 @@ public class PreferencesController implements PreferencesEventController {
 
     // the dialog of the GUI or the questions of the CLI
     private DialogView preferencesView;
-
-    private List<DataView> views;
 
     protected PreferencesController() {
         this.preferencesModel = MiniGitModel.getInstance();
@@ -31,15 +28,13 @@ public class PreferencesController implements PreferencesEventController {
     }
 
     @Override
-    public void initialize(DialogView preferencesView, List<DataView> views) {
+    public void initialize(DialogView preferencesView) {
         this.preferencesView = preferencesView;
-        this.views = views;
     }
 
     @Override
     public void showPreferences() {
         // the dialog always opens with the current preferences
-        this.preferencesView.update();
         this.preferencesView.show();
     }
 
@@ -49,9 +44,5 @@ public class PreferencesController implements PreferencesEventController {
         this.preferencesModel.savePreferences(language, persistence);
 
         this.preferencesView.close();
-
-        // then update your views
-        this.views.forEach(DataView::update);
     }
-
 }

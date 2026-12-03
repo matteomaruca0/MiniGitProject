@@ -2,7 +2,7 @@ package ch.supsi.minigit.frontend.view.GUI;
 
 import ch.supsi.minigit.frontend.event.FileEditStateChangeEvent;
 import ch.supsi.minigit.frontend.event.FileSelectedChangeEvent;
-import ch.supsi.minigit.frontend.event.snapshot.FileManagerState;
+import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
 import javafx.fxml.FXML;
@@ -19,6 +19,8 @@ public class CurrentFileViewFxml implements UncontrolledFxView {
     private static CurrentFileViewFxml myself;
 
     private TranslationsEventHandler translationsModel;
+
+    private FileEventHandler fileModel;
 
     @FXML
     private HBox currentFileContainerPane;
@@ -54,8 +56,8 @@ public class CurrentFileViewFxml implements UncontrolledFxView {
     @Override
     public void initialize(MiniGitEventHandler model) {
         this.translationsModel = model;
+        this.fileModel = model;
         this.currentFileName.setText(this.translationsModel.translate("current.default.file"));
-        this.update();
     }
 
     @Override
@@ -63,20 +65,17 @@ public class CurrentFileViewFxml implements UncontrolledFxView {
         return this.currentFileContainerPane;
     }
 
-    @Override
-    public void update() {}
-
     public void onFileSelectedChange(FileSelectedChangeEvent event){
-        this.showFileName(event.getState());
+        this.showFileName();
     }
 
     public void onFileEditStateChange(FileEditStateChangeEvent event){
-        this.showFileName(event.getState());
+        this.showFileName();
     }
 
-    private void showFileName(FileManagerState fileManagerState){
-        this.currentFileName.setText(fileManagerState.selectedFile()
-                .map(fileName -> fileName.equals(fileManagerState.editedFile().orElse(null)) && fileManagerState.hasUnsavedEdits()
+    private void showFileName(){
+        this.currentFileName.setText(fileModel.getSelectedFile()
+                .map(fileName -> fileName.equals(fileModel.getEditedFile().orElse(null)) && fileModel.hasUnsavedEdits()
                         ? fileName + " *" : fileName)
                 .orElse(""));
     }

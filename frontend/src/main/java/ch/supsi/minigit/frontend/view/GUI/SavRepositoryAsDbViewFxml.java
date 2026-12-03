@@ -147,9 +147,4 @@ public class SavRepositoryAsDbViewFxml implements SaveRepositoryAsInterface {
     public Node getNode() {
         return this.newRepoContainerPane;
     }
-
-    @Override
-    public void update() {
-        //Nothing
-    }
 }

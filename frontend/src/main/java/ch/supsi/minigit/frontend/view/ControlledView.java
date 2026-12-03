@@ -6,7 +6,7 @@ import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 
 import java.util.HashMap;
 
-public interface ControlledView extends DataView {
+public interface ControlledView  {
 
     void initialize(HashMap<String, Command> commands, MiniGitEventHandler model);
 

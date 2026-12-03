@@ -57,16 +57,8 @@ public class PreferencesViewCli implements DialogView {
     }
 
     @Override
-    public void update() {
-        // get the current preferences from the model, like the combo boxes of the dialog
-        this.language = this.preferencesModel.getLanguage();
-        this.supportedLanguages = this.preferencesModel.getSupportedLanguages();
-        this.persistence = this.preferencesModel.getPersistence();
-        this.supportedPersistences = this.preferencesModel.getSupportedPersistences();
-    }
-
-    @Override
     public void show() {
+        this.build();
         // the end of the input (Ctrl+D) before the last answer saves nothing, like closing the dialog
         Optional<String> chosenLanguage = this.ask("preferences.question.language", this.supportedLanguages, this.language);
         if (chosenLanguage.isEmpty()) {
@@ -136,6 +128,14 @@ public class PreferencesViewCli implements DialogView {
         } catch (NumberFormatException e) {
             return Optional.empty();
         }
+    }
+
+    private void build(){
+        // get the current preferences from the model, like the combo boxes of the dialog
+        this.language = this.preferencesModel.getLanguage();
+        this.supportedLanguages = this.preferencesModel.getSupportedLanguages();
+        this.persistence = this.preferencesModel.getPersistence();
+        this.supportedPersistences = this.preferencesModel.getSupportedPersistences();
     }
 
 }

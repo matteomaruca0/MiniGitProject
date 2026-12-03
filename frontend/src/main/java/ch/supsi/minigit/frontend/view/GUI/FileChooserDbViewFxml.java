@@ -119,11 +119,10 @@ public class FileChooserDbViewFxml implements FileChooserInterface {
 
     @Override
     public void show() {
-        this.update(); // rilegge le repo dal DB a ogni apertura
-
         if (this.stage == null)
             this.stage = this.createStage();
 
+        this.build();
         this.stage.show();
         this.stage.toFront();
     }
@@ -135,8 +134,7 @@ public class FileChooserDbViewFxml implements FileChooserInterface {
         }
     }
 
-    @Override
-    public void update() {
+    private void build() {
         this.savedRepositoriesListView.setItems(FXCollections.observableArrayList(this.model.listSavedRepositories()));
     }
 }

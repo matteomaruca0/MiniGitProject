@@ -131,9 +131,4 @@ public class NewFileViewFxml implements DialogFxView {
         return this.newFileContainerPane;
     }
 
-    @Override
-    public void update() {
-        // nothing: the feedback of the new file goes to the feedback area
-    }
-
 }

@@ -27,7 +27,6 @@ public class HelpController implements HelpEventController {
     @Override
     public void showHelp() {
         // the view reads the help from the model every time it is shown
-        this.helpView.update();
         this.helpView.show();
     }
 

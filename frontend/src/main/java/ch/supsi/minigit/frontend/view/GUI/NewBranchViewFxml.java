@@ -127,9 +127,4 @@ public class NewBranchViewFxml implements DialogFxView {
             this.stage.close();
         }
     }
-
-    @Override
-    public void update() {
-        //Nothing
-    }
 }

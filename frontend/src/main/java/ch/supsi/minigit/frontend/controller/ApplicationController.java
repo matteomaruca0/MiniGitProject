@@ -2,7 +2,6 @@ package ch.supsi.minigit.frontend.controller;
 
 import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
-import ch.supsi.minigit.frontend.view.DataView;
 
 import java.util.List;
 
@@ -12,8 +11,6 @@ public class ApplicationController implements ApplicationEventController {
     private static ApplicationController myself;
 
     private final ApplicationEventHandler applicationModel;
-
-    private List<DataView> views;
 
     protected ApplicationController() {
         this.applicationModel = MiniGitModel.getInstance();
@@ -28,25 +25,10 @@ public class ApplicationController implements ApplicationEventController {
     }
 
     @Override
-    public void initialize(List<DataView> views) {
-        this.views = views;
-    }
+    public void save() {}
 
     @Override
-    public void save() {
-        // todo: do whatever you must do to save the current filesystem
-
-        // then update your views
-        this.views.forEach(DataView::update);
-    }
-
-    @Override
-    public void saveFileContent(String filePath, String content) {
-        // todo: do whatever you must do to save the current filesystem
-
-        // then update your views
-        this.views.forEach(DataView::update);
-    }
+    public void saveFileContent(String filePath, String content) {}
 
 }
 

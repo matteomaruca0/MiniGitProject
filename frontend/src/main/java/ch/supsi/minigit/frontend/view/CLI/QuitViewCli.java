@@ -48,11 +48,6 @@ public class QuitViewCli implements DialogView {
     }
 
     @Override
-    public void update() {
-        // the question is always the same: there is nothing to read from the model
-    }
-
-    @Override
     public void show() {
         this.console.println(this.translationsModel.translate("quit.question"));
         this.console.print(PROMPT);

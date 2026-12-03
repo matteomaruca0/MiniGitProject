@@ -84,6 +84,8 @@ public class TerminalViewCli implements ControlledCliView {
             this.executeCliCommandCommand.setUserCommand(commandLine.get());
             this.executeCliCommandCommand.execute();
 
+            this.clearIfRequested();
+
             // preferences, help and about: their views show them on this terminal, like the dialogs of the GUI
             if (this.commandModel.hasRequestedPreferences()) {
                 this.showPreferencesCommand.execute();
@@ -112,15 +114,6 @@ public class TerminalViewCli implements ControlledCliView {
         this.console.println();
     }
 
-    @Override
-    public void update() {
-        // a terminal cannot be redrawn: the output of the current command follows the one of the previous commands
-        if (this.commandModel.hasClearedOutput()) {
-            this.console.print(CLEAR_SCREEN);
-        }
-        this.commandModel.getCurrentCommandOutput().forEach(this.console::println);
-    }
-
     // e.g. minigit> without an open repository, myrepo(main)> for the repository myrepo on the branch main
     private void printPrompt() {
         String prompt = this.repositoryModel.getCurrentRepositoryName()
@@ -132,4 +125,9 @@ public class TerminalViewCli implements ControlledCliView {
         this.console.print(prompt + PROMPT_END);
     }
 
+    private void clearIfRequested() {
+        if (this.commandModel.hasClearedOutput()) {
+            this.console.print(CLEAR_SCREEN);
+        }
+    }
 }

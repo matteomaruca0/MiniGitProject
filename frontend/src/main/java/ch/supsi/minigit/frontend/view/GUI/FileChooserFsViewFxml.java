@@ -68,9 +68,4 @@ public class FileChooserFsViewFxml implements FileChooserInterface {
     public void close() {
         //close by itself
     }
-
-    @Override
-    public void update() {
-        //nothing
-    }
 }

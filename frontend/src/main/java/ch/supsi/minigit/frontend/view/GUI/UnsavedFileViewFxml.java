@@ -112,9 +112,4 @@ public class UnsavedFileViewFxml implements DialogFxView {
         return this.alert == null ? null : this.alert.getDialogPane();
     }
 
-    @Override
-    public void update() {
-        // the question is built when the dialog is shown
-    }
-
 }

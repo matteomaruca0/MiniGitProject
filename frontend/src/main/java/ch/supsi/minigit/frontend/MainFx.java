@@ -220,40 +220,10 @@ public class MainFx extends Application {
         this.deleteFileView.initialize(commands, this.miniGitModel);
         this.newBranchView.initialize(commands, this.miniGitModel);
 
-        this.applicationController.initialize(List.of(
-                this.menuBarView,
-                this.commandLineView,
-                this.fileManagerView,
-                this.userFeedbackView
-        ));
-
-        // the commands change the files and the branch too (touch, rm, checkout)
-        this.commandExecutionController.initialize(List.of(
-                this.menuBarView,
-                this.toolBarView,
-                this.commandLineView,
-                this.currentBranchView,
-                this.fileManagerView,
-                this.currentFileView,
-                this.textEditorView,
-                this.userFeedbackView
-        ));
-
-        this.preferencesController.initialize(this.preferencesView, List.of(
-                this.userFeedbackView
-        ));
+        this.preferencesController.initialize(this.preferencesView);
 
         // the actions of the menu, of the tool bar and the command line are enabled once a repository is open
-        this.repositoryController.initialize(this.saveRepositoryAsView, this.fileChooserView, List.of(
-                this.menuBarView,
-                this.userFeedbackView,
-                this.toolBarView,
-                this.commandLineView,
-                this.currentBranchView,
-                this.fileManagerView,
-                this.currentFileView,
-                this.textEditorView
-        ));
+        this.repositoryController.initialize(this.saveRepositoryAsView, this.fileChooserView);
 
         // the file actions of the menu, of the tool bar and of the file manager work on the selected file,
         // a new file is selected in the file manager with its feedback in the feedback area,
@@ -264,16 +234,9 @@ public class MainFx extends Application {
         this.aboutController.initialize(this.aboutView);
 
         // the quit view also closes the main window when the application quits
-        this.quitController.initialize(this.quitView, List.of(
-                this.quitView
-        ));
+        this.quitController.initialize(this.quitView);
 
-        this.branchController.initialize(this.newBranchView, List.of(
-                this.menuBarView,
-                this.toolBarView,
-                this.currentBranchView,
-                this.userFeedbackView
-        ));
+        this.branchController.initialize(this.newBranchView);
 
         //Observer bind
         this.miniGitModel.addObserver(fileManagerView::onFileEditStateChanged, FileEditStateChangeEvent.class);
@@ -296,6 +259,8 @@ public class MainFx extends Application {
         this.miniGitModel.addObserver(toolBarView::onRepositoryChange, RepositoryChangeEvent.class);
         this.miniGitModel.addObserver(toolBarView::onFileSelectedChange, FileSelectedChangeEvent.class);
         this.miniGitModel.addObserver(toolBarView::onFileEditStateChange, FileEditStateChangeEvent.class);
+
+        this.miniGitModel.addObserver(quitView::onQuit, QuitEvent.class);
     }
 
     @Override

@@ -1,7 +1,6 @@
 package ch.supsi.minigit.frontend.controller;
 
 import ch.supsi.minigit.frontend.model.MiniGitModel;
-import ch.supsi.minigit.frontend.view.DataView;
 import ch.supsi.minigit.frontend.view.DialogView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -3,10 +3,8 @@ package ch.supsi.minigit.frontend.controller;
 import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.observer.Observable;
-import ch.supsi.minigit.frontend.view.DataView;
 import ch.supsi.minigit.frontend.view.DialogView;
 
-import java.util.List;
 import java.util.Objects;
 
 public class FileController extends Observable implements FileEventController {
@@ -50,10 +48,6 @@ public class FileController extends Observable implements FileEventController {
         } else {
             this.runAfterPendingEdits(() -> this.fileModel.selectFile(fileName));
         }
-
-        // the file actions are enabled only when a file is selected;
-        // while the user is asked, the file manager keeps the edited file selected
-        //FileSelectChangedEvent
     }
 
     @Override
@@ -67,32 +61,21 @@ public class FileController extends Observable implements FileEventController {
         this.fileModel.createFile(fileName);
 
         this.newFileView.close();
-
-        // the new file appears selected in the file manager, the feedback (or the error) in the feedback area
-        //FileListChangedEvent + FileSelectChangedEvent
     }
 
     @Override
     public void editFile() {
         this.fileModel.editFile();
-
-        // the text editor becomes editable, save and reset are enabled
-        //FileEditChangeEvent
     }
 
     @Override
     public void changeEditedContent(String content) {
         this.fileModel.changeEditedContent(content);
-        // the text editor already shows the content: the views are updated only when the asterisk (*) appears or disappears
-        //FileEditChangeEvent
     }
 
     @Override
     public void saveFile() {
         this.fileModel.saveFile();
-
-        // the text editor is read-only again with the saved content, the feedback (or the error) in the feedback area
-        //FileEditStateChanged
     }
 
     @Override
@@ -108,17 +91,11 @@ public class FileController extends Observable implements FileEventController {
         this.fileModel.deleteFile();
 
         this.deleteFileView.close();
-
-        // the file disappears from the file manager, the editor is cleared, the feedback (or the error) in the feedback area
-        // FileListChangedEvent + FileSelectChangedEvent + FileEditStateChanged
     }
 
     @Override
     public void resetFile() {
         this.fileModel.resetFile();
-
-        // the text editor is read-only again with the saved content, the feedback (or the error) in the feedback area
-        //FileEditStateChanged
     }
 
     @Override

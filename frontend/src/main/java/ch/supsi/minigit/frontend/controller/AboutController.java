@@ -26,7 +26,6 @@ public class AboutController implements AboutEventController {
 
     @Override
     public void showAbout() {
-        this.aboutView.update();
         this.aboutView.show();
     }
 

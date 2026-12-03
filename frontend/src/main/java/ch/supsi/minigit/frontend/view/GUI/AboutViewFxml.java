@@ -106,6 +106,7 @@ public class AboutViewFxml implements DialogFxView {
             this.stage = this.createStage();
         }
 
+        this.build();
         this.stage.show();
         this.stage.toFront();
     }
@@ -122,8 +123,7 @@ public class AboutViewFxml implements DialogFxView {
         return this.aboutContainerPane;
     }
 
-    @Override
-    public void update() {
+    private void build(){
         this.applicationNameLabel.setText(this.aboutModel.getApplicationName());
         this.developersLabel.setText(String.join("\n", this.aboutModel.getDevelopers()));
         this.clientVersionLabel.setText(

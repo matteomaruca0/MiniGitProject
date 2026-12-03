@@ -2,8 +2,6 @@ package ch.supsi.minigit.frontend.view.GUI;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.ExecuteUserCommandCommand;
-import ch.supsi.minigit.frontend.event.RepositoryChangeEvent;
-import ch.supsi.minigit.frontend.event.snapshot.RepositoryInfoState;
 import ch.supsi.minigit.frontend.model.CommandEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
@@ -77,7 +75,6 @@ public class CommandLineViewFxml implements ControlledFxView {
         this.commandModel = model;
         this.repositoryModel = model;
         // the view is a singleton, initialized again by every application (e.g. in the tests): it starts from the model
-        this.update();
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
@@ -115,18 +112,6 @@ public class CommandLineViewFxml implements ControlledFxView {
     @Override
     public Node getNode() {
         return this.commandLineContainerPane;
-    }
-
-    @Override
-    public void update() {
-        // the commands work on the open repository: the command line is disabled until one is created or opened (Q&A 7)
-//        boolean openRepo = this.repositoryModel.isOpenRepo();
-//        this.commandTextField.setDisable(!openRepo);
-//        this.enterButton.setDisable(!openRepo);
-    }
-
-    public void onRepositoryChangeEvent(RepositoryChangeEvent event){
-        /*RepositoryInfoState infoState =*/
     }
 
 }

@@ -41,18 +41,18 @@ public class HelpViewCli implements DialogView {
     }
 
     @Override
-    public void update() {
-        this.help = this.commandModel.getHelp();
-    }
-
-    @Override
     public void show() {
+        this.build();
         this.help.forEach(this.console::println);
     }
 
     @Override
     public void close() {
         // the help stays on the terminal: there is nothing to close
+    }
+
+    private void build(){
+        this.help = this.commandModel.getHelp();
     }
 
 }

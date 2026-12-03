@@ -53,8 +53,23 @@ public class AboutViewCli implements DialogView {
         this.translationsModel = model;
     }
 
+    // e.g. Client version: 1.0 (built on 09-24-2026 at 13:43)
+    private String line(String labelKey, String value) {
+        return this.translationsModel.translate(labelKey) + ": " + value;
+    }
+
     @Override
-    public void update() {
+    public void show() {
+        this.build();
+        this.about.forEach(this.console::println);
+    }
+
+    @Override
+    public void close() {
+        // the application info stays on the terminal: there is nothing to close
+    }
+
+    private void build(){
         String clientVersion = this.translationsModel.translate(VERSION_KEY,
                 this.aboutModel.getClientVersion(), this.aboutModel.getClientBuildDate());
         String backendVersion = this.translationsModel.translate(VERSION_KEY,
@@ -65,21 +80,6 @@ public class AboutViewCli implements DialogView {
                 this.line(DEVELOPERS_KEY, String.join(", ", this.aboutModel.getDevelopers())),
                 this.line(CLIENT_VERSION_KEY, clientVersion),
                 this.line(BACKEND_VERSION_KEY, backendVersion));
-    }
-
-    // e.g. Client version: 1.0 (built on 09-24-2026 at 13:43)
-    private String line(String labelKey, String value) {
-        return this.translationsModel.translate(labelKey) + ": " + value;
-    }
-
-    @Override
-    public void show() {
-        this.about.forEach(this.console::println);
-    }
-
-    @Override
-    public void close() {
-        // the application info stays on the terminal: there is nothing to close
     }
 
 }

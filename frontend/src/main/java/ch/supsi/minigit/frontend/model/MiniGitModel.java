@@ -3,10 +3,6 @@ package ch.supsi.minigit.frontend.model;
 import ch.supsi.minigit.backend.application.controller.MiniGitControllerFacade;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.frontend.event.*;
-import ch.supsi.minigit.frontend.event.snapshot.FileContentState;
-import ch.supsi.minigit.frontend.event.snapshot.FileManagerState;
-import ch.supsi.minigit.frontend.event.snapshot.RepositoryInfoState;
-import ch.supsi.minigit.frontend.event.snapshot.RepositoryViewState;
 import ch.supsi.minigit.frontend.version.ClientVersionInfo;
 import ch.supsi.minigit.frontend.version.ClientVersionInfoInterface;
 
@@ -147,7 +143,8 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         // the file actions are enabled only when a file is selected;
         // while the user is asked, the file manager keeps the edited file selected
         //FileSelectChangedEvent
-        fireEvent(new FileSelectedChangeEvent(this.getFileManagerState()));
+        fireEvent(new FileSelectedChangeEvent());
+        fireEvent(new FileContentChangeEvent());
     }
 
     @Override
@@ -172,7 +169,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         if (this.getCurrentBranchFiles().contains(fileName)) {
             // the new file appears selected in the file manager, the feedback (or the error) in the feedback area
             //FileListChangedEvent + FileSelectChangedEvent
-            fireEvent(new FileListChangeEvent(this.getFileManagerState()));
+            fireEvent(new FileListChangeEvent());
             this.selectFile(fileName);
         }
     }
@@ -183,7 +180,8 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         this.getSelectedFile().ifPresent(fileName -> {
             this.editedFile = fileName;
             this.editedContent = this.backend.readContent(fileName);
-            fireEvent(new FileEditStateChangeEvent(this.getFileManagerState()));
+            fireEvent(new FileEditStateChangeEvent());
+            fireEvent(new FileContentChangeEvent());
         });
     }
 
@@ -210,7 +208,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         });
 
         if (wasUnsaved != this.hasUnsavedEdits()) {
-            fireEvent(new FileEditStateChangeEvent(this.getFileManagerState()));
+            fireEvent(new FileEditStateChangeEvent());
         }
     }
 
@@ -229,7 +227,8 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
             this.addFeedbackMessage(this.backend.saveFile(fileName, this.editedContent));
 
             this.exitEditMode();
-            fireEvent(new FileEditStateChangeEvent(this.getFileManagerState()));
+            fireEvent(new FileEditStateChangeEvent());
+            fireEvent(new FileContentChangeEvent());
         });
     }
 
@@ -240,7 +239,8 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
             this.addFeedbackMessage(this.backend.resetFile(fileName));
 
             this.exitEditMode();
-            fireEvent(new FileEditStateChangeEvent(this.getFileManagerState()));
+            fireEvent(new FileEditStateChangeEvent());
+            fireEvent(new FileContentChangeEvent());
         });
     }
 
@@ -253,11 +253,9 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
             this.selectFile(null);
 
-            FileManagerState state = this.getFileManagerState();
-
-            fireEvent(new FileListChangeEvent(state));
-            fireEvent(new FileSelectedChangeEvent(state));
-            fireEvent(new FileEditStateChangeEvent(state));
+            fireEvent(new FileListChangeEvent());
+            fireEvent(new FileSelectedChangeEvent());
+            fireEvent(new FileEditStateChangeEvent());
         });
     }
 
@@ -276,6 +274,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     @Override
     public void quit() {
         this.quitting = true;
+        this.fireEvent(new QuitEvent());
     }
 
     @Override
@@ -338,33 +337,25 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     // COMMANDS
     @Override
     public void executeCommand(String command) {
-        RepositoryViewState before = this.getRepositoryViewState();
-
-        //Execute the command
-        List<String> result = this.backend.executeCommand(command);
-        RepositoryViewState after = this.getRepositoryViewState();
-
-        //Change something in the views
-        this.fireChanges(before, after);
-
-        //print the result in the feedback/Cli
-        this.showResult(command, result);
+        Optional<String> branchBefore = this.getCurrentBranchName();
+        this.showResult(command, this.backend.executeCommand(command));
+        if (!branchBefore.equals(this.getCurrentBranchName())) {
+            this.editedFile = null;
+            this.editedContent = null;
+        }
+        this.fireAll();
     }
 
     //TODO delete we use only one
     @Override
     public void executeCliCommand(String command) {
-        RepositoryViewState before = this.getRepositoryViewState();
-
-        //Execute the command
-        List<String> result = this.backend.executeCommand(command);
-        RepositoryViewState after = this.getRepositoryViewState();
-
-        //Change something in the views
-        this.fireChanges(before, after);
-
-        //print the result in the feedback/Cli
-        this.showResult(command, result);
+        Optional<String> branchBefore = this.getCurrentBranchName();
+        this.showResult(command, this.backend.executeCommand(command));
+        if (!branchBefore.equals(this.getCurrentBranchName())) {
+            this.editedFile = null;
+            this.editedContent = null;
+        }
+        this.fireAll();
     }
 
     // the backend parses and executes the command, its output (already translated) goes to the feedback area
@@ -404,11 +395,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         // the backend creates the repository and gives the feedback for the user, also in case of errors
         this.addFeedbackMessage(this.backend.newRepository());
 
-        FileManagerState state = this.getFileManagerState();
-
-        fireEvent(new FileListChangeEvent(state));
-        fireEvent(new FileSelectedChangeEvent(state));
-        fireEvent(new FileEditStateChangeEvent(state));
+        this.fireAll();
     }
 
     @Override
@@ -420,6 +407,8 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     @Override
     public void saveRepositoryAs(String repositoryInfo, boolean overwrite) {
         this.addFeedbackMessage(this.backend.saveRepositoryAs(repositoryInfo, overwrite));
+
+        this.fireEvent(new RepositoryChangeEvent());
     }
 
     @Override
@@ -443,11 +432,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         this.exitEditMode();
         this.addFeedbackMessage(this.backend.loadRepository(repositoryInfo));
 
-        FileManagerState state = this.getFileManagerState();
-
-        fireEvent(new FileListChangeEvent(state));
-        fireEvent(new FileSelectedChangeEvent(state));
-        fireEvent(new FileEditStateChangeEvent(state));
+        this.fireAll();
     }
 
     // ABOUT
@@ -486,71 +471,27 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     @Override
     public void checkoutBranch(String branchName) {
         this.addFeedbackMessage(backend.checkoutBranch(branchName));
+        fireAll();
     }
 
     @Override
     public void checkoutNewBranch(String branchName) {
        backend.checkoutNewBranch(branchName).forEach(this::addFeedbackMessage);
+       fireAll();
     }
 
     // ========== Support methods ==========
-
     private void addFeedbackMessage(String feedbackMessage){
         this.feedbackMessages.add(feedbackMessage);
         fireEvent(new FeedbackAddEvent(feedbackMessages));
     }
 
-    //Costruisce lo snapshot totale per i command
-    private RepositoryViewState getRepositoryViewState() {
-        RepositoryInfoState repository = this.getRepositoryInfoState();
-
-        FileManagerState fileManager = this.getFileManagerState();
-
-        FileContentState content = this.getFileContentState();
-
-        return new RepositoryViewState(repository, fileManager, content);
-    }
-
-    //Singoli snapshot per singoli comandi
-    private RepositoryInfoState getRepositoryInfoState() {
-        return this.isOpenRepo()
-                ? new RepositoryInfoState(true, this.getCurrentRepositoryName(), this.getCurrentBranchName())
-                : RepositoryInfoState.none();
-    }
-
-    private FileManagerState getFileManagerState() {
-        return new FileManagerState(
-                this.getCurrentBranchFiles(), this.getSelectedFile(), this.getEditedFile(), this.hasUnsavedEdits());
-    }
-
-    private FileContentState getFileContentState() {
-        Optional<String> shownFile = this.getEditedFile().or(this::getSelectedFile);
-
-        return shownFile.isEmpty()
-                ? FileContentState.none()
-                : new FileContentState(shownFile, this.getEditedContent().or(this::getSelectedFileContent).orElse(" "), this.getEditedFile().isPresent());
-    }
-
-    private void fireChanges(RepositoryViewState before, RepositoryViewState after){
-        //Before
-        FileContentState beforeContent = before.fileContentState();
-        FileManagerState beforeManager = before.fileManagerState();
-        RepositoryInfoState beforeRepo = before.repositoryInfoState();
-
-        //After
-        FileContentState afterContent = after.fileContentState();
-        FileManagerState afterManager = after.fileManagerState();
-        RepositoryInfoState afterRepo = after.repositoryInfoState();
-
-        if (!beforeRepo.equals(afterRepo))
-            fireEvent(new RepositoryChangeEvent(afterRepo));
-        if (!beforeManager.files().equals(afterManager.files()))
-            fireEvent(new FileListChangeEvent(afterManager));
-        if (!beforeManager.selectedFile().equals(afterManager.selectedFile()))
-            fireEvent(new FileSelectedChangeEvent(afterManager));
-        if (!beforeManager.editedFile().equals(afterManager.editedFile()) || beforeManager.hasUnsavedEdits() != afterManager.hasUnsavedEdits())
-            fireEvent(new FileEditStateChangeEvent(afterManager));
-        if (!beforeContent.equals(afterContent))
-            fireEvent(new FileContentChangeEvent(afterContent));
+    private void fireAll() {
+        // order: repository -> file list -> selection -> edit state -> content
+        this.fireEvent(new RepositoryChangeEvent());
+        this.fireEvent(new FileListChangeEvent());
+        this.fireEvent(new FileSelectedChangeEvent());
+        this.fireEvent(new FileEditStateChangeEvent());
+        this.fireEvent(new FileContentChangeEvent());
     }
 }

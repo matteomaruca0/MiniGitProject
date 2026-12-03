@@ -94,6 +94,7 @@ public class HelpViewFxml implements DialogFxView {
             this.stage = this.createStage();
         }
 
+        this.build();
         this.stage.show();
         this.stage.toFront();
     }
@@ -110,8 +111,7 @@ public class HelpViewFxml implements DialogFxView {
         return this.helpContainerPane;
     }
 
-    @Override
-    public void update() {
+    private void build(){
         this.helpTextArea.setText(String.join("\n", this.commandModel.getHelp()));
     }
 
