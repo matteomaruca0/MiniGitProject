@@ -9,8 +9,7 @@ import com.google.inject.Inject;
 
 import java.util.List;
 
-// the help, built from the commands of the registry: the GUI shows it in its help dialog, the CLI on the terminal;
-// the CLI also prints its menu when it starts and the commands on the repository once one is open
+// the help, built from the commands of the registry: the same for every client
 public class HelpModel implements HelpBusinessInterface {
 
     private static final String SEPARATOR = " -> ";

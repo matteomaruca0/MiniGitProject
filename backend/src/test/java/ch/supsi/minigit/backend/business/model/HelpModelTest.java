@@ -51,51 +51,14 @@ class HelpModelTest {
 
         assertEquals(List.of("touch FILE...", "rm FILE...", "ls [-l] [FILE...]", "cat FILE...", "commit -m \"message\" FILE...",
                 "branch -l", "branch -s", "branch -d BRANCH", "checkout BRANCH", "checkout -b BRANCH", "merge BRANCH",
-                "clear", "n", "o", "s", "sa", "p", "h", "a", "q"), synopses);
-    }
-
-    @Test
-    void theCommandsForTheCliOnlyAreMarkedInTheHelp() {
-        HelpModel helpModel = new HelpModel(requiredCommands(), translations("en-US"));
-
-        assertTrue(helpModel.getHelp().stream().anyMatch(line -> line.matches("sa +-> Save the repository with a name \\(CLI only\\)")));
-        assertTrue(helpModel.getHelp().stream().anyMatch(line -> line.matches("touch FILE\\.\\.\\. +-> Add file\\(s\\) to the repository")));
-    }
-
-    @Test
-    void theMenuOfTheCliHasOnlyTheCommandsForTheCliOnlyWithoutTheMark() {
-        HelpModel helpModel = new HelpModel(requiredCommands(), translations("en-US"));
-
-        assertEquals(List.of(
-                "n  -> Create a new repository",
-                "o  -> Open a saved repository",
-                "s  -> Save the repository (asks its name if it was never saved)",
-                "sa -> Save the repository with a name",
-                "p  -> Change the preferences",
-                "h  -> Show the available commands",
-                "a  -> Show the application info",
-                "q  -> Quit the application"
-        ), helpModel.getCliMenu());
-    }
-
-    @Test
-    void theRepositoryHelpHasTheCommandsOnTheOpenRepositoryOfBothClients() {
-        HelpModel helpModel = new HelpModel(requiredCommands(), translations("en-US"));
-
-        List<String> synopses = helpModel.getRepositoryHelp().stream()
-                .map(line -> line.substring(0, line.indexOf(" -> ")).stripTrailing())
-                .toList();
-
-        // neither the general purpose commands nor the save of the menu of the CLI
-        assertEquals(List.of("touch FILE...", "rm FILE...", "ls [-l] [FILE...]", "cat FILE...", "commit -m \"message\" FILE...",
-                "branch -l", "branch -s", "branch -d BRANCH", "checkout BRANCH", "checkout -b BRANCH", "merge BRANCH"), synopses);
+                "clear", "p", "h", "a", "q"), synopses);
     }
 
     @Test
     void theHelpDescribesEveryCommandInTheSameColumn() {
         assertEquals(List.of(
                 "clear             -> Clear the output area",
-                "h                 -> Show the available commands (CLI only)",
+                "h                 -> Show the available commands",
                 "ls [-l] [FILE...] -> List file(s) in the repository"
         ), helpModel("en-US").getHelp());
     }
@@ -104,7 +67,7 @@ class HelpModelTest {
     void theDescriptionsAreTranslatedButTheSynopsesAreNot() {
         assertEquals(List.of(
                 "clear             -> Pulisce l'area di output",
-                "h                 -> Mostra i comandi disponibili (solo CLI)",
+                "h                 -> Mostra i comandi disponibili",
                 "ls [-l] [FILE...] -> Elenca i file del repository"
         ), helpModel("it-CH").getHelp());
     }

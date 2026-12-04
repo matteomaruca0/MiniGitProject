@@ -44,10 +44,6 @@ class CommandParserTest {
         examples.put("checkout -b dev", CommandSynopsis.CHECKOUT_NEW_BRANCH);
         examples.put("merge dev", CommandSynopsis.MERGE);
         examples.put("clear", CommandSynopsis.CLEAR);
-        examples.put("n", CommandSynopsis.NEW_REPOSITORY);
-        examples.put("o", CommandSynopsis.OPEN_REPOSITORY);
-        examples.put("s", CommandSynopsis.SAVE_REPOSITORY);
-        examples.put("sa", CommandSynopsis.SAVE_REPOSITORY_AS);
         examples.put("p", CommandSynopsis.PREFERENCES);
         examples.put("h", CommandSynopsis.HELP);
         examples.put("a", CommandSynopsis.ABOUT);

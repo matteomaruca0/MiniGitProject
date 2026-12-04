@@ -16,8 +16,7 @@ public class CommandRegistry implements CommandRegistryInterface {
     // an empty registry
     protected CommandRegistry() {}
 
-    // the registry with the commands of the requirements, in the order they are bound in BackendDiModule:
-    // the order of the requirements, then the menu of the CLI
+    // the registry with the commands of the requirements, in the order they are bound in BackendDiModule
     @Inject
     protected CommandRegistry(Set<InterpreterCommand> commands) {
         commands.forEach(this::register);

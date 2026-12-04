@@ -1,8 +1,7 @@
 package ch.supsi.minigit.frontend.view.GUI;
 
 import ch.supsi.minigit.frontend.command.Command;
-import ch.supsi.minigit.frontend.command.ExecuteUserCommandCommand;
-import ch.supsi.minigit.frontend.model.CommandEventHandler;
+import ch.supsi.minigit.frontend.command.ExecuteVCSCommandCommand;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
@@ -61,13 +60,13 @@ public class CommandLineViewFxml implements ControlledFxView {
 
     private void createBehaviour(HashMap<String, Command> commands) {
         // only the filesystem and VCS commands (and clear): preferences, help, about and quit are in the menu bar
-        ExecuteUserCommandCommand command = (ExecuteUserCommandCommand) commands.get("executeUserCommandCommand");
+        ExecuteVCSCommandCommand command = (ExecuteVCSCommandCommand) commands.get("executeUserCommandCommand");
 
         this.enterButton.setOnAction(event -> this.execute(command));
         this.commandTextField.setOnAction(event -> this.execute(command));
     }
 
-    private void execute(ExecuteUserCommandCommand command) {
+    private void execute(ExecuteVCSCommandCommand command) {
         command.setUserCommand(this.commandTextField.getText());
         command.execute();
         this.commandTextField.clear(); // faq 18

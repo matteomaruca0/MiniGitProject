@@ -25,12 +25,7 @@ public enum CommandSynopsis {
 
     // GENERAL PURPOSE
     CLEAR("clear", null),
-    //TODO per me sono tutti da eliminare questi comandi
-    // preferences, help, about and quit
-    PREFERENCES("p", null),
-    HELP("h", null),
-    ABOUT("a", null),
-    QUIT("q", null);
+    HELP("help", null);
 
     private static final String VARIADIC = "...";
 

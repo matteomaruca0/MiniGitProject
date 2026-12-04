@@ -1,19 +1,6 @@
 package ch.supsi.minigit.frontend;
 
-import ch.supsi.minigit.frontend.command.Command;
-import ch.supsi.minigit.frontend.command.ConfirmQuitCommand;
-import ch.supsi.minigit.frontend.command.ExecuteCliCommandCommand;
-import ch.supsi.minigit.frontend.command.NewRepositoryCommand;
-import ch.supsi.minigit.frontend.command.OpenRepositoryCommand;
-import ch.supsi.minigit.frontend.command.QuitCommand;
-import ch.supsi.minigit.frontend.command.SavePreferencesCommand;
-import ch.supsi.minigit.frontend.command.SaveRepositoryAsCommand;
-import ch.supsi.minigit.frontend.command.SaveRepositoryCommand;
-import ch.supsi.minigit.frontend.command.ShowAboutCommand;
-import ch.supsi.minigit.frontend.command.ShowHelpCommand;
-import ch.supsi.minigit.frontend.command.ShowOpenRepositoryCommand;
-import ch.supsi.minigit.frontend.command.ShowPreferencesCommand;
-import ch.supsi.minigit.frontend.command.ShowSaveRepoAsCommand;
+import ch.supsi.minigit.frontend.command.*;
 import ch.supsi.minigit.frontend.controller.AboutEventController;
 import ch.supsi.minigit.frontend.controller.CommandEventController;
 import ch.supsi.minigit.frontend.controller.HelpEventController;
@@ -45,7 +32,6 @@ public class CliApplication {
     private final DialogView quitView;
     private final DialogView openRepositoryView;
     private final DialogView saveRepositoryAsView;
-    private final DialogView fileChooserView;
     private final UserFeedbackViewCli userFeedbackView;
 
     // CONTROLLERS
@@ -65,8 +51,7 @@ public class CliApplication {
                              @Named("quit") DialogView quitView,
                              @Named("openRepository") DialogView openRepositoryView,
                              @Named("saveRepositoryAs") DialogView saveRepositoryAsView,
-                             @Named("userFeedback") UserFeedbackViewCli userFeedbackView,
-                             @Named("fileChooser") DialogView fileChooserView,
+                             UserFeedbackViewCli userFeedbackView,
                              CommandEventController commandExecutionController,
                              PreferencesEventController preferencesController,
                              HelpEventController helpController,
@@ -86,7 +71,6 @@ public class CliApplication {
         this.openRepositoryView = openRepositoryView;
         this.saveRepositoryAsView = saveRepositoryAsView;
         this.userFeedbackView = userFeedbackView;
-        this.fileChooserView = fileChooserView;
 
         // CONTROLLERS
         this.commandExecutionController = commandExecutionController;
@@ -99,8 +83,8 @@ public class CliApplication {
         // COMMANDS
         HashMap<String, Command> commands = new HashMap<>();
 
-        Command executeCliCommandCommand = new ExecuteCliCommandCommand(this.commandExecutionController);
-        commands.put("executeCliCommandCommand", executeCliCommandCommand);
+        Command executeVCSCommandCommand = new ExecuteVCSCommandCommand(this.commandExecutionController);
+        commands.put("executeVCSCommandCommand", executeVCSCommandCommand);
 
         Command showPreferencesCommand = new ShowPreferencesCommand(this.preferencesController);
         commands.put("showPreferencesCommand", showPreferencesCommand);
@@ -154,7 +138,7 @@ public class CliApplication {
         this.helpController.initialize(this.helpView);
         this.aboutController.initialize(this.aboutView);
         this.quitController.initialize(this.quitView);
-        this.repositoryController.initialize(this.saveRepositoryAsView, this.fileChooserView);
+        this.repositoryController.initialize(this.saveRepositoryAsView, this.openRepositoryView);
 
         // OBSERVERS: every feedback (command output, preferences) is printed by the feedback view
         this.miniGitModel.addObserver(this.userFeedbackView::onNewFeedbackMessage, FeedbackAddEvent.class);

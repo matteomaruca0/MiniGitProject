@@ -53,11 +53,6 @@ public class SaveRepositoryAsViewCli implements DialogView {
     }
 
     @Override
-    public void update() {
-        // the question is always the same: there is nothing to read from the model
-    }
-
-    @Override
     public void show() {
         // asks the name until the user saves or goes back
         while (true) {

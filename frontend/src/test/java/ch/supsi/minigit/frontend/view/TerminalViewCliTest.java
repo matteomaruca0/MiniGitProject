@@ -1,7 +1,6 @@
 package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
-import ch.supsi.minigit.frontend.command.ExecuteCliCommandCommand;
 import ch.supsi.minigit.frontend.command.NewRepositoryCommand;
 import ch.supsi.minigit.frontend.command.QuitCommand;
 import ch.supsi.minigit.frontend.command.ShowAboutCommand;
@@ -17,7 +16,6 @@ import ch.supsi.minigit.frontend.controller.HelpEventController;
 import ch.supsi.minigit.frontend.controller.PreferencesEventController;
 import ch.supsi.minigit.frontend.controller.QuitEventController;
 import ch.supsi.minigit.frontend.controller.RepositoryEventController;
-import ch.supsi.minigit.frontend.model.CommandAction;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.CLI.TerminalViewCli;
 import org.junit.jupiter.api.BeforeEach;

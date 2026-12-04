@@ -4,8 +4,6 @@ import ch.supsi.minigit.frontend.command.*;
 import ch.supsi.minigit.frontend.controller.*;
 import ch.supsi.minigit.frontend.event.*;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
-import ch.supsi.minigit.frontend.model.MiniGitModel;
-import ch.supsi.minigit.frontend.view.*;
 import ch.supsi.minigit.frontend.view.GUI.*;
 import com.google.inject.Guice;
 import com.google.inject.Inject;
@@ -21,7 +19,6 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.util.HashMap;
-import java.util.List;
 
 public class MainFx extends Application {
 
@@ -33,28 +30,28 @@ public class MainFx extends Application {
     private MiniGitEventHandler miniGitModel;
 
     // VIEWS
-    @Inject @Named("menuBar")
+    @Inject
     private MenuBarViewFxml menuBarView;
 
-    @Inject @Named("toolBar")
+    @Inject
     private ToolBarViewFxml toolBarView;
 
-    @Inject @Named("commandLine")
+    @Inject  @Named("commandLine")
     private ControlledFxView commandLineView;
 
-    @Inject @Named("currentBranch")
+    @Inject
     private CurrentBranchViewFxml currentBranchView;
 
-    @Inject @Named("fileManager")
+    @Inject
     private FileManagerViewFxml fileManagerView;
 
-    @Inject @Named("currentFile")
+    @Inject
     private CurrentFileViewFxml currentFileView;
 
-    @Inject @Named("textEditor")
+    @Inject
     private TextEditorViewFxml textEditorView;
 
-    @Inject @Named("userFeedback")
+    @Inject
     private UserFeedbackViewFxml userFeedbackView;
 
     @Inject @Named("preferences")
@@ -73,7 +70,7 @@ public class MainFx extends Application {
     @Inject @Named("fileChooser")
     private DialogFxView fileChooserView;
 
-    @Inject @Named("quit")
+    @Inject
     private QuitViewFxml quitView;
 
     @Inject @Named("newFile")
@@ -132,7 +129,7 @@ public class MainFx extends Application {
         // COMMANDS
         HashMap<String, Command> commands = new HashMap<>();
 
-        Command executeUserCommandCommand = new ExecuteUserCommandCommand(this.commandExecutionController);
+        Command executeUserCommandCommand = new ExecuteVCSCommandCommand(this.commandExecutionController);
         commands.put("executeUserCommandCommand", executeUserCommandCommand);
 
         // help and about: from the menu or from the command line

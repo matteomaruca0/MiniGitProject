@@ -204,61 +204,20 @@ class CommandHandlerTest {
     }
 
     @Test
-    void theMenuOfTheCliIsNotFoundInTheGui() {
-        // the GUI has its menu bar
-        List.of("n", "o", "s", "sa", "p", "h", "a", "q")
-                .forEach(command -> assertOutput(command + ": command not found", command));
+    void theLettersOfTheMenuAskTheClientToShowItsQuestionsOrToQuit() {
+        assertEquals(List.of("get.preferences"), this.handler.execute("p"));
+        assertEquals(List.of("get.help"), this.handler.execute("h"));
+        assertEquals(List.of("get.about"), this.handler.execute("a"));
+        assertEquals(List.of("quit"), this.handler.execute("q"));
+        assertEquals(List.of("usage: q"), this.handler.execute("q now"));
     }
 
     @Test
-    void theMenuOfTheCliAsksTheClientToDoItsAction() {
-        this.openRepository();
-
-        assertEquals(List.of("new.repository"), this.handler.executeCli("n"));
-        assertEquals(List.of("open.repository"), this.handler.executeCli("o"));
-        assertEquals(List.of("save.repository"), this.handler.executeCli("s"));
-        assertEquals(List.of("save.repository.as"), this.handler.executeCli("sa"));
-    }
-
-    @Test
-    void theLettersOfTheCliAskTheClientToShowItsQuestionsOrToQuit() {
-        assertEquals(List.of("get.preferences"), this.handler.executeCli("p"));
-        assertEquals(List.of("get.help"), this.handler.executeCli("h"));
-        assertEquals(List.of("get.about"), this.handler.executeCli("a"));
-        assertEquals(List.of("quit"), this.handler.executeCli("q"));
-        assertEquals(List.of("usage: q"), this.handler.executeCli("q now"));
-    }
-
-    @Test
-    void theFullNamesOfTheMenuAreNotCommandsInBothClients() {
-        // the GUI has its menu bar, the CLI the letters of its menu: the GUI command line is for the filesystem and VCS commands
+    void theFullNamesOfTheMenuAreNotCommands() {
+        // the command line has only the letters of the menu
         for (String command : List.of("help", "about", "preferences", "quit")) {
-            assertEquals(List.of(command + ": command not found"), this.handler.execute(command), "GUI " + command);
-            assertEquals(List.of(command + ": command not found"), this.handler.executeCli(command), "CLI " + command);
+            assertEquals(List.of(command + ": command not found"), this.handler.execute(command), command);
         }
-    }
-
-    @Test
-    void newAndOpenDoNotNeedARepositoryButSaveDoes() {
-        // Q&A 7: the CLI starts without a repository
-        assertEquals(List.of("new.repository"), this.handler.executeCli("n"));
-        assertEquals(List.of("open.repository"), this.handler.executeCli("o"));
-        assertEquals(List.of("No repository is open"), this.handler.executeCli("s"));
-        assertEquals(List.of("No repository is open"), this.handler.executeCli("sa"));
-    }
-
-    @Test
-    void theMenuOfTheCliHasNoArguments() {
-        // the CLI asks the name of the repository after the command
-        assertEquals(List.of("usage: sa"), this.handler.executeCli("sa myrepo"));
-        assertEquals(List.of("usage: o"), this.handler.executeCli("o myrepo"));
-    }
-
-    @Test
-    void theCliOffersAlsoTheCommandsOfTheGui() {
-        assertEquals(List.of("No repository is open"), this.handler.executeCli("touch a.txt"));
-        assertEquals(List.of("clear"), this.handler.executeCli("clear"));
-        assertEquals(List.of("push: command not found"), this.handler.executeCli("push"));
     }
 
     //TODO change if we keep this type of commands through the VCS Commands

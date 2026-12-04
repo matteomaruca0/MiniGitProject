@@ -80,7 +80,7 @@ public class BackendDiModule extends AbstractModule {
         bind(CommandHandler.class).in(Singleton.class);
         bind(CommandBusinessInterface.class).to(CommandHandler.class);
 
-        // the commands of the registry, in the order shown by help: the order of the requirements, then the menu of the CLI
+        // the commands of the registry, in the order shown by help
         Multibinder<InterpreterCommand> commands = Multibinder.newSetBinder(binder(), InterpreterCommand.class);
         commands.addBinding().to(TouchCommand.class);
         commands.addBinding().to(RmCommand.class);
@@ -91,10 +91,7 @@ public class BackendDiModule extends AbstractModule {
         commands.addBinding().to(CheckoutCommand.class);
         commands.addBinding().to(MergeCommand.class);
         commands.addBinding().to(ClearCommand.class);
-        commands.addBinding().to(PreferencesCommand.class);
         commands.addBinding().to(HelpCommand.class);
-        commands.addBinding().to(AboutCommand.class);
-        commands.addBinding().to(QuitCommand.class);
 
         // CONTROLLERS
         bind(PreferencesController.class).in(Singleton.class);

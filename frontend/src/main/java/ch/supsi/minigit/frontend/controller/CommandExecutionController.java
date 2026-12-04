@@ -21,9 +21,4 @@ public class CommandExecutionController implements CommandEventController {
         this.commandModel.executeCommand(command);
     }
 
-    @Override
-    public void executeCliCommand(String command) {
-        this.commandModel.executeCliCommand(command);
-    }
-
 }

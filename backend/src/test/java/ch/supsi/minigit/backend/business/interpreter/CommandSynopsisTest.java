@@ -26,10 +26,6 @@ class CommandSynopsisTest {
                 "checkout -b BRANCH",
                 "merge BRANCH",
                 "clear",
-                "n",
-                "o",
-                "s",
-                "sa",
                 "p",
                 "h",
                 "a",
@@ -45,23 +41,10 @@ class CommandSynopsisTest {
     }
 
     @Test
-    void onlyTheMenuOfTheCliIsForTheCliOnly() {
-        // the requirements leave ls to the CLI, but the GUI command line offers it too
-        List<String> cliOnly = Arrays.stream(CommandSynopsis.values())
-                .filter(CommandSynopsis::isCliOnly)
-                .map(CommandSynopsis::toString)
-                .toList();
-
-        assertEquals(List.of("n", "o", "s", "sa", "p", "h", "a", "q"), cliOnly);
-        assertFalse(CommandSynopsis.LS.isCliOnly());
-    }
-
-    @Test
     void theDescriptionOfASynopsisIsNamedAfterIt() {
         assertEquals("help.touch", CommandSynopsis.TOUCH.getDescriptionKey());
         assertEquals("help.checkout.new.branch", CommandSynopsis.CHECKOUT_NEW_BRANCH.getDescriptionKey());
         assertEquals("help.preferences", CommandSynopsis.PREFERENCES.getDescriptionKey());
-        assertEquals("help.save.repository.as", CommandSynopsis.SAVE_REPOSITORY_AS.getDescriptionKey());
     }
 
     @Test

@@ -24,8 +24,6 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     private List<String> currentCommandOutput = List.of();
 
-    private CommandAction commandAction = CommandAction.NONE;
-
     private boolean quitting;
 
     // the file selected in the file manager, null if none is selected
@@ -58,32 +56,6 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         return this.currentCommandOutput;
     }
 
-    //TODO change it we dont want to use a stupid enum
-    @Override
-    public boolean hasClearedOutput() {
-        return this.commandAction == CommandAction.CLEAR_OUTPUT;
-    }
-
-    @Override
-    public boolean hasRequestedPreferences() {
-        return this.commandAction == CommandAction.OPEN_PREFERENCES;
-    }
-
-    @Override
-    public boolean hasRequestedHelp() {
-        return this.commandAction == CommandAction.OPEN_HELP;
-    }
-
-    @Override
-    public boolean hasRequestedAbout() {
-        return this.commandAction == CommandAction.OPEN_ABOUT;
-    }
-
-    @Override
-    public boolean hasRequestedQuit() {
-        return this.commandAction == CommandAction.QUIT;
-    }
-
     @Override
     public List<String> getHelp() {
         // built by the backend, already translated
@@ -91,7 +63,6 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     }
 
     // REPOSITORY
-
     @Override
     public Optional<String> getCurrentRepositoryName() {
         return this.backend.getCurrentRepositoryName();
@@ -108,7 +79,6 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     }
 
     // FILES
-
     @Override
     public List<String> getCurrentBranchFiles() {
         // always the ones of the backend: they change also with the commands (touch, rm, checkout) and with the repository
@@ -329,25 +299,12 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         this.fireAll();
     }
 
-    //TODO delete we use only one
-    @Override
-    public void executeCliCommand(String command) {
-        Optional<String> branchBefore = this.getCurrentBranchName();
-        this.showResult(command, this.backend.executeCommand(command));
-        if (!branchBefore.equals(this.getCurrentBranchName())) {
-            this.editedFile = null;
-            this.editedContent = null;
-        }
-        this.fireAll();
-    }
-
     // the backend parses and executes the command, its output (already translated) goes to the feedback area
     private void showResult(String command, List<String> result) {
         this.currentCommand = command;
         this.currentCommandOutput = List.copyOf(result);
 
         if(!result.isEmpty() && result.getFirst().equals("clear")) {
-            this.commandAction = CommandAction.CLEAR_OUTPUT;
             this.feedbackMessages.clear();
             this.addFeedbackMessage("");
         } else {

@@ -49,13 +49,8 @@ public class OpenRepositoryViewCli implements DialogView {
     }
 
     @Override
-    public void update() {
-        // the repositories saved since the last time are listed too
-        this.savedRepositories = this.repositoryModel.listSavedRepositories();
-    }
-
-    @Override
     public void show() {
+        this.savedRepositories = this.repositoryModel.listSavedRepositories();
         this.printQuestion();
 
         Optional<String> answer = this.console.readLine();

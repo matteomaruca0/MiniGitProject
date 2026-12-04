@@ -1,20 +1,16 @@
 package ch.supsi.minigit.frontend.view.CLI;
 
 import ch.supsi.minigit.frontend.command.Command;
-import ch.supsi.minigit.frontend.command.ExecuteCliCommandCommand;
+import ch.supsi.minigit.frontend.command.ExecuteVCSCommandCommand;
 import ch.supsi.minigit.frontend.console.CliConsoleInterface;
 import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
-import ch.supsi.minigit.frontend.model.CommandAction;
 import ch.supsi.minigit.frontend.model.CommandEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
 import com.google.inject.Inject;
 
-import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 // the terminal of the CLI: it reads the command lines of the user and shows their output.
 // It starts with the welcome and the menu of the CLI (new, open, save, save as, preferences, help, about, quit),
@@ -38,17 +34,9 @@ public class TerminalViewCli implements ControlledCliView {
 
     private TranslationsEventHandler translationsModel;
 
-    private ExecuteCliCommandCommand executeCliCommandCommand;
-
-    private Command showPreferencesCommand;
-
-    private Command showHelpCommand;
-
-    private Command showAboutCommand;
-
-    private Command quitCommand;
+    private ExecuteVCSCommandCommand executeVCSCommandCommand;
     // the Command of every action asked by a command line: clear has none, a terminal is not cleared
-    private final Map<CommandAction, Command> actionCommands = new EnumMap<>(CommandAction.class);
+    private final Map<CliMenuCommand, Command> menuCliCommands = new EnumMap<>(CliMenuCommand.class);
 
     // the single console of the CLI (see CliDiModule): the tests use their own console
     @Inject
@@ -58,27 +46,20 @@ public class TerminalViewCli implements ControlledCliView {
 
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
-        this.executeCliCommandCommand = (ExecuteCliCommandCommand) commands.get("executeCliCommandCommand");
-        this.actionCommands.put(CommandAction.OPEN_PREFERENCES, commands.get("showPreferencesCommand"));
-        this.actionCommands.put(CommandAction.OPEN_HELP, commands.get("showHelpCommand"));
-        this.actionCommands.put(CommandAction.OPEN_ABOUT, commands.get("showAboutCommand"));
-        this.actionCommands.put(CommandAction.QUIT, commands.get("quitCommand"));
-        // the repository lifecycle, like the file menu of the GUI
-        /*this.actionCommands.put(CommandAction.NEW_REPOSITORY, commands.get("newRepositoryCommand"));
-        this.actionCommands.put(CommandAction.OPEN_REPOSITORY, commands.get("showOpenRepositoryCommand"));
-        this.actionCommands.put(CommandAction.SAVE_REPOSITORY, commands.get("saveRepositoryCommand"));
-        this.actionCommands.put(CommandAction.SAVE_REPOSITORY_AS, commands.get("showSaveRepoAsCommand"));*/
-        this.applicationModel = model;
         this.commandModel = model;
+        this.applicationModel = model;
         this.repositoryModel = model;
         this.translationsModel = model;
+        this.executeVCSCommandCommand = (ExecuteVCSCommandCommand) commands.get("executeVCSCommandCommand");
+        for (CliMenuCommand cliMenuCommand : CliMenuCommand.values())
+            this.menuCliCommands.put(cliMenuCommand, commands.get(cliMenuCommand.getCommandName()));
     }
 
     @Override
     public void run() {
         // in the language of the preferences, applied at startup
         this.console.println(this.translationsModel.translate("cli.welcome"));
-        //this.commandModel.getCliMenu().forEach(this.console::println); we cant take the menu from the backend
+        this.printMenu();
         this.console.println(this.translationsModel.translate("cli.helpHint"));
         this.printPrompt();
 
@@ -86,32 +67,24 @@ public class TerminalViewCli implements ControlledCliView {
         while (commandLine.isPresent()) {
             boolean repositoryWasOpen = this.repositoryModel.isOpenRepo();
 
-            this.executeCliCommandCommand.setUserCommand(commandLine.get());
-            this.executeCliCommandCommand.execute();
+            //Main loop
+            String line = commandLine.get();
+            Optional<CliMenuCommand> cliMenuCommand = CliMenuCommand.of(line);
+            if (cliMenuCommand.isPresent()){
+                this.menuCliCommands.get(cliMenuCommand.get()).execute();
+            } else {
+                this.executeVCSCommandCommand.setUserCommand(line);
+                this.executeVCSCommandCommand.execute();
+            }
 
-            //The model has to managed the last action with a enum?
-            // preferences, help, about, open and save as: their views show them on this terminal, like the dialogs of the GUI
-            /*this.commandModel.getRequestedAction()
-                    .map(this.actionCommands::get)
-                    .ifPresent(Command::execute);*/
-
-            // a new or an opened repository: the user can now work on it with the commands on the repository
             if (!repositoryWasOpen && this.repositoryModel.isOpenRepo()) {
                 this.printRepositoryCommands();
             }
 
-            // quit asks the user first if there are unsaved changes: the user can also go back to the terminal
-            if (this.applicationModel.isQuitting()) {
-                return;
-            }
-
-            // the prompt is printed after the output of the command, which can change the current branch (checkout)
+            this.console.println();
             this.printPrompt();
             commandLine = this.console.readLine();
         }
-
-        // the end of the input (Ctrl+D, or the end of a piped input): nothing else can be read, not even the answer
-        // to quit without saving. Ctrl+D does not end the line of the prompt: the shell of the user starts on a new line
         this.console.println();
     }
 
@@ -127,14 +100,15 @@ public class TerminalViewCli implements ControlledCliView {
         this.console.print(prompt + PROMPT_END);
     }
 
-    private void clearIfRequested() {
-        if (this.commandModel.hasClearedOutput()) {
-            this.console.print(CLEAR_SCREEN);
+    private void printMenu() {
+        int width = Arrays.stream(CliMenuCommand.values()).mapToInt(c -> c.getKey().length()).max().orElse(0);
+        for (CliMenuCommand command : CliMenuCommand.values()) {
+            this.console.println(String.format("%-" + width + "s", command.getKey()) + " -> "
+                    + this.translationsModel.translate(command.getDescriptionKey()));
         }
     }
 
-    private void printRepositoryCommands() {
-        this.console.println(this.translationsModel.translate("cli.repositoryCommands"));
-        //this.commandModel.getRepositoryHelp().forEach(this.console::println); we cannot take from backend this information
+    private void printRepositoryCommands(){
+
     }
 }

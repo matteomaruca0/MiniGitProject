@@ -2,13 +2,13 @@ package ch.supsi.minigit.frontend.command;
 
 import ch.supsi.minigit.frontend.controller.CommandEventController;
 
-public class ExecuteUserCommandCommand implements Command {
+public class ExecuteVCSCommandCommand implements Command {
 
     final private CommandEventController receiver;
 
     private String userCommand;
 
-    public ExecuteUserCommandCommand(CommandEventController receiver) {
+    public ExecuteVCSCommandCommand(CommandEventController receiver) {
         this.receiver = receiver;
     }
 
