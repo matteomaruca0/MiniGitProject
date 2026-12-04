@@ -12,16 +12,7 @@ public class RepositoryFsDataAccess implements RepositoryDataAccessInterface {
 
     private static final String EXTENSION = ".json";
 
-    private static RepositoryFsDataAccess myself;
-
     protected RepositoryFsDataAccess() {}
-
-    public static RepositoryFsDataAccess getInstance(){
-        if (myself == null)
-            myself = new RepositoryFsDataAccess();
-
-        return myself;
-    }
 
     // the location is the path of the JSON file, the name of the repository is the one of the file
     @Override
@@ -39,9 +30,10 @@ public class RepositoryFsDataAccess implements RepositoryDataAccessInterface {
         }
     }
 
+    // like save and exists, the extension can be left out: the CLI opens with the same name/path it saved with
     @Override
     public Repository load(String repositoryInfo) throws Exception {
-        String serialized = Files.readString(Path.of(repositoryInfo));
+        String serialized = Files.readString(toJsonPath(repositoryInfo));
         return Serializer.deserialize(serialized, Repository.class);
     }
 

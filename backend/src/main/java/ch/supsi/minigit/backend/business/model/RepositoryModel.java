@@ -11,17 +11,9 @@ import java.util.Optional;
 // Keep Repo data: its persistence is in RepositoryService
 public class RepositoryModel implements RepositoryBusinessInterface {
 
-    private static RepositoryModel myself;
-
     private Repository currentRepository;
 
     protected RepositoryModel() {
-    }
-
-    public static RepositoryModel getInstance(){
-        if (myself == null)
-            myself = new RepositoryModel();
-        return myself;
     }
 
     @Override

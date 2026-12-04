@@ -3,24 +3,17 @@ package ch.supsi.minigit.backend.dataaccess;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.interfaces.RepositoryDataAccessInterface;
 import ch.supsi.minigit.backend.dataaccess.db.repository.RepositoryDao;
+import com.google.inject.Inject;
 
 import java.util.List;
 
 public class RepositoryDbDataAccess implements RepositoryDataAccessInterface {
 
-    private static RepositoryDbDataAccess myself;
-
     private final RepositoryDao repositoryDao;
 
-    protected RepositoryDbDataAccess() {
-        this.repositoryDao = new RepositoryDao();
-    }
-
-    public static RepositoryDbDataAccess getInstance(){
-        if (myself == null)
-            myself = new RepositoryDbDataAccess();
-
-        return myself;
+    @Inject
+    protected RepositoryDbDataAccess(RepositoryDao repositoryDao) {
+        this.repositoryDao = repositoryDao;
     }
 
     // the location is the name of the repository

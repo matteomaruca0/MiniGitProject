@@ -7,6 +7,7 @@ import ch.supsi.minigit.frontend.model.AboutEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
 import ch.supsi.minigit.frontend.view.DialogView;
+import com.google.inject.Inject;
 
 import java.util.HashMap;
 import java.util.List;
@@ -23,8 +24,6 @@ public class AboutViewCli implements DialogView {
     // a version with its build date, e.g. 1.0 (built on 09-24-2026 at 13:43)
     private static final String VERSION_KEY = "about.versionWithBuildDate";
 
-    private static AboutViewCli myself;
-
     private final CliConsoleInterface console;
 
     private AboutEventHandler aboutModel;
@@ -34,17 +33,10 @@ public class AboutViewCli implements DialogView {
     // the application info shown, read from the model when it is shown
     private List<String> about = List.of();
 
-    // allows tests to use their own console
+    // the single console of the CLI (see CliDiModule): the tests use their own console
+    @Inject
     protected AboutViewCli(CliConsoleInterface console) {
         this.console = console;
-    }
-
-    public static AboutViewCli getInstance() {
-        if (myself == null) {
-            myself = new AboutViewCli(CliConsole.getInstance());
-        }
-
-        return myself;
     }
 
     @Override

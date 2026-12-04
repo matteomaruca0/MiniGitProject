@@ -30,7 +30,7 @@ class PreferencesPropertiesDataAccessTest {
 
     @Test
     void testsRunWithATemporaryUserHome() {
-        // set by surefire (pom.xml): the singletons used by the other tests must not touch the real user home
+        // set by surefire (pom.xml): the other tests must not touch the real user home
         assertTrue(Path.of(System.getProperty("user.home")).endsWith(Path.of("target", "test-home")));
     }
 

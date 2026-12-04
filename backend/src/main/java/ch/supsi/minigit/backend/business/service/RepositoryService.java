@@ -9,16 +9,12 @@ import ch.supsi.minigit.backend.business.exceptions.PersistenceException;
 import ch.supsi.minigit.backend.business.exceptions.RepositoryAlreadyExistsException;
 import ch.supsi.minigit.backend.business.exceptions.RepositoryNeverSavedException;
 import ch.supsi.minigit.backend.business.interfaces.RepositoryDataAccessInterface;
-import ch.supsi.minigit.backend.business.model.PreferencesModel;
-import ch.supsi.minigit.backend.business.model.RepositoryModel;
-import ch.supsi.minigit.backend.dataaccess.RepositoryDataAccessFactory;
+import com.google.inject.Inject;
 
 import java.util.List;
 
 // open, save and save as of the open repository (user stories 2 and 3), with the persistence of the preferences
 public class RepositoryService implements RepositoryPersistenceBusinessInterface {
-
-    private static RepositoryService myself;
 
     private final RepositoryBusinessInterface repositoryModel;
     private final RepositoryDataAccessInterface repositoryDataAccess;
@@ -27,22 +23,11 @@ public class RepositoryService implements RepositoryPersistenceBusinessInterface
     private Repository savedRepository;
     private String savedLocation;
 
-    // allows tests to use a mocked model and data access
+    // the data access is the one of the persistence in the preferences at startup (see BackendDiModule)
+    @Inject
     protected RepositoryService(RepositoryBusinessInterface repositoryModel, RepositoryDataAccessInterface repositoryDataAccess) {
         this.repositoryModel = repositoryModel;
         this.repositoryDataAccess = repositoryDataAccess;
-    }
-
-    private RepositoryService() {
-        this(RepositoryModel.getInstance(),
-                RepositoryDataAccessFactory.create(PreferencesModel.getInstance().getPersistence()));
-    }
-
-    public static RepositoryService getInstance() {
-        if (myself == null) {
-            myself = new RepositoryService();
-        }
-        return myself;
     }
 
     @Override

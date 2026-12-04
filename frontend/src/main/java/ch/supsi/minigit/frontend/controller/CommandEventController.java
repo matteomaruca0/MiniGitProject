@@ -6,7 +6,7 @@ public interface CommandEventController extends EventController {
     // a command line of the GUI command line
     void executeCommand(String command);
 
-    // a command line of the CLI, which also offers the commands for the CLI only (none at the moment)
+    // a command line of the CLI, which also offers the commands for the CLI only (its menu)
     void executeCliCommand(String command);
 
     // add all the relevant missing behaviours

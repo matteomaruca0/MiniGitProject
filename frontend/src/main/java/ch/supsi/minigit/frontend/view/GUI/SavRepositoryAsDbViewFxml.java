@@ -5,6 +5,7 @@ import ch.supsi.minigit.frontend.command.SaveRepositoryAsCommand;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import com.google.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -28,7 +29,6 @@ public class SavRepositoryAsDbViewFxml implements SaveRepositoryAsInterface {
     //Value for the translation
     private static final String INSERT_NEW_REPO_KEY = "action.newRepository";
 
-    private static SavRepositoryAsDbViewFxml myself;
 
     private RepositoryEventHandler repositoryModel;
     private TranslationsEventHandler translationModel;
@@ -53,27 +53,20 @@ public class SavRepositoryAsDbViewFxml implements SaveRepositoryAsInterface {
     private Button makeRepoButton;
 
 
-    private SavRepositoryAsDbViewFxml() {
-    }
-
-    public static SavRepositoryAsDbViewFxml getInstance(){
-        if (myself == null){
-            myself = new SavRepositoryAsDbViewFxml();
-
-            try {
-                URL fxmlUrl = SavRepositoryAsDbViewFxml.class.getResource("/saverepositoryasdbview.fxml");
-                if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
-                    fxmlLoader.setController(myself);
-                    fxmlLoader.load();
-                }
-
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
+    @Inject
+    protected SavRepositoryAsDbViewFxml(TranslationsEventHandler translations) {
+        try {
+            URL fxmlUrl = SavRepositoryAsDbViewFxml.class.getResource("/saverepositoryasdbview.fxml");
+            if (fxmlUrl != null) {
+                FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl, translations);
+                fxmlLoader.setController(this);
+                fxmlLoader.load();
             }
-        }
 
-        return myself;
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override

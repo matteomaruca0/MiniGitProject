@@ -5,6 +5,7 @@ import ch.supsi.minigit.frontend.command.SavePreferencesCommand;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.PreferencesEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import com.google.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -27,8 +28,6 @@ public class PreferencesViewFxml implements DialogFxView {
     // the supported values are shown with their translated name, e.g. preferences.language.en-US=English
     private static final String LANGUAGE_NAME_KEY_PREFIX = "preferences.language.";
     private static final String PERSISTENCE_NAME_KEY_PREFIX = "preferences.persistence.";
-
-    private static PreferencesViewFxml myself;
 
     private PreferencesEventHandler preferencesModel;
 
@@ -60,26 +59,20 @@ public class PreferencesViewFxml implements DialogFxView {
     @FXML
     private Button saveButton;
 
-    private PreferencesViewFxml() {}
-
-    public static PreferencesViewFxml getInstance() {
-        if (myself == null) {
-            myself = new PreferencesViewFxml();
-
-            try {
-                URL fxmlUrl = PreferencesViewFxml.class.getResource("/preferencesview.fxml");
-                if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
-                    fxmlLoader.setController(myself);
-                    fxmlLoader.load();
-                }
-
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
+    @Inject
+    protected PreferencesViewFxml(TranslationsEventHandler translations) {
+        try {
+            URL fxmlUrl = PreferencesViewFxml.class.getResource("/preferencesview.fxml");
+            if (fxmlUrl != null) {
+                FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl, translations);
+                fxmlLoader.setController(this);
+                fxmlLoader.load();
             }
-        }
 
-        return myself;
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override

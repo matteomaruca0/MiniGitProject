@@ -2,8 +2,6 @@ package ch.supsi.minigit.frontend.controller;
 
 import ch.supsi.minigit.frontend.view.DialogView;
 
-import java.util.List;
-
 public interface RepositoryEventController extends EventController {
 
     // the view that asks the name of the new repository

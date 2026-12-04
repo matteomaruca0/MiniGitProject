@@ -1,13 +1,8 @@
 package ch.supsi.minigit.frontend.view;
 
-import ch.supsi.minigit.backend.application.controller.MiniGitControllerFacade;
-import ch.supsi.minigit.backend.business.model.RepositoryModel;
+import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.frontend.BaseFxTest;
 import ch.supsi.minigit.frontend.MainFx;
-import ch.supsi.minigit.frontend.controller.CommandExecutionController;
-import ch.supsi.minigit.frontend.controller.FileController;
-import ch.supsi.minigit.frontend.controller.QuitController;
-import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.GUI.DialogFxView;
 import ch.supsi.minigit.frontend.view.GUI.QuitViewFxml;
@@ -42,26 +37,19 @@ class UnsavedFileViewFxmlTest extends BaseFxTest {
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // @Start runs before the @BeforeEach of BaseFxTest: the application must get a new model and new controllers,
-        // and the repository of the backend, shared by all the tests, must be closed as when the GUI starts (Q&A 7)
-        RepositoryModel.getInstance().setCurrentRepository(null);
-        setSingleton(MiniGitModel.class, null);
-        setSingleton(CommandExecutionController.class, null);
-        setSingleton(RepositoryController.class, null);
-        setSingleton(FileController.class, null);
-        setSingleton(QuitController.class, null);
-        this.model = MiniGitModel.getInstance();
-        this.unsavedFileView = UnsavedFileViewFxml.getInstance();
-        new MainFx().start(stage);
+        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
+        MainFx application = this.newApplication();
+        this.model = instance(MiniGitModel.class);
+        this.unsavedFileView = instance(UnsavedFileViewFxml.class);
+        application.start(stage);
     }
 
     @AfterEach
     void closeTheDialogsAndTheRepository(FxRobot robot) {
         robot.interact(() -> {
             this.unsavedFileView.close();
-            QuitViewFxml.getInstance().close();
+            instance(QuitViewFxml.class).close();
         });
-        RepositoryModel.getInstance().setCurrentRepository(null);
     }
 
     @Test
@@ -97,7 +85,7 @@ class UnsavedFileViewFxmlTest extends BaseFxTest {
         assertFalse(this.isAsking());
         assertEquals(Optional.of("a.txt"), this.model.getSelectedFile());
         assertEquals("a.txt", fileManager(robot).getSelectionModel().getSelectedItem());
-        assertEquals("edited", MiniGitControllerFacade.getInstance().readContent("b.txt"));
+        assertEquals("edited", instance(MiniGitControllerFacadeInterface.class).readContent("b.txt"));
         assertFalse(this.model.hasUnsavedEdits());
     }
 
@@ -109,7 +97,7 @@ class UnsavedFileViewFxmlTest extends BaseFxTest {
         this.answer(robot, ButtonBar.ButtonData.NO);
 
         assertEquals(Optional.of("a.txt"), this.model.getSelectedFile());
-        assertEquals("", MiniGitControllerFacade.getInstance().readContent("b.txt"));
+        assertEquals("", instance(MiniGitControllerFacadeInterface.class).readContent("b.txt"));
         assertFalse(this.model.hasUnsavedEdits());
     }
 

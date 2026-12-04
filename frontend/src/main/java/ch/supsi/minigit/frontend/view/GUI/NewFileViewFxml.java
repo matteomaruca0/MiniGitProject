@@ -4,6 +4,7 @@ import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.NewFileCommand;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import com.google.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -24,8 +25,6 @@ import java.util.HashMap;
 public class NewFileViewFxml implements DialogFxView {
 
     private static final String TITLE_KEY = "action.newFile";
-
-    private static NewFileViewFxml myself;
 
     private TranslationsEventHandler translationsModel;
 
@@ -49,26 +48,20 @@ public class NewFileViewFxml implements DialogFxView {
     @FXML
     private Button createButton;
 
-    private NewFileViewFxml() {}
-
-    public static NewFileViewFxml getInstance() {
-        if (myself == null) {
-            myself = new NewFileViewFxml();
-
-            try {
-                URL fxmlUrl = NewFileViewFxml.class.getResource("/newfileview.fxml");
-                if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
-                    fxmlLoader.setController(myself);
-                    fxmlLoader.load();
-                }
-
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
+    @Inject
+    protected NewFileViewFxml(TranslationsEventHandler translations) {
+        try {
+            URL fxmlUrl = NewFileViewFxml.class.getResource("/newfileview.fxml");
+            if (fxmlUrl != null) {
+                FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl, translations);
+                fxmlLoader.setController(this);
+                fxmlLoader.load();
             }
-        }
 
-        return myself;
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override

@@ -5,6 +5,7 @@ import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 import ch.supsi.minigit.backend.dataaccess.db.repository.RepositoryDao;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,13 +16,19 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class RepositoryDbDataAccessTest {
 
-    private RepositoryDbDataAccess repositoryDbDataAccess = RepositoryDbDataAccess.getInstance();
     private static JpaManager jpaManager;
+
+    private static RepositoryDbDataAccess repositoryDbDataAccess;
 
     @BeforeAll
     static void setUpAll() {
-        JpaManager.setPersistenceUnitName("minigit-test-pu");
-        jpaManager = JpaManager.getInstance();
+        jpaManager = new JpaManager("minigit-test-pu");
+        repositoryDbDataAccess = new RepositoryDbDataAccess(new RepositoryDao(jpaManager));
+    }
+
+    @AfterAll
+    static void tearDownAll() {
+        jpaManager.close();
     }
 
     // the repositories are deleted with their branches, files and versions (cascade)

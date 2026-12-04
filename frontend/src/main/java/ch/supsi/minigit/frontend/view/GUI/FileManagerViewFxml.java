@@ -8,6 +8,7 @@ import ch.supsi.minigit.frontend.event.FileSelectedChangeEvent;
 import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import com.google.inject.Inject;
 import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -26,7 +27,6 @@ import java.util.Optional;
 
 public class FileManagerViewFxml implements ControlledFxView {
 
-    private static FileManagerViewFxml myself;
 
     private TranslationsEventHandler translationsModel;
 
@@ -58,7 +58,9 @@ public class FileManagerViewFxml implements ControlledFxView {
 
     private MenuItem deleteMenuItem;
 
-    private FileManagerViewFxml() {
+    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
+    @Inject
+    protected FileManagerViewFxml(TranslationsEventHandler translations) {
         // the texts are set in initialize(), when the model with the translations is available
         this.editMenuItem = new MenuItem();
         this.saveMenuItem = new MenuItem();
@@ -72,25 +74,17 @@ public class FileManagerViewFxml implements ControlledFxView {
                 this.resetMenuItem,
                 this.deleteMenuItem
         );
-    }
 
-    public static FileManagerViewFxml getInstance() {
-        if (myself == null) {
-            myself = new FileManagerViewFxml();
-
-            try {
-                URL fxmlUrl = FileManagerViewFxml.class.getResource("/filemanagerview.fxml");
-                if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
-                    fxmlLoader.setController(myself);
-                    fxmlLoader.load();
-                }
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+        try {
+            URL fxmlUrl = FileManagerViewFxml.class.getResource("/filemanagerview.fxml");
+            if (fxmlUrl != null) {
+                FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl, translations);
+                fxmlLoader.setController(this);
+                fxmlLoader.load();
             }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
-
-        return myself;
     }
 
     @Override
@@ -109,7 +103,7 @@ public class FileManagerViewFxml implements ControlledFxView {
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
-        // select file: the view is a singleton, initialized again by every application (e.g. in the tests), the listener is added once
+        // select file: the listener is added once, also if the view is initialized again
         this.selectFileCommand = (SelectFileCommand) commands.get("selectFileCommand");
         this.fileManagerView.getSelectionModel().selectedItemProperty().removeListener(this.selectionListener);
         this.fileManagerView.getSelectionModel().selectedItemProperty().addListener(this.selectionListener);

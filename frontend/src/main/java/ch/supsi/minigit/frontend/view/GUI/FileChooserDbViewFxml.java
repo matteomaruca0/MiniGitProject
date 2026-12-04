@@ -4,6 +4,7 @@ import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.OpenRepositoryCommand;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import com.google.inject.Inject;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -26,7 +27,6 @@ public class FileChooserDbViewFxml implements FileChooserInterface {
 
     private static final String LOAD_REPO_KEY = "repository.load.choose";
 
-    private static FileChooserDbViewFxml myself;
 
     private MiniGitEventHandler model;
     private TranslationsEventHandler translationsModel;
@@ -53,24 +53,19 @@ public class FileChooserDbViewFxml implements FileChooserInterface {
     @FXML
     private Button loadButton;
 
-    private FileChooserDbViewFxml(){}
-
-    public static FileChooserDbViewFxml getInstance(){
-        if (myself == null) {
-            myself = new FileChooserDbViewFxml();
-
-            try {
-                URL fxmlUrl = FileChooserDbViewFxml.class.getResource("/filechooserdbview.fxml");
-                if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
-                    fxmlLoader.setController(myself);
-                    fxmlLoader.load();
-                }
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
+    @Inject
+    protected FileChooserDbViewFxml(TranslationsEventHandler translations) {
+        try {
+            URL fxmlUrl = FileChooserDbViewFxml.class.getResource("/filechooserdbview.fxml");
+            if (fxmlUrl != null) {
+                FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl, translations);
+                fxmlLoader.setController(this);
+                fxmlLoader.load();
             }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
-        return myself;
     }
 
     @Override

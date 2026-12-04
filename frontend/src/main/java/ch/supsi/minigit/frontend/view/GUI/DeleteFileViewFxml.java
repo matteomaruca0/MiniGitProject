@@ -20,8 +20,6 @@ public class DeleteFileViewFxml implements DialogFxView {
 
     private static final String QUESTION_KEY = "file.delete.question";
 
-    private static DeleteFileViewFxml myself;
-
     private FileEventHandler fileModel;
 
     private TranslationsEventHandler translationsModel;
@@ -36,22 +34,14 @@ public class DeleteFileViewFxml implements DialogFxView {
 
     private ButtonType yesButtonType;
 
-    private DeleteFileViewFxml() {}
-
-    public static DeleteFileViewFxml getInstance() {
-        if (myself == null) {
-            myself = new DeleteFileViewFxml();
-        }
-
-        return myself;
-    }
+    protected DeleteFileViewFxml() {}
 
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {
         this.deleteFileCommand = commands.get("deleteFileCommand");
         this.fileModel = model;
         this.translationsModel = model;
-        // the view is a singleton, initialized again by every application (e.g. in the tests): its dialog is created again
+        // the dialog is created again if the view is initialized again
         this.alert = null;
     }
 

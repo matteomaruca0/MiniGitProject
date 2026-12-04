@@ -13,21 +13,12 @@ import java.util.HashMap;
 
 public class FileChooserFsViewFxml implements FileChooserInterface {
 
-    private static FileChooserFsViewFxml myself;
-
     private TranslationsEventHandler translationsModel;
 
     //Commands (necessary)
     private OpenRepositoryCommand openRepositoryCommand;
 
     private Window owner;
-
-    public static FileChooserFsViewFxml getInstance(){
-        if (myself == null)
-            myself = new FileChooserFsViewFxml();
-
-        return myself;
-    }
 
     @Override
     public void initialize(HashMap<String, Command> commands, MiniGitEventHandler model) {

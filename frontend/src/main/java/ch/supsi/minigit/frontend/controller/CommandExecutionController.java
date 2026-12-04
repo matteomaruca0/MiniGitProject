@@ -2,25 +2,17 @@ package ch.supsi.minigit.frontend.controller;
 
 import ch.supsi.minigit.frontend.model.CommandEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
+import com.google.inject.Inject;
 
 import java.util.List;
 
 public class CommandExecutionController implements CommandEventController {
 
-    private static CommandExecutionController myself;
-
     private final CommandEventHandler commandModel;
 
-    protected CommandExecutionController() {
-        this.commandModel = MiniGitModel.getInstance();
-    }
-
-    public static CommandExecutionController getInstance() {
-        if (myself == null) {
-            myself = new CommandExecutionController();
-        }
-
-        return myself;
+    @Inject
+    protected CommandExecutionController(CommandEventHandler commandModel) {
+        this.commandModel = commandModel;
     }
 
     @Override

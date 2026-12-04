@@ -3,26 +3,17 @@ package ch.supsi.minigit.backend.application.controller;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsControllerInterface;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
-import ch.supsi.minigit.backend.business.model.TranslationsModel;
+import com.google.inject.Inject;
 
 import java.util.ResourceBundle;
 
 public class TranslationsController implements TranslationsControllerInterface {
 
-    private static TranslationsController myself;
-
     private final TranslationsBusinessInterface translationsModel;
 
-    protected TranslationsController() {
-        this.translationsModel = TranslationsModel.getInstance();
-    }
-
-    public static TranslationsController getInstance() {
-        if (myself == null) {
-            myself = new TranslationsController();
-        }
-
-        return myself;
+    @Inject
+    protected TranslationsController(TranslationsBusinessInterface translationsModel) {
+        this.translationsModel = translationsModel;
     }
 
     @Override

@@ -1,12 +1,13 @@
 package ch.supsi.minigit.frontend.view;
 
-import ch.supsi.minigit.backend.application.controller.MiniGitControllerFacade;
+import ch.supsi.minigit.backend.application.BackendDiModule;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.backend.dataaccess.properties.TranslationsPropertiesDataAccess;
 import ch.supsi.minigit.frontend.BaseFxTest;
 import ch.supsi.minigit.frontend.MainFx;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.GUI.PreferencesViewFxml;
+import com.google.inject.Guice;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.MenuBar;
@@ -37,17 +38,17 @@ class PreferencesViewFxmlTest extends BaseFxTest {
         this.primaryStage = stage;
 
         // the real backend: the tests that change the preferences stub savePreferences, so that nothing is written
-        this.backend = spy(MiniGitControllerFacade.getInstance());
+        this.backend = spy(Guice.createInjector(new BackendDiModule()).getInstance(MiniGitControllerFacadeInterface.class));
 
-        this.model = new MiniGitModel(this.backend) {};
-        setSingleton(MiniGitModel.class, this.model);
-
-        new MainFx().start(stage);
+        MainFx application = this.newApplication(
+                binder -> binder.bind(MiniGitControllerFacadeInterface.class).toInstance(this.backend));
+        this.model = instance(MiniGitModel.class);
+        application.start(stage);
     }
 
     @AfterEach
     void closeDialog(FxRobot robot) {
-        robot.interact(() -> PreferencesViewFxml.getInstance().close());
+        robot.interact(() -> instance(PreferencesViewFxml.class).close());
     }
 
     private static void openPreferences(FxRobot robot) {
@@ -61,16 +62,16 @@ class PreferencesViewFxmlTest extends BaseFxTest {
         robot.interact(preferencesMenuItem::fire);
     }
 
-    private static boolean dialogIsShowing() {
-        return PreferencesViewFxml.getInstance().getNode().getScene().getWindow().isShowing();
+    private boolean dialogIsShowing() {
+        return instance(PreferencesViewFxml.class).getNode().getScene().getWindow().isShowing();
     }
 
-    private static ComboBox<String> comboBox(FxRobot robot, String id) {
-        return robot.from(PreferencesViewFxml.getInstance().getNode()).lookup(id).queryComboBox();
+    private ComboBox<String> comboBox(FxRobot robot, String id) {
+        return robot.from(instance(PreferencesViewFxml.class).getNode()).lookup(id).queryComboBox();
     }
 
-    private static Button button(FxRobot robot, String id) {
-        return robot.from(PreferencesViewFxml.getInstance().getNode()).lookup(id).queryButton();
+    private Button button(FxRobot robot, String id) {
+        return robot.from(instance(PreferencesViewFxml.class).getNode()).lookup(id).queryButton();
     }
 
     private static String feedbackArea(FxRobot robot) {
@@ -113,7 +114,7 @@ class PreferencesViewFxmlTest extends BaseFxTest {
     @Test
     void everySupportedValueHasANameInEverySupportedLanguage() {
         for (String language : this.model.getSupportedLanguages()) {
-            ResourceBundle translations = TranslationsPropertiesDataAccess.getInstance().getTranslations(Locale.forLanguageTag(language));
+            ResourceBundle translations = new TranslationsPropertiesDataAccess() {}.getTranslations(Locale.forLanguageTag(language));
 
             for (String value : this.model.getSupportedLanguages()) {
                 assertTrue(translations.containsKey("preferences.language." + value), value + " in " + language);

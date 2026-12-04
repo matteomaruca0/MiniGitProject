@@ -1,5 +1,6 @@
 package ch.supsi.minigit.backend.business.interpreter;
 
+import ch.supsi.minigit.backend.application.BackendDiModule;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.entity.Repository;
@@ -8,6 +9,7 @@ import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import ch.supsi.minigit.backend.business.interpreter.command.RepositoryCommand;
 import ch.supsi.minigit.backend.business.model.TranslationsModel;
 import ch.supsi.minigit.backend.dataaccess.properties.TranslationsPropertiesDataAccess;
+import com.google.inject.Guice;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -19,6 +21,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class CommandHandlerTest {
+
+    // the registry with the commands of the requirements, wired as in the application
+    private static CommandRegistryInterface requiredCommands() {
+        return Guice.createInjector(new BackendDiModule()).getInstance(CommandRegistryInterface.class);
+    }
 
     // a repository command that records its executions, or fails with the given error
     private static class RepositoryCommandFake extends RepositoryCommand {
@@ -52,13 +59,13 @@ class CommandHandlerTest {
     // the real translations, to check the exact messages of the requirements;
     // the protected constructor is reached through an anonymous subclass
     private static TranslationsBusinessInterface translations(String language) {
-        return new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), language) {};
+        return new TranslationsModel(new TranslationsPropertiesDataAccess() {}, language) {};
     }
 
     @BeforeEach
     void setUp() {
         this.repositoryModel = mock(RepositoryBusinessInterface.class);
-        this.handler = new CommandHandler(CommandParser.getInstance(), CommandRegistry.getInstance(), this.repositoryModel, translations("en-US"));
+        this.handler = new CommandHandler(new CommandParser(), requiredCommands(), this.repositoryModel, translations("en-US"));
     }
 
     private void openRepository() {
@@ -70,7 +77,7 @@ class CommandHandlerTest {
         CommandRegistry registry = new CommandRegistry();
         registry.register(command);
 
-        return new CommandHandler(CommandParser.getInstance(), registry, this.repositoryModel, translations("en-US"));
+        return new CommandHandler(new CommandParser(), registry, this.repositoryModel, translations("en-US"));
     }
 
     private List<String> output(String commandLine) {
@@ -96,9 +103,6 @@ class CommandHandlerTest {
         assertOutput("usage: branch -l | branch -s | branch -d BRANCH", "branch");
         assertOutput("usage: checkout -b BRANCH", "checkout -b");
         assertOutput("usage: clear", "clear now");
-        assertOutput("usage: help", "help touch");
-        assertOutput("usage: about", "about now");
-        assertOutput("usage: preferences", "preferences -l");
     }
 
     @Test
@@ -125,7 +129,7 @@ class CommandHandlerTest {
 
     @Test
     void theFeedbackIsTranslatedButTheCommandsAreNot() {
-        CommandHandler italianHandler = new CommandHandler(CommandParser.getInstance(), CommandRegistry.getInstance(), this.repositoryModel, translations("it-CH"));
+        CommandHandler italianHandler = new CommandHandler(new CommandParser(), requiredCommands(), this.repositoryModel, translations("it-CH"));
 
         assertEquals(List.of("push: comando non trovato"), italianHandler.execute("push"));
         assertEquals(List.of("uso: touch FILE..."), italianHandler.execute("touch"));
@@ -200,10 +204,61 @@ class CommandHandlerTest {
     }
 
     @Test
-    void theShortNamesHAndPAreNotCommands() {
-        // the CLI uses the full names, help and preferences
-        assertOutput("h: command not found", "h");
-        assertOutput("p: command not found", "p");
+    void theMenuOfTheCliIsNotFoundInTheGui() {
+        // the GUI has its menu bar
+        List.of("n", "o", "s", "sa", "p", "h", "a", "q")
+                .forEach(command -> assertOutput(command + ": command not found", command));
+    }
+
+    @Test
+    void theMenuOfTheCliAsksTheClientToDoItsAction() {
+        this.openRepository();
+
+        assertEquals(List.of("new.repository"), this.handler.executeCli("n"));
+        assertEquals(List.of("open.repository"), this.handler.executeCli("o"));
+        assertEquals(List.of("save.repository"), this.handler.executeCli("s"));
+        assertEquals(List.of("save.repository.as"), this.handler.executeCli("sa"));
+    }
+
+    @Test
+    void theLettersOfTheCliAskTheClientToShowItsQuestionsOrToQuit() {
+        assertEquals(List.of("get.preferences"), this.handler.executeCli("p"));
+        assertEquals(List.of("get.help"), this.handler.executeCli("h"));
+        assertEquals(List.of("get.about"), this.handler.executeCli("a"));
+        assertEquals(List.of("quit"), this.handler.executeCli("q"));
+        assertEquals(List.of("usage: q"), this.handler.executeCli("q now"));
+    }
+
+    @Test
+    void theFullNamesOfTheMenuAreNotCommandsInBothClients() {
+        // the GUI has its menu bar, the CLI the letters of its menu: the GUI command line is for the filesystem and VCS commands
+        for (String command : List.of("help", "about", "preferences", "quit")) {
+            assertEquals(List.of(command + ": command not found"), this.handler.execute(command), "GUI " + command);
+            assertEquals(List.of(command + ": command not found"), this.handler.executeCli(command), "CLI " + command);
+        }
+    }
+
+    @Test
+    void newAndOpenDoNotNeedARepositoryButSaveDoes() {
+        // Q&A 7: the CLI starts without a repository
+        assertEquals(List.of("new.repository"), this.handler.executeCli("n"));
+        assertEquals(List.of("open.repository"), this.handler.executeCli("o"));
+        assertEquals(List.of("No repository is open"), this.handler.executeCli("s"));
+        assertEquals(List.of("No repository is open"), this.handler.executeCli("sa"));
+    }
+
+    @Test
+    void theMenuOfTheCliHasNoArguments() {
+        // the CLI asks the name of the repository after the command
+        assertEquals(List.of("usage: sa"), this.handler.executeCli("sa myrepo"));
+        assertEquals(List.of("usage: o"), this.handler.executeCli("o myrepo"));
+    }
+
+    @Test
+    void theCliOffersAlsoTheCommandsOfTheGui() {
+        assertEquals(List.of("No repository is open"), this.handler.executeCli("touch a.txt"));
+        assertEquals(List.of("clear"), this.handler.executeCli("clear"));
+        assertEquals(List.of("push: command not found"), this.handler.executeCli("push"));
     }
 
     //TODO change if we keep this type of commands through the VCS Commands

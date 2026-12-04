@@ -1,28 +1,18 @@
 package ch.supsi.minigit.frontend.controller;
 
-import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.view.DialogView;
-
-import java.util.List;
+import com.google.inject.Inject;
 
 public class RepositoryController implements RepositoryEventController {
-    private static RepositoryController myself;
-
     private final RepositoryEventHandler repositoryModel;
 
     private DialogView saveRepoAsView;
     private DialogView fileChooserView;
 
-    protected RepositoryController() {
-        this.repositoryModel = MiniGitModel.getInstance();
-    }
-
-    public static RepositoryController getInstance(){
-        if (myself == null)
-            myself = new RepositoryController();
-
-        return myself;
+    @Inject
+    protected RepositoryController(RepositoryEventHandler repositoryModel) {
+        this.repositoryModel = repositoryModel;
     }
 
     @Override

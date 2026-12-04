@@ -12,20 +12,10 @@ public class ClientVersionInfo implements ClientVersionInfoInterface {
     // filled by Maven at build time with the project version and the build timestamp
     private static final String RESOURCE = "frontend/version.properties";
 
-    private static ClientVersionInfo myself;
-
     private final Properties properties;
 
     protected ClientVersionInfo() {
         this.properties = loadProperties();
-    }
-
-    public static ClientVersionInfo getInstance() {
-        if (myself == null) {
-            myself = new ClientVersionInfo();
-        }
-
-        return myself;
     }
 
     @Override

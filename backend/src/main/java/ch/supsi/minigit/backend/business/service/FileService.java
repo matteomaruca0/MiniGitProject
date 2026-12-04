@@ -11,7 +11,7 @@ import ch.supsi.minigit.backend.business.exceptions.FileAlreadyExistsException;
 import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
-import ch.supsi.minigit.backend.business.model.RepositoryModel;
+import com.google.inject.Inject;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -22,18 +22,11 @@ import java.util.stream.Collectors;
 
 //Chiedere se i metodi vanno lasciati al file anche se in realta li aggiungiamo al branch
 public class FileService implements FileBusinessInterface {
-    private static FileService myself;
     private final RepositoryBusinessInterface repositoryModel;
 
-    private FileService() {
-        this.repositoryModel = RepositoryModel.getInstance();
-    }
-
-    public static FileService getInstance() {
-        if (myself == null) {
-            myself = new FileService();
-        }
-        return myself;
+    @Inject
+    protected FileService(RepositoryBusinessInterface repositoryModel) {
+        this.repositoryModel = repositoryModel;
     }
 
     @Override
@@ -44,7 +37,6 @@ public class FileService implements FileBusinessInterface {
             File file = findFile(branch, name);
             if (file == null) {
                 branch.addFile(new File(name, "", branch));
-                branch.getDeletedFiles().remove(name);
                 branch.getRepository().markUnsavedChanges();
             } else {
                 throw new FileAlreadyExistsException(name);
@@ -60,11 +52,7 @@ public class FileService implements FileBusinessInterface {
             if (file == null) {
                 throw new FileNotFoundException(name);
             }
-            // TODO (branch status): a removed file that was committed must appear as deleted in branch -s
-            branch.getFiles().remove(file);
-            if (file.getCommittedContent() != null) {
-                branch.getDeletedFiles().add(name);
-            }
+            branch.removeFile(file);
             branch.getRepository().markUnsavedChanges();
         }
     }

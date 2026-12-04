@@ -1,10 +1,7 @@
 package ch.supsi.minigit.frontend.view;
 
-import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import ch.supsi.minigit.frontend.BaseFxTest;
 import ch.supsi.minigit.frontend.MainFx;
-import ch.supsi.minigit.frontend.controller.CommandExecutionController;
-import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.GUI.AboutViewFxml;
 import ch.supsi.minigit.frontend.view.GUI.HelpViewFxml;
@@ -26,30 +23,25 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CommandLineViewFxmlTest extends BaseFxTest {
 
-    // the model used by the application of this test (the singleton is reset before every test)
+    // the model used by the application of this test (a new one for every test)
     private MiniGitModel model;
 
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // @Start runs before the @BeforeEach of BaseFxTest: the application must get a new model and new controllers,
-        // and the repository of the backend, shared by all the tests, must be closed as when the GUI starts (Q&A 7)
-        RepositoryModel.getInstance().setCurrentRepository(null);
-        setSingleton(MiniGitModel.class, null);
-        setSingleton(CommandExecutionController.class, null);
-        setSingleton(RepositoryController.class, null);
-        this.model = MiniGitModel.getInstance();
-        new MainFx().start(stage);
+        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
+        MainFx application = this.newApplication();
+        this.model = instance(MiniGitModel.class);
+        application.start(stage);
     }
 
     @AfterEach
     void closeDialogs(FxRobot robot) {
         robot.interact(() -> {
-            PreferencesViewFxml.getInstance().close();
-            HelpViewFxml.getInstance().close();
-            AboutViewFxml.getInstance().close();
+            instance(PreferencesViewFxml.class).close();
+            instance(HelpViewFxml.class).close();
+            instance(AboutViewFxml.class).close();
         });
-        RepositoryModel.getInstance().setCurrentRepository(null);
     }
 
     // Q&A 7: the GUI starts without a repository, the commands are enabled once one is created or opened
@@ -111,16 +103,16 @@ class CommandLineViewFxmlTest extends BaseFxTest {
         assertEquals(this.model.translate("command.error.usage", "ls [-l] [FILE...]"), feedbackText(robot));
     }
 
-    // DIALOGS: preferences, help and about open the same dialogs as the menu, without feedback
-    //TODO this type of commands are not VCS commands so they have to be in the frontend
-    //We dont test them like a VCS commands
+    // DIALOGS: preferences, help, about and quit are only in the menu bar, the command line does not offer them
 
     @Test
-    void aWrongSyntaxOfADialogCommandShowsTheUsageWithoutTheDialog(FxRobot robot) {
-        enter(robot, "help touch");
+    void theMenuIsNotACommandOfTheCommandLine(FxRobot robot) {
+        for (String command : List.of("help", "about", "preferences", "quit", "h", "q")) {
+            enter(robot, command);
 
-        assertFalse(isShowing(HelpViewFxml.getInstance()));
-        assertEquals(this.model.translate("command.error.usage", "help"), feedbackText(robot));
+            assertEquals(this.model.translate("command.error.notFound", command), feedbackText(robot), command);
+        }
+        assertFalse(isShowing(instance(HelpViewFxml.class)));
     }
 
     @Test
@@ -152,6 +144,6 @@ class CommandLineViewFxmlTest extends BaseFxTest {
     }
 
     private String helpText(FxRobot robot) {
-        return robot.from(HelpViewFxml.getInstance().getNode()).lookup("#helpTextArea").queryAs(TextArea.class).getText();
+        return robot.from(instance(HelpViewFxml.class).getNode()).lookup("#helpTextArea").queryAs(TextArea.class).getText();
     }
 }

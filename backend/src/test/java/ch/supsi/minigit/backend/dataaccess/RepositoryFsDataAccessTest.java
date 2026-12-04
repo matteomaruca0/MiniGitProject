@@ -16,7 +16,7 @@ public class RepositoryFsDataAccessTest {
     @TempDir
     Path tmpDir;
 
-    private final RepositoryFsDataAccess repositoryFsDataAccess = RepositoryFsDataAccess.getInstance();
+    private final RepositoryFsDataAccess repositoryFsDataAccess = new RepositoryFsDataAccess();
 
     // the name of the repository is the one of the file
     @Test
@@ -65,6 +65,16 @@ public class RepositoryFsDataAccessTest {
         assertNotNull(loaded);
         assertEquals("repo", loaded.getNameRepo());
         assertTrue(loaded.getBranches().contains(new Branch("sprint/01", loaded)));
+    }
+
+    // like save and exists: the CLI opens with the same name/path it saved with
+    @Test
+    public void theExtensionCanBeLeftOutWhenLoading() throws Exception {
+        repositoryFsDataAccess.save(new Repository(null), tmpDir.resolve("repo").toString());
+
+        Repository loaded = repositoryFsDataAccess.load(tmpDir.resolve("repo").toString());
+
+        assertEquals("repo", loaded.getNameRepo());
     }
 
     @Test

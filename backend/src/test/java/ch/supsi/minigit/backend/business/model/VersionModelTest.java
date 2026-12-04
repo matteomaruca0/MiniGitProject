@@ -63,7 +63,7 @@ class VersionModelTest {
     // the values of the resource are filled by Maven when the backend is built
     @Test
     void theResourceOfTheBuildHasEveryValue() {
-        VersionModel versionModel = new VersionModel(VersionPropertiesDataAccess.getInstance());
+        VersionModel versionModel = new VersionModel(new VersionPropertiesDataAccess() {});
 
         assertEquals("MiniGit", versionModel.getApplicationName());
         assertFalse(versionModel.getVersion().contains("${"));

@@ -4,6 +4,7 @@ import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.model.CommandEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import com.google.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -24,8 +25,6 @@ public class HelpViewFxml implements DialogFxView {
 
     private static final String TITLE_KEY = "action.help";
 
-    private static HelpViewFxml myself;
-
     private CommandEventHandler commandModel;
 
     private TranslationsEventHandler translationsModel;
@@ -44,26 +43,20 @@ public class HelpViewFxml implements DialogFxView {
     @FXML
     private Button closeButton;
 
-    private HelpViewFxml() {}
-
-    public static HelpViewFxml getInstance() {
-        if (myself == null) {
-            myself = new HelpViewFxml();
-
-            try {
-                URL fxmlUrl = HelpViewFxml.class.getResource("/helpview.fxml");
-                if (fxmlUrl != null) {
-                    FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl);
-                    fxmlLoader.setController(myself);
-                    fxmlLoader.load();
-                }
-
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
+    @Inject
+    protected HelpViewFxml(TranslationsEventHandler translations) {
+        try {
+            URL fxmlUrl = HelpViewFxml.class.getResource("/helpview.fxml");
+            if (fxmlUrl != null) {
+                FXMLLoader fxmlLoader = FxmlLoaderFactory.create(fxmlUrl, translations);
+                fxmlLoader.setController(this);
+                fxmlLoader.load();
             }
-        }
 
-        return myself;
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override

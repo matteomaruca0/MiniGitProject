@@ -4,12 +4,11 @@ import ch.supsi.minigit.frontend.model.FileEventHandler;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.observer.Observable;
 import ch.supsi.minigit.frontend.view.DialogView;
+import com.google.inject.Inject;
 
 import java.util.Objects;
 
 public class FileController extends Observable implements FileEventController {
-
-    private static FileController myself;
 
     private final FileEventHandler fileModel;
 
@@ -22,16 +21,9 @@ public class FileController extends Observable implements FileEventController {
     // the action waiting for the pending edits to be saved or discarded, null if none is waiting
     private Runnable afterPendingEdits;
 
-    protected FileController() {
-        this.fileModel = MiniGitModel.getInstance();
-    }
-
-    public static FileController getInstance() {
-        if (myself == null) {
-            myself = new FileController();
-        }
-
-        return myself;
+    @Inject
+    protected FileController(FileEventHandler fileModel) {
+        this.fileModel = fileModel;
     }
 
     @Override
