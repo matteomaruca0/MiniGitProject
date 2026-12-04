@@ -7,7 +7,6 @@ import java.util.List;
 
 //TODO vedere se da tenere (Maru non la terrebbe inutile e ridondante)
 
-// a (CLI only): the CLI shows the application info on the terminal, like the about menu of the GUI
 public class AboutCommand implements InterpreterCommand {
 
     @Override

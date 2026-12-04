@@ -91,11 +91,6 @@ public class BackendDiModule extends AbstractModule {
         commands.addBinding().to(CheckoutCommand.class);
         commands.addBinding().to(MergeCommand.class);
         commands.addBinding().to(ClearCommand.class);
-        // the menu of the CLI, in the order it is printed when the CLI starts: the GUI has its menu bar
-        commands.addBinding().to(NewRepositoryCommand.class);
-        commands.addBinding().to(OpenRepositoryCommand.class);
-        commands.addBinding().to(SaveRepositoryCommand.class);
-        commands.addBinding().to(SaveRepositoryAsCommand.class);
         commands.addBinding().to(PreferencesCommand.class);
         commands.addBinding().to(HelpCommand.class);
         commands.addBinding().to(AboutCommand.class);

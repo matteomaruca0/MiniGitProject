@@ -13,15 +13,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * {@code ls [-l] [FILE...]} (in both clients, see {@link ch.supsi.minigit.backend.business.interpreter.CommandSynopsis#isCliOnly()}): lists the files of the current branch,
- * one per line in alphabetical order; all of them without files, otherwise only the given ones, after an error for each
- * given file that is not in the current branch.
- * <p>
- * With {@code -l} (Q&A 16) every line also has the date of the last commit of the file and an asterisk ({@code *})
- * next to the name of an unsaved file (e.g. the one edited in the GUI), like the file manager of the GUI:
- * e.g. {@code 11-06-2026 14:30  a.txt *}.
- */
 public class LsCommand extends FileCommand {
 
     private static final String LONG_FLAG = "-l";

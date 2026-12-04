@@ -31,25 +31,11 @@ public class CommandHandler implements CommandBusinessInterface {
         this.translationsModel = translationsModel;
     }
 
-    // the GUI command line does not offer the menu of the CLI: the GUI has its menu bar
-    private static final Set<CommandSynopsis> GUI_SYNOPSES = Arrays.stream(CommandSynopsis.values())
-            .filter(synopsis -> !synopsis.isCliOnly())
-            .collect(Collectors.toUnmodifiableSet());
-
     @Override
     public List<String> execute(String commandLine) {
-        return this.execute(commandLine, GUI_SYNOPSES);
-    }
-
-    @Override
-    public List<String> executeCli(String commandLine) {
-        return this.execute(commandLine, EnumSet.allOf(CommandSynopsis.class));
-    }
-
-    private List<String> execute(String commandLine, Collection<CommandSynopsis> availableSynopses) {
         try {
             //Tenta di parsare il comando (se esiste)
-            Optional<ParsedCommand> parsedCommand = this.parser.parse(commandLine, availableSynopses);
+            Optional<ParsedCommand> parsedCommand = this.parser.parse(commandLine);
 
             // Se va torna il comando parsato altrimenti non fa nulla
             return parsedCommand.isPresent() ?

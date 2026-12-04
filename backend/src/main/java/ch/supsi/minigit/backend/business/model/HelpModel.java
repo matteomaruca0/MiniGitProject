@@ -15,8 +15,6 @@ public class HelpModel implements HelpBusinessInterface {
 
     private static final String SEPARATOR = " -> ";
 
-    private static final String CLI_ONLY_KEY = "help.cliOnly";
-
     private final CommandRegistryInterface registry;
 
     private final TranslationsBusinessInterface translationsModel;
@@ -29,46 +27,21 @@ public class HelpModel implements HelpBusinessInterface {
 
     @Override
     public List<String> getHelp() {
-        // not filtered by the client: the GUI shows also the commands for the CLI only
-        return this.format(this.registry.getSynopses(), true);
-    }
+        List<CommandSynopsis> synopses = this.registry.getSynopses();
 
-    @Override
-    public List<String> getCliMenu() {
-        // every line of the menu is for the CLI only: the mark would be repeated on all of them
-        return this.format(this.registry.getSynopses().stream()
-                .filter(CommandSynopsis::isCliOnly)
-                .toList(), false);
-    }
-
-    @Override
-    public List<String> getRepositoryHelp() {
-        // the commands of the requirements on the open repository, not the save of the menu of the CLI
-        return this.format(this.registry.getSynopses().stream()
-                .filter(synopsis -> !synopsis.isCliOnly())
-                .filter(synopsis -> this.registry.get(synopsis.getCommand())
-                        .map(InterpreterCommand::requiresRepository)
-                        .orElse(false))
-                .toList(), true);
-    }
-
-    // one line per synopsis: the descriptions start in the same column, after the longest synopsis
-    private List<String> format(List<CommandSynopsis> synopses, boolean markClient) {
         int width = synopses.stream()
                 .mapToInt(synopsis -> synopsis.toString().length())
                 .max()
                 .orElse(0);
 
         return synopses.stream()
-                .map(synopsis -> String.format("%-" + width + "s", synopsis) + SEPARATOR + this.describe(synopsis, markClient))
+                .map(synopsis -> String.format("%-" + width + "s", synopsis) + SEPARATOR + this.describe(synopsis))
                 .toList();
     }
 
-    private String describe(CommandSynopsis synopsis, boolean markClient) {
+    private String describe(CommandSynopsis synopsis) {
         String description = this.translationsModel.translate(synopsis.getDescriptionKey());
 
-        return markClient && synopsis.isCliOnly()
-                ? description + " " + this.translationsModel.translate(CLI_ONLY_KEY)
-                : description;
+        return description;
     }
 }

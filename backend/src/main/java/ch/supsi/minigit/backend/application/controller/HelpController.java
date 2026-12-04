@@ -20,14 +20,4 @@ public class HelpController implements HelpControllerInterface {
     public List<String> getHelp() {
         return this.helpModel.getHelp();
     }
-
-    @Override
-    public List<String> getCliMenu() {
-        return this.helpModel.getCliMenu();
-    }
-
-    @Override
-    public List<String> getRepositoryHelp() {
-        return this.helpModel.getRepositoryHelp();
-    }
 }
