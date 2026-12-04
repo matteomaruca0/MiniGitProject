@@ -27,7 +27,6 @@ public class FileChooserDbViewFxml implements FileChooserInterface {
 
     private static final String LOAD_REPO_KEY = "repository.load.choose";
 
-
     private MiniGitEventHandler model;
     private TranslationsEventHandler translationsModel;
 

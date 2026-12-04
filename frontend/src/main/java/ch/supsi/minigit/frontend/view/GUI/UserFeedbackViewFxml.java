@@ -21,8 +21,6 @@ public class UserFeedbackViewFxml implements UncontrolledFxView {
 
     private TranslationsEventHandler translationsModel;
 
-    private FeedbackEventHandler feedbackModel;
-
     @FXML
     private ScrollPane userFeedbackBarContainerPane;
 
@@ -48,7 +46,6 @@ public class UserFeedbackViewFxml implements UncontrolledFxView {
     @Override
     public void initialize(MiniGitEventHandler model) {
         this.translationsModel = model;
-        this.feedbackModel = model;
     }
 
     @Override

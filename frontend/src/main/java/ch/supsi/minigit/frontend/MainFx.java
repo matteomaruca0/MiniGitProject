@@ -34,28 +34,28 @@ public class MainFx extends Application {
 
     // VIEWS
     @Inject @Named("menuBar")
-    private ControlledFxView menuBarView;
+    private MenuBarViewFxml menuBarView;
 
     @Inject @Named("toolBar")
-    private ControlledFxView toolBarView;
+    private ToolBarViewFxml toolBarView;
 
     @Inject @Named("commandLine")
     private ControlledFxView commandLineView;
 
     @Inject @Named("currentBranch")
-    private UncontrolledFxView currentBranchView;
+    private CurrentBranchViewFxml currentBranchView;
 
     @Inject @Named("fileManager")
-    private ControlledFxView fileManagerView;
+    private FileManagerViewFxml fileManagerView;
 
     @Inject @Named("currentFile")
-    private UncontrolledFxView currentFileView;
+    private CurrentFileViewFxml currentFileView;
 
     @Inject @Named("textEditor")
-    private ControlledFxView textEditorView;
+    private TextEditorViewFxml textEditorView;
 
     @Inject @Named("userFeedback")
-    private UncontrolledFxView userFeedbackView;
+    private UserFeedbackViewFxml userFeedbackView;
 
     @Inject @Named("preferences")
     private DialogFxView preferencesView;
@@ -74,7 +74,7 @@ public class MainFx extends Application {
     private DialogFxView fileChooserView;
 
     @Inject @Named("quit")
-    private DialogFxView quitView;
+    private QuitViewFxml quitView;
 
     @Inject @Named("newFile")
     private DialogFxView newFileView;

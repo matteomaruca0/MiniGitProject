@@ -23,14 +23,12 @@ import ch.supsi.minigit.frontend.controller.RepositoryEventController;
 import ch.supsi.minigit.frontend.event.FeedbackAddEvent;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.view.CLI.UserFeedbackViewCli;
-import ch.supsi.minigit.frontend.view.ControlledCliView;
+import ch.supsi.minigit.frontend.view.CLI.ControlledCliView;
 import ch.supsi.minigit.frontend.view.DialogView;
-import ch.supsi.minigit.frontend.view.UncontrolledView;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 
 import java.util.HashMap;
-import java.util.List;
 
 // the CLI client: the same models and controllers of the GUI, with the views of the terminal
 public class CliApplication {
@@ -47,6 +45,7 @@ public class CliApplication {
     private final DialogView quitView;
     private final DialogView openRepositoryView;
     private final DialogView saveRepositoryAsView;
+    private final DialogView fileChooserView;
     private final UserFeedbackViewCli userFeedbackView;
 
     // CONTROLLERS
@@ -66,7 +65,8 @@ public class CliApplication {
                              @Named("quit") DialogView quitView,
                              @Named("openRepository") DialogView openRepositoryView,
                              @Named("saveRepositoryAs") DialogView saveRepositoryAsView,
-                             @Named("userFeedback") UncontrolledView userFeedbackView,
+                             @Named("userFeedback") UserFeedbackViewCli userFeedbackView,
+                             @Named("fileChooser") DialogView fileChooserView,
                              CommandEventController commandExecutionController,
                              PreferencesEventController preferencesController,
                              HelpEventController helpController,
@@ -86,6 +86,7 @@ public class CliApplication {
         this.openRepositoryView = openRepositoryView;
         this.saveRepositoryAsView = saveRepositoryAsView;
         this.userFeedbackView = userFeedbackView;
+        this.fileChooserView = fileChooserView;
 
         // CONTROLLERS
         this.commandExecutionController = commandExecutionController;
@@ -153,7 +154,7 @@ public class CliApplication {
         this.helpController.initialize(this.helpView);
         this.aboutController.initialize(this.aboutView);
         this.quitController.initialize(this.quitView);
-        this.repositoryController.initialize();
+        this.repositoryController.initialize(this.saveRepositoryAsView, this.fileChooserView);
 
         // OBSERVERS: every feedback (command output, preferences) is printed by the feedback view
         this.miniGitModel.addObserver(this.userFeedbackView::onNewFeedbackMessage, FeedbackAddEvent.class);

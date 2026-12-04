@@ -1,7 +1,7 @@
 package ch.supsi.minigit.frontend;
 
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
-import ch.supsi.minigit.frontend.view.*;
+import ch.supsi.minigit.frontend.view.GUI.*;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provider;
 import com.google.inject.Provides;

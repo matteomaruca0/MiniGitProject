@@ -1,4 +1,4 @@
-package ch.supsi.minigit.frontend.view;
+package ch.supsi.minigit.frontend.view.CLI;
 
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.OpenRepositoryCommand;
@@ -6,6 +6,7 @@ import ch.supsi.minigit.frontend.console.CliConsoleInterface;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
 import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
 import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import ch.supsi.minigit.frontend.view.DialogView;
 import com.google.inject.Inject;
 
 import java.util.HashMap;
