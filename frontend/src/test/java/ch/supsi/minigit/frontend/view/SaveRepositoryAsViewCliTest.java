@@ -44,14 +44,13 @@ class SaveRepositoryAsViewCliTest {
 
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         ByteArrayInputStream input = new ByteArrayInputStream(typed.getBytes(StandardCharsets.UTF_8));
-        // the protected constructor of the console is reached through an anonymous subclass
-        SaveRepositoryAsViewCli view = new SaveRepositoryAsViewCli(new CliConsole(input, new PrintStream(output, true, StandardCharsets.UTF_8)) {});
+        // the protected constructors of the console and of the view are reached through anonymous subclasses
+        SaveRepositoryAsViewCli view = new SaveRepositoryAsViewCli(new CliConsole(input, new PrintStream(output, true, StandardCharsets.UTF_8)) {}) {};
 
         HashMap<String, Command> commands = new HashMap<>();
         commands.put("saveRepositoryAsCommand", new SaveRepositoryAsCommand(this.controller));
         view.initialize(commands, this.model);
 
-        view.update();
         view.show();
 
         return output.toString(StandardCharsets.UTF_8);

@@ -29,12 +29,14 @@ class HelpModelTest {
         return new TranslationsModel(new TranslationsPropertiesDataAccess() {}, language) {};
     }
 
-    // the help of a registry that knows only clear, h (for the CLI only) and ls, in the given language;
+    // the help of a registry that knows only clear, help and ls, in the given language;
     // the protected constructor of the empty registry is reached through an anonymous subclass
     private static HelpModel helpModel(String language) {
+        HelpModel helpModel = new HelpModel(requiredCommands(), translations("en-US"));
+
         CommandRegistry registry = new CommandRegistry() {};
         registry.register(new ClearCommand());
-        registry.register(new HelpCommand());
+        registry.register(new HelpCommand(helpModel));
         registry.register(new NotImplementedCommand("ls"));
 
         return new HelpModel(registry, translations(language));
@@ -51,14 +53,14 @@ class HelpModelTest {
 
         assertEquals(List.of("touch FILE...", "rm FILE...", "ls [-l] [FILE...]", "cat FILE...", "commit -m \"message\" FILE...",
                 "branch -l", "branch -s", "branch -d BRANCH", "checkout BRANCH", "checkout -b BRANCH", "merge BRANCH",
-                "clear", "p", "h", "a", "q"), synopses);
+                "clear", "help"), synopses);
     }
 
     @Test
     void theHelpDescribesEveryCommandInTheSameColumn() {
         assertEquals(List.of(
                 "clear             -> Clear the output area",
-                "h                 -> Show the available commands",
+                "help              -> Show the available commands",
                 "ls [-l] [FILE...] -> List file(s) in the repository"
         ), helpModel("en-US").getHelp());
     }
@@ -67,7 +69,7 @@ class HelpModelTest {
     void theDescriptionsAreTranslatedButTheSynopsesAreNot() {
         assertEquals(List.of(
                 "clear             -> Pulisce l'area di output",
-                "h                 -> Mostra i comandi disponibili",
+                "help              -> Mostra i comandi disponibili",
                 "ls [-l] [FILE...] -> Elenca i file del repository"
         ), helpModel("it-CH").getHelp());
     }

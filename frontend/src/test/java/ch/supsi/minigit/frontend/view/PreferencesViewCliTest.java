@@ -51,14 +51,13 @@ class PreferencesViewCliTest {
 
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         ByteArrayInputStream input = new ByteArrayInputStream(typed.getBytes(StandardCharsets.UTF_8));
-        // the protected constructor of the console is reached through an anonymous subclass
-        PreferencesViewCli view = new PreferencesViewCli(new CliConsole(input, new PrintStream(output, true, StandardCharsets.UTF_8)) {});
+        // the protected constructors of the console and of the view are reached through anonymous subclasses
+        PreferencesViewCli view = new PreferencesViewCli(new CliConsole(input, new PrintStream(output, true, StandardCharsets.UTF_8)) {}) {};
 
         HashMap<String, Command> commands = new HashMap<>();
         commands.put("savePreferencesCommand", new SavePreferencesCommand(this.controller));
         view.initialize(commands, this.model);
 
-        view.update();
         view.show();
 
         return output.toString(StandardCharsets.UTF_8);

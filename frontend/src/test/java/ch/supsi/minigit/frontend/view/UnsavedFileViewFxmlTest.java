@@ -134,11 +134,11 @@ class UnsavedFileViewFxmlTest extends BaseFxTest {
         assertTrue(this.isAsking());
     }
 
-    // a new repository with the given files, the last one selected
+    // a new repository with the given files, the last one selected (on the JavaFX thread: the model notifies the views)
     private void newRepositoryWithFiles(FxRobot robot, String... fileNames) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
         for (String fileName : fileNames) {
-            this.model.createFile(fileName);
+            robot.interact(() -> this.model.createFile(fileName));
         }
         executeCommand(robot, "clear");
     }

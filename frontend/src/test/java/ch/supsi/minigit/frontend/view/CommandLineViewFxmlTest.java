@@ -47,9 +47,17 @@ class CommandLineViewFxmlTest extends BaseFxTest {
     // Q&A 7: the GUI starts without a repository, the commands are enabled once one is created or opened
 
     @Test
-    void theCommandLineIsDisabledWithoutARepository(FxRobot robot) {
-        assertTrue(robot.lookup("#commandTextField").queryAs(TextField.class).isDisabled());
-        assertTrue(robot.lookup("#enterButton").queryButton().isDisabled());
+    void withoutARepositoryTheCommandsOnTheRepositorySayNoRepositoryIsOpen(FxRobot robot) {
+        // the command line is always enabled: help and clear do not need a repository
+        TextField commandTextField = robot.lookup("#commandTextField").queryAs(TextField.class);
+        assertFalse(commandTextField.isDisabled());
+
+        robot.interact(() -> {
+            commandTextField.setText("touch a.txt");
+            commandTextField.fireEvent(new ActionEvent());
+        });
+
+        assertEquals(this.model.translate("repository.error.notOpen"), feedbackText(robot));
     }
 
     @Test
@@ -103,15 +111,24 @@ class CommandLineViewFxmlTest extends BaseFxTest {
         assertEquals(this.model.translate("command.error.usage", "ls [-l] [FILE...]"), feedbackText(robot));
     }
 
-    // DIALOGS: preferences, help, about and quit are only in the menu bar, the command line does not offer them
+    // DIALOGS: preferences, about and quit are only in the menu bar, the command line does not offer them
 
     @Test
     void theMenuIsNotACommandOfTheCommandLine(FxRobot robot) {
-        for (String command : List.of("help", "about", "preferences", "quit", "h", "q")) {
+        for (String command : List.of("about", "preferences", "quit", "h", "p", "a", "q")) {
             enter(robot, command);
 
             assertEquals(this.model.translate("command.error.notFound", command), feedbackText(robot), command);
         }
+        assertFalse(isShowing(instance(HelpViewFxml.class)));
+    }
+
+    @Test
+    void helpListsTheCommandsInTheFeedbackArea(FxRobot robot) {
+        enter(robot, "help");
+
+        // the help of the backend ends with help itself
+        assertEquals(this.model.getHelp().getLast(), feedbackText(robot));
         assertFalse(isShowing(instance(HelpViewFxml.class)));
     }
 

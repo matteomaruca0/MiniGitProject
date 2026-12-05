@@ -42,6 +42,7 @@ public class FileManagerViewFxml implements ControlledFxView {
         if (!this.updating) {
             this.selectFileCommand.setFileName(selected);
             this.selectFileCommand.execute();
+            this.showSelectedFile();
         }
     };
 

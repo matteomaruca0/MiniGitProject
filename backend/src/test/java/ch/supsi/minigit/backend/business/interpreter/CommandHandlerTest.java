@@ -204,18 +204,23 @@ class CommandHandlerTest {
     }
 
     @Test
-    void theLettersOfTheMenuAskTheClientToShowItsQuestionsOrToQuit() {
-        assertEquals(List.of("get.preferences"), this.handler.execute("p"));
-        assertEquals(List.of("get.help"), this.handler.execute("h"));
-        assertEquals(List.of("get.about"), this.handler.execute("a"));
-        assertEquals(List.of("quit"), this.handler.execute("q"));
-        assertEquals(List.of("usage: q"), this.handler.execute("q now"));
+    void helpListsTheCommandsWithoutARepository() {
+        List<String> help = this.handler.execute("help");
+
+        assertTrue(help.getFirst().startsWith("touch FILE..."));
+        assertTrue(help.getLast().startsWith("help "));
+        assertEquals(List.of("usage: help"), this.handler.execute("help now"));
     }
 
     @Test
-    void theFullNamesOfTheMenuAreNotCommands() {
-        // the command line has only the letters of the menu
-        for (String command : List.of("help", "about", "preferences", "quit")) {
+    void clearDoesNotNeedARepository() {
+        assertEquals(List.of("clear"), this.handler.execute("clear"));
+    }
+
+    @Test
+    void theMenuIsNotACommand() {
+        // about, preferences and quit: the GUI has its menu bar, the CLI its own menu
+        for (String command : List.of("about", "preferences", "quit", "p", "h", "a", "q")) {
             assertEquals(List.of(command + ": command not found"), this.handler.execute(command), command);
         }
     }

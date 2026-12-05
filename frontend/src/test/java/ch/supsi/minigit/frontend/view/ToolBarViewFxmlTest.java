@@ -68,7 +68,7 @@ class ToolBarViewFxmlTest extends BaseFxTest {
     @Test
     void aSelectedFileEnablesEditAndDelete(FxRobot robot) {
         newRepository(robot);
-        this.model.createFile("a.txt");
+        robot.interact(() -> this.model.createFile("a.txt"));
         executeCommand(robot, "clear");
 
         assertFalse(isDisabled(robot, "#editFileButton"));
@@ -81,7 +81,7 @@ class ToolBarViewFxmlTest extends BaseFxTest {
     @Test
     void theFileInEditModeEnablesSaveAndReset(FxRobot robot) {
         newRepository(robot);
-        this.model.createFile("a.txt");
+        robot.interact(() -> this.model.createFile("a.txt"));
         executeCommand(robot, "clear");
 
         robot.interact(() -> robot.lookup("#editFileButton").queryButton().fire());

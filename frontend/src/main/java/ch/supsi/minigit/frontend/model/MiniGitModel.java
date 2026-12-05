@@ -306,7 +306,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
         if(!result.isEmpty() && result.getFirst().equals("clear")) {
             this.feedbackMessages.clear();
-            this.addFeedbackMessage("");
+            fireEvent(new FeedbackAddEvent(feedbackMessages));
         } else {
             result.forEach(this::addFeedbackMessage);
         }

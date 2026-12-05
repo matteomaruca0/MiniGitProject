@@ -26,10 +26,7 @@ class CommandSynopsisTest {
                 "checkout -b BRANCH",
                 "merge BRANCH",
                 "clear",
-                "p",
-                "h",
-                "a",
-                "q"
+                "help"
         ), synopses);
     }
 
@@ -44,7 +41,7 @@ class CommandSynopsisTest {
     void theDescriptionOfASynopsisIsNamedAfterIt() {
         assertEquals("help.touch", CommandSynopsis.TOUCH.getDescriptionKey());
         assertEquals("help.checkout.new.branch", CommandSynopsis.CHECKOUT_NEW_BRANCH.getDescriptionKey());
-        assertEquals("help.preferences", CommandSynopsis.PREFERENCES.getDescriptionKey());
+        assertEquals("help.help", CommandSynopsis.HELP.getDescriptionKey());
     }
 
     @Test

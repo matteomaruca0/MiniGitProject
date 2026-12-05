@@ -3,11 +3,8 @@ package ch.supsi.minigit.frontend.view.CLI;
 import ch.supsi.minigit.frontend.command.Command;
 import ch.supsi.minigit.frontend.command.ExecuteVCSCommandCommand;
 import ch.supsi.minigit.frontend.console.CliConsoleInterface;
-import ch.supsi.minigit.frontend.model.ApplicationEventHandler;
-import ch.supsi.minigit.frontend.model.CommandEventHandler;
-import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
-import ch.supsi.minigit.frontend.model.RepositoryEventHandler;
-import ch.supsi.minigit.frontend.model.TranslationsEventHandler;
+import ch.supsi.minigit.frontend.event.QuitEvent;
+import ch.supsi.minigit.frontend.model.*;
 import com.google.inject.Inject;
 
 import java.util.*;
@@ -24,6 +21,8 @@ public class TerminalViewCli implements ControlledCliView {
 
     private static final String CLEAR_SCREEN = "\033[H\033[2J";
 
+    private boolean running = true;
+
     private final CliConsoleInterface console;
 
     private ApplicationEventHandler applicationModel;
@@ -33,6 +32,8 @@ public class TerminalViewCli implements ControlledCliView {
     private RepositoryEventHandler repositoryModel;
 
     private TranslationsEventHandler translationsModel;
+
+    private FeedbackEventHandler feedbackModel;
 
     private ExecuteVCSCommandCommand executeVCSCommandCommand;
     // the Command of every action asked by a command line: clear has none, a terminal is not cleared
@@ -50,6 +51,7 @@ public class TerminalViewCli implements ControlledCliView {
         this.applicationModel = model;
         this.repositoryModel = model;
         this.translationsModel = model;
+        this.feedbackModel = model;
         this.executeVCSCommandCommand = (ExecuteVCSCommandCommand) commands.get("executeVCSCommandCommand");
         for (CliMenuCommand cliMenuCommand : CliMenuCommand.values())
             this.menuCliCommands.put(cliMenuCommand, commands.get(cliMenuCommand.getCommandName()));
@@ -61,10 +63,11 @@ public class TerminalViewCli implements ControlledCliView {
         this.console.println(this.translationsModel.translate("cli.welcome"));
         this.printMenu();
         this.console.println(this.translationsModel.translate("cli.helpHint"));
+        this.console.println();
         this.printPrompt();
 
         Optional<String> commandLine = this.console.readLine();
-        while (commandLine.isPresent()) {
+        while (this.running && commandLine.isPresent()) {
             boolean repositoryWasOpen = this.repositoryModel.isOpenRepo();
 
             //Main loop
@@ -77,8 +80,12 @@ public class TerminalViewCli implements ControlledCliView {
                 this.executeVCSCommandCommand.execute();
             }
 
-            if (!repositoryWasOpen && this.repositoryModel.isOpenRepo()) {
-                this.printRepositoryCommands();
+            if (this.feedbackModel.getFeedbackMessages().isEmpty()){
+                this.console.print(CLEAR_SCREEN);
+            }
+
+            if (!this.running) {
+                return;
             }
 
             this.console.println();
@@ -86,6 +93,11 @@ public class TerminalViewCli implements ControlledCliView {
             commandLine = this.console.readLine();
         }
         this.console.println();
+    }
+
+    public void onQuitEvent(QuitEvent event) {
+        // the application quits: the loop ends after the current command
+        this.running = false;
     }
 
     // e.g. minigit> without an open repository, myrepo(main)> for the repository myrepo on the branch main
@@ -106,9 +118,5 @@ public class TerminalViewCli implements ControlledCliView {
             this.console.println(String.format("%-" + width + "s", command.getKey()) + " -> "
                     + this.translationsModel.translate(command.getDescriptionKey()));
         }
-    }
-
-    private void printRepositoryCommands(){
-
     }
 }

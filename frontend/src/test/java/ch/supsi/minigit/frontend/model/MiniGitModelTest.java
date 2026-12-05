@@ -1,11 +1,14 @@
 package ch.supsi.minigit.frontend.model;
 
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
+import ch.supsi.minigit.frontend.event.FeedbackAddEvent;
+import ch.supsi.minigit.frontend.event.QuitEvent;
 import ch.supsi.minigit.frontend.version.ClientVersionInfoInterface;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,7 +29,6 @@ class MiniGitModelTest {
         when(this.backend.getLanguage()).thenReturn("en-US");
         when(this.backend.getPersistence()).thenReturn("filesystem");
         when(this.backend.executeCommand(anyString())).thenReturn(List.of());
-        when(this.backend.executeCliCommand(anyString())).thenReturn(List.of());
 
         this.model = new MiniGitModel(this.backend, mock(ClientVersionInfoInterface.class));
     }
@@ -41,16 +43,15 @@ class MiniGitModelTest {
     @Test
     void thereIsNoCommandOutputAtStart() {
         assertTrue(this.model.getCurrentCommandOutput().isEmpty());
-        assertFalse(this.model.hasClearedOutput());
     }
 
     @Test
     void theCommandOutputIsTheOneOfTheCurrentCommandOnly() {
-        when(this.backend.executeCliCommand("push")).thenReturn(List.of("push: command not found"));
-        when(this.backend.executeCliCommand("branch -l")).thenReturn(List.of("main", "dev"));
+        when(this.backend.executeCommand("push")).thenReturn(List.of("push: command not found"));
+        when(this.backend.executeCommand("branch -l")).thenReturn(List.of("main", "dev"));
 
-        this.model.executeCliCommand("push");
-        this.model.executeCliCommand("branch -l");
+        this.model.executeCommand("push");
+        this.model.executeCommand("branch -l");
 
         assertEquals(List.of("main", "dev"), this.model.getCurrentCommandOutput());
     }
@@ -83,95 +84,36 @@ class MiniGitModelTest {
     }
 
     @Test
-    void theKeywordOfAnActionBecomesTheRequestedActionAndNotAnOutput() {
-        when(this.backend.executeCliCommand("p")).thenReturn(List.of("get.preferences"));
-        when(this.backend.executeCliCommand("h")).thenReturn(List.of("get.help"));
-        when(this.backend.executeCliCommand("a")).thenReturn(List.of("get.about"));
-        when(this.backend.executeCliCommand("q")).thenReturn(List.of("quit"));
+    void clearClearsTheFeedbackOfThePreviousCommandsOnly() {
+        when(this.backend.executeCommand("push")).thenReturn(List.of("push: command not found"));
+        when(this.backend.executeCommand("clear")).thenReturn(List.of("clear"));
+        when(this.backend.executeCommand("branch -l")).thenReturn(List.of("main"));
+        // the feedback received by the views at every event
+        List<List<String>> feedbacks = new ArrayList<>();
+        this.model.addObserver(event -> feedbacks.add(List.copyOf(event.getFeedbackMessages())), FeedbackAddEvent.class);
 
-        this.model.executeCliCommand("p");
-        assertEquals(Optional.of(CommandAction.OPEN_PREFERENCES), this.model.getRequestedAction());
-        this.model.executeCliCommand("h");
-        assertEquals(Optional.of(CommandAction.OPEN_HELP), this.model.getRequestedAction());
-        this.model.executeCliCommand("a");
-        assertEquals(Optional.of(CommandAction.OPEN_ABOUT), this.model.getRequestedAction());
-        this.model.executeCliCommand("q");
-        assertEquals(Optional.of(CommandAction.QUIT), this.model.getRequestedAction());
+        this.model.executeCommand("push");
+        this.model.executeCommand("clear");
 
-        assertTrue(this.model.getCurrentCommandOutput().isEmpty());
+        // the views receive an empty feedback: they clear their output area
         assertTrue(this.model.getFeedbackMessages().isEmpty());
-    }
+        assertEquals(List.of(), feedbacks.getLast());
 
-    @Test
-    void theMenuOfTheCliRequestsTheRepositoryActions() {
-        when(this.backend.executeCliCommand("n")).thenReturn(List.of("new.repository"));
-        when(this.backend.executeCliCommand("o")).thenReturn(List.of("open.repository"));
-        when(this.backend.executeCliCommand("s")).thenReturn(List.of("save.repository"));
-        when(this.backend.executeCliCommand("sa")).thenReturn(List.of("save.repository.as"));
+        // the next command does not clear the feedback again
+        this.model.executeCommand("branch -l");
 
-        this.model.executeCliCommand("n");
-        assertEquals(Optional.of(CommandAction.NEW_REPOSITORY), this.model.getRequestedAction());
-        this.model.executeCliCommand("o");
-        assertEquals(Optional.of(CommandAction.OPEN_REPOSITORY), this.model.getRequestedAction());
-        this.model.executeCliCommand("s");
-        assertEquals(Optional.of(CommandAction.SAVE_REPOSITORY), this.model.getRequestedAction());
-        this.model.executeCliCommand("sa");
-        assertEquals(Optional.of(CommandAction.SAVE_REPOSITORY_AS), this.model.getRequestedAction());
-
-        assertTrue(this.model.getFeedbackMessages().isEmpty());
-    }
-
-    @Test
-    void onlyTheCliOffersTheCommandsForTheCliOnly() {
-        // the backend knows the client of the command line: the GUI command line does not offer the menu of the CLI
-        this.model.executeCommand("n");
-        this.model.executeCliCommand("n");
-
-        verify(this.backend).executeCommand("n");
-        verify(this.backend).executeCliCommand("n");
-    }
-
-    @Test
-    void theMenuAndTheRepositoryCommandsOfTheCliAreReadFromTheBackend() {
-        when(this.backend.getCliMenu()).thenReturn(List.of("n  -> Create a new repository"));
-        when(this.backend.getRepositoryHelp()).thenReturn(List.of("touch FILE... -> Add file(s) to the repository"));
-
-        assertEquals(List.of("n  -> Create a new repository"), this.model.getCliMenu());
-        assertEquals(List.of("touch FILE... -> Add file(s) to the repository"), this.model.getRepositoryHelp());
-    }
-
-    @Test
-    void theOtherCommandsRequestNoAction() {
-        when(this.backend.executeCliCommand("p")).thenReturn(List.of("get.preferences"));
-        when(this.backend.executeCliCommand("branch -l")).thenReturn(List.of("main"));
-
-        this.model.executeCliCommand("p");
-        this.model.executeCliCommand("branch -l");
-
-        assertTrue(this.model.getRequestedAction().isEmpty());
-        assertEquals(List.of("main"), this.model.getCurrentCommandOutput());
-    }
-
-    @Test
-    void clearClearsTheOutputOfThePreviousCommandsOnly() {
-        when(this.backend.executeCliCommand("push")).thenReturn(List.of("push: command not found"));
-        when(this.backend.executeCliCommand("clear")).thenReturn(List.of("clear"));
-        when(this.backend.executeCliCommand("branch -l")).thenReturn(List.of("main"));
-
-        this.model.executeCliCommand("push");
-        this.model.executeCliCommand("clear");
-
-        assertTrue(this.model.hasClearedOutput());
-        assertTrue(this.model.getCurrentCommandOutput().isEmpty());
-        assertTrue(this.model.getFeedbackMessages().isEmpty());
-
-        // the next command does not clear the output again
-        this.model.executeCliCommand("branch -l");
-
-        assertFalse(this.model.hasClearedOutput());
         assertEquals(List.of("main"), this.model.getFeedbackMessages());
     }
 
+    @Test
+    void theQuitIsNotifiedToTheViews() {
+        List<QuitEvent> events = new ArrayList<>();
+        this.model.addObserver(events::add, QuitEvent.class);
+
+        this.model.quit();
+
+        assertEquals(1, events.size());
+    }
     @Test
     void theApplicationIsQuittingOnceTheUserQuits() {
         assertFalse(this.model.isQuitting());

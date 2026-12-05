@@ -13,7 +13,7 @@ public class HelpCommand implements InterpreterCommand {
     private final HelpBusinessInterface helpmodel;
 
     @Inject
-    protected HelpCommand(HelpBusinessInterface helpmodel) {
+    public HelpCommand(HelpBusinessInterface helpmodel) {
         this.helpmodel = helpmodel;
     }
 

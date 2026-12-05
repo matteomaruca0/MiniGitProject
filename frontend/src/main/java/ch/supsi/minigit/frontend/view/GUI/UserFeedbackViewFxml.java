@@ -46,6 +46,7 @@ public class UserFeedbackViewFxml implements UncontrolledFxView {
     @Override
     public void initialize(MiniGitEventHandler model) {
         this.translationsModel = model;
+        this.userFeedbackBar.setText(this.translationsModel.translate("userFeedback.placeholder"));
     }
 
     @Override

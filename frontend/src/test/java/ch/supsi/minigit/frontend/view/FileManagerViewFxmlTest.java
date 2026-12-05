@@ -48,7 +48,7 @@ class FileManagerViewFxmlTest extends BaseFxTest {
     @Test
     void theFilesOfTheBackendAreShownAfterACommand(FxRobot robot) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
-        this.createFiles("b.txt", "a.txt");
+        this.createFiles(robot, "b.txt", "a.txt");
 
         executeCommand(robot, "clear");
 
@@ -58,7 +58,7 @@ class FileManagerViewFxmlTest extends BaseFxTest {
     @Test
     void theSelectedFileIsKeptInTheModel(FxRobot robot) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
-        this.createFiles("a.txt", "b.txt");
+        this.createFiles(robot, "a.txt", "b.txt");
         executeCommand(robot, "clear");
 
         // the last new file is selected: the user selects another one
@@ -70,7 +70,7 @@ class FileManagerViewFxmlTest extends BaseFxTest {
     @Test
     void aDeletedFileIsNotShownNorSelectedAnymore(FxRobot robot) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
-        this.createFiles("a.txt", "b.txt");
+        this.createFiles(robot, "a.txt", "b.txt");
         executeCommand(robot, "clear");
         robot.interact(() -> fileManager(robot).getSelectionModel().select("a.txt"));
 
@@ -142,10 +142,10 @@ class FileManagerViewFxmlTest extends BaseFxTest {
                 feedbackText(robot));
     }
 
-    // through the model, as the new file dialog does
-    private void createFiles(String... fileNames) {
+    // through the model, as the new file dialog does: on the JavaFX thread, the model notifies the views
+    private void createFiles(FxRobot robot, String... fileNames) {
         for (String fileName : fileNames) {
-            this.model.createFile(fileName);
+            robot.interact(() -> this.model.createFile(fileName));
         }
     }
 

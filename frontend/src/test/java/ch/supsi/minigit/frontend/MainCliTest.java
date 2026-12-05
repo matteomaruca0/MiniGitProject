@@ -1,6 +1,7 @@
 package ch.supsi.minigit.frontend;
 
 import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.view.CLI.CliMenuCommand;
 import com.google.inject.Guice;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -46,21 +47,26 @@ class MainCliTest {
         return output.toString(StandardCharsets.UTF_8);
     }
 
-    //TODO the getCliMenu cannot come from the backend
-    // what the CLI prints when it starts: the welcome, the menu of the CLI and the hint to list all the commands
+    // what the CLI prints when it starts: the welcome, the menu of the CLI (each letter with its translated description,
+    // aligned on the longest letter), the hint to list all the commands and an empty line
     private static String start() {
         StringBuilder start = new StringBuilder(translate("cli.welcome")).append(System.lineSeparator());
-        //model().getCliMenu().forEach(line -> start.append(line).append(System.lineSeparator()));
+        int width = Arrays.stream(CliMenuCommand.values()).mapToInt(command -> command.getKey().length()).max().orElse(0);
+        for (CliMenuCommand command : CliMenuCommand.values()) {
+            start.append(String.format("%-" + width + "s", command.getKey())).append(" -> ")
+                    .append(translate(command.getDescriptionKey())).append(System.lineSeparator());
+        }
 
-        return start.append(translate("cli.helpHint")).append(System.lineSeparator()).toString();
+        return start.append(translate("cli.helpHint")).append(System.lineSeparator())
+                .append(System.lineSeparator()).toString();
     }
 
-    // what the CLI prints: the start, every prompt followed by the output of its command (each command has one),
-    // then the last prompt, ended by Ctrl+D
+    // what the CLI prints: the start, every prompt followed by the output of its command (each command has one)
+    // and an empty line, then the last prompt, ended by Ctrl+D
     private static String session(String... commandOutputs) {
         StringBuilder session = new StringBuilder(start());
         for (String commandOutput : commandOutputs) {
-            session.append("minigit> ").append(commandOutput).append(System.lineSeparator());
+            session.append("minigit> ").append(commandOutput).append(System.lineSeparator()).append(System.lineSeparator());
         }
 
         return session.append("minigit> ").append(System.lineSeparator()).toString();
@@ -123,10 +129,10 @@ class MainCliTest {
 
     @Test
     void theFullNamesOfTheMenuAreNotCommands() {
-        // h, a, p and q: help, about, preferences and quit are not commands (the GUI has its menu bar)
-        String output = run("help", "about", "preferences", "quit");
+        // a, p and q: about, preferences and quit are not commands (the GUI has its menu bar)
+        String output = run("about", "preferences", "quit");
 
-        assertEquals(session(translate("command.error.notFound", "help"), translate("command.error.notFound", "about"),
+        assertEquals(session(translate("command.error.notFound", "about"),
                 translate("command.error.notFound", "preferences"), translate("command.error.notFound", "quit")), output);
     }
 

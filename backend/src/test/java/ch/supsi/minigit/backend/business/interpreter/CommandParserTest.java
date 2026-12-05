@@ -44,10 +44,7 @@ class CommandParserTest {
         examples.put("checkout -b dev", CommandSynopsis.CHECKOUT_NEW_BRANCH);
         examples.put("merge dev", CommandSynopsis.MERGE);
         examples.put("clear", CommandSynopsis.CLEAR);
-        examples.put("p", CommandSynopsis.PREFERENCES);
-        examples.put("h", CommandSynopsis.HELP);
-        examples.put("a", CommandSynopsis.ABOUT);
-        examples.put("q", CommandSynopsis.QUIT);
+        examples.put("help", CommandSynopsis.HELP);
 
         // a new synopsis needs an example here
         assertEquals(Set.of(CommandSynopsis.values()), Set.copyOf(examples.values()));
@@ -303,26 +300,16 @@ class CommandParserTest {
     // GENERAL PURPOSE COMMANDS
 
     @Test
-    void clearHelpAndAboutTakeNothing() {
+    void clearAndHelpTakeNothing() {
         assertUsage("clear all", "clear");
-        assertUsage("h touch", "h");
-        assertUsage("h -l", "h");
-        assertUsage("a minigit", "a");
-    }
-
-    // PREFERENCES
-
-    @Test
-    void preferencesTakesNothing() {
-        // the values of the preferences are asked by the client, not given on the command line
-        assertUsage("p language it-CH", "p");
-        assertUsage("p -l", "p");
+        assertUsage("help touch", "help");
+        assertUsage("help -l", "help");
     }
 
     @Test
-    void theFullNamesOfTheMenuAreNotCommands() {
-        // help, about, preferences and quit: the GUI has its menu bar, the CLI the letters of its menu
-        for (String command : List.of("help", "about", "preferences", "quit")) {
+    void theMenuIsNotACommand() {
+        // about, preferences and quit: the GUI has its menu bar, the CLI its own menu
+        for (String command : List.of("about", "preferences", "quit", "p", "h", "a", "q")) {
             assertThrows(CommandNotFoundException.class, () -> this.parser.parse(command), command);
         }
     }

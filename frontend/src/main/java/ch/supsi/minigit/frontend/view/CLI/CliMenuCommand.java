@@ -6,12 +6,10 @@ import java.util.Optional;
 public enum CliMenuCommand {
     NEW_REPOSITORY("n", "help.new.repository", "newRepositoryCommand"),
     OPEN_REPOSITORY("o", "help.open.repository", "showOpenRepositoryCommand"),
-    SAVE_REPOSITORY("S", "help.save.repository", "saveRepositoryCommand"),
-    SAVE_REPOSITORY_AS("sa", "help.save.repository.as", "showSaveRepositoryAsCommand"),
+    SAVE_REPOSITORY("s", "help.save.repository", "saveRepositoryCommand"),
+    SAVE_REPOSITORY_AS("sa", "help.save.repository.as", "saveRepositoryAsCommand"),
     PREFERENCES("p", "help.preferences", "showPreferencesCommand"),
-    HELP("help", "help.help", "showHelpCommand"),
     ABOUT("a", "help.about", "showAboutCommand"),
-    CLEAR("clear", "help.clear", "clearCommand"),  //TODO da rivedere
     QUIT("q", "help.quit", "quitCommand");
 
     private final String key;

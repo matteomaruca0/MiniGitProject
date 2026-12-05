@@ -33,7 +33,8 @@ class TextEditorViewFxmlTest extends BaseFxTest {
 
     @Test
     void nothingIsShownWithoutASelectedFile(FxRobot robot) {
-        assertEquals("", currentFileName(robot).getText());
+        // the label shows its placeholder until a file is selected
+        assertEquals(this.model.translate("current.default.file"), currentFileName(robot).getText());
         assertEquals("", textEditor(robot).getText());
     }
 
@@ -45,8 +46,8 @@ class TextEditorViewFxmlTest extends BaseFxTest {
     @Test
     void selectingAFileShowsItsNameAndItsLastSavedContent(FxRobot robot) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
-        this.model.createFile("a.txt");
-        this.model.createFile("b.txt");
+        robot.interact(() -> this.model.createFile("a.txt"));
+        robot.interact(() -> this.model.createFile("b.txt"));
         instance(MiniGitControllerFacadeInterface.class).saveFileContent(new SaveFileRequest("a.txt", "hello\nworld"));
         executeCommand(robot, "clear");
 
@@ -64,7 +65,7 @@ class TextEditorViewFxmlTest extends BaseFxTest {
     @Test
     void aDeletedFileIsNotShownAnymore(FxRobot robot) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
-        this.model.createFile("a.txt");
+        robot.interact(() -> this.model.createFile("a.txt"));
         instance(MiniGitControllerFacadeInterface.class).saveFileContent(new SaveFileRequest("a.txt", "hello"));
         executeCommand(robot, "clear");
         assertEquals("hello", textEditor(robot).getText());
