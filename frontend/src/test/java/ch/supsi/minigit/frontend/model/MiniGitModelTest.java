@@ -277,13 +277,16 @@ class MiniGitModelTest {
     void leavingTheEditModeWithoutSavingNorResettingDiscardsThePendingContentInTheBackendToo() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
         when(this.backend.readContent("a.txt")).thenReturn("saved");
+        when(this.backend.resetFile("a.txt")).thenReturn("File 'a.txt' reset");
         this.model.selectFile("a.txt");
         this.model.editFile();
         this.model.changeEditedContent("pending");
 
         this.model.selectFile("b.txt");
 
-        verify(this.backend).resetFileContent("a.txt");
+        // the pending edits are not discarded silently: the user gets the feedback of the reset
+        verify(this.backend).resetFile("a.txt");
+        assertEquals(List.of("File 'a.txt' reset"), this.model.getFeedbackMessages());
     }
 
     @Test
@@ -295,7 +298,8 @@ class MiniGitModelTest {
 
         this.model.selectFile("b.txt");
 
-        verify(this.backend, never()).resetFileContent(anyString());
+        verify(this.backend, never()).resetFile(anyString());
+        assertTrue(this.model.getFeedbackMessages().isEmpty());
     }
 
     @Test

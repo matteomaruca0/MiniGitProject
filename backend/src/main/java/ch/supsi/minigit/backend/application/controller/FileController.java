@@ -51,11 +51,6 @@ public class FileController implements FileControllerInterface {
     }
 
     @Override
-    public void resetFileContent(String name) {
-        fileService.resetFileContent(name);
-    }
-
-    @Override
     public String saveFile(String name, String content) {
         try {
             this.fileService.saveFileContent(name, content);

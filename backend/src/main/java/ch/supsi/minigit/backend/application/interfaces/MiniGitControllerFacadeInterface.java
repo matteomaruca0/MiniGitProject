@@ -145,8 +145,6 @@ public interface MiniGitControllerFacadeInterface {
      */
     void changeFileContent(String name, String content);
 
-    void resetFileContent(String name);
-
     /**
      * Saves the content of a file edited in the text editor of the GUI into the repository state:
      * it becomes its last saved content, and the repository then has unsaved changes.

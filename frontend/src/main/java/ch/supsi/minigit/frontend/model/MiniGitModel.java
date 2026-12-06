@@ -178,8 +178,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         // the backend saves the content and gives the feedback for the user, also in case of errors
         this.getEditedFile().ifPresent(fileName -> {
             this.addFeedbackMessage(this.backend.saveFile(fileName, this.editedContent));
-
-            this.exitEditMode();
+            this.forgetEditedFile();
             fireEvent(new FileEditStateChangeEvent());
             fireEvent(new FileContentChangeEvent());
         });
@@ -190,8 +189,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         // the backend gives the file its last saved content, shown again by the text editor, and the feedback for the user
         this.getEditedFile().ifPresent(fileName -> {
             this.addFeedbackMessage(this.backend.resetFile(fileName));
-
-            this.exitEditMode();
+            this.forgetEditedFile();
             fireEvent(new FileEditStateChangeEvent());
             fireEvent(new FileContentChangeEvent());
         });
@@ -213,11 +211,13 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     }
 
     private void exitEditMode() {
-        // pending edits that were neither saved nor reset are lost: the backend goes back to the last saved content too
         if (this.editedFile != null && this.hasUnsavedEdits()) {
-            this.backend.resetFileContent(this.editedFile);
+            this.addFeedbackMessage(this.backend.resetFile(this.editedFile));
         }
+        this.forgetEditedFile();
+    }
 
+    private void forgetEditedFile() {
         this.editedFile = null;
         this.editedContent = null;
     }

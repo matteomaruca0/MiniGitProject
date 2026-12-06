@@ -208,11 +208,6 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public void resetFileContent(String name) {
-        fileController.resetFileContent(name);
-    }
-
-    @Override
     public String saveFile(String name, String content) {
         return fileController.saveFile(name, content);
     }
