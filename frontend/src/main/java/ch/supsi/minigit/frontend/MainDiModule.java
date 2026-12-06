@@ -34,9 +34,6 @@ public class MainDiModule extends AbstractModule {
         bind(ClientVersionInfoInterface.class).to(ClientVersionInfo.class);
 
         // CONTROLLERS
-        bind(ApplicationController.class).in(Singleton.class);
-        bind(ApplicationEventController.class).to(ApplicationController.class);
-
         bind(CommandExecutionController.class).in(Singleton.class);
         bind(CommandEventController.class).to(CommandExecutionController.class);
 

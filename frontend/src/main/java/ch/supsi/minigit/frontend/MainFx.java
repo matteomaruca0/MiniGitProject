@@ -87,9 +87,6 @@ public class MainFx extends Application {
 
     // CONTROLLERS
     @Inject
-    private ApplicationEventController applicationController;
-
-    @Inject
     private CommandEventController commandExecutionController;
 
     @Inject
