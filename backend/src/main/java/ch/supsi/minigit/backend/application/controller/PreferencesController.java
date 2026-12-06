@@ -1,12 +1,11 @@
 package ch.supsi.minigit.backend.application.controller;
 
+import ch.supsi.minigit.backend.application.dto.PreferencesDTO;
 import ch.supsi.minigit.backend.application.interfaces.PreferencesBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.PreferencesControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
 import com.google.inject.Inject;
-
-import java.util.List;
 
 public class PreferencesController implements PreferencesControllerInterface {
 
@@ -22,23 +21,14 @@ public class PreferencesController implements PreferencesControllerInterface {
     }
 
     @Override
-    public String getLanguage() {
-        return this.preferencesModel.getLanguage();
-    }
-
-    @Override
-    public String getPersistence() {
-        return this.preferencesModel.getPersistence();
-    }
-
-    @Override
-    public List<String> getSupportedLanguages() {
-        return this.preferencesModel.getSupportedLanguages();
-    }
-
-    @Override
-    public List<String> getSupportedPersistences() {
-        return this.preferencesModel.getSupportedPersistences();
+    public PreferencesDTO getPreferences() {
+        // il business restituisce i singoli valori, il controller li mette in un DTO per il frontend
+        return new PreferencesDTO(
+                this.preferencesModel.getLanguage(),
+                this.preferencesModel.getPersistence(),
+                this.preferencesModel.getSupportedLanguages(),
+                this.preferencesModel.getSupportedPersistences()
+        );
     }
 
     @Override

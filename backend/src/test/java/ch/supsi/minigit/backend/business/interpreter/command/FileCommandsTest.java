@@ -1,7 +1,6 @@
 package ch.supsi.minigit.backend.business.interpreter.command;
 
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
-import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
@@ -227,7 +226,7 @@ class FileCommandsTest {
         assertEquals(List.of("never committed  a.txt"), output("ls -l"));
 
         this.fileService.changeFileContent("a.txt", "pending");
-        this.fileService.saveFileContent(new SaveFileRequest("a.txt", "pending"));
+        this.fileService.saveFileContent("a.txt", "pending");
         assertEquals(List.of("never committed  a.txt"), output("ls -l"));
     }
 

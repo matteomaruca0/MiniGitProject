@@ -3,12 +3,8 @@ package ch.supsi.minigit.backend.application.controller;
 import ch.supsi.minigit.backend.application.interfaces.FileBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.FileControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
-import ch.supsi.minigit.backend.business.dto.FileItemDTO;
-import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import com.google.inject.Inject;
-
-import java.util.List;
 
 public class FileController implements FileControllerInterface {
     private final FileBusinessInterface fileService;
@@ -45,11 +41,6 @@ public class FileController implements FileControllerInterface {
     }
 
     @Override
-    public List<FileItemDTO> listFiles(String... names) {
-        return fileService.listFiles(names);
-    }
-
-    @Override
     public String readContent(String name) {
         return fileService.readContent(name);
     }
@@ -60,9 +51,6 @@ public class FileController implements FileControllerInterface {
     }
 
     @Override
-    public boolean saveFileContent(SaveFileRequest request) { return fileService.saveFileContent(request);}
-
-    @Override
     public void resetFileContent(String name) {
         fileService.resetFileContent(name);
     }
@@ -70,7 +58,7 @@ public class FileController implements FileControllerInterface {
     @Override
     public String saveFile(String name, String content) {
         try {
-            this.fileService.saveFileContent(new SaveFileRequest(name, content));
+            this.fileService.saveFileContent(name, content);
             return this.translationsModel.translate("file.saved", name);
         } catch (MiniGitException e) {
             // no repository open or a file that is not in the current branch: the errors do not reach the frontend

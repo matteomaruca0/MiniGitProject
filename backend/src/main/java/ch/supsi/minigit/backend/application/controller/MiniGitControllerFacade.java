@@ -1,13 +1,11 @@
 package ch.supsi.minigit.backend.application.controller;
 
 import ch.supsi.minigit.backend.application.interfaces.*;
-import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
-import ch.supsi.minigit.backend.business.dto.FileItemDTO;
-import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
+import ch.supsi.minigit.backend.application.dto.AboutInfoDTO;
+import ch.supsi.minigit.backend.application.dto.PreferencesDTO;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 import com.google.inject.Inject;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -49,7 +47,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         this.fileController = fileController;
         this.branchController = branchController;
 
-        String startupPersistence = this.preferencesController.getPersistence();
+        String startupPersistence = this.preferencesController.getPreferences().persistence();
         if (startupPersistence.equals("database"))
             this.initPersistence(jpaManager);
     }
@@ -67,23 +65,8 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     // PREFERENCES
 
     @Override
-    public String getLanguage() {
-        return this.preferencesController.getLanguage();
-    }
-
-    @Override
-    public String getPersistence() {
-        return this.preferencesController.getPersistence();
-    }
-
-    @Override
-    public List<String> getSupportedLanguages() {
-        return this.preferencesController.getSupportedLanguages();
-    }
-
-    @Override
-    public List<String> getSupportedPersistences() {
-        return this.preferencesController.getSupportedPersistences();
+    public PreferencesDTO getPreferences() {
+        return this.preferencesController.getPreferences();
     }
 
     @Override
@@ -195,31 +178,11 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         return this.branchController.listBranches();
     }
 
-    @Override
-    public BranchStatusDTO branchStatus() {
-        return this.branchController.branchStatus();
-    }
-
     // VERSION INFO
 
     @Override
-    public String getApplicationName() {
-        return this.versionController.getApplicationName();
-    }
-
-    @Override
-    public String getBackendVersion() {
-        return this.versionController.getVersion();
-    }
-
-    @Override
-    public Instant getBackendBuildDate() {
-        return this.versionController.getBuildDate();
-    }
-
-    @Override
-    public List<String> getDevelopers() {
-        return this.versionController.getDevelopers();
+    public AboutInfoDTO getAboutInfo() {
+        return this.versionController.getAboutInfo();
     }
 
     // FILES
@@ -235,11 +198,6 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public List<FileItemDTO> listFiles(String... names) {
-        return fileController.listFiles(names);
-    }
-
-    @Override
     public String readContent(String name) {
         return fileController.readContent(name);
     }
@@ -247,11 +205,6 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     @Override
     public void changeFileContent(String name, String content) {
         fileController.changeFileContent(name, content);
-    }
-
-    @Override
-    public boolean saveFileContent(SaveFileRequest request) {
-        return fileController.saveFileContent(request);
     }
 
     @Override

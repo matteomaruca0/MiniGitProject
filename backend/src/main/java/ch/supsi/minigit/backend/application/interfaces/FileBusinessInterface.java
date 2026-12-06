@@ -1,7 +1,6 @@
 package ch.supsi.minigit.backend.application.interfaces;
 
-import ch.supsi.minigit.backend.business.dto.FileItemDTO;
-import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
+import ch.supsi.minigit.backend.business.entity.File;
 
 import java.util.List;
 
@@ -27,7 +26,9 @@ public interface FileBusinessInterface {
      */
     void removeFiles(String... names);
 
-    List<FileItemDTO> listFiles(String... names);
+    List<File> listFiles(String... names);
+
+    boolean hasPendingEdits(File file);
 
     // the last saved content of the file, without the pending edits
     String readContent(String name);
@@ -41,7 +42,7 @@ public interface FileBusinessInterface {
      */
     void changeFileContent(String name, String content);
 
-    boolean saveFileContent(SaveFileRequest request);
+    boolean saveFileContent(String name, String content);
 
     void resetFileContent(String name);
 }

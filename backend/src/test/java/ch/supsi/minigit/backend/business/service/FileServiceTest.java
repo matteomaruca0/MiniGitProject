@@ -1,7 +1,5 @@
 package ch.supsi.minigit.backend.business.service;
 
-import ch.supsi.minigit.backend.business.dto.FileItemDTO;
-import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.exceptions.FileAlreadyExistsException;
@@ -103,16 +101,32 @@ class FileServiceTest {
     }
 
     @Test
-    void listFilesMapsEntityToDto() {
+    void listFilesReturnsTheFilesOfTheCurrentBranchInAlphabeticalOrder() {
         Repository repository = new Repository("minigit");
-        File file = new File("README.md", "content", repository.getCurrentBranch());
+        File readme = new File("README.md", "content", repository.getCurrentBranch());
+        File app = new File("App.java", "content", repository.getCurrentBranch());
+        repository.getCurrentBranch().addFile(readme);
+        repository.getCurrentBranch().addFile(app);
+        this.repositoryModel.setCurrentRepository(repository);
+
+        assertEquals(List.of(app, readme), this.fileService.listFiles());
+        assertEquals(List.of(readme), this.fileService.listFiles("README.md"));
+    }
+
+    @Test
+    void aFileHasPendingEditsUntilTheyAreSavedOrReset() {
+        Repository repository = new Repository("minigit");
+        File file = new File("README.md", "saved content", repository.getCurrentBranch());
         repository.getCurrentBranch().addFile(file);
         this.repositoryModel.setCurrentRepository(repository);
 
-        List<FileItemDTO> items = this.fileService.listFiles();
+        assertFalse(this.fileService.hasPendingEdits(file));
 
-        // saved and never committed
-        assertEquals(List.of(new FileItemDTO("README.md", false, null)), items);
+        this.fileService.changeFileContent("README.md", "typed in the editor");
+        assertTrue(this.fileService.hasPendingEdits(file));
+
+        this.fileService.resetFileContent("README.md");
+        assertFalse(this.fileService.hasPendingEdits(file));
     }
 
     @Test
@@ -124,7 +138,7 @@ class FileServiceTest {
         LocalDateTime previousTimestamp = file.getLastModified();
 
         LocalDateTime before = LocalDateTime.now();
-        assertTrue(this.fileService.saveFileContent(new SaveFileRequest("README.md", "new content")));
+        assertTrue(this.fileService.saveFileContent("README.md", "new content"));
         LocalDateTime after = LocalDateTime.now();
 
         assertEquals("new content", file.getContentFile());
@@ -141,7 +155,7 @@ class FileServiceTest {
 
         assertThrows(
                 FileNotFoundException.class,
-                () -> this.fileService.saveFileContent(new SaveFileRequest("missing.txt", "content"))
+                () -> this.fileService.saveFileContent("missing.txt", "content")
         );
     }
 
@@ -152,7 +166,7 @@ class FileServiceTest {
         repository.getCurrentBranch().addFile(file);
         this.repositoryModel.setCurrentRepository(repository);
 
-        this.fileService.saveFileContent(new SaveFileRequest("README.md", "new saved content"));
+        this.fileService.saveFileContent("README.md", "new saved content");
         file.setContentFile("temporary editor content");
 
         this.fileService.resetFileContent("README.md");

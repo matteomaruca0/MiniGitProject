@@ -3,7 +3,6 @@ package ch.supsi.minigit.backend.application.controller;
 import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.BranchControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
-import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
 import ch.supsi.minigit.backend.business.exceptions.BranchAlreadyExistsException;
 import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
@@ -44,10 +43,5 @@ public class BranchController implements BranchControllerInterface {
     @Override
     public List<String> listBranches() {
         return this.branchService.listBranches();
-    }
-
-    @Override
-    public BranchStatusDTO branchStatus() {
-        return this.branchService.branchStatus();
     }
 }

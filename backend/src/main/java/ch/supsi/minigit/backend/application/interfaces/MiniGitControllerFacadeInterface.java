@@ -1,10 +1,8 @@
 package ch.supsi.minigit.backend.application.interfaces;
 
-import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
-import ch.supsi.minigit.backend.business.dto.FileItemDTO;
-import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
+import ch.supsi.minigit.backend.application.dto.AboutInfoDTO;
+import ch.supsi.minigit.backend.application.dto.PreferencesDTO;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -15,13 +13,8 @@ public interface MiniGitControllerFacadeInterface {
 
     // PREFERENCES
 
-    String getLanguage();
-
-    String getPersistence();
-
-    List<String> getSupportedLanguages();
-
-    List<String> getSupportedPersistences();
+    // the preferences of the user (language and persistence) and the values the user can choose from
+    PreferencesDTO getPreferences();
 
     /**
      * Saves the given preferences, applied at the next start (cold reload): only the changed ones are written.
@@ -124,8 +117,6 @@ public interface MiniGitControllerFacadeInterface {
 
     List<String> listBranches();
 
-    BranchStatusDTO branchStatus();
-
     // FILES
 
     /**
@@ -146,8 +137,6 @@ public interface MiniGitControllerFacadeInterface {
      */
     String removeFiles(String... names);
 
-    List<FileItemDTO> listFiles(String... names);
-
     String readContent(String name);
 
     /**
@@ -155,8 +144,6 @@ public interface MiniGitControllerFacadeInterface {
      * with an asterisk like the file manager) until it is saved or reset; the repository state does not change.
      */
     void changeFileContent(String name, String content);
-
-    boolean saveFileContent(SaveFileRequest request);
 
     void resetFileContent(String name);
 
@@ -180,15 +167,7 @@ public interface MiniGitControllerFacadeInterface {
 
     // VERSION INFO
 
-    public String getApplicationName();
-
-    public String getBackendVersion();
-
-    // shown with translate, e.g. in the about: the date format is the one of the language
-    public Instant getBackendBuildDate();
-
-    // the developers of the application, for the credits of the about
-    List<String> getDevelopers();
+    AboutInfoDTO getAboutInfo();
 
     String checkoutBranch(String branchName);
 }

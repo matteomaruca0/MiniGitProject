@@ -1,5 +1,7 @@
 package ch.supsi.minigit.frontend.model;
 
+import ch.supsi.minigit.backend.application.dto.AboutInfoDTO;
+import ch.supsi.minigit.backend.application.dto.PreferencesDTO;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.frontend.event.FeedbackAddEvent;
 import ch.supsi.minigit.frontend.event.QuitEvent;
@@ -26,8 +28,8 @@ class MiniGitModelTest {
     @BeforeEach
     void setUp() {
         this.backend = mock(MiniGitControllerFacadeInterface.class);
-        when(this.backend.getLanguage()).thenReturn("en-US");
-        when(this.backend.getPersistence()).thenReturn("filesystem");
+        when(this.backend.getPreferences()).thenReturn(new PreferencesDTO(
+                "en-US", "filesystem", List.of("en-US", "it-CH"), List.of("filesystem", "database")));
         when(this.backend.executeCommand(anyString())).thenReturn(List.of());
 
         this.model = new MiniGitModel(this.backend, mock(ClientVersionInfoInterface.class));
@@ -146,9 +148,6 @@ class MiniGitModelTest {
 
     @Test
     void preferencesAreReadFromTheBackend() {
-        when(this.backend.getSupportedLanguages()).thenReturn(List.of("en-US", "it-CH"));
-        when(this.backend.getSupportedPersistences()).thenReturn(List.of("filesystem", "database"));
-
         assertEquals("en-US", this.model.getLanguage());
         assertEquals("filesystem", this.model.getPersistence());
         assertEquals(List.of("en-US", "it-CH"), this.model.getSupportedLanguages());
@@ -538,10 +537,8 @@ class MiniGitModelTest {
         ClientVersionInfoInterface clientVersion = mock(ClientVersionInfoInterface.class);
         when(clientVersion.getVersion()).thenReturn("1.1");
         when(clientVersion.getBuildDate()).thenReturn(Instant.parse("2026-10-27T09:00:00Z"));
-        when(this.backend.getApplicationName()).thenReturn("MiniGit");
-        when(this.backend.getDevelopers()).thenReturn(List.of("Matteo Maruca", "Andrea Pezzolla"));
-        when(this.backend.getBackendVersion()).thenReturn("1.0");
-        when(this.backend.getBackendBuildDate()).thenReturn(Instant.parse("2026-10-27T08:00:00Z"));
+        when(this.backend.getAboutInfo()).thenReturn(new AboutInfoDTO("MiniGit", "1.0",
+                Instant.parse("2026-10-27T08:00:00Z"), List.of("Matteo Maruca", "Andrea Pezzolla")));
 
         MiniGitModel model = new MiniGitModel(this.backend, clientVersion);
 

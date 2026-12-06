@@ -1,6 +1,5 @@
 package ch.supsi.minigit.backend.application.interfaces;
 
-import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 
@@ -10,7 +9,13 @@ public interface BranchBusinessInterface {
 
     List<String> listBranches();
 
-    BranchStatusDTO branchStatus();
+    // STATUS (branch -s): the changes of the current branch since its last commit, each in alphabetical order
+
+    List<String> addedFiles();
+
+    List<String> modifiedFiles();
+
+    List<String> deletedFiles();
 
     String checkout(String branchName);
 

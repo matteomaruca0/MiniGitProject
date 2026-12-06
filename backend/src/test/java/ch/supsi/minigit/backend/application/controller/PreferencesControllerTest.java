@@ -1,10 +1,13 @@
 package ch.supsi.minigit.backend.application.controller;
 
+import ch.supsi.minigit.backend.application.dto.PreferencesDTO;
 import ch.supsi.minigit.backend.application.interfaces.PreferencesBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -26,6 +29,19 @@ class PreferencesControllerTest {
         when(translationsModel.translate(any(PreferencesException.class))).thenReturn("write error");
 
         this.controller = new PreferencesController(this.preferencesModel, translationsModel);
+    }
+
+    @Test
+    void thePreferencesAndTheSupportedValuesAreOneDto() {
+        when(this.preferencesModel.getLanguage()).thenReturn("it-CH");
+        when(this.preferencesModel.getPersistence()).thenReturn("database");
+        when(this.preferencesModel.getSupportedLanguages()).thenReturn(List.of("en-US", "it-CH"));
+        when(this.preferencesModel.getSupportedPersistences()).thenReturn(List.of("database", "filesystem"));
+
+        assertEquals(
+                new PreferencesDTO("it-CH", "database", List.of("en-US", "it-CH"), List.of("database", "filesystem")),
+                this.controller.getPreferences()
+        );
     }
 
     @Test

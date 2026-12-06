@@ -2,7 +2,6 @@ package ch.supsi.minigit.backend.application.controller;
 
 import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
-import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
 import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,17 +32,6 @@ class BranchControllerTest {
 
         assertEquals(List.of("* main", "dev"), result);
         verify(this.branchService).listBranches();
-    }
-
-    @Test
-    void branchStatusDelegatesToService() {
-        BranchStatusDTO status = new BranchStatusDTO(List.of("a.txt"), List.of("b.txt"), List.of("c.txt"));
-        when(this.branchService.branchStatus()).thenReturn(status);
-
-        BranchStatusDTO result = this.controller.branchStatus();
-
-        assertEquals(status, result);
-        verify(this.branchService).branchStatus();
     }
 
     @Test

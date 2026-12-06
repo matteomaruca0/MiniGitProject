@@ -258,22 +258,23 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public String getLanguage() {
-        return this.backend.getLanguage();
+        // the backend gives all the preferences in one DTO: the views keep asking the model for each value
+        return this.backend.getPreferences().language();
     }
 
     @Override
     public String getPersistence() {
-        return this.backend.getPersistence();
+        return this.backend.getPreferences().persistence();
     }
 
     @Override
     public List<String> getSupportedLanguages() {
-        return this.backend.getSupportedLanguages();
+        return this.backend.getPreferences().supportedLanguages();
     }
 
     @Override
     public List<String> getSupportedPersistences() {
-        return this.backend.getSupportedPersistences();
+        return this.backend.getPreferences().supportedPersistences();
     }
 
     @Override
@@ -379,12 +380,13 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public String getApplicationName() {
-        return this.backend.getApplicationName();
+        // the backend gives the information of the about in one DTO: the views keep asking the model for each value
+        return this.backend.getAboutInfo().applicationName();
     }
 
     @Override
     public List<String> getDevelopers() {
-        return this.backend.getDevelopers();
+        return this.backend.getAboutInfo().developers();
     }
 
     @Override
@@ -399,12 +401,12 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public String getBackendVersion() {
-        return this.backend.getBackendVersion();
+        return this.backend.getAboutInfo().backendVersion();
     }
 
     @Override
     public Instant getBackendBuildDate() {
-        return this.backend.getBackendBuildDate();
+        return this.backend.getAboutInfo().backendBuildDate();
     }
 
     //Branch //TODO non esiste un bottone per cambiare branch ma solo da commandLine (New Branch ne crea uno nuovo) (mi sa da rimuovere)

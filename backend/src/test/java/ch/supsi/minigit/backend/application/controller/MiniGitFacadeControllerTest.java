@@ -107,6 +107,6 @@ public class MiniGitFacadeControllerTest {
         assertEquals(List.of("* main"), miniGitControllerFacade.listBranches());
 
         miniGitControllerFacade.addFiles("file1.txt");
-        assertEquals(List.of("file1.txt"), miniGitControllerFacade.branchStatus().addedFiles());
+        assertEquals(List.of("Added file1.txt"), miniGitControllerFacade.executeCommand("branch -s"));
     }
 }

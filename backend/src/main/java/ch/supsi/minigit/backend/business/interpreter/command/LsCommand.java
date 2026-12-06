@@ -2,7 +2,7 @@ package ch.supsi.minigit.backend.business.interpreter.command;
 
 import ch.supsi.minigit.backend.application.interfaces.FileBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
-import ch.supsi.minigit.backend.business.dto.FileItemDTO;
+import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 import com.google.inject.Inject;
@@ -31,32 +31,32 @@ public class LsCommand extends FileCommand {
     @Override
     public List<String> execute(ParsedCommand command) {
         List<String> names = command.arguments();
-        List<FileItemDTO> files = this.fileService.listFiles(names.toArray(String[]::new));
+        List<File> files = this.fileService.listFiles(names.toArray(String[]::new));
 
         // like in a terminal, the errors come before the listed files
-        Set<String> found = files.stream().map(FileItemDTO::name).collect(Collectors.toSet());
+        Set<String> found = files.stream().map(File::getNameFile).collect(Collectors.toSet());
         List<String> output = new ArrayList<>(names.stream()
                 .distinct()
                 .filter(name -> !found.contains(name))
                 .map(name -> this.translationsModel.translate(new FileNotFoundException(name)))
                 .toList());
 
-        output.addAll(command.hasFlag(LONG_FLAG) ? this.longFormat(files) : files.stream().map(FileItemDTO::name).toList());
+        output.addAll(command.hasFlag(LONG_FLAG) ? this.longFormat(files) : files.stream().map(File::getNameFile).toList());
 
 
         return output;
     }
 
     // the dates are aligned in a column, also if "never committed" is longer or shorter than a date in the language of the user
-    private List<String> longFormat(List<FileItemDTO> files) {
+    private List<String> longFormat(List<File> files) {
         List<String> lastCommits = files.stream().map(this::lastCommit).toList();
         int width = lastCommits.stream().mapToInt(String::length).max().orElse(0);
 
         List<String> lines = new ArrayList<>();
         for (int i = 0; i < files.size(); i++) {
-            FileItemDTO file = files.get(i);
+            File file = files.get(i);
             String lastCommit = lastCommits.get(i);
-            String name = file.unsaved() ? file.name() + UNSAVED_MARKER : file.name();
+            String name = this.fileService.hasPendingEdits(file) ? file.getNameFile() + UNSAVED_MARKER : file.getNameFile();
             lines.add(lastCommit + " ".repeat(width - lastCommit.length()) + COLUMN_SEPARATOR + name);
         }
 
@@ -64,11 +64,11 @@ public class LsCommand extends FileCommand {
     }
 
     // the date of the last commit in the time zone of the user, translated like the other dates
-    private String lastCommit(FileItemDTO file) {
-        if (file.lastCommit() == null) {
+    private String lastCommit(File file) {
+        if (file.getLastCommit() == null) {
             return this.translationsModel.translate("file.list.neverCommitted");
         }
 
-        return this.translationsModel.translate("file.list.lastCommit", file.lastCommit().atZone(ZoneId.systemDefault()).toInstant());
+        return this.translationsModel.translate("file.list.lastCommit", file.getLastCommit().atZone(ZoneId.systemDefault()).toInstant());
     }
 }

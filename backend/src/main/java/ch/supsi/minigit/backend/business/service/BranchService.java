@@ -2,7 +2,6 @@ package ch.supsi.minigit.backend.business.service;
 
 import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
-import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
@@ -43,36 +42,50 @@ public class BranchService implements BranchBusinessInterface {
                 .toList();
     }
 
+    // STATUS (branch -s): the changes of the current branch since its last commit
+
     @Override
-    public BranchStatusDTO branchStatus() {
+    public List<String> addedFiles() {
+        List<String> addedFiles = new ArrayList<>();
+
+        // i file mai committati
+        for (File file : this.currentBranch().getFiles()) {
+            if (file.getCommittedContent() == null) {
+                addedFiles.add(file.getNameFile());
+            }
+        }
+
+        return addedFiles.stream().sorted().toList();
+    }
+
+    @Override
+    public List<String> modifiedFiles() {
+        List<String> modifiedFiles = new ArrayList<>();
+
+        // i file committati il cui contenuto è cambiato dall'ultimo commit
+        for (File file : this.currentBranch().getFiles()) {
+            if (file.getCommittedContent() != null && !file.getContentFile().equals(file.getCommittedContent())) {
+                modifiedFiles.add(file.getNameFile());
+            }
+        }
+
+        return modifiedFiles.stream().sorted().toList();
+    }
+
+    @Override
+    public List<String> deletedFiles() {
+        // i file committati ed eliminati dall'ultimo commit
+        return this.currentBranch().getDeletedFiles().stream().sorted().toList();
+    }
+
+    // il branch corrente del repository aperto
+    private Branch currentBranch() {
         Repository repository = this.repositoryModel.getCurrentRepository();
         if (repository == null || repository.getCurrentBranch() == null) {
             throw new NoRepositoryOpenException();
         }
 
-        Branch currentBranch = repository.getCurrentBranch();
-
-        List<String> addedFiles = new ArrayList<>();
-        List<String> modifiedFiles = new ArrayList<>();
-
-        // Scansiono dei file presenti nel branch
-        for (File file : currentBranch.getFiles()) {
-            if (file.getCommittedContent() == null) { //qui si controlla se la repository abbia quel file già (quindi si loada dalla persistenza la repo e si vede se ha quel file)
-                addedFiles.add(file.getNameFile());
-            } else if (!file.getContentFile().equals(file.getCommittedContent())) {
-                modifiedFiles.add(file.getNameFile());
-            }
-        }
-
-        // Scansiono i file eliminati nel branch
-        List<String> deletedFiles = new ArrayList<>(currentBranch.getDeletedFiles());
-
-        // Creo il DTO
-        return new BranchStatusDTO(
-                addedFiles.stream().sorted().toList(),
-                modifiedFiles.stream().sorted().toList(),
-                deletedFiles.stream().sorted().toList()
-        );
+        return repository.getCurrentBranch();
     }
 
     @Override
@@ -188,8 +201,6 @@ public class BranchService implements BranchBusinessInterface {
 
     //hasmodifications
     private boolean hasPendingModifications() throws NoRepositoryOpenException {
-        BranchStatusDTO branchStatusDTO = this.branchStatus();
-
-        return !(branchStatusDTO.addedFiles().isEmpty() && branchStatusDTO.deletedFiles().isEmpty() && branchStatusDTO.modifiedFiles().isEmpty());
+        return !(this.addedFiles().isEmpty() && this.deletedFiles().isEmpty() && this.modifiedFiles().isEmpty());
     }
 }

@@ -1,8 +1,6 @@
 package ch.supsi.minigit.backend.business.service;
 
 import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
-import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
-import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
@@ -55,7 +53,7 @@ class BranchServiceTest {
 
     @Test
     void branchStatusThrowsWhenNoRepositoryIsOpen() {
-        assertThrows(NoRepositoryOpenException.class, () -> branchService.branchStatus());
+        assertThrows(NoRepositoryOpenException.class, () -> branchService.addedFiles());
     }
 
     @Test
@@ -65,10 +63,9 @@ class BranchServiceTest {
 
         fileService.addFiles("file1.txt", "file2.txt");
 
-        BranchStatusDTO status = branchService.branchStatus();
-        assertEquals(List.of("file1.txt", "file2.txt"), status.addedFiles());
-        assertTrue(status.modifiedFiles().isEmpty());
-        assertTrue(status.deletedFiles().isEmpty());
+        assertEquals(List.of("file1.txt", "file2.txt"), branchService.addedFiles());
+        assertTrue(branchService.modifiedFiles().isEmpty());
+        assertTrue(branchService.deletedFiles().isEmpty());
     }
 
     @Test
@@ -81,12 +78,11 @@ class BranchServiceTest {
         repository.getCurrentBranch().commit("Initial commit", List.of("file1.txt"));
 
         // now modify file1.txt
-        fileService.saveFileContent(new SaveFileRequest("file1.txt", "new content"));
+        fileService.saveFileContent("file1.txt", "new content");
 
-        BranchStatusDTO status = branchService.branchStatus();
-        assertTrue(status.addedFiles().isEmpty());
-        assertEquals(List.of("file1.txt"), status.modifiedFiles());
-        assertTrue(status.deletedFiles().isEmpty());
+        assertTrue(branchService.addedFiles().isEmpty());
+        assertEquals(List.of("file1.txt"), branchService.modifiedFiles());
+        assertTrue(branchService.deletedFiles().isEmpty());
     }
 
     @Test
@@ -101,10 +97,9 @@ class BranchServiceTest {
         // remove file1.txt
         fileService.removeFiles("file1.txt");
 
-        BranchStatusDTO status = branchService.branchStatus();
-        assertTrue(status.addedFiles().isEmpty());
-        assertTrue(status.modifiedFiles().isEmpty());
-        assertEquals(List.of("file1.txt"), status.deletedFiles());
+        assertTrue(branchService.addedFiles().isEmpty());
+        assertTrue(branchService.modifiedFiles().isEmpty());
+        assertEquals(List.of("file1.txt"), branchService.deletedFiles());
     }
 
     @Test
@@ -117,23 +112,21 @@ class BranchServiceTest {
         repository.getCurrentBranch().commit("Commit 1", List.of("a.txt", "b.txt"));
 
         // Modify a.txt, delete b.txt, add c.txt
-        fileService.saveFileContent(new SaveFileRequest("a.txt", "modified content"));
+        fileService.saveFileContent("a.txt", "modified content");
         fileService.removeFiles("b.txt");
         fileService.addFiles("c.txt");
 
-        BranchStatusDTO beforeCommit = branchService.branchStatus();
-        assertEquals(List.of("c.txt"), beforeCommit.addedFiles());
-        assertEquals(List.of("a.txt"), beforeCommit.modifiedFiles());
-        assertEquals(List.of("b.txt"), beforeCommit.deletedFiles());
+        assertEquals(List.of("c.txt"), branchService.addedFiles());
+        assertEquals(List.of("a.txt"), branchService.modifiedFiles());
+        assertEquals(List.of("b.txt"), branchService.deletedFiles());
 
         // Commit all changes
         repository.getCurrentBranch().commit("Commit all changes", List.of("a.txt", "b.txt", "c.txt"));
 
         // Acceptance criteria: Status is empty right after a commit of all changes
-        BranchStatusDTO afterCommit = branchService.branchStatus();
-        assertTrue(afterCommit.addedFiles().isEmpty());
-        assertTrue(afterCommit.modifiedFiles().isEmpty());
-        assertTrue(afterCommit.deletedFiles().isEmpty());
+        assertTrue(branchService.addedFiles().isEmpty());
+        assertTrue(branchService.modifiedFiles().isEmpty());
+        assertTrue(branchService.deletedFiles().isEmpty());
     }
 
     @Test
