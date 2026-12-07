@@ -1,6 +1,8 @@
 package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.backend.application.BackendDiModule;
+import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
+import ch.supsi.minigit.backend.application.dto.FeedbackType;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.backend.dataaccess.properties.TranslationsPropertiesDataAccess;
 import ch.supsi.minigit.frontend.BaseFxTest;
@@ -165,7 +167,7 @@ class PreferencesViewFxmlTest extends BaseFxTest {
         String newLanguage = anotherValue(language.getItems(), language.getValue());
         String newPersistence = anotherValue(persistence.getItems(), persistence.getValue());
         String saved = this.model.translate("preferences.saved");
-        doReturn(saved).when(this.backend).savePreferences(newLanguage, newPersistence);
+        doReturn(new FeedbackDTO(List.of(saved), FeedbackType.INFO)).when(this.backend).savePreferences(newLanguage, newPersistence);
 
         robot.interact(() -> {
             language.setValue(newLanguage);

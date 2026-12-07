@@ -85,7 +85,7 @@ class UnsavedFileViewFxmlTest extends BaseFxTest {
         assertFalse(this.isAsking());
         assertEquals(Optional.of("a.txt"), this.model.getSelectedFile());
         assertEquals("a.txt", fileManager(robot).getSelectionModel().getSelectedItem());
-        assertEquals("edited", instance(MiniGitControllerFacadeInterface.class).readContent("b.txt"));
+        assertEquals(Optional.of("edited"), instance(MiniGitControllerFacadeInterface.class).readContent("b.txt"));
         assertFalse(this.model.hasUnsavedEdits());
     }
 
@@ -97,7 +97,7 @@ class UnsavedFileViewFxmlTest extends BaseFxTest {
         this.answer(robot, ButtonBar.ButtonData.NO);
 
         assertEquals(Optional.of("a.txt"), this.model.getSelectedFile());
-        assertEquals("", instance(MiniGitControllerFacadeInterface.class).readContent("b.txt"));
+        assertEquals(Optional.of(""), instance(MiniGitControllerFacadeInterface.class).readContent("b.txt"));
         assertFalse(this.model.hasUnsavedEdits());
     }
 

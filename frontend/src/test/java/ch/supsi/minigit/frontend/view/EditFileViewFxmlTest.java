@@ -77,7 +77,7 @@ class EditFileViewFxmlTest extends BaseFxTest {
         robot.interact(() -> textEditor(robot).setText("hello"));
 
         assertEquals(Optional.of("hello"), this.model.getEditedContent());
-        assertEquals("", instance(MiniGitControllerFacadeInterface.class).readContent("a.txt"));
+        assertEquals(Optional.of(""), instance(MiniGitControllerFacadeInterface.class).readContent("a.txt"));
     }
 
     @Test
@@ -88,7 +88,7 @@ class EditFileViewFxmlTest extends BaseFxTest {
 
         robot.interact(() -> robot.lookup("#saveFileButton").queryButton().fire());
 
-        assertEquals("hello", instance(MiniGitControllerFacadeInterface.class).readContent("a.txt"));
+        assertEquals(Optional.of("hello"), instance(MiniGitControllerFacadeInterface.class).readContent("a.txt"));
         assertFalse(textEditor(robot).isEditable());
         assertEquals("hello", textEditor(robot).getText());
         assertTrue(robot.lookup("#saveFileButton").queryButton().isDisabled());
@@ -173,7 +173,7 @@ class EditFileViewFxmlTest extends BaseFxTest {
         robot.interact(() -> robot.lookup("#resetButton").queryButton().fire());
 
         assertEquals("saved", textEditor(robot).getText());
-        assertEquals("saved", instance(MiniGitControllerFacadeInterface.class).readContent("a.txt"));
+        assertEquals(Optional.of("saved"), instance(MiniGitControllerFacadeInterface.class).readContent("a.txt"));
         assertFalse(textEditor(robot).isEditable());
         assertEquals(Optional.empty(), this.model.getEditedFile());
         assertTrue(robot.lookup("#resetButton").queryButton().isDisabled());

@@ -1,9 +1,13 @@
 package ch.supsi.minigit.frontend.model;
 
 import ch.supsi.minigit.backend.application.dto.AboutInfoDTO;
+import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
+import ch.supsi.minigit.backend.application.dto.FeedbackType;
 import ch.supsi.minigit.backend.application.dto.PreferencesDTO;
+import ch.supsi.minigit.backend.application.dto.TranslationsDTO;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.frontend.event.FeedbackAddEvent;
+import ch.supsi.minigit.frontend.event.FileSelectedChangeEvent;
 import ch.supsi.minigit.frontend.event.QuitEvent;
 import ch.supsi.minigit.frontend.version.ClientVersionInfoInterface;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -30,7 +35,7 @@ class MiniGitModelTest {
         this.backend = mock(MiniGitControllerFacadeInterface.class);
         when(this.backend.getPreferences()).thenReturn(new PreferencesDTO(
                 "en-US", "filesystem", List.of("en-US", "it-CH"), List.of("filesystem", "database")));
-        when(this.backend.executeCommand(anyString())).thenReturn(List.of());
+        when(this.backend.executeCommand(anyString())).thenReturn(info());
 
         this.model = new MiniGitModel(this.backend, mock(ClientVersionInfoInterface.class));
     }
@@ -49,8 +54,8 @@ class MiniGitModelTest {
 
     @Test
     void theCommandOutputIsTheOneOfTheCurrentCommandOnly() {
-        when(this.backend.executeCommand("push")).thenReturn(List.of("push: command not found"));
-        when(this.backend.executeCommand("branch -l")).thenReturn(List.of("main", "dev"));
+        when(this.backend.executeCommand("push")).thenReturn(info("push: command not found"));
+        when(this.backend.executeCommand("branch -l")).thenReturn(info("main", "dev"));
 
         this.model.executeCommand("push");
         this.model.executeCommand("branch -l");
@@ -76,8 +81,8 @@ class MiniGitModelTest {
 
     @Test
     void theOutputOfACommandIsShownAsFeedback() {
-        when(this.backend.executeCommand("push")).thenReturn(List.of("push: command not found"));
-        when(this.backend.executeCommand("branch -l")).thenReturn(List.of("main", "dev"));
+        when(this.backend.executeCommand("push")).thenReturn(info("push: command not found"));
+        when(this.backend.executeCommand("branch -l")).thenReturn(info("main", "dev"));
 
         this.model.executeCommand("push");
         this.model.executeCommand("branch -l");
@@ -87,9 +92,9 @@ class MiniGitModelTest {
 
     @Test
     void clearClearsTheFeedbackOfThePreviousCommandsOnly() {
-        when(this.backend.executeCommand("push")).thenReturn(List.of("push: command not found"));
-        when(this.backend.executeCommand("clear")).thenReturn(List.of("clear"));
-        when(this.backend.executeCommand("branch -l")).thenReturn(List.of("main"));
+        when(this.backend.executeCommand("push")).thenReturn(info("push: command not found"));
+        when(this.backend.executeCommand("clear")).thenReturn(clear());
+        when(this.backend.executeCommand("branch -l")).thenReturn(info("main"));
         // the feedback received by the views at every event
         List<List<String>> feedbacks = new ArrayList<>();
         this.model.addObserver(event -> feedbacks.add(List.copyOf(event.getFeedbackMessages())), FeedbackAddEvent.class);
@@ -156,7 +161,7 @@ class MiniGitModelTest {
 
     @Test
     void thePreferencesAreSavedByTheBackendWhichGivesTheFeedback() {
-        when(this.backend.savePreferences("it-CH", "database")).thenReturn("saved");
+        when(this.backend.savePreferences("it-CH", "database")).thenReturn(info("saved"));
 
         this.model.savePreferences("it-CH", "database");
 
@@ -206,7 +211,7 @@ class MiniGitModelTest {
     @Test
     void theContentOfTheSelectedFileIsReadFromTheBackend() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
-        when(this.backend.readContent("b.txt")).thenReturn("hello");
+        when(this.backend.readContent("b.txt")).thenReturn(Optional.of("hello"));
 
         this.model.selectFile("b.txt");
 
@@ -229,7 +234,7 @@ class MiniGitModelTest {
     @Test
     void onlyTheSelectedFileGoesInEditModeFromItsSavedContent() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
-        when(this.backend.readContent("a.txt")).thenReturn("saved");
+        when(this.backend.readContent("a.txt")).thenReturn(Optional.of("saved"));
 
         this.model.editFile();
         assertEquals(Optional.empty(), this.model.getEditedFile());
@@ -244,7 +249,7 @@ class MiniGitModelTest {
     @Test
     void thePendingContentIsKeptInTheModelUntilSaved() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
-        when(this.backend.readContent("a.txt")).thenReturn("");
+        when(this.backend.readContent("a.txt")).thenReturn(Optional.of(""));
         this.model.selectFile("a.txt");
 
         // the content of a file that is not in edit mode does not change
@@ -261,7 +266,7 @@ class MiniGitModelTest {
     @Test
     void thePendingContentIsSentToTheBackendWhichKnowsTheFileIsUnsaved() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
-        when(this.backend.readContent("a.txt")).thenReturn("");
+        when(this.backend.readContent("a.txt")).thenReturn(Optional.of(""));
         this.model.selectFile("a.txt");
 
         this.model.changeEditedContent("ignored");
@@ -276,8 +281,8 @@ class MiniGitModelTest {
     @Test
     void leavingTheEditModeWithoutSavingNorResettingDiscardsThePendingContentInTheBackendToo() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
-        when(this.backend.readContent("a.txt")).thenReturn("saved");
-        when(this.backend.resetFile("a.txt")).thenReturn("File 'a.txt' reset");
+        when(this.backend.readContent("a.txt")).thenReturn(Optional.of("saved"));
+        when(this.backend.resetFile("a.txt")).thenReturn(info("File 'a.txt' reset"));
         this.model.selectFile("a.txt");
         this.model.editFile();
         this.model.changeEditedContent("pending");
@@ -292,7 +297,7 @@ class MiniGitModelTest {
     @Test
     void leavingTheEditModeWithoutPendingEditsDoesNotResetTheFile() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
-        when(this.backend.readContent("a.txt")).thenReturn("saved");
+        when(this.backend.readContent("a.txt")).thenReturn(Optional.of("saved"));
         this.model.selectFile("a.txt");
         this.model.editFile();
 
@@ -305,8 +310,8 @@ class MiniGitModelTest {
     @Test
     void savingSavesThePendingContentThroughTheBackendThenExitsTheEditMode() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
-        when(this.backend.readContent("a.txt")).thenReturn("");
-        when(this.backend.saveFile("a.txt", "hello")).thenReturn("File 'a.txt' saved");
+        when(this.backend.readContent("a.txt")).thenReturn(Optional.of(""));
+        when(this.backend.saveFile("a.txt", "hello")).thenReturn(info("File 'a.txt' saved"));
         this.model.selectFile("a.txt");
         this.model.editFile();
         this.model.changeEditedContent("hello");
@@ -322,7 +327,7 @@ class MiniGitModelTest {
     @Test
     void theEditedFileChangedFromItsSavedContentHasUnsavedEdits() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
-        when(this.backend.readContent("a.txt")).thenReturn("saved");
+        when(this.backend.readContent("a.txt")).thenReturn(Optional.of("saved"));
         this.model.selectFile("a.txt");
         assertFalse(this.model.hasUnsavedEdits());
 
@@ -341,7 +346,8 @@ class MiniGitModelTest {
     @Test
     void aSavedFileHasNoUnsavedEdits() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
-        when(this.backend.readContent("a.txt")).thenReturn("");
+        when(this.backend.readContent("a.txt")).thenReturn(Optional.of(""));
+        when(this.backend.saveFile("a.txt", "hello")).thenReturn(info("File 'a.txt' saved"));
         this.model.selectFile("a.txt");
         this.model.editFile();
         this.model.changeEditedContent("hello");
@@ -354,8 +360,8 @@ class MiniGitModelTest {
     @Test
     void resettingDiscardsThePendingContentThroughTheBackendThenExitsTheEditMode() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
-        when(this.backend.readContent("a.txt")).thenReturn("saved");
-        when(this.backend.resetFile("a.txt")).thenReturn("File 'a.txt' reset");
+        when(this.backend.readContent("a.txt")).thenReturn(Optional.of("saved"));
+        when(this.backend.resetFile("a.txt")).thenReturn(info("File 'a.txt' reset"));
         this.model.selectFile("a.txt");
         this.model.editFile();
         this.model.changeEditedContent("hello");
@@ -373,7 +379,7 @@ class MiniGitModelTest {
     @Test
     void theSelectedFileIsDeletedByTheBackendWhichGivesTheFeedback() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
-        when(this.backend.removeFiles("b.txt")).thenReturn("File 'b.txt' deleted");
+        when(this.backend.removeFiles("b.txt")).thenReturn(info("File 'b.txt' deleted"));
         this.model.selectFile("b.txt");
 
         this.model.deleteFile();
@@ -386,7 +392,9 @@ class MiniGitModelTest {
     @Test
     void deletingTheEditedFileExitsTheEditMode() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
-        when(this.backend.readContent("a.txt")).thenReturn("");
+        when(this.backend.readContent("a.txt")).thenReturn(Optional.of(""));
+        when(this.backend.removeFiles("a.txt")).thenReturn(info("File 'a.txt' deleted"));
+        when(this.backend.resetFile("a.txt")).thenReturn(info("File 'a.txt' reset"));
         this.model.selectFile("a.txt");
         this.model.editFile();
         this.model.changeEditedContent("pending");
@@ -400,7 +408,7 @@ class MiniGitModelTest {
     @Test
     void aFileRemovedByACommandIsNotEditedNorSelectedWhenTouchedAgain() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
-        when(this.backend.readContent("a.txt")).thenReturn("saved");
+        when(this.backend.readContent("a.txt")).thenReturn(Optional.of("saved"));
         this.model.selectFile("a.txt");
         this.model.editFile();
         this.model.changeEditedContent("pending");
@@ -408,7 +416,7 @@ class MiniGitModelTest {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of());
         this.model.executeCommand("rm a.txt");
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
-        when(this.backend.readContent("a.txt")).thenReturn("");
+        when(this.backend.readContent("a.txt")).thenReturn(Optional.of(""));
         this.model.executeCommand("touch a.txt");
 
         assertEquals(Optional.empty(), this.model.getEditedFile());
@@ -419,7 +427,7 @@ class MiniGitModelTest {
     @Test
     void aCommandKeepsTheEditedFileIfItIsStillInTheCurrentBranch() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
-        when(this.backend.readContent("a.txt")).thenReturn("saved");
+        when(this.backend.readContent("a.txt")).thenReturn(Optional.of("saved"));
         this.model.selectFile("a.txt");
         this.model.editFile();
         this.model.changeEditedContent("pending");
@@ -444,8 +452,10 @@ class MiniGitModelTest {
     @Test
     void selectingAnotherFileExitsTheEditMode() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
+        when(this.backend.readContent("a.txt")).thenReturn(Optional.of("saved"));
         this.model.selectFile("a.txt");
         this.model.editFile();
+        assertEquals(Optional.of("a.txt"), this.model.getEditedFile());
 
         this.model.selectFile("b.txt");
 
@@ -455,7 +465,7 @@ class MiniGitModelTest {
 
     @Test
     void aNewFileIsCreatedByTheBackendAndSelected() {
-        when(this.backend.addFiles("a.txt")).thenReturn("File 'a.txt' created");
+        when(this.backend.addFiles("a.txt")).thenReturn(info("File 'a.txt' created"));
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
         this.model.selectFile("b.txt");
 
@@ -468,7 +478,7 @@ class MiniGitModelTest {
 
     @Test
     void aFileThatIsNotCreatedIsNotSelected() {
-        when(this.backend.addFiles("   ")).thenReturn("Invalid name '   '");
+        when(this.backend.addFiles("   ")).thenReturn(error("Invalid name '   '"));
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
         this.model.selectFile("b.txt");
 
@@ -480,7 +490,7 @@ class MiniGitModelTest {
 
     @Test
     void theRepositoryIsCreatedByTheBackendWhichGivesTheFeedback() {
-        when(this.backend.newRepository()).thenReturn("already open");
+        when(this.backend.newRepository()).thenReturn(error("already open"));
 
         this.model.newRepository();
 
@@ -490,7 +500,7 @@ class MiniGitModelTest {
 
     @Test
     void theRepositoryIsSavedByTheBackendWhichGivesTheFeedback() {
-        when(this.backend.saveRepository()).thenReturn("not open");
+        when(this.backend.saveRepository()).thenReturn(error("not open"));
 
         this.model.saveRepository();
 
@@ -500,7 +510,7 @@ class MiniGitModelTest {
 
     @Test
     void theRepositoryIsSavedAsByTheBackendWithTheConfirmationToOverwrite() {
-        when(this.backend.saveRepositoryAs("minigit", true)).thenReturn("saved");
+        when(this.backend.saveRepositoryAs("minigit", true)).thenReturn(info("saved"));
 
         this.model.saveRepositoryAs("minigit", true);
 
@@ -522,8 +532,8 @@ class MiniGitModelTest {
 
     @Test
     void feedbackMessagesAreKeptInOrder() {
-        when(this.backend.savePreferences("en-US", "filesystem")).thenReturn("unchanged");
-        when(this.backend.savePreferences("it-CH", "filesystem")).thenReturn("saved");
+        when(this.backend.savePreferences("en-US", "filesystem")).thenReturn(info("unchanged"));
+        when(this.backend.savePreferences("it-CH", "filesystem")).thenReturn(info("saved"));
 
         this.model.savePreferences("en-US", "filesystem");
         this.model.savePreferences("it-CH", "filesystem");
@@ -552,5 +562,94 @@ class MiniGitModelTest {
         assertEquals(Instant.parse("2026-10-27T09:00:00Z"), model.getClientBuildDate());
         assertEquals("1.0", model.getBackendVersion());
         assertEquals(Instant.parse("2026-10-27T08:00:00Z"), model.getBackendBuildDate());
+    }
+
+    // a file without a content in the backend is not edited: saving would empty it
+    @Test
+    void aFileWithoutContentIsNotEdited() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
+        when(this.backend.readContent("a.txt")).thenReturn(Optional.empty());
+        this.model.selectFile("a.txt");
+
+        this.model.editFile();
+
+        assertEquals(Optional.empty(), this.model.getEditedFile());
+    }
+
+    @Test
+    void withoutASelectedFileTheBackendIsNotAskedForAContent() {
+        this.model.getSelectedFileContent();
+
+        verify(this.backend, never()).readContent(any());
+    }
+
+    // the views are told of every selection, also of the one of no file without a file in edit mode
+    @Test
+    void everySelectionIsNotifiedToTheViews() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
+        List<FileSelectedChangeEvent> events = new ArrayList<>();
+        this.model.addObserver(events::add, FileSelectedChangeEvent.class);
+
+        this.model.selectFile("a.txt");
+        this.model.selectFile(null);
+
+        assertEquals(2, events.size());
+    }
+
+    // if the pending edits cannot be discarded, the edited file stays selected and in edit mode, with the error
+    @Test
+    void theEditedFileStaysSelectedIfItsPendingEditsCannotBeDiscarded() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
+        when(this.backend.readContent("a.txt")).thenReturn(Optional.of("saved"));
+        when(this.backend.resetFile("a.txt")).thenReturn(error("not found"));
+        this.model.selectFile("a.txt");
+        this.model.editFile();
+        this.model.changeEditedContent("pending");
+
+        this.model.selectFile("b.txt");
+
+        assertEquals(Optional.of("a.txt"), this.model.getSelectedFile());
+        assertEquals(Optional.of("a.txt"), this.model.getEditedFile());
+        assertEquals(List.of("not found"), this.model.getFeedbackMessages());
+    }
+
+    @Test
+    void theRepositoryIsNotChangedIfThePendingEditsCannotBeDiscarded() {
+        when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
+        when(this.backend.readContent("a.txt")).thenReturn(Optional.of("saved"));
+        when(this.backend.resetFile("a.txt")).thenReturn(error("not found"));
+        this.model.selectFile("a.txt");
+        this.model.editFile();
+        this.model.changeEditedContent("pending");
+
+        this.model.newRepository();
+        this.model.openRepository("minigit");
+
+        verify(this.backend, never()).newRepository();
+        verify(this.backend, never()).loadRepository(anyString());
+    }
+
+    // the FXML %key texts are the translations of the backend, read once
+    @Test
+    void theResourceBundleHasTheTranslationsOfTheBackend() {
+        when(this.backend.getTranslations()).thenReturn(new TranslationsDTO("it-CH", Map.of("action.quit", "Esci")));
+
+        assertEquals("Esci", this.model.getResourceBundle().getString("action.quit"));
+        assertSame(this.model.getResourceBundle(), this.model.getResourceBundle());
+        verify(this.backend, times(1)).getTranslations();
+    }
+
+    // the feedback of the backend: INFO for a successful action or the output of a command, ERROR for an error,
+    // CLEAR for the clear command
+    private static FeedbackDTO info(String... messages) {
+        return new FeedbackDTO(List.of(messages), FeedbackType.INFO);
+    }
+
+    private static FeedbackDTO error(String message) {
+        return new FeedbackDTO(List.of(message), FeedbackType.ERROR);
+    }
+
+    private static FeedbackDTO clear() {
+        return new FeedbackDTO(List.of(), FeedbackType.CLEAR);
     }
 }

@@ -86,20 +86,18 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public void selectFile(String fileName) {
-        FeedbackType feedbackType = FeedbackType.ERROR;
-        // another file is only shown, until "Edit file"
-        if (!Objects.equals(fileName, this.editedFile)) {
-            feedbackType = this.exitEditMode();
+        // another file is only shown, until "Edit file": if the pending edits cannot be discarded,
+        // the edited file stays selected and in edit mode, and only the error is shown
+        if (!Objects.equals(fileName, this.editedFile) && this.exitEditMode() == FeedbackType.ERROR) {
+            return;
         }
         this.selectedFile = fileName;
 
         // the file actions are enabled only when a file is selected;
         // while the user is asked, the file manager keeps the edited file selected
         //FileSelectChangedEvent
-        if (feedbackType == FeedbackType.INFO) {
-            fireEvent(new FileSelectedChangeEvent());
-            fireEvent(new FileContentChangeEvent());
-        }
+        fireEvent(new FileSelectedChangeEvent());
+        fireEvent(new FileContentChangeEvent());
     }
 
     @Override
@@ -112,7 +110,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     @Override
     public Optional<String> getSelectedFileContent() {
         // always the one of the backend: the selected file is in the current branch, so the backend has its content
-        return this.backend.readContent(this.getSelectedFile().orElse(null));
+        return this.getSelectedFile().flatMap(this.backend::readContent);
     }
 
     @Override
@@ -137,12 +135,14 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     @Override
     public void editFile() {
         // the edit starts from the last saved content of the file
-        this.getSelectedFile().ifPresent(fileName -> {
-            this.editedFile = fileName;
-            this.editedContent = this.backend.readContent(fileName).orElse("");
-            fireEvent(new FileEditStateChangeEvent());
-            fireEvent(new FileContentChangeEvent());
-        });
+        // without a content (e.g. the file is not in the backend anymore) the file is not edited
+        this.getSelectedFile().ifPresent(fileName ->
+                this.backend.readContent(fileName).ifPresent(content -> {
+                    this.editedFile = fileName;
+                    this.editedContent = content;
+                    fireEvent(new FileEditStateChangeEvent());
+                    fireEvent(new FileContentChangeEvent());
+                }));
     }
 
     @Override
@@ -272,7 +272,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     @Override
     public ResourceBundle getResourceBundle() {
         if (this.resourceBundle == null) {
-            Map<String, String> messages = Map.copyOf(this.backend.getResourceBundle().messages());
+            Map<String, String> messages = this.backend.getTranslations().messages();
 
             this.resourceBundle = new ResourceBundle() {
                 @Override
@@ -379,8 +379,11 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public void newRepository() {
-        // a file with the same name in another repository is not the edited one
-        this.exitEditMode();
+        // a file with the same name in another repository is not the edited one:
+        // if its pending edits cannot be discarded, the repository is not changed
+        if (this.exitEditMode() == FeedbackType.ERROR) {
+            return;
+        }
 
         FeedbackDTO feedbackDTO = this.backend.newRepository();
         if (feedbackDTO.feedbackType() == FeedbackType.INFO)
@@ -425,7 +428,10 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     //Open repo method
     @Override
     public void openRepository(String repositoryInfo) {
-        this.exitEditMode();
+        // if the pending edits of the edited file cannot be discarded, the repository is not changed
+        if (this.exitEditMode() == FeedbackType.ERROR) {
+            return;
+        }
 
         FeedbackDTO feedbackDTO = this.backend.loadRepository(repositoryInfo);
 
