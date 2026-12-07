@@ -1,11 +1,15 @@
 package ch.supsi.minigit.backend.application.controller;
 
+import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
+import ch.supsi.minigit.backend.application.dto.FeedbackType;
 import ch.supsi.minigit.backend.application.dto.PreferencesDTO;
 import ch.supsi.minigit.backend.application.interfaces.PreferencesBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.PreferencesControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
 import com.google.inject.Inject;
+
+import java.util.List;
 
 public class PreferencesController implements PreferencesControllerInterface {
 
@@ -32,13 +36,17 @@ public class PreferencesController implements PreferencesControllerInterface {
     }
 
     @Override
-    public String savePreferences(String language, String persistence) {
+    public FeedbackDTO savePreferences(String language, String persistence) {
         try {
             // the preferences are cold reloaded: the running application keeps using the old ones
             boolean saved = this.preferencesModel.savePreferences(language, persistence);
-            return this.translationsModel.translate(saved ? "preferences.saved" : "preferences.unchanged");
+            return new FeedbackDTO(
+                    List.of(this.translationsModel.translate(saved ? "preferences.saved" : "preferences.unchanged")),
+                    FeedbackType.INFO);
         } catch (PreferencesException e) {
-            return this.translationsModel.translate(e);
+            return new FeedbackDTO(
+                    List.of(this.translationsModel.translate(e)),
+                    FeedbackType.ERROR);
         }
     }
 }

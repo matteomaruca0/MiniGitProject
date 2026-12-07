@@ -1,5 +1,7 @@
 package ch.supsi.minigit.backend.application.controller;
 
+import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
+import ch.supsi.minigit.backend.application.dto.FeedbackType;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryPersistenceBusinessInterface;
@@ -29,40 +31,55 @@ public class RepositoryController implements RepositoryControllerInterface {
 
     //Method to create a new Repo
     @Override
-    public String newRepository(){
+    public FeedbackDTO newRepository(){
         // the model does not create a new repository over the open one
         boolean created = this.repositoryModel.newRepository();
-        return this.translationsModel.translate(created ? "repository.new.created" : "repository.error.alreadyOpen");
+        return new FeedbackDTO(
+                List.of(this.translationsModel.translate(created ? "repository.new.created" : "repository.error.alreadyOpen")),
+                created ? FeedbackType.INFO : FeedbackType.ERROR);
     }
 
     @Override
-    public String saveRepository(){
+    public FeedbackDTO saveRepository(){
         try {
             this.repositoryService.save();
-            return this.translationsModel.translate("repository.save");
+            return new FeedbackDTO(List.of(this.translationsModel.translate("repository.save")),
+                    FeedbackType.INFO);
         } catch (MiniGitException e) {
             // no repository open, never saved, or an error of the persistence: the errors do not reach the frontend
-            return this.translationsModel.translate(e);
+            return new FeedbackDTO(List.of(this.translationsModel.translate(e)),
+                    FeedbackType.ERROR);
         }
     }
 
     @Override
-    public String saveRepositoryAs(String repositoryInfo, boolean overwrite) {
+    public FeedbackDTO saveRepositoryAs(String repositoryInfo, boolean overwrite) {
         try {
             this.repositoryService.saveAs(repositoryInfo, overwrite);
-            return this.translationsModel.translate("repository.save");
+            return new FeedbackDTO(
+                    List.of(this.translationsModel.translate("repository.save")),
+                    FeedbackType.INFO);
         } catch (MiniGitException e){
-            return this.translationsModel.translate(e);
+            return new FeedbackDTO(
+                    List.of(this.translationsModel.translate(e)),
+                    FeedbackType.ERROR
+            );
         }
     }
 
     @Override
-    public String loadRepository(String repositoryInfo) {
+    public FeedbackDTO loadRepository(String repositoryInfo) {
         try {
             this.repositoryService.open(repositoryInfo);
-            return this.translationsModel.translate("repository.load");
+            return new FeedbackDTO(
+                    List.of(this.translationsModel.translate("repository.load")),
+                    FeedbackType.INFO
+            );
         } catch (MiniGitException e){
-            return this.translationsModel.translate(e);
+            return new FeedbackDTO(
+                    List.of(this.translationsModel.translate(e)),
+                    FeedbackType.ERROR
+            );
         }
     }
 

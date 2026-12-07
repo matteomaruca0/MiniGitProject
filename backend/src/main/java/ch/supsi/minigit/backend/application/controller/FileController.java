@@ -1,10 +1,15 @@
 package ch.supsi.minigit.backend.application.controller;
 
+import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
+import ch.supsi.minigit.backend.application.dto.FeedbackType;
 import ch.supsi.minigit.backend.application.interfaces.FileBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.FileControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import com.google.inject.Inject;
+
+import java.util.List;
+import java.util.Optional;
 
 public class FileController implements FileControllerInterface {
     private final FileBusinessInterface fileService;
@@ -19,55 +24,77 @@ public class FileController implements FileControllerInterface {
     }
 
     @Override
-    public String addFiles(String... names) {
+    public FeedbackDTO addFiles(String... names) {
         try {
             this.fileService.addFiles(names);
-            return this.translationsModel.translate("file.new.created", String.join(", ", names));
+            return new FeedbackDTO(
+                    List.of(this.translationsModel.translate("file.new.created", String.join(", ", names))),
+                    FeedbackType.INFO);
         } catch (MiniGitException e) {
             // no repository open, an invalid name or a file with the same name: the errors do not reach the frontend
-            return this.translationsModel.translate(e);
+            return new FeedbackDTO(
+                    List.of(this.translationsModel.translate(e)),
+                    FeedbackType.ERROR);
         }
     }
 
     @Override
-    public String removeFiles(String... names) {
+    public FeedbackDTO removeFiles(String... names) {
         try {
             this.fileService.removeFiles(names);
-            return this.translationsModel.translate("file.deleted", String.join(", ", names));
+            return new FeedbackDTO(List.of(this.translationsModel.translate("file.deleted", String.join(", ", names))),
+                    FeedbackType.INFO);
         } catch (MiniGitException e) {
             // no repository open or a file that is not in the current branch: the errors do not reach the frontend
-            return this.translationsModel.translate(e);
+            return new FeedbackDTO(List.of(this.translationsModel.translate(e)),
+                    FeedbackType.ERROR);
         }
     }
 
     @Override
-    public String readContent(String name) {
-        return fileService.readContent(name);
+    public Optional<String> readContent(String name) {
+        try {
+            return Optional.ofNullable(fileService.readContent(name));
+        } catch (MiniGitException e){
+            return Optional.empty();
+        }
     }
 
     @Override
     public void changeFileContent(String name, String content) {
-        fileService.changeFileContent(name, content);
-    }
-
-    @Override
-    public String saveFile(String name, String content) {
         try {
-            this.fileService.saveFileContent(name, content);
-            return this.translationsModel.translate("file.saved", name);
-        } catch (MiniGitException e) {
-            // no repository open or a file that is not in the current branch: the errors do not reach the frontend
-            return this.translationsModel.translate(e);
+            fileService.changeFileContent(name, content);
+        } catch (MiniGitException e){
+            // nothing because is a void method... //TODO vedere
         }
     }
 
     @Override
-    public String resetFile(String name) {
+    public FeedbackDTO saveFile(String name, String content) {
+        try {
+            this.fileService.saveFileContent(name, content);
+            return new FeedbackDTO(
+                    List.of(this.translationsModel.translate("file.saved", name)),
+                    FeedbackType.INFO);
+        } catch (MiniGitException e) {
+            // no repository open or a file that is not in the current branch: the errors do not reach the frontend
+            return new FeedbackDTO(
+                    List.of(this.translationsModel.translate(e)),
+                    FeedbackType.ERROR);
+        }
+    }
+
+    @Override
+    public FeedbackDTO resetFile(String name) {
         try {
             this.fileService.resetFileContent(name);
-            return this.translationsModel.translate("file.reset", name);
+            return new FeedbackDTO(
+                    List.of(this.translationsModel.translate("file.reset", name)),
+                    FeedbackType.INFO);
         } catch (MiniGitException e) {
-            return this.translationsModel.translate(e);
+            return new FeedbackDTO(
+                    List.of(this.translationsModel.translate(e)),
+                    FeedbackType.ERROR);
         }
     }
 }

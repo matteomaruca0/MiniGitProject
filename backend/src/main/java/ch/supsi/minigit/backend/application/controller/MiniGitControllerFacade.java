@@ -1,14 +1,14 @@
 package ch.supsi.minigit.backend.application.controller;
 
+import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
+import ch.supsi.minigit.backend.application.dto.TranslationsDTO;
 import ch.supsi.minigit.backend.application.interfaces.*;
 import ch.supsi.minigit.backend.application.dto.AboutInfoDTO;
 import ch.supsi.minigit.backend.application.dto.PreferencesDTO;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 import com.google.inject.Inject;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.ResourceBundle;
+import java.util.*;
 
 public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface {
 
@@ -70,7 +70,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public String savePreferences(String language, String persistence) {
+    public FeedbackDTO savePreferences(String language, String persistence) {
         return this.preferencesController.savePreferences(language, persistence);
     }
 
@@ -81,8 +81,12 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public ResourceBundle getResourceBundle() {
-        return this.translationsController.getResourceBundle();
+    public TranslationsDTO getResourceBundle() {
+        ResourceBundle resourceBundle = this.translationsController.getResourceBundle();
+        Map<String, String> map = new HashMap<>();
+        for (String key : resourceBundle.keySet())
+            map.put(key, resourceBundle.getString(key));
+        return new TranslationsDTO(this.getPreferences().language(), map);
     }
 
     // COMMANDS
@@ -90,7 +94,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     // the client of the command line stays in the backend: the frontend chooses the method of its client
 
     @Override
-    public List<String> executeCommand(String commandLine) {
+    public FeedbackDTO executeCommand(String commandLine) {
         return this.commandController.executeCommand(commandLine);
     }
 
@@ -103,17 +107,17 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
 
     // REPOSITORY
     @Override
-    public String newRepository(){
+    public FeedbackDTO newRepository(){
         return this.repositoryController.newRepository();
     }
 
     @Override
-    public String saveRepository(){
+    public FeedbackDTO saveRepository(){
         return this.repositoryController.saveRepository();
     }
 
     @Override
-    public String saveRepositoryAs(String repositoryInfo, boolean overwrite) {
+    public FeedbackDTO saveRepositoryAs(String repositoryInfo, boolean overwrite) {
         return this.repositoryController.saveRepositoryAs(repositoryInfo, overwrite);
     }
 
@@ -123,7 +127,7 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public String loadRepository(String repositoryInfo) {
+    public FeedbackDTO loadRepository(String repositoryInfo) {
         return this.repositoryController.loadRepository(repositoryInfo);
     }
 
@@ -164,12 +168,12 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
 
     // BRANCHES
     @Override
-    public List<String> checkoutNewBranch(String branchName){
+    public FeedbackDTO checkoutNewBranch(String branchName){
         return this.branchController.checkoutNewBranch(branchName);
     }
 
     @Override
-    public String checkoutBranch(String branchName) {
+    public FeedbackDTO checkoutBranch(String branchName) {
         return this.branchController.checkoutBranch(branchName);
     }
 
@@ -186,19 +190,18 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     // FILES
-
     @Override
-    public String addFiles(String... names) {
+    public FeedbackDTO addFiles(String... names) {
         return fileController.addFiles(names);
     }
 
     @Override
-    public String removeFiles(String... names) {
+    public FeedbackDTO removeFiles(String... names) {
         return fileController.removeFiles(names);
     }
 
     @Override
-    public String readContent(String name) {
+    public Optional<String> readContent(String name) {
         return fileController.readContent(name);
     }
 
@@ -208,12 +211,12 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public String saveFile(String name, String content) {
+    public FeedbackDTO saveFile(String name, String content) {
         return fileController.saveFile(name, content);
     }
 
     @Override
-    public String resetFile(String name) {
+    public FeedbackDTO resetFile(String name) {
         return fileController.resetFile(name);
     }
 

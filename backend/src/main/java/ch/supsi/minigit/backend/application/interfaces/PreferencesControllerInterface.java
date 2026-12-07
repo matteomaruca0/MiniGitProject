@@ -1,5 +1,6 @@
 package ch.supsi.minigit.backend.application.interfaces;
 
+import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
 import ch.supsi.minigit.backend.application.dto.PreferencesDTO;
 
 public interface PreferencesControllerInterface {
@@ -8,5 +9,5 @@ public interface PreferencesControllerInterface {
     PreferencesDTO getPreferences();
 
     // saves the changed preferences and returns the translated feedback for the user, also in case of errors
-    String savePreferences(String language, String persistence);
+    FeedbackDTO savePreferences(String language, String persistence);
 }

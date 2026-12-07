@@ -1,11 +1,9 @@
 package ch.supsi.minigit.backend.application.interfaces;
 
-import ch.supsi.minigit.backend.application.dto.AboutInfoDTO;
-import ch.supsi.minigit.backend.application.dto.PreferencesDTO;
+import ch.supsi.minigit.backend.application.dto.*;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.ResourceBundle;
 
 // the only API of the backend used by the frontend: its types are Java types or interfaces of this package,
 // never the classes of the business layer
@@ -22,13 +20,13 @@ public interface MiniGitControllerFacadeInterface {
      * @return the translated feedback for the user: the preferences have been saved, they have not changed,
      * or the message of the error (e.g. an unsupported value or a preferences file that cannot be written)
      */
-    String savePreferences(String language, String persistence);
+    FeedbackDTO savePreferences(String language, String persistence);
 
     // TRANSLATIONS
 
     String translate(String key, Object... arguments);
 
-    ResourceBundle getResourceBundle();
+    TranslationsDTO getResourceBundle();
 
     // REPO
 
@@ -38,7 +36,7 @@ public interface MiniGitControllerFacadeInterface {
      * @return the translated feedback for the user: the repository has been created,
      * or the message of the error (a repository is already open)
      */
-    String newRepository();
+    FeedbackDTO newRepository();
 
     /**
      * Saves the open repository with the persistence of the preferences.
@@ -46,7 +44,7 @@ public interface MiniGitControllerFacadeInterface {
      * @return the translated feedback for the user: the repository has been saved,
      * or the message of the error (no repository open, or the persistence cannot save it)
      */
-    String saveRepository();
+    FeedbackDTO saveRepository();
 
     /**
      * Saves the open repository at the given location (the path of the file or the name in the database).
@@ -55,7 +53,7 @@ public interface MiniGitControllerFacadeInterface {
      * @return the translated feedback for the user: the repository has been saved,
      * or the message of the error (e.g. a repository already saved there, if overwrite is false)
      */
-    String saveRepositoryAs(String repositoryInfo, boolean overwrite);
+    FeedbackDTO saveRepositoryAs(String repositoryInfo, boolean overwrite);
 
     boolean isOpenRepo();
 
@@ -64,7 +62,7 @@ public interface MiniGitControllerFacadeInterface {
      *
      * @return the translated feedback for the user: the repository has been opened, or the message of the error
      */
-    String loadRepository(String repositoryInfo);
+    FeedbackDTO loadRepository(String repositoryInfo);
 
     // true if the open repository has been opened or saved: otherwise "save" behaves as "save as"
     boolean isRepositorySaved();
@@ -83,7 +81,7 @@ public interface MiniGitControllerFacadeInterface {
      * the translated message of the error otherwise; the keyword of the action for the commands done by the client
      * (e.g. {@code get.help})
      */
-    List<String> executeCommand(String commandLine);
+    FeedbackDTO executeCommand(String commandLine);
 
     // HELP
     // every command with its synopsis and its translated description, the same in both clients
@@ -113,7 +111,7 @@ public interface MiniGitControllerFacadeInterface {
 
     // BRANCHES
 
-    List<String> checkoutNewBranch(String branchName);
+    FeedbackDTO checkoutNewBranch(String branchName);
 
     List<String> listBranches();
 
@@ -126,7 +124,7 @@ public interface MiniGitControllerFacadeInterface {
      * @return the translated feedback for the user: the files have been created,
      * or the message of the error (no repository open, an invalid name, or a file with the same name)
      */
-    String addFiles(String... names);
+    FeedbackDTO addFiles(String... names);
 
     /**
      * Removes files from the current branch, e.g. with "Delete file" of the GUI (user story 12):
@@ -135,9 +133,9 @@ public interface MiniGitControllerFacadeInterface {
      * @return the translated feedback for the user: the files have been deleted,
      * or the message of the error (no repository open, or a file that is not in the current branch)
      */
-    String removeFiles(String... names);
+    FeedbackDTO removeFiles(String... names);
 
-    String readContent(String name);
+    Optional<String> readContent(String name);
 
     /**
      * The pending edits of a file typed in the text editor of the GUI: the file is unsaved (e.g. {@code ls -l} marks it
@@ -152,7 +150,7 @@ public interface MiniGitControllerFacadeInterface {
      * @return the translated feedback for the user: the file has been saved,
      * or the message of the error (no repository open, or a file that is not in the current branch)
      */
-    String saveFile(String name, String content);
+    FeedbackDTO saveFile(String name, String content);
 
     /**
      * Discards the pending edits of a file: it goes back to its last saved content, NOT to the last committed one
@@ -161,11 +159,11 @@ public interface MiniGitControllerFacadeInterface {
      * @return the translated feedback for the user: the file has been reset,
      * or the message of the error (no repository open, or a file that is not in the current branch)
      */
-    String resetFile(String name);
+    FeedbackDTO resetFile(String name);
 
     // VERSION INFO
 
     AboutInfoDTO getAboutInfo();
 
-    String checkoutBranch(String branchName);
+    FeedbackDTO checkoutBranch(String branchName);
 }
