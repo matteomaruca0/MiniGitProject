@@ -28,7 +28,7 @@ public class BranchController implements BranchControllerInterface {
     public FeedbackDTO checkoutNewBranch(String branchName) {
         try {
            return new FeedbackDTO(
-                   List.of(translationModel.translate(this.branchService.newBranch(branchName)) + " " + branchName, translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName),
+                   List.of(translationModel.translate(this.branchService.newBranch(branchName), branchName), translationModel.translate(this.branchService.checkout(branchName), branchName)),
                    FeedbackType.INFO);
         } catch (NoRepositoryOpenException | UncommittedChangesException | BranchAlreadyExistsException | BranchNotFoundException | InvalidNameException e) {
             return new FeedbackDTO(
@@ -41,7 +41,7 @@ public class BranchController implements BranchControllerInterface {
     public FeedbackDTO checkoutBranch(String branchName) {
         try {
             return new FeedbackDTO(
-                    List.of(translationModel.translate(this.branchService.checkout(branchName))),
+                    List.of(translationModel.translate(this.branchService.checkout(branchName), branchName)),
                     FeedbackType.INFO);
         } catch (NoRepositoryOpenException | BranchNotFoundException | UncommittedChangesException e) {
             return new FeedbackDTO(

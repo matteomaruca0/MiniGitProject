@@ -81,12 +81,8 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public TranslationsDTO getResourceBundle() {
-        ResourceBundle resourceBundle = this.translationsController.getResourceBundle();
-        Map<String, String> map = new HashMap<>();
-        for (String key : resourceBundle.keySet())
-            map.put(key, resourceBundle.getString(key));
-        return new TranslationsDTO(this.getPreferences().language(), map);
+    public TranslationsDTO getTranslations() {
+        return this.translationsController.getTranslations();
     }
 
     // COMMANDS

@@ -26,7 +26,8 @@ public interface MiniGitControllerFacadeInterface {
 
     String translate(String key, Object... arguments);
 
-    TranslationsDTO getResourceBundle();
+    // every translated text of the language in the preferences, e.g. for the %key texts of the FXML of the GUI
+    TranslationsDTO getTranslations();
 
     // REPO
 

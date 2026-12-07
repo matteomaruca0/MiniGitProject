@@ -1,5 +1,7 @@
 package ch.supsi.minigit.backend.application.controller;
 
+import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
+import ch.supsi.minigit.backend.application.dto.FeedbackType;
 import ch.supsi.minigit.backend.application.dto.PreferencesDTO;
 import ch.supsi.minigit.backend.application.interfaces.PreferencesBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
@@ -48,14 +50,14 @@ class PreferencesControllerTest {
     void theFeedbackSaysThatTheSavedPreferencesAreAppliedAfterARestart() {
         when(this.preferencesModel.savePreferences("it-CH", "database")).thenReturn(true);
 
-        assertEquals("saved", this.controller.savePreferences("it-CH", "database"));
+        assertEquals(info("saved"), this.controller.savePreferences("it-CH", "database"));
     }
 
     @Test
     void theFeedbackSaysThatThePreferencesHaveNotChanged() {
         when(this.preferencesModel.savePreferences("en-US", "filesystem")).thenReturn(false);
 
-        assertEquals("unchanged", this.controller.savePreferences("en-US", "filesystem"));
+        assertEquals(info("unchanged"), this.controller.savePreferences("en-US", "filesystem"));
     }
 
     @Test
@@ -63,6 +65,14 @@ class PreferencesControllerTest {
         when(this.preferencesModel.savePreferences("it-CH", "database"))
                 .thenThrow(new PreferencesException("preferences.error.fileWrite", "preferences.properties"));
 
-        assertEquals("write error", this.controller.savePreferences("it-CH", "database"));
+        assertEquals(error("write error"), this.controller.savePreferences("it-CH", "database"));
+    }
+
+    private static FeedbackDTO info(String message) {
+        return new FeedbackDTO(List.of(message), FeedbackType.INFO);
+    }
+
+    private static FeedbackDTO error(String message) {
+        return new FeedbackDTO(List.of(message), FeedbackType.ERROR);
     }
 }

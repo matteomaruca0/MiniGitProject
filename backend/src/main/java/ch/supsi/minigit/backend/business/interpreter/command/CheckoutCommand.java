@@ -27,11 +27,11 @@ public class CheckoutCommand extends RepositoryCommand{
 
         if (branchName != null && !branchName.isBlank()) {
             if (command.synopsis() == CommandSynopsis.CHECKOUT){
-                return List.of(this.translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName);
+                return List.of(this.translationModel.translate(this.branchService.checkout(branchName), branchName));
             }
 
             if (command.synopsis() == CommandSynopsis.CHECKOUT_NEW_BRANCH){
-                return List.of(this.translationModel.translate(this.branchService.newBranch(branchName)) + " " + branchName, this.translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName);
+                return List.of(this.translationModel.translate(this.branchService.newBranch(branchName), branchName), this.translationModel.translate(this.branchService.checkout(branchName), branchName));
             }
 
         }

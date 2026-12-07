@@ -1,5 +1,7 @@
 package ch.supsi.minigit.backend.application.controller;
 
+import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
+import ch.supsi.minigit.backend.application.dto.FeedbackType;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryPersistenceBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
@@ -47,19 +49,19 @@ class RepositoryControllerTest {
     void theFeedbackSaysThatTheRepositoryHasBeenCreated() {
         when(this.repositoryModel.newRepository()).thenReturn(true);
 
-        assertEquals("created", this.controller.newRepository());
+        assertEquals(info("created"), this.controller.newRepository());
     }
 
     @Test
     void theFeedbackSaysThatARepositoryIsAlreadyOpen() {
         when(this.repositoryModel.newRepository()).thenReturn(false);
 
-        assertEquals("already open", this.controller.newRepository());
+        assertEquals(error("already open"), this.controller.newRepository());
     }
 
     @Test
     void theFeedbackSaysThatTheRepositoryHasBeenSaved() {
-        assertEquals("saved", this.controller.saveRepository());
+        assertEquals(info("saved"), this.controller.saveRepository());
 
         verify(this.repositoryService).save();
     }
@@ -68,14 +70,14 @@ class RepositoryControllerTest {
     void theFeedbackSaysThatTheRepositoryHasNeverBeenSaved() {
         doThrow(new RepositoryNeverSavedException()).when(this.repositoryService).save();
 
-        assertEquals("never saved", this.controller.saveRepository());
+        assertEquals(error("never saved"), this.controller.saveRepository());
     }
 
     @Test
     void savingWithoutAnOpenRepositoryIsTheFeedbackInsteadOfBeingThrown() {
         doThrow(new NoRepositoryOpenException()).when(this.repositoryService).save();
 
-        assertEquals("not open", this.controller.saveRepository());
+        assertEquals(error("not open"), this.controller.saveRepository());
     }
 
     @Test
@@ -83,12 +85,12 @@ class RepositoryControllerTest {
         doThrow(PersistenceException.saveFailed("minigit", new RuntimeException("connection refused")))
                 .when(this.repositoryService).save();
 
-        assertEquals("persistence error", this.controller.saveRepository());
+        assertEquals(error("persistence error"), this.controller.saveRepository());
     }
 
     @Test
     void theFeedbackSaysThatTheRepositoryHasBeenSavedAs() {
-        assertEquals("saved", this.controller.saveRepositoryAs("minigit", true));
+        assertEquals(info("saved"), this.controller.saveRepositoryAs("minigit", true));
 
         verify(this.repositoryService).saveAs("minigit", true);
     }
@@ -97,12 +99,12 @@ class RepositoryControllerTest {
     void theFeedbackSaysThatTheRepositoryAlreadyExists() {
         doThrow(new RepositoryAlreadyExistsException("minigit")).when(this.repositoryService).saveAs("minigit", false);
 
-        assertEquals("already exists", this.controller.saveRepositoryAs("minigit", false));
+        assertEquals(error("already exists"), this.controller.saveRepositoryAs("minigit", false));
     }
 
     @Test
     void theFeedbackSaysThatTheRepositoryHasBeenOpened() {
-        assertEquals("opened", this.controller.loadRepository("minigit"));
+        assertEquals(info("opened"), this.controller.loadRepository("minigit"));
 
         verify(this.repositoryService).open("minigit");
     }
@@ -112,7 +114,7 @@ class RepositoryControllerTest {
         doThrow(PersistenceException.loadFailed("minigit", new RuntimeException("not found")))
                 .when(this.repositoryService).open("minigit");
 
-        assertEquals("persistence error", this.controller.loadRepository("minigit"));
+        assertEquals(error("persistence error"), this.controller.loadRepository("minigit"));
     }
 
     @Test
@@ -144,5 +146,13 @@ class RepositoryControllerTest {
         when(this.repositoryModel.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
 
         assertEquals(List.of("a.txt", "b.txt"), this.controller.getCurrentBranchFileNames());
+    }
+
+    private static FeedbackDTO info(String message) {
+        return new FeedbackDTO(List.of(message), FeedbackType.INFO);
+    }
+
+    private static FeedbackDTO error(String message) {
+        return new FeedbackDTO(List.of(message), FeedbackType.ERROR);
     }
 }

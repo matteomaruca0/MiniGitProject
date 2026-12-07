@@ -1,6 +1,9 @@
 package ch.supsi.minigit.backend.application.controller;
 
 import ch.supsi.minigit.backend.application.BackendDiModule;
+import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
+import ch.supsi.minigit.backend.application.dto.FeedbackType;
+import ch.supsi.minigit.backend.application.dto.TranslationsDTO;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
@@ -65,8 +68,8 @@ public class MiniGitFacadeControllerTest {
         miniGitControllerFacade.newRepository();
 
         // touch "" gets to the check of the file name only if the command handler sees the open repository
-        List<String> result = miniGitControllerFacade.executeCommand("touch \"\"");
-        assertEquals(List.of(miniGitControllerFacade.translate("name.error.invalid", "")), result);
+        FeedbackDTO result = miniGitControllerFacade.executeCommand("touch \"\"");
+        assertEquals(List.of(miniGitControllerFacade.translate("name.error.invalid", "")), result.messages());
         assertEquals(Optional.empty(), miniGitControllerFacade.getCurrentRepositoryName());
         assertEquals(Optional.of("main"), miniGitControllerFacade.getCurrentBranchName());
     }
@@ -77,8 +80,10 @@ public class MiniGitFacadeControllerTest {
         MiniGitControllerFacade miniGitControllerFacade = this.injector.getInstance(MiniGitControllerFacade.class);
         miniGitControllerFacade.newRepository();
 
-        assertEquals(miniGitControllerFacade.translate("file.new.created", "a.txt"), miniGitControllerFacade.addFiles("a.txt"));
-        assertEquals(miniGitControllerFacade.translate("file.error.alreadyExists", "a.txt"), miniGitControllerFacade.addFiles("a.txt"));
+        assertEquals(new FeedbackDTO(List.of(miniGitControllerFacade.translate("file.new.created", "a.txt")), FeedbackType.INFO),
+                miniGitControllerFacade.addFiles("a.txt"));
+        assertEquals(new FeedbackDTO(List.of(miniGitControllerFacade.translate("file.error.alreadyExists", "a.txt")), FeedbackType.ERROR),
+                miniGitControllerFacade.addFiles("a.txt"));
         assertEquals(List.of("a.txt"), miniGitControllerFacade.getCurrentBranchFileNames());
         assertTrue(miniGitControllerFacade.hasUnsavedChanges());
     }
@@ -87,7 +92,8 @@ public class MiniGitFacadeControllerTest {
     public void noFileIsCreatedWithoutARepository(){
         MiniGitControllerFacade miniGitControllerFacade = this.injector.getInstance(MiniGitControllerFacade.class);
 
-        assertEquals(miniGitControllerFacade.translate("repository.error.notOpen"), miniGitControllerFacade.addFiles("a.txt"));
+        assertEquals(new FeedbackDTO(List.of(miniGitControllerFacade.translate("repository.error.notOpen")), FeedbackType.ERROR),
+                miniGitControllerFacade.addFiles("a.txt"));
     }
 
     // the help command gives the same help of the facade (the GUI shows it also from its menu)
@@ -95,7 +101,7 @@ public class MiniGitFacadeControllerTest {
     public void theHelpCommandGivesTheHelpOfTheFacade(){
         MiniGitControllerFacade miniGitControllerFacade = this.injector.getInstance(MiniGitControllerFacade.class);
 
-        assertEquals(miniGitControllerFacade.getHelp(), miniGitControllerFacade.executeCommand("help"));
+        assertEquals(miniGitControllerFacade.getHelp(), miniGitControllerFacade.executeCommand("help").messages());
         assertTrue(miniGitControllerFacade.getHelp().getFirst().startsWith("touch FILE..."));
     }
 
@@ -107,6 +113,25 @@ public class MiniGitFacadeControllerTest {
         assertEquals(List.of("* main"), miniGitControllerFacade.listBranches());
 
         miniGitControllerFacade.addFiles("file1.txt");
-        assertEquals(List.of("Added file1.txt"), miniGitControllerFacade.executeCommand("branch -s"));
+        assertEquals(List.of("Added file1.txt"), miniGitControllerFacade.executeCommand("branch -s").messages());
+    }
+
+    // the clear command reaches the client as an action, never as the text "clear"
+    @Test
+    public void theClearCommandIsAnActionForTheClient() {
+        MiniGitControllerFacade miniGitControllerFacade = this.injector.getInstance(MiniGitControllerFacade.class);
+
+        assertEquals(new FeedbackDTO(List.of(), FeedbackType.CLEAR), miniGitControllerFacade.executeCommand("clear"));
+    }
+
+    // the texts of the FXML (%key) come from the translations of the backend
+    @Test
+    public void theTranslationsHaveTheTextsOfTheBundle() {
+        MiniGitControllerFacade miniGitControllerFacade = this.injector.getInstance(MiniGitControllerFacade.class);
+
+        TranslationsDTO translations = miniGitControllerFacade.getTranslations();
+
+        assertEquals(miniGitControllerFacade.getPreferences().language(), translations.language());
+        assertEquals(miniGitControllerFacade.translate("action.quit"), translations.messages().get("action.quit"));
     }
 }

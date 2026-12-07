@@ -1,8 +1,7 @@
 package ch.supsi.minigit.backend.application.interfaces;
 
+import ch.supsi.minigit.backend.application.dto.TranslationsDTO;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
-
-import java.util.ResourceBundle;
 
 public interface TranslationsControllerInterface {
 
@@ -10,5 +9,6 @@ public interface TranslationsControllerInterface {
 
     String translate(MiniGitException exception);
 
-    ResourceBundle getResourceBundle();
+    // the language of the preferences with all its texts (key -> translated text), as data for the frontend
+    TranslationsDTO getTranslations();
 }
