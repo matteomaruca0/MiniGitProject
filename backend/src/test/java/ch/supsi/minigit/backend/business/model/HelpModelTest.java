@@ -18,19 +18,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HelpModelTest {
 
-    // the registry with the commands of the requirements, wired as in the application
     private static CommandRegistryInterface requiredCommands() {
         return Guice.createInjector(new BackendDiModule()).getInstance(CommandRegistryInterface.class);
     }
 
-    // the real translations, to check the exact descriptions;
-    // the protected constructor is reached through an anonymous subclass
     private static TranslationsBusinessInterface translations(String language) {
         return new TranslationsModel(new TranslationsPropertiesDataAccess() {}, language) {};
     }
 
-    // the help of a registry that knows only clear, help and ls, in the given language;
-    // the protected constructor of the empty registry is reached through an anonymous subclass
     private static HelpModel helpModel(String language) {
         HelpModel helpModel = new HelpModel(requiredCommands(), translations("en-US"));
 
@@ -46,7 +41,6 @@ class HelpModelTest {
     void theHelpShowsEveryCommand() {
         HelpModel helpModel = new HelpModel(requiredCommands(), translations("en-US"));
 
-        // the synopses at the start of the lines, without the padding before the descriptions
         List<String> synopses = helpModel.getHelp().stream()
                 .map(line -> line.substring(0, line.indexOf(" -> ")).stripTrailing())
                 .toList();
@@ -80,7 +74,6 @@ class HelpModelTest {
             TranslationsBusinessInterface translations = translations(language);
 
             for (CommandSynopsis synopsis : CommandSynopsis.values()) {
-                // a missing translation is shown as its key
                 String key = synopsis.getDescriptionKey();
                 assertNotEquals(key, translations.translate(key), key + " in " + language);
             }

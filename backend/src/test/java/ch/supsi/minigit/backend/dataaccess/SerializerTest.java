@@ -34,13 +34,11 @@ public class SerializerTest {
     }
 
     private Repository roundTrip(Repository toSerialize) {
-        // serializza e deserializza un oggetto
         return Serializer.deserialize(Serializer.serialize(toSerialize), Repository.class);
     }
 
     @Test
     public void roundTripKeepsTheData() {
-        //dopo serializzazione e deserializzazione restano tutti i dati
         Repository copy = roundTrip(repository);
 
         assertEquals("demo", copy.getNameRepo());
@@ -66,7 +64,6 @@ public class SerializerTest {
 
     @Test
     public void roundTripRestoresTheBackReferences() {
-        // Deve ricostruire i riferimenti al padre con lo stesso oggetto
         Repository copy = roundTrip(repository);
 
         for (Branch branch : copy.getBranches()) {

@@ -21,7 +21,6 @@ import static org.mockito.Mockito.*;
 
 class MiniGitModelTest {
 
-    // the backend is mocked through the interface of its facade: the preferences file of the user is never touched
     private MiniGitControllerFacadeInterface backend;
 
     private MiniGitModel model;
@@ -91,18 +90,15 @@ class MiniGitModelTest {
         when(this.backend.executeCommand("push")).thenReturn(info("push: command not found"));
         when(this.backend.executeCommand("clear")).thenReturn(clear());
         when(this.backend.executeCommand("branch -l")).thenReturn(info("main"));
-        // the feedback received by the views at every event
         List<List<String>> feedbacks = new ArrayList<>();
         this.model.addObserver(event -> feedbacks.add(List.copyOf(event.getFeedbackMessages())), FeedbackAddEvent.class);
 
         this.model.executeCommand("push");
         this.model.executeCommand("clear");
 
-        // the views receive an empty feedback: they clear their output area
         assertTrue(this.model.getFeedbackMessages().isEmpty());
         assertEquals(List.of(), feedbacks.getLast());
 
-        // the next command does not clear the feedback again
         this.model.executeCommand("branch -l");
 
         assertEquals(List.of("main"), this.model.getFeedbackMessages());
@@ -165,7 +161,6 @@ class MiniGitModelTest {
         assertEquals(List.of("saved"), this.model.getFeedbackMessages());
     }
 
-    // Q&A 7: no repository, no files (and no fake ones)
     @Test
     void thereAreNoFilesWithoutARepository() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of());
@@ -193,7 +188,6 @@ class MiniGitModelTest {
         assertEquals(Optional.empty(), this.model.getSelectedFile());
     }
 
-    // e.g. deleted with rm, or another branch or repository
     @Test
     void aFileThatIsNotInTheCurrentBranchAnymoreIsNotSelected() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"), List.of("b.txt"));
@@ -221,7 +215,6 @@ class MiniGitModelTest {
         this.model.selectFile(null);
         assertEquals(Optional.empty(), this.model.getSelectedFileContent());
 
-        // a file that is not in the current branch anymore is not read
         this.model.selectFile("a.txt");
         assertEquals(Optional.empty(), this.model.getSelectedFileContent());
         verify(this.backend, never()).readContent(anyString());
@@ -248,7 +241,6 @@ class MiniGitModelTest {
         when(this.backend.readContent("a.txt")).thenReturn(Optional.of(""));
         this.model.selectFile("a.txt");
 
-        // the content of a file that is not in edit mode does not change
         this.model.changeEditedContent("ignored");
         assertEquals(Optional.empty(), this.model.getEditedContent());
 
@@ -285,7 +277,6 @@ class MiniGitModelTest {
 
         this.model.selectFile("b.txt");
 
-        // the pending edits are not discarded silently: the user gets the feedback of the reset
         verify(this.backend).resetFile("a.txt");
         assertEquals(List.of("File 'a.txt' reset"), this.model.getFeedbackMessages());
     }
@@ -334,7 +325,6 @@ class MiniGitModelTest {
         assertTrue(this.model.hasUnsavedEdits());
         assertEquals(Optional.of("a.txt"), this.model.getEditedFile());
 
-        // typing back the saved content
         this.model.changeEditedContent("saved");
         assertFalse(this.model.hasUnsavedEdits());
     }
@@ -560,7 +550,6 @@ class MiniGitModelTest {
         assertEquals(Instant.parse("2026-10-27T08:00:00Z"), model.getBackendBuildDate());
     }
 
-    // a file without a content in the backend is not edited: saving would empty it
     @Test
     void aFileWithoutContentIsNotEdited() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
@@ -579,7 +568,6 @@ class MiniGitModelTest {
         verify(this.backend, never()).readContent(any());
     }
 
-    // the views are told of every selection, also of the one of no file without a file in edit mode
     @Test
     void everySelectionIsNotifiedToTheViews() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
@@ -592,7 +580,6 @@ class MiniGitModelTest {
         assertEquals(2, events.size());
     }
 
-    // if the pending edits cannot be discarded, the edited file stays selected and in edit mode, with the error
     @Test
     void theEditedFileStaysSelectedIfItsPendingEditsCannotBeDiscarded() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt", "b.txt"));
@@ -625,7 +612,6 @@ class MiniGitModelTest {
         verify(this.backend, never()).loadRepository(anyString());
     }
 
-    // the FXML %key texts are the translations of the backend, read once
     @Test
     void theResourceBundleHasTheTranslationsOfTheBackend() {
         when(this.backend.getTranslations()).thenReturn(new TranslationsDTO("it-CH", Map.of("action.quit", "Esci")));
@@ -635,8 +621,6 @@ class MiniGitModelTest {
         verify(this.backend, times(1)).getTranslations();
     }
 
-    // the feedback of the backend: INFO for a successful action or the output of a command, ERROR for an error,
-    // CLEAR for the clear command
     private static FeedbackDTO info(String... messages) {
         return new FeedbackDTO(List.of(messages), FeedbackType.INFO);
     }

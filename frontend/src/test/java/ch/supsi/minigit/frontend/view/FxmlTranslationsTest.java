@@ -40,7 +40,6 @@ class FxmlTranslationsTest extends BaseFxTest {
         return new TranslationsPropertiesDataAccess() {}.getTranslations(Locale.forLanguageTag(language));
     }
 
-    // loads the FXML without its view, returning the elements by fx:id
     private static Map<String, Object> load(String fxml, ResourceBundle translations) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(FxmlTranslationsTest.class.getResource(fxml), translations);
         fxmlLoader.load();
@@ -49,7 +48,6 @@ class FxmlTranslationsTest extends BaseFxTest {
 
     @Test
     void everyFxmlKeyHasATranslationInEverySupportedLanguage() {
-        // FXMLLoader fails if a %key is missing from the bundle
         for (String language : SUPPORTED_LANGUAGES) {
             ResourceBundle translations = translations(language);
             for (String fxml : FXML_FILES) {

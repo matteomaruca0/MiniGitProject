@@ -17,7 +17,6 @@ import org.testfx.framework.junit5.Start;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-// the text editor shows the last saved content of the file selected in the file manager (user story 18)
 class TextEditorViewFxmlTest extends BaseFxTest {
 
     private MiniGitModel model;
@@ -25,7 +24,6 @@ class TextEditorViewFxmlTest extends BaseFxTest {
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
         MainFx application = this.newApplication();
         this.model = instance(MiniGitModel.class);
         application.start(stage);
@@ -33,7 +31,6 @@ class TextEditorViewFxmlTest extends BaseFxTest {
 
     @Test
     void nothingIsShownWithoutASelectedFile(FxRobot robot) {
-        // the label shows its placeholder until a file is selected
         assertEquals(this.model.translate("current.default.file"), currentFileName(robot).getText());
         assertEquals("", textEditor(robot).getText());
     }
@@ -70,7 +67,6 @@ class TextEditorViewFxmlTest extends BaseFxTest {
         executeCommand(robot, "clear");
         assertEquals("hello", textEditor(robot).getText());
 
-        // like rm a.txt: the model cannot delete files yet
         instance(MiniGitControllerFacadeInterface.class).removeFiles("a.txt");
         executeCommand(robot, "clear");
 

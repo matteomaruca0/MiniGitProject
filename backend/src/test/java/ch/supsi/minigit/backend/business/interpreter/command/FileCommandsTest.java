@@ -19,25 +19,20 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// touch, rm, ls and cat executed from the command lines of both clients, on the files of the real file service
 class FileCommandsTest {
 
     private Repository repository;
 
     private Branch branch;
 
-    // the real translations, to check the exact messages of the requirements;
-    // the protected constructor is reached through an anonymous subclass
     private static TranslationsBusinessInterface translations(String language) {
         return new TranslationsModel(new TranslationsPropertiesDataAccess() {}, language) {};
     }
 
-    // the model and the file service of the test: the commands and the test see the same open repository
     private final RepositoryModel repositoryModel = new RepositoryModel() {};
 
     private final FileService fileService = new FileService(this.repositoryModel) {};
 
-    // a handler with the filesystem commands in the given language, on the repository model of the file service
     private CommandHandler handler(String language) {
         TranslationsBusinessInterface translations = translations(language);
 
@@ -69,14 +64,11 @@ class FileCommandsTest {
         return this.file(name, "");
     }
 
-    // a file whose content is saved
     private File file(String name, String content) {
         File file = new File(name, content, this.branch);
         this.branch.addFile(file);
         return file;
     }
-
-    // TOUCH
 
     @Test
     void touchAddsEmptyFilesWithAFeedbackForEachInBothClients() {
@@ -126,8 +118,6 @@ class FileCommandsTest {
         assertEquals(List.of("File 'a.txt' eliminato"), handler("it-CH").execute("rm a.txt"));
     }
 
-    // RM
-
     @Test
     void rmRemovesFilesWithAFeedbackForEachInBothClients() {
         this.setUp();
@@ -161,8 +151,6 @@ class FileCommandsTest {
 
         assertEquals("", this.branch.getFiles().getFirst().getContentFile());
     }
-
-    // LS
 
     @Test
     void lsWithoutFilesListsAllTheFilesInAlphabeticalOrder() {
@@ -218,7 +206,6 @@ class FileCommandsTest {
     void lsLongShowsTheFileWithPendingEditsAsUnsavedUntilItIsSavedOrReset() {
         this.file("a.txt");
 
-        // e.g. typed in the text editor of the GUI
         this.fileService.changeFileContent("a.txt", "pending");
         assertEquals(List.of("never committed  a.txt *"), output("ls -l"));
 
@@ -264,8 +251,6 @@ class FileCommandsTest {
         ), handler("it-CH").execute("ls -l"));
     }
 
-    // CAT
-
     @Test
     void catShowsTheContentOfTheFilesOneAfterTheOtherInBothClients() {
         this.file("a.txt", "first line\nsecond line");
@@ -293,7 +278,6 @@ class FileCommandsTest {
     void catShowsTheLastSavedContentWithoutThePendingEdits() {
         this.file("a.txt", "saved");
 
-        // e.g. typed in the text editor of the GUI
         this.fileService.changeFileContent("a.txt", "pending");
 
         assertEquals(List.of("saved"), output("cat a.txt"));
@@ -307,8 +291,6 @@ class FileCommandsTest {
 
         assertFalse(this.repository.hasUnsavedChanges());
     }
-
-    // REPOSITORY
 
     @Test
     void withoutAnOpenRepositoryNothingIsDone() {

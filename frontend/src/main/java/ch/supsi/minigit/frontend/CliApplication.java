@@ -19,14 +19,10 @@ import com.google.inject.name.Named;
 
 import java.util.HashMap;
 
-// the CLI client: the same models and controllers of the GUI, with the views of the terminal
 public class CliApplication {
 
-    // the concrete classes appear only in the modules of the dependency injection (CliDiModule):
-    // here the model, the views and the controllers are injected through their interfaces
     private final MiniGitEventHandler miniGitModel;
 
-    // VIEWS
     private final TerminalViewCli terminalView;
     private final DialogView preferencesView;
     private final DialogView helpView;
@@ -36,7 +32,6 @@ public class CliApplication {
     private final DialogView saveRepositoryAsView;
     private final UserFeedbackViewCli userFeedbackView;
 
-    // CONTROLLERS
     private final CommandEventController commandExecutionController;
     private final PreferencesEventController preferencesController;
     private final HelpEventController helpController;
@@ -60,21 +55,17 @@ public class CliApplication {
                              AboutEventController aboutController,
                              QuitEventController quitController,
                              RepositoryEventController repositoryController) {
-        // MODELS
         this.miniGitModel = miniGitModel;
 
-        // VIEWS
         this.terminalView = terminalView;
         this.preferencesView = preferencesView;
         this.helpView = helpView;
         this.aboutView = aboutView;
         this.quitView = quitView;
-        // the same questions with both persistences: the saved repositories are numbered, none with the file system
         this.openRepositoryView = openRepositoryView;
         this.saveRepositoryAsView = saveRepositoryAsView;
         this.userFeedbackView = userFeedbackView;
 
-        // CONTROLLERS
         this.commandExecutionController = commandExecutionController;
         this.preferencesController = preferencesController;
         this.helpController = helpController;
@@ -82,7 +73,6 @@ public class CliApplication {
         this.quitController = quitController;
         this.repositoryController = repositoryController;
 
-        // COMMANDS
         HashMap<String, Command> commands = new HashMap<>();
 
         Command executeVCSCommandCommand = new ExecuteVCSCommandCommand(this.commandExecutionController);
@@ -106,8 +96,6 @@ public class CliApplication {
         Command confirmQuitCommand = new ConfirmQuitCommand(this.quitController);
         commands.put("confirmQuitCommand", confirmQuitCommand);
 
-        // the repository lifecycle, like the file menu of the GUI: the CLI does not edit the files,
-        // so there are no pending edits to save or discard before leaving the repository
         Command newRepositoryCommand = new NewRepositoryCommand(this.repositoryController);
         commands.put("newRepositoryCommand", newRepositoryCommand);
 
@@ -117,7 +105,6 @@ public class CliApplication {
         Command openRepositoryCommand = new OpenRepositoryCommand(this.repositoryController);
         commands.put("openRepositoryCommand", openRepositoryCommand);
 
-        // a repository never saved is saved as: the controller asks its name first
         Command saveRepositoryCommand = new SaveRepositoryCommand(this.repositoryController);
         commands.put("saveRepositoryCommand", saveRepositoryCommand);
 
@@ -127,7 +114,6 @@ public class CliApplication {
         Command saveRepositoryAsCommand = new SaveRepositoryAsCommand(this.repositoryController);
         commands.put("saveRepositoryAsCommand", saveRepositoryAsCommand);
 
-        // SCAFFOLDING of M-V-C
         this.terminalView.initialize(commands, this.miniGitModel);
         this.preferencesView.initialize(commands, this.miniGitModel);
         this.helpView.initialize(commands, this.miniGitModel);
@@ -142,7 +128,6 @@ public class CliApplication {
         this.quitController.initialize(this.quitView);
         this.repositoryController.initialize(this.saveRepositoryAsView, this.openRepositoryView);
 
-        // OBSERVERS: every feedback (command output, preferences) is printed by the feedback view
         this.miniGitModel.addObserver(this.userFeedbackView::onNewFeedbackMessage, FeedbackAddEvent.class);
         this.miniGitModel.addObserver(this.terminalView::onQuitEvent, QuitEvent.class);
 

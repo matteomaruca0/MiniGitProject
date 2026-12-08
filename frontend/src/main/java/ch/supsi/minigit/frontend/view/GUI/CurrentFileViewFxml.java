@@ -30,7 +30,6 @@ public class CurrentFileViewFxml implements UncontrolledFxView {
     @FXML
     private Label currentFileName;
 
-    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
     @Inject
     protected CurrentFileViewFxml(TranslationsEventHandler translations) {
         try {

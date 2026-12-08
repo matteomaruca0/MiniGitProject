@@ -17,7 +17,6 @@ class MainFxTest extends BaseFxTest {
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
         MainFx application = this.newApplication();
         application.start(stage);
     }
@@ -25,7 +24,6 @@ class MainFxTest extends BaseFxTest {
     @Test
     void windowOpensWithMiniGitTitle(FxRobot robot) {
         robot.interact(() -> {
-            // Controllo che la finestra sia visibile e che il titolo sia lo stesso di MainFx.java
             assertTrue(primaryStage.isShowing());
             assertEquals(MainFx.APP_TITLE, primaryStage.getTitle());
         });
@@ -33,7 +31,6 @@ class MainFxTest extends BaseFxTest {
 
     @Test
     void guiTextsAreInTheLanguageOfThePreferences(FxRobot robot) {
-        // Le view caricano gli FXML con il bundle della lingua scelta nelle preferenze
         ResourceBundle translations = instance(MiniGitModel.class).getResourceBundle();
 
         robot.interact(() -> {

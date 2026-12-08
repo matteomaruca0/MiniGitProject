@@ -9,7 +9,6 @@
     <padding>
         <Insets top="11" right="11" bottom="11" left="11"/>
     </padding>
-    <!-- monospace, like a terminal: the descriptions are aligned in a column -->
     <TextArea fx:id="helpTextArea" editable="false" wrapText="false" prefColumnCount="80" prefRowCount="15" style="-fx-font-family: monospace;"/>
     <HBox alignment="CENTER_RIGHT">
         <Button fx:id="closeButton" mnemonicParsing="false" defaultButton="true" cancelButton="true" text="%dialog.close"/>

@@ -42,7 +42,6 @@ public class VersionModel implements VersionBusinessInterface {
         String buildDate = this.getRequired(BUILD_DATE_KEY);
 
         try {
-            // the format of maven.build.timestamp.format in the pom, e.g. 2026-09-24T11:43:00Z
             return OffsetDateTime.parse(buildDate).toInstant();
         } catch (DateTimeParseException e) {
             throw new IllegalStateException("Invalid build date '" + buildDate + "'", e);

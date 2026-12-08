@@ -20,7 +20,6 @@ import static org.mockito.Mockito.*;
 
 class RepositoryControllerTest {
 
-    // the models are mocked: no repository is saved
     private RepositoryBusinessInterface repositoryModel;
     private RepositoryPersistenceBusinessInterface repositoryService;
 

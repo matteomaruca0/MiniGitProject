@@ -2,9 +2,6 @@ package ch.supsi.minigit.backend.business.exceptions;
 
 import java.io.Serial;
 
-/**
- * Signals that a branch was asked to be merged into itself (the current branch).
- */
 public class MergeIntoItselfException extends MiniGitException {
 
     @Serial

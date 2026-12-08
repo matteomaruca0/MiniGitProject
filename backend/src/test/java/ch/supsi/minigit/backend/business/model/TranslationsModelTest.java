@@ -36,7 +36,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TranslationsModelTest {
 
-    // in-memory data access: the model is tested without the real bundles
     private static class TranslationsDataAccessFake implements TranslationsDataAccessInterface {
 
         private final Map<String, String> translationsByLanguage = Map.of(
@@ -105,7 +104,6 @@ class TranslationsModelTest {
 
     @Test
     void messagesWithoutArgumentsAreReturnedAsTheyAre() {
-        // like FXML %key: the apostrophes must not be interpreted as MessageFormat quotes
         assertEquals("Questa è l'area dei messaggi", model("it-CH").translate("userFeedback.placeholder"));
         assertEquals("Questa è l'area dei messaggi", model("it-CH").translate("userFeedback.placeholder", (Object[]) null));
     }
@@ -136,7 +134,6 @@ class TranslationsModelTest {
 
     @Test
     void realPreferencesExceptionsAreTranslated() {
-        // the keys thrown by the preferences must exist in the real bundles
         PreferencesException exception = new PreferencesException("preferences.error.unsupportedLanguage", "fr", "en-US, it-CH");
 
         TranslationsModel english = new TranslationsModel(new TranslationsPropertiesDataAccess() {}, "en-US");
@@ -148,7 +145,6 @@ class TranslationsModelTest {
 
     @Test
     void realCommandExceptionsAreTranslatedAsTheRequirementsSay() {
-        // <command>: command not found and usage: <command synopsis>, the command and the synopsis are never translated
         TranslationsModel english = new TranslationsModel(new TranslationsPropertiesDataAccess() {}, "en-US");
         TranslationsModel italian = new TranslationsModel(new TranslationsPropertiesDataAccess() {}, "it-CH");
 
@@ -166,7 +162,6 @@ class TranslationsModelTest {
 
     @Test
     void realDomainExceptionsAreTranslated() {
-        // one instance of every domain exception: their keys must exist in the real bundles
         List<MiniGitException> exceptions = List.of(
                 new NoRepositoryOpenException(),
                 new FileNotFoundException("a.txt"),
@@ -192,7 +187,6 @@ class TranslationsModelTest {
                 String message = model.translate(exception);
 
                 assertTrue(model.getResourceBundle().containsKey(key), "missing key " + key + " in " + language);
-                // a wrong MessageFormat pattern (e.g. '{0}' instead of ''{0}'') would leave the placeholder in the message
                 assertFalse(message.contains("{"), "placeholder left in " + key + " for " + language + ": " + message);
                 for (Object argument : exception.getMessageArguments()) {
                     assertTrue(message.contains(argument.toString()), "argument " + argument + " missing in " + key + " for " + language + ": " + message);

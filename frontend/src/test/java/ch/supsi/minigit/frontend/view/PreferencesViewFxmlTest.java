@@ -39,7 +39,6 @@ class PreferencesViewFxmlTest extends BaseFxTest {
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
 
-        // the real backend: the tests that change the preferences stub savePreferences, so that nothing is written
         this.backend = spy(Guice.createInjector(new BackendDiModule()).getInstance(MiniGitControllerFacadeInterface.class));
 
         MainFx application = this.newApplication(
@@ -186,7 +185,6 @@ class PreferencesViewFxmlTest extends BaseFxTest {
         String persistence = this.model.getPersistence();
         openPreferences(robot);
 
-        // the real backend: the preferences have not changed, so nothing is written
         robot.interact(() -> button(robot, "#saveButton").fire());
 
         assertFalse(dialogIsShowing());

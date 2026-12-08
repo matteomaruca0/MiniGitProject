@@ -26,7 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// user story 12: "Delete file" deletes the selected file, once confirmed
 class DeleteFileViewFxmlTest extends BaseFxTest {
 
     private MiniGitModel model;
@@ -36,7 +35,6 @@ class DeleteFileViewFxmlTest extends BaseFxTest {
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
         MainFx application = this.newApplication();
         this.model = instance(MiniGitModel.class);
         this.deleteFileView = instance(DeleteFileViewFxml.class);
@@ -109,7 +107,6 @@ class DeleteFileViewFxmlTest extends BaseFxTest {
         assertFalse(textEditor(robot).isEditable());
     }
 
-    // a new repository with the given files, the last one selected (on the JavaFX thread: the model notifies the views)
     private void newRepositoryWithFiles(FxRobot robot, String... fileNames) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
         for (String fileName : fileNames) {

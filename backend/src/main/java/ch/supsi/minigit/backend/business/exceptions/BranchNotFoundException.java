@@ -2,9 +2,6 @@ package ch.supsi.minigit.backend.business.exceptions;
 
 import java.io.Serial;
 
-/**
- * Signals that a branch does not exist in the repository (e.g. checkout or merge of an unknown branch).
- */
 public class BranchNotFoundException extends MiniGitException {
 
     @Serial

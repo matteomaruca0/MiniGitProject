@@ -16,7 +16,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class FileServiceTest {
 
-    // the service works on the repository open in its model
     private final RepositoryModel repositoryModel = new RepositoryModel() {};
 
     private final FileService fileService = new FileService(this.repositoryModel);

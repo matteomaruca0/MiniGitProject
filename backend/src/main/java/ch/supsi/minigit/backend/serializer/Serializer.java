@@ -5,12 +5,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
-//Like as a static class has not to be instantiated
 public class Serializer {
     private Serializer(){}
 
-    //JavaTimeModule is needed to handle LocalDateTime (e.g. File.lastModified), dates are written as ISO strings
-    //EntityMixInModule holds the JSON mapping of the entities, which have no Jackson annotations
     private static ObjectMapper createMapper(){
         return new ObjectMapper()
                 .registerModule(new JavaTimeModule())

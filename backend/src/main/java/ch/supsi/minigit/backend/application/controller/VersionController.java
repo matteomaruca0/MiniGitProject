@@ -16,7 +16,6 @@ public class VersionController implements VersionControllerInterface {
 
     @Override
     public AboutInfoDTO getAboutInfo() {
-        // il business restituisce i singoli valori, il controller li mette in un DTO per il frontend
         return new AboutInfoDTO(
                 this.versionModel.getApplicationName(),
                 this.versionModel.getVersion(),

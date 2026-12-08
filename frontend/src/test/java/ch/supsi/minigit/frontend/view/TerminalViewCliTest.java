@@ -28,11 +28,8 @@ import static org.mockito.Mockito.*;
 
 class TerminalViewCliTest {
 
-    // the lines printed by println end with the line separator of the system (\r\n on Windows)
     private static final String NL = System.lineSeparator();
 
-    // what the terminal prints when it starts, before the first prompt: the welcome, the menu of the CLI
-    // (the translations are mocked: every description is its key), the hint and an empty line
     private static final String START = lines("cli.welcome",
             "n  -> help.new.repository",
             "o  -> help.open.repository",
@@ -44,15 +41,12 @@ class TerminalViewCliTest {
             "cli.helpHint",
             "");
 
-    // the model and the controller are mocked: the view is tested alone
     private MiniGitModel model;
 
     private CommandEventController controller;
 
-    // the mocked Command of every entry of the menu of the CLI
     private Map<CliMenuCommand, Command> menuCommands;
 
-    // the terminal of the last run, e.g. to notify it the quit
     private TerminalViewCli view;
 
     @BeforeEach
@@ -61,7 +55,6 @@ class TerminalViewCliTest {
         when(this.model.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(this.model.getCurrentRepositoryName()).thenReturn(Optional.empty());
         when(this.model.getCurrentBranchName()).thenReturn(Optional.empty());
-        // the feedback of the previous commands: the terminal is not cleared
         when(this.model.getFeedbackMessages()).thenReturn(List.of("feedback"));
 
         this.controller = mock(CommandEventController.class);
@@ -72,11 +65,9 @@ class TerminalViewCliTest {
         }
     }
 
-    // runs the terminal on the given input lines and returns what it printed
     private String run(String... lines) {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         ByteArrayInputStream input = new ByteArrayInputStream(String.join("\n", lines).getBytes(StandardCharsets.UTF_8));
-        // the protected constructors of the console and of the view are reached through anonymous subclasses
         this.view = new TerminalViewCli(new CliConsole(input, new PrintStream(output, true, StandardCharsets.UTF_8)) {}) {};
 
         HashMap<String, Command> commands = new HashMap<>();
@@ -97,8 +88,6 @@ class TerminalViewCliTest {
         return this.menuCommands.get(menuCommand);
     }
 
-    // START
-
     @Test
     void theTerminalStartsWithTheWelcomeTheMenuOfTheCliTheHintAndThePrompt() {
         assertTrue(run().startsWith(START + "minigit> "));
@@ -106,12 +95,9 @@ class TerminalViewCliTest {
 
     @Test
     void theEndOfTheInputEndsTheTerminalOnANewLine() {
-        // Ctrl+D: no command is executed
         assertEquals(START + "minigit> " + NL, run());
         verifyNoInteractions(this.controller);
     }
-
-    // VCS COMMANDS
 
     @Test
     void everyOtherLineIsSentToTheControllerInOrder() {
@@ -124,7 +110,6 @@ class TerminalViewCliTest {
 
     @Test
     void aCommandIsFollowedByAnEmptyLineAndTheNextPrompt() {
-        // the output of the command is printed by the user feedback view, notified by the model
         assertEquals(START + "minigit> " + NL + "minigit> " + NL, run("touch a.txt"));
     }
 
@@ -134,8 +119,6 @@ class TerminalViewCliTest {
 
         verifyNoInteractions(this.controller);
     }
-
-    // MENU OF THE CLI: it does what the menus of the GUI do
 
     @Test
     void everyLetterOfTheMenuExecutesItsCommand() {
@@ -165,8 +148,6 @@ class TerminalViewCliTest {
         verify(this.controller).executeCommand("N");
     }
 
-    // PROMPT
-
     @Test
     void thePromptShowsTheOpenRepositoryAndItsCurrentBranch() {
         when(this.model.getCurrentRepositoryName()).thenReturn(Optional.of("myrepo"));
@@ -185,7 +166,6 @@ class TerminalViewCliTest {
 
     @Test
     void thePromptOfANewRepositoryShowsItsCurrentBranch() {
-        // a new repository has a name only once it is saved
         when(this.model.isOpenRepo()).thenReturn(true);
         when(this.model.getCurrentBranchName()).thenReturn(Optional.of("main"));
 
@@ -199,17 +179,13 @@ class TerminalViewCliTest {
         assertEquals(START + "myrepo> " + NL, run());
     }
 
-    // QUIT
-
     @Test
     void quitEndsTheTerminalWithoutReadingTheNextLines() {
-        // the quit command quits (no unsaved changes, or the user confirmed): the model notifies the terminal
         doAnswer(invocation -> {
             this.view.onQuitEvent(new QuitEvent());
             return null;
         }).when(menuCommand(CliMenuCommand.QUIT)).execute();
 
-        // the line of the prompt was ended by the Enter of quit
         assertEquals(START + "minigit> ", run("q", "touch a.txt"));
         verify(menuCommand(CliMenuCommand.QUIT)).execute();
         verifyNoInteractions(this.controller);
@@ -217,7 +193,6 @@ class TerminalViewCliTest {
 
     @Test
     void theTerminalGoesOnIfTheUserDoesNotQuit() {
-        // the user did not quit without saving: no quit event
         run("q", "touch a.txt");
 
         verify(menuCommand(CliMenuCommand.QUIT)).execute();

@@ -15,7 +15,6 @@ import static org.mockito.Mockito.*;
 
 class BranchServiceCommitTest {
 
-    // Verifica che il commit aggiorni il file modificato e lo stato del repository.
     @Test
     void commitsOneModifiedFileWithoutErrors() {
         RepositoryBusinessInterface model = mock(RepositoryBusinessInterface.class);
@@ -37,7 +36,6 @@ class BranchServiceCommitTest {
         assertTrue(repository.hasUnsavedChanges());
     }
 
-    // Verifica che un commit valido crei una versione con i dati richiesti.
     @Test
     void commitsOneModifiedFileAndCreatesVersion() {
         RepositoryBusinessInterface model = mock(RepositoryBusinessInterface.class);
@@ -60,7 +58,6 @@ class BranchServiceCommitTest {
                 branch.getVersions().getFirst().getFiles().get("a.txt"));
     }
 
-    // Verifica che due commit consecutivi producano versioni con snapshot distinti.
     @Test
     void createsImmutableHistoryForConsecutiveCommits() {
         RepositoryBusinessInterface model = mock(RepositoryBusinessInterface.class);
@@ -83,7 +80,6 @@ class BranchServiceCommitTest {
                 branch.getVersions().get(1).getFiles().get("a.txt"));
     }
 
-    // Verifica che il commit venga rifiutato quando il file indicato non esiste.
     @Test
     void rejectsCommitWithOneMissingFile() {
         RepositoryBusinessInterface model = mock(RepositoryBusinessInterface.class);
@@ -105,7 +101,6 @@ class BranchServiceCommitTest {
         assertFalse(repository.hasUnsavedChanges());
     }
 
-    // Verifica che la presenza di un file inesistente annulli il commit intero.
     @Test
     void rejectsCommitWithOneExistingAndOneMissingFile() {
         RepositoryBusinessInterface model = mock(RepositoryBusinessInterface.class);
@@ -126,7 +121,6 @@ class BranchServiceCommitTest {
         assertFalse(repository.hasUnsavedChanges());
     }
 
-    // Verifica che il commit venga rifiutato quando l'unico file non ha modifiche.
     @Test
     void rejectsCommitWithOneUnchangedFile() {
         RepositoryBusinessInterface model = mock(RepositoryBusinessInterface.class);
@@ -147,7 +141,6 @@ class BranchServiceCommitTest {
         assertFalse(repository.hasUnsavedChanges());
     }
 
-    // Verifica che un file senza modifiche annulli il commit anche se un altro e modificato.
     @Test
     void rejectsCommitWithOneModifiedAndOneUnchangedFile() {
         RepositoryBusinessInterface model = mock(RepositoryBusinessInterface.class);
@@ -173,7 +166,6 @@ class BranchServiceCommitTest {
         assertFalse(repository.hasUnsavedChanges());
     }
 
-    // Verifica che un commit senza file venga rifiutato senza creare versioni.
     @Test
     void rejectsCommitWithoutFiles() {
         RepositoryBusinessInterface model = mock(RepositoryBusinessInterface.class);
@@ -182,7 +174,6 @@ class BranchServiceCommitTest {
         File file = new File("a.txt", "new content", branch);
         BranchService service = new BranchService(model);
 
-        // anche con modifiche pendenti, un commit senza file non committa nulla
         branch.addFile(file);
         when(model.getCurrentRepository()).thenReturn(repository);
 

@@ -9,7 +9,6 @@ import com.google.inject.Inject;
 
 import java.util.List;
 
-// the help, built from the commands of the registry: the same for every client
 public class HelpModel implements HelpBusinessInterface {
 
     private static final String SEPARATOR = " -> ";

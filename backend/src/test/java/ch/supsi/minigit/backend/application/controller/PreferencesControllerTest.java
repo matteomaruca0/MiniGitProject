@@ -16,7 +16,6 @@ import static org.mockito.Mockito.*;
 
 class PreferencesControllerTest {
 
-    // the models are mocked: the preferences file of the user is never touched
     private PreferencesBusinessInterface preferencesModel;
 
     private PreferencesController controller;

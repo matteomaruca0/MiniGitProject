@@ -5,12 +5,6 @@ import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Abstract JPA DAO implementation encapsulating common EntityManager operations.
- *
- * @param <T>  Entity type
- * @param <ID> Primary key type
- */
 public abstract class AbstractJpaDao<T, ID> implements GenericDao<T, ID> {
 
     private final Class<T> entityClass;

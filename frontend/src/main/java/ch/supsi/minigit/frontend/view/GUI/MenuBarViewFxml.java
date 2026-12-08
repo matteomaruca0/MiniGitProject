@@ -66,7 +66,6 @@ public class MenuBarViewFxml implements ControlledFxView {
     @FXML
     private MenuItem helpMenuItem;
 
-    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
     @Inject
     protected MenuBarViewFxml(TranslationsEventHandler translations) {
         try {
@@ -87,48 +86,34 @@ public class MenuBarViewFxml implements ControlledFxView {
         this.createBehaviour(commands);
         this.fileModel = model;
         this.repositoryModel = model;
-        // the view is a singleton, initialized again by every application (e.g. in the tests): it starts from the model
         this.showRepository();
         this.showFileActions();
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
-        // new
         this.newMenuItem.setOnAction(event -> commands.get("newRepositoryCommand").execute());
 
-        //open
         this.openMenuItem.setOnAction(event -> commands.get("showOpenRepositoryCommand").execute());
 
-        // save and save as: the same as the buttons of the tool bar
         this.saveMenuItem.setOnAction(event -> commands.get("saveRepositoryCommand").execute());
         this.saveAsMenuItem.setOnAction(event -> commands.get("showSaveRepoAsCommand").execute());
 
-        // new branch: the same dialog as the new branch button of the tool bar
         this.newBranchMenuItem.setOnAction(event -> commands.get("showNewBranchCommand").execute());
 
-        // quit: the same as the quit command and the close button of the window
         this.quitMenuItem.setOnAction(event -> commands.get("quitCommand").execute());
 
-        // preferences
         this.preferencesMenuItem.setOnAction(event -> commands.get("showPreferencesCommand").execute());
 
-        // help and about: the same dialogs as the help and about commands
         this.helpMenuItem.setOnAction(event -> commands.get("showHelpCommand").execute());
         this.aboutMenuItem.setOnAction(event -> commands.get("showAboutCommand").execute());
 
-        // new file: the same dialog as the new file button of the tool bar
         this.newFileMenuItem.setOnAction(event -> commands.get("showNewFileCommand").execute());
 
-        // edit, save and reset file: the same as the buttons of the tool bar and the context menu of the file manager
         this.editFileMenuItem.setOnAction(event -> commands.get("editFileCommand").execute());
         this.saveFileMenuItem.setOnAction(event -> commands.get("saveFileCommand").execute());
         this.resetFileMenuItem.setOnAction(event -> commands.get("resetFileCommand").execute());
 
-        // delete file: the dialog asks to confirm first
         this.deleteFileMenuItem.setOnAction(event -> commands.get("showDeleteFileCommand").execute());
-
-        // add event handlers for all necessary menu items
-        // ...
     }
 
     @Override
@@ -151,11 +136,9 @@ public class MenuBarViewFxml implements ControlledFxView {
     private void showRepository() {
         boolean openRepo = repositoryModel.isOpenRepo();
 
-        // save needs the name of the repository, given by save as
         this.saveMenuItem.setDisable(!openRepo || repositoryModel.getCurrentRepositoryName().isEmpty());
         this.saveAsMenuItem.setDisable(!openRepo);
 
-        // a new repository already has its main branch: branches and files can be created right away
         this.newBranchMenuItem.setDisable(!openRepo);
         this.newFileMenuItem.setDisable(!openRepo);
     }
@@ -164,12 +147,10 @@ public class MenuBarViewFxml implements ControlledFxView {
         boolean noFileSelected = fileModel.getSelectedFile().isEmpty();
         boolean editMode = fileModel.getEditedFile().isPresent();
 
-        // the selected file can be edited, then saved or reset only in edit mode
         this.editFileMenuItem.setDisable(noFileSelected || editMode);
         this.saveFileMenuItem.setDisable(!editMode);
         this.resetFileMenuItem.setDisable(!editMode);
 
-        // a file is deleted only when it is selected (user story 12)
         this.deleteFileMenuItem.setDisable(noFileSelected);
     }
 

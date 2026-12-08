@@ -34,10 +34,8 @@ public class FileManagerViewFxml implements ControlledFxView {
 
     private SelectFileCommand selectFileCommand;
 
-    // true while update() shows the files and the selection of the model: these changes are not a selection of the user
     private boolean updating;
 
-    // the selection is kept in the model: the file actions work on the selected file
     private final ChangeListener<String> selectionListener = (observable, previous, selected) -> {
         if (!this.updating) {
             this.selectFileCommand.setFileName(selected);
@@ -59,10 +57,8 @@ public class FileManagerViewFxml implements ControlledFxView {
 
     private MenuItem deleteMenuItem;
 
-    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
     @Inject
     protected FileManagerViewFxml(TranslationsEventHandler translations) {
-        // the texts are set in initialize(), when the model with the translations is available
         this.editMenuItem = new MenuItem();
         this.saveMenuItem = new MenuItem();
         this.resetMenuItem = new MenuItem();
@@ -104,12 +100,10 @@ public class FileManagerViewFxml implements ControlledFxView {
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
-        // select file: the listener is added once, also if the view is initialized again
         this.selectFileCommand = (SelectFileCommand) commands.get("selectFileCommand");
         this.fileManagerView.getSelectionModel().selectedItemProperty().removeListener(this.selectionListener);
         this.fileManagerView.getSelectionModel().selectedItemProperty().addListener(this.selectionListener);
 
-        // edit file: with a double click or with the context menu, the same as the edit file menu item
         Command editFileCommand = commands.get("editFileCommand");
         this.fileManagerView.setOnMouseClicked(event -> {
             if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
@@ -121,11 +115,9 @@ public class FileManagerViewFxml implements ControlledFxView {
         });
         this.editMenuItem.setOnAction(event -> editFileCommand.execute());
 
-        // save and reset file: the same as the save and reset file menu items
         this.saveMenuItem.setOnAction(event -> commands.get("saveFileCommand").execute());
         this.resetMenuItem.setOnAction(event -> commands.get("resetFileCommand").execute());
 
-        // delete file: the same as the delete file menu item, the dialog asks to confirm first
         this.deleteMenuItem.setOnAction(event -> commands.get("showDeleteFileCommand").execute());
 
         this.fileManagerView.setCellFactory(listView -> {
@@ -133,7 +125,6 @@ public class FileManagerViewFxml implements ControlledFxView {
                 @Override
                 protected void updateItem(String item, boolean empty) {
                     super.updateItem(item, empty);
-                    // the edited file with unsaved edits is marked with an asterisk (user story 13)
                     if (empty) {
                         setText(null);
                     } else {
@@ -144,7 +135,6 @@ public class FileManagerViewFxml implements ControlledFxView {
             };
 
             cell.setOnContextMenuRequested(e -> {
-                // the file actions are only for a file, not for the empty rows of the list
                 if (cell.isEmpty()) {
                     contextMenu.hide();
                 } else if (contextMenu.isShowing()) {
@@ -163,7 +153,6 @@ public class FileManagerViewFxml implements ControlledFxView {
         return this.fileManagerView;
     }
 
-    //Add, delete files or change the branch
     public void onFileListChanged(FileListChangeEvent e) {
         this.updating = true;
         try {
@@ -182,11 +171,10 @@ public class FileManagerViewFxml implements ControlledFxView {
     }
 
     public void onFileEditStateChanged(FileEditStateChangeEvent e) {
-        this.fileManagerView.refresh();   // l'asterisco
+        this.fileManagerView.refresh();
         this.updateActions();
     }
 
-    // ===== Support methods =====
     private void showSelectedFile() {
         this.updating = true;
         try {

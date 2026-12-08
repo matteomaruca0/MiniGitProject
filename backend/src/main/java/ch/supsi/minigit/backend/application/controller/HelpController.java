@@ -10,7 +10,6 @@ public class HelpController implements HelpControllerInterface {
 
     private final HelpBusinessInterface helpModel;
 
-    // allows tests to use a mocked model
     @Inject
     protected HelpController(HelpBusinessInterface helpModel) {
         this.helpModel = helpModel;

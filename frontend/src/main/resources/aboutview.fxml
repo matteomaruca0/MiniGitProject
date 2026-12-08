@@ -10,7 +10,6 @@
     <padding>
         <Insets top="11" right="11" bottom="11" left="11"/>
     </padding>
-    <!-- the values are read from the model when the dialog is shown -->
     <Label fx:id="applicationNameLabel" style="-fx-font-size: 18; -fx-font-weight: bold;"/>
     <GridPane hgap="11" vgap="7">
         <Label text="%about.developers" GridPane.rowIndex="0" GridPane.columnIndex="0" GridPane.valignment="TOP"/>

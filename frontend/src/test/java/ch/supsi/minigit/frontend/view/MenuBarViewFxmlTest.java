@@ -24,13 +24,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MenuBarViewFxmlTest extends BaseFxTest {
 
-    // the model used by the application of this test (a new one for every test)
     private MiniGitModel model;
 
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
         MainFx application = this.newApplication();
         this.model = instance(MiniGitModel.class);
         application.start(stage);
@@ -44,7 +42,6 @@ class MenuBarViewFxmlTest extends BaseFxTest {
         });
     }
 
-    // Q&A 7: the GUI starts without a repository, only new, open, quit, preferences, about and help are enabled
     @Test
     void withoutARepositoryOnlyTheApplicationActionsAreEnabled(FxRobot robot) {
         for (String item : List.of("newMenuItem", "openMenuItem", "quitMenuItem", "preferencesMenuItem",
@@ -61,13 +58,10 @@ class MenuBarViewFxmlTest extends BaseFxTest {
     void aNewRepositoryEnablesSaveAsNewBranchAndNewFile(FxRobot robot) {
         robot.interact(() -> menuItem(robot, "newMenuItem").fire());
 
-        // the new repository has no name yet: save as gives it one
         assertTrue(menuItem(robot, "saveMenuItem").isDisable());
         assertFalse(menuItem(robot, "saveAsMenuItem").isDisable());
-        // it is already in its main branch
         assertFalse(menuItem(robot, "newBranchMenuItem").isDisable());
         assertFalse(menuItem(robot, "newFileMenuItem").isDisable());
-        // no file is selected
         for (String item : List.of("editFileMenuItem", "saveFileMenuItem", "resetFileMenuItem", "deleteFileMenuItem")) {
             assertTrue(menuItem(robot, item).isDisable(), item);
         }
@@ -95,14 +89,12 @@ class MenuBarViewFxmlTest extends BaseFxTest {
                 aboutLabel(robot, "#backendVersionLabel"));
     }
 
-    // the versions and the build dates are the ones of the build: Maven filled the resources of both jars
     @Test
     void theVersionsOfTheAboutAreTheOnesOfTheBuild() {
         for (String version : List.of(this.model.getClientVersion(), this.model.getBackendVersion())) {
             assertFalse(version.contains("${"), version);
         }
 
-        // the build dates would not be parsed if Maven had not filled them
         assertDoesNotThrow(this.model::getClientBuildDate);
         assertDoesNotThrow(this.model::getBackendBuildDate);
     }
@@ -111,7 +103,6 @@ class MenuBarViewFxmlTest extends BaseFxTest {
         return robot.from(instance(AboutViewFxml.class).getNode()).lookup(id).queryAs(Label.class).getText();
     }
 
-    // the menu items are not nodes: they are found through the menus of the menu bar
     private static MenuItem menuItem(FxRobot robot, String id) {
         return robot.lookup("#menuBar").queryAs(MenuBar.class).getMenus().stream()
                 .flatMap(menu -> menu.getItems().stream())
