@@ -1,10 +1,6 @@
 package ch.supsi.minigit.frontend.model;
 
-import ch.supsi.minigit.backend.application.dto.AboutInfoDTO;
-import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
-import ch.supsi.minigit.backend.application.dto.FeedbackType;
-import ch.supsi.minigit.backend.application.dto.PreferencesDTO;
-import ch.supsi.minigit.backend.application.dto.TranslationsDTO;
+import ch.supsi.minigit.backend.application.dto.*;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.frontend.event.FeedbackAddEvent;
 import ch.supsi.minigit.frontend.event.FileSelectedChangeEvent;
@@ -260,7 +256,7 @@ class MiniGitModelTest {
         this.model.changeEditedContent("hello");
 
         assertEquals(Optional.of("hello"), this.model.getEditedContent());
-        verify(this.backend, never()).saveFile(anyString(), anyString());
+        verify(this.backend, never()).saveFile(any(FileContentDTO.class));
     }
 
     @Test
@@ -270,12 +266,12 @@ class MiniGitModelTest {
         this.model.selectFile("a.txt");
 
         this.model.changeEditedContent("ignored");
-        verify(this.backend, never()).changeFileContent(anyString(), anyString());
+        verify(this.backend, never()).changeFileContent(any(FileContentDTO.class));
 
         this.model.editFile();
         this.model.changeEditedContent("hello");
 
-        verify(this.backend).changeFileContent("a.txt", "hello");
+        verify(this.backend).changeFileContent(new FileContentDTO("a.txt", "hello"));
     }
 
     @Test
@@ -311,14 +307,14 @@ class MiniGitModelTest {
     void savingSavesThePendingContentThroughTheBackendThenExitsTheEditMode() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
         when(this.backend.readContent("a.txt")).thenReturn(Optional.of(""));
-        when(this.backend.saveFile("a.txt", "hello")).thenReturn(info("File 'a.txt' saved"));
+        when(this.backend.saveFile(new FileContentDTO("a.txt", "hello"))).thenReturn(info("File 'a.txt' saved"));
         this.model.selectFile("a.txt");
         this.model.editFile();
         this.model.changeEditedContent("hello");
 
         this.model.saveFile();
 
-        verify(this.backend).saveFile("a.txt", "hello");
+        verify(this.backend).saveFile(new FileContentDTO("a.txt", "hello"));
         assertEquals(List.of("File 'a.txt' saved"), this.model.getFeedbackMessages());
         assertEquals(Optional.empty(), this.model.getEditedFile());
         assertEquals(Optional.of("a.txt"), this.model.getSelectedFile());
@@ -347,7 +343,7 @@ class MiniGitModelTest {
     void aSavedFileHasNoUnsavedEdits() {
         when(this.backend.getCurrentBranchFileNames()).thenReturn(List.of("a.txt"));
         when(this.backend.readContent("a.txt")).thenReturn(Optional.of(""));
-        when(this.backend.saveFile("a.txt", "hello")).thenReturn(info("File 'a.txt' saved"));
+        when(this.backend.saveFile(new FileContentDTO("a.txt", "hello"))).thenReturn(info("File 'a.txt' saved"));
         this.model.selectFile("a.txt");
         this.model.editFile();
         this.model.changeEditedContent("hello");
@@ -369,7 +365,7 @@ class MiniGitModelTest {
         this.model.resetFile();
 
         verify(this.backend).resetFile("a.txt");
-        verify(this.backend, never()).saveFile(anyString(), anyString());
+        verify(this.backend, never()).saveFile(any(FileContentDTO.class));
         assertEquals(List.of("File 'a.txt' reset"), this.model.getFeedbackMessages());
         assertEquals(Optional.empty(), this.model.getEditedFile());
         assertFalse(this.model.hasUnsavedEdits());

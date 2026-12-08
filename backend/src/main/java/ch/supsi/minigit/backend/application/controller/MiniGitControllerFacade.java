@@ -1,10 +1,7 @@
 package ch.supsi.minigit.backend.application.controller;
 
-import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
-import ch.supsi.minigit.backend.application.dto.TranslationsDTO;
+import ch.supsi.minigit.backend.application.dto.*;
 import ch.supsi.minigit.backend.application.interfaces.*;
-import ch.supsi.minigit.backend.application.dto.AboutInfoDTO;
-import ch.supsi.minigit.backend.application.dto.PreferencesDTO;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
 import com.google.inject.Inject;
 
@@ -86,8 +83,6 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     // COMMANDS
-
-    // the client of the command line stays in the backend: the frontend chooses the method of its client
 
     @Override
     public FeedbackDTO executeCommand(String commandLine) {
@@ -202,13 +197,13 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public void changeFileContent(String name, String content) {
-        fileController.changeFileContent(name, content);
+    public void changeFileContent(FileContentDTO fileContentDTO) {
+        fileController.changeFileContent(fileContentDTO);
     }
 
     @Override
-    public FeedbackDTO saveFile(String name, String content) {
-        return fileController.saveFile(name, content);
+    public FeedbackDTO saveFile(FileContentDTO fileContentDTO) {
+        return fileController.saveFile(fileContentDTO);
     }
 
     @Override

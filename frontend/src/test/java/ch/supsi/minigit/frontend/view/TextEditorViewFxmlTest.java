@@ -1,5 +1,6 @@
 package ch.supsi.minigit.frontend.view;
 
+import ch.supsi.minigit.backend.application.dto.FileContentDTO;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.frontend.BaseFxTest;
 import ch.supsi.minigit.frontend.MainFx;
@@ -47,7 +48,7 @@ class TextEditorViewFxmlTest extends BaseFxTest {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
         robot.interact(() -> this.model.createFile("a.txt"));
         robot.interact(() -> this.model.createFile("b.txt"));
-        instance(MiniGitControllerFacadeInterface.class).saveFile("a.txt", "hello\nworld");
+        instance(MiniGitControllerFacadeInterface.class).saveFile(new FileContentDTO("a.txt", "hello\nworld"));
         executeCommand(robot, "clear");
 
         robot.interact(() -> fileManager(robot).getSelectionModel().select("a.txt"));
@@ -65,7 +66,7 @@ class TextEditorViewFxmlTest extends BaseFxTest {
     void aDeletedFileIsNotShownAnymore(FxRobot robot) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
         robot.interact(() -> this.model.createFile("a.txt"));
-        instance(MiniGitControllerFacadeInterface.class).saveFile("a.txt", "hello");
+        instance(MiniGitControllerFacadeInterface.class).saveFile(new FileContentDTO("a.txt", "hello"));
         executeCommand(robot, "clear");
         assertEquals("hello", textEditor(robot).getText());
 

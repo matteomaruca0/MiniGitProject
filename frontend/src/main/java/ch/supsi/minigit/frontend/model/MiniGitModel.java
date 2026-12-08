@@ -2,6 +2,7 @@ package ch.supsi.minigit.frontend.model;
 
 import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
 import ch.supsi.minigit.backend.application.dto.FeedbackType;
+import ch.supsi.minigit.backend.application.dto.FileContentDTO;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.frontend.event.*;
 import ch.supsi.minigit.frontend.version.ClientVersionInfoInterface;
@@ -164,7 +165,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         this.getEditedFile().ifPresent(fileName -> {
             this.editedContent = content;
             // the backend knows the pending edits too: ls -l shows the file as unsaved (*), like the file manager
-            this.backend.changeFileContent(fileName, content);
+            this.backend.changeFileContent(new FileContentDTO(fileName, content));
         });
 
         if (wasUnsaved != this.hasUnsavedEdits()) {
@@ -185,7 +186,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     public void saveFile() {
         // the backend saves the content and gives the feedback for the user, also in case of errors
         this.getEditedFile().ifPresent(fileName -> {
-            FeedbackDTO feedbackDTO = this.backend.saveFile(fileName, this.editedContent);
+            FeedbackDTO feedbackDTO = this.backend.saveFile(new FileContentDTO(fileName, this.editedContent));
 
             if (feedbackDTO.feedbackType() == FeedbackType.INFO) {
                 this.forgetEditedFile();

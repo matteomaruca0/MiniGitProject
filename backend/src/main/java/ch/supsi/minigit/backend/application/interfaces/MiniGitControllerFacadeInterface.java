@@ -142,7 +142,7 @@ public interface MiniGitControllerFacadeInterface {
      * The pending edits of a file typed in the text editor of the GUI: the file is unsaved (e.g. {@code ls -l} marks it
      * with an asterisk like the file manager) until it is saved or reset; the repository state does not change.
      */
-    void changeFileContent(String name, String content);
+    void changeFileContent(FileContentDTO fileContentDTO);
 
     /**
      * Saves the content of a file edited in the text editor of the GUI into the repository state:
@@ -151,7 +151,7 @@ public interface MiniGitControllerFacadeInterface {
      * @return the translated feedback for the user: the file has been saved,
      * or the message of the error (no repository open, or a file that is not in the current branch)
      */
-    FeedbackDTO saveFile(String name, String content);
+    FeedbackDTO saveFile(FileContentDTO fileContentDTO);
 
     /**
      * Discards the pending edits of a file: it goes back to its last saved content, NOT to the last committed one

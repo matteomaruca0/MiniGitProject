@@ -2,6 +2,7 @@ package ch.supsi.minigit.backend.application.controller;
 
 import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
 import ch.supsi.minigit.backend.application.dto.FeedbackType;
+import ch.supsi.minigit.backend.application.dto.FileContentDTO;
 import ch.supsi.minigit.backend.application.interfaces.FileBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.FileControllerInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
@@ -61,20 +62,20 @@ public class FileController implements FileControllerInterface {
     }
 
     @Override
-    public void changeFileContent(String name, String content) {
+    public void changeFileContent(FileContentDTO fileContentDTO) {
         try {
-            fileService.changeFileContent(name, content);
+            fileService.changeFileContent(fileContentDTO.fileName(), fileContentDTO.content());
         } catch (MiniGitException e){
             // nothing because is a void method... //TODO vedere
         }
     }
 
     @Override
-    public FeedbackDTO saveFile(String name, String content) {
+    public FeedbackDTO saveFile(FileContentDTO fileContentDTO) {
         try {
-            this.fileService.saveFileContent(name, content);
+            this.fileService.saveFileContent(fileContentDTO.fileName(), fileContentDTO.content());
             return new FeedbackDTO(
-                    List.of(this.translationsModel.translate("file.saved", name)),
+                    List.of(this.translationsModel.translate("file.saved", fileContentDTO.fileName())),
                     FeedbackType.INFO);
         } catch (MiniGitException e) {
             // no repository open or a file that is not in the current branch: the errors do not reach the frontend

@@ -2,6 +2,7 @@ package ch.supsi.minigit.backend.application.controller;
 
 import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
 import ch.supsi.minigit.backend.application.dto.FeedbackType;
+import ch.supsi.minigit.backend.application.dto.FileContentDTO;
 import ch.supsi.minigit.backend.application.interfaces.FileBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.exceptions.FileAlreadyExistsException;
@@ -71,7 +72,7 @@ class FileControllerTest {
 
     @Test
     void theFeedbackSaysThatTheFileHasBeenSaved() {
-        assertEquals(info("saved"), this.controller.saveFile("a.txt", "hello"));
+        assertEquals(info("saved"), this.controller.saveFile(new FileContentDTO("a.txt", "hello")));
 
         verify(this.fileService).saveFileContent("a.txt", "hello");
     }
@@ -80,14 +81,14 @@ class FileControllerTest {
     void savingAMissingFileIsTheFeedbackInsteadOfBeingThrown() {
         doThrow(new FileNotFoundException("a.txt")).when(this.fileService).saveFileContent("a.txt", "hello");
 
-        assertEquals(error("not found"), this.controller.saveFile("a.txt", "hello"));
+        assertEquals(error("not found"), this.controller.saveFile(new FileContentDTO("a.txt", "hello")));
     }
 
     @Test
     void savingWithoutAnOpenRepositoryIsTheFeedbackInsteadOfBeingThrown() {
         doThrow(new NoRepositoryOpenException()).when(this.fileService).saveFileContent("a.txt", "hello");
 
-        assertEquals(error("not open"), this.controller.saveFile("a.txt", "hello"));
+        assertEquals(error("not open"), this.controller.saveFile(new FileContentDTO("a.txt", "hello")));
     }
 
     @Test
