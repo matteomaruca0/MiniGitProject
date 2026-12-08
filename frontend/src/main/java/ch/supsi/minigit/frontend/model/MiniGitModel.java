@@ -499,7 +499,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     // ========== Support methods ==========
     private void addFeedbackMessage(List<String> messages){
         this.feedbackMessages.addAll(messages);
-        fireEvent(new FeedbackAddEvent(feedbackMessages));
+        fireEvent(new FeedbackAddEvent(messages));
     }
 
     private void fireAll() {

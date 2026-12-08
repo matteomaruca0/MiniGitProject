@@ -91,9 +91,10 @@ class FileManagerViewFxmlTest extends BaseFxTest {
         executeCommand(robot, "touch b.txt a.txt");
 
         assertEquals(List.of("a.txt", "b.txt"), fileManager(robot).getItems());
-        assertEquals(this.model.translate("repository.new.created")+ "\n" +
+        assertEquals(this.model.translate("userFeedback.placeholder")+ "\n" +
+                        this.model.translate("repository.new.created")+ "\n" +
                         this.model.translate("file.new.created", "b.txt") + "\n" +
-                        this.model.translate("file.new.created", "a.txt"),
+                        this.model.translate("file.new.created", "a.txt") + "\n",
                 feedbackText(robot));
     }
 
@@ -106,7 +107,7 @@ class FileManagerViewFxmlTest extends BaseFxTest {
 
         assertEquals(List.of("a.txt", "b.txt"), fileManager(robot).getItems());
         assertTrue(feedbackText(robot).endsWith(this.model.translate("file.error.alreadyExists", "a.txt") + "\n"
-                + this.model.translate("file.new.created", "b.txt")));
+                + this.model.translate("file.new.created", "b.txt") + "\n"));
     }
 
     @Test
@@ -117,10 +118,11 @@ class FileManagerViewFxmlTest extends BaseFxTest {
 
         executeCommand(robot, "ls");
 
-        assertEquals(this.model.translate("repository.new.created")+ "\n" +
+        assertEquals(this.model.translate("userFeedback.placeholder")+ "\n" +
+                this.model.translate("repository.new.created")+ "\n" +
                 this.model.translate("file.new.created", "b.txt") + "\n" +
                 this.model.translate("file.new.created", "a.txt") + "\n" +
-                "a.txt\nb.txt", feedbackText(robot));
+                "a.txt\nb.txt\n", feedbackText(robot));
     }
 
     @Test
@@ -128,17 +130,16 @@ class FileManagerViewFxmlTest extends BaseFxTest {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
         executeCommand(robot, "touch a.txt b.txt c.txt");
 
-        //executeCommand(robot, "clear"); TODO we dont have this VCS commands
-
         executeCommand(robot, "rm a.txt missing.txt");
 
         assertEquals(List.of("b.txt", "c.txt"), fileManager(robot).getItems());
-        assertEquals(this.model.translate("repository.new.created")+ "\n"
+        assertEquals(this.model.translate("userFeedback.placeholder")+ "\n"
+                        + this.model.translate("repository.new.created")+ "\n"
                         + this.model.translate("file.new.created", "a.txt") + "\n"
                         + this.model.translate("file.new.created", "b.txt") + "\n"
                         + this.model.translate("file.new.created", "c.txt") + "\n"
                         + this.model.translate("file.deleted", "a.txt") + "\n"
-                        + this.model.translate("file.error.notFound", "missing.txt"),
+                        + this.model.translate("file.error.notFound", "missing.txt") + "\n",
                 feedbackText(robot));
     }
 

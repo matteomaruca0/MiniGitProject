@@ -27,7 +27,7 @@ public class UserFeedbackViewCli implements UncontrolledView {
         List<String> feedbackMessages = event.getFeedbackMessages();
 
         if (!feedbackMessages.isEmpty()) {
-            this.console.println(feedbackMessages.getLast());
+            feedbackMessages.forEach(this.console::println);
         }
     }
 

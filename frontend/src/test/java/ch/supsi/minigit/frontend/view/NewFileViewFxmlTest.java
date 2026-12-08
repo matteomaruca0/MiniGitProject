@@ -100,7 +100,7 @@ class NewFileViewFxmlTest extends BaseFxTest {
         createFile(robot, "a.txt");
 
         assertFalse(isShowing(instance(NewFileViewFxml.class)));
-        assertTrue(feedback(robot).endsWith(this.model.translate("file.error.alreadyExists", "a.txt")));
+        assertTrue(feedback(robot).endsWith(this.model.translate("file.error.alreadyExists", "a.txt")+ "\n"));
         assertEquals(List.of("a.txt"), fileManager(robot).getItems());
     }
 
@@ -110,7 +110,7 @@ class NewFileViewFxmlTest extends BaseFxTest {
 
         createFile(robot, "   ");
 
-        assertTrue(feedback(robot).endsWith(this.model.translate("name.error.invalid", "   ")));
+        assertTrue(feedback(robot).endsWith(this.model.translate("name.error.invalid", "   ")+ "\n"));
         assertEquals(List.of(), fileManager(robot).getItems());
     }
 

@@ -46,7 +46,7 @@ public class UserFeedbackViewFxml implements UncontrolledFxView {
     @Override
     public void initialize(MiniGitEventHandler model) {
         this.translationsModel = model;
-        this.userFeedbackBar.setText(this.translationsModel.translate("userFeedback.placeholder"));
+        this.userFeedbackBar.setText(this.translationsModel.translate("userFeedback.placeholder")+"\n");
     }
 
     @Override
@@ -58,13 +58,14 @@ public class UserFeedbackViewFxml implements UncontrolledFxView {
         List<String> feedbackMessages = event.getFeedbackMessages();
 
         if (feedbackMessages.isEmpty()) {
-            this.userFeedbackBar.setText(this.translationsModel.translate("userFeedback.placeholder"));
+            this.userFeedbackBar.setText(this.translationsModel.translate("userFeedback.placeholder")+"\n");
             return;
         }
 
         // appendText (unlike setText) also scrolls to the last message
-        this.userFeedbackBar.clear();
-        this.userFeedbackBar.appendText(String.join("\n", feedbackMessages));
+        //this.userFeedbackBar.clear();
+        //this.userFeedbackBar.appendText(String.join("\n", feedbackMessages));
+        feedbackMessages.forEach(string -> this.userFeedbackBar.appendText(string+"\n"));
     }
 
 }
