@@ -37,7 +37,7 @@ class FxmlTranslationsTest extends BaseFxTest {
     );
 
     private static ResourceBundle translations(String language) {
-        return TranslationsPropertiesDataAccess.getInstance().getTranslations(Locale.forLanguageTag(language));
+        return new TranslationsPropertiesDataAccess() {}.getTranslations(Locale.forLanguageTag(language));
     }
 
     // loads the FXML without its view, returning the elements by fx:id

@@ -1,45 +1,29 @@
 package ch.supsi.minigit.backend.business.entity;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import jakarta.persistence.*;
-
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-@Entity
-@Table(name = "files")
 public class File {
 
     // the longest name the database can save
     public static final int MAX_NAME_LENGTH = 50;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "name", length = MAX_NAME_LENGTH, nullable = false)
     private String nameFile;
 
-    @Column(name = "content", columnDefinition = "TEXT", nullable = false)
     private String contentFile;
 
-    @Column(name = "saved_content", columnDefinition = "TEXT")
     private String savedContent;
 
-    @Column(name = "committed_content", columnDefinition = "TEXT")
     private String committedContent;
 
-    @Column(name = "last_modified", nullable = false)
     private LocalDateTime lastModified;
 
     // null if the file was never committed
-    @Column(name = "last_commit")
     private LocalDateTime lastCommit;
 
-    @ManyToOne
-    @JoinColumn(name = "branch_id", nullable = false)
-    @JsonBackReference
     private Branch branch;
 
     public File() {

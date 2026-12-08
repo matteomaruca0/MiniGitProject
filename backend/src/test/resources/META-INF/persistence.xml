@@ -7,6 +7,7 @@
 
     <persistence-unit name="minigit-test-pu" transaction-type="RESOURCE_LOCAL">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        <mapping-file>ch/supsi/minigit/backend/dataaccess/db/orm.xml</mapping-file>
         <class>ch.supsi.minigit.backend.business.entity.Repository</class>
         <class>ch.supsi.minigit.backend.business.entity.Branch</class>
         <class>ch.supsi.minigit.backend.business.entity.File</class>

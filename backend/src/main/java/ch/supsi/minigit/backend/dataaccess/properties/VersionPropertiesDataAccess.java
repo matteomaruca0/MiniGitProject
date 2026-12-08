@@ -15,17 +15,7 @@ public class VersionPropertiesDataAccess implements VersionDataAccessInterface {
     // filled by Maven at build time with the project version and the build timestamp
     private static final String VERSION_RESOURCE = "/backend/version.properties";
 
-    private static VersionPropertiesDataAccess myself;
-
     protected VersionPropertiesDataAccess() {}
-
-    public static VersionPropertiesDataAccess getInstance() {
-        if (myself == null) {
-            myself = new VersionPropertiesDataAccess();
-        }
-
-        return myself;
-    }
 
     @Override
     public Map<String, String> getVersionInfo() {

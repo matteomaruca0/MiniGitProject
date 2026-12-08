@@ -1,30 +1,19 @@
 package ch.supsi.minigit.backend.business.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
-import jakarta.persistence.*;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-@Entity
-@Table(name = "repository")
 public class Repository {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(name = "name", nullable = false, length = 50, unique = true)
     private String nameRepo;
 
-    @Transient
     private boolean unsavedChanges;
 
-    @Column(name = "current_branch_name", length = 50)
     private String currentBranchName;
 
-    @OneToMany(mappedBy = "repository", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    @JsonManagedReference
     private List<Branch> branches = new ArrayList<>();
 
     public Repository() {
@@ -58,7 +47,6 @@ public class Repository {
         return currentBranchName;
     }
 
-    @JsonIgnore
     public Branch getCurrentBranch(){
         return branches.stream()
                 .filter(b -> b.getNameBranch().equals(currentBranchName))
@@ -67,7 +55,7 @@ public class Repository {
     }
 
     public List<Branch> getBranches() {
-        return branches;
+        return Collections.unmodifiableList(branches);
     }
 
     //Setter
@@ -97,6 +85,19 @@ public class Repository {
             return false;
 
         return this.branches.add(branch);
+    }
+
+    // a copy of the whole repository under another name, without the ids of the database:
+    // "save as" saves the copy, so the repository saved under the old name is not renamed
+    public Repository copyAs(String repositoryName){
+        Repository copy = new Repository();
+        copy.nameRepo = repositoryName;
+        copy.currentBranchName = this.currentBranchName;
+        copy.unsavedChanges = this.unsavedChanges;
+        for (Branch branch : this.branches) {
+            copy.branches.add(branch.copyFor(copy));
+        }
+        return copy;
     }
 
     public Optional<Branch> findBranchByName(String branchName){

@@ -2,7 +2,7 @@ package ch.supsi.minigit.backend.business.model;
 
 import ch.supsi.minigit.backend.application.interfaces.VersionBusinessInterface;
 import ch.supsi.minigit.backend.business.interfaces.VersionDataAccessInterface;
-import ch.supsi.minigit.backend.dataaccess.properties.VersionPropertiesDataAccess;
+import com.google.inject.Inject;
 
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -20,20 +20,11 @@ public class VersionModel implements VersionBusinessInterface {
 
     private static final String DEVELOPERS_SEPARATOR = ",";
 
-    private static VersionModel myself;
-
     private final Map<String, String> versionInfo;
 
+    @Inject
     protected VersionModel(VersionDataAccessInterface versionDao) {
         this.versionInfo = versionDao.getVersionInfo();
-    }
-
-    public static VersionModel getInstance() {
-        if (myself == null) {
-            myself = new VersionModel(VersionPropertiesDataAccess.getInstance());
-        }
-
-        return myself;
     }
 
     @Override

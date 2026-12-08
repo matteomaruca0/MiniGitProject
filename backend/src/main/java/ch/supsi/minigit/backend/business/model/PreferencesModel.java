@@ -3,7 +3,7 @@ package ch.supsi.minigit.backend.business.model;
 import ch.supsi.minigit.backend.application.interfaces.PreferencesBusinessInterface;
 import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
 import ch.supsi.minigit.backend.business.interfaces.PreferencesDataAccessInterface;
-import ch.supsi.minigit.backend.dataaccess.properties.PreferencesPropertiesDataAccess;
+import com.google.inject.Inject;
 
 import java.util.HashMap;
 import java.util.List;
@@ -15,8 +15,6 @@ public class PreferencesModel implements PreferencesBusinessInterface {
     public static final String LANGUAGE_KEY = "language";
     public static final String PERSISTENCE_KEY = "persistence";
 
-    private static PreferencesModel myself;
-
     private final PreferencesDataAccessInterface preferencesDao;
 
     private final Map<String, String> defaultPreferences;
@@ -25,6 +23,7 @@ public class PreferencesModel implements PreferencesBusinessInterface {
 
     private Map<String, String> userPreferences;
 
+    @Inject
     protected PreferencesModel(PreferencesDataAccessInterface preferencesDao) {
         this.preferencesDao = preferencesDao;
         this.defaultPreferences = preferencesDao.getDefaultPreferences();
@@ -41,14 +40,6 @@ public class PreferencesModel implements PreferencesBusinessInterface {
         if (this.isCorrupted(storedPreferences)) {
             this.repairStoredPreferences();
         }
-    }
-
-    public static PreferencesModel getInstance() {
-        if (myself == null) {
-            myself = new PreferencesModel(PreferencesPropertiesDataAccess.getInstance());
-        }
-
-        return myself;
     }
 
     @Override

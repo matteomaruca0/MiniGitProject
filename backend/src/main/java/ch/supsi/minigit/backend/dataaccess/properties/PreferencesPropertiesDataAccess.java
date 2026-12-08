@@ -2,6 +2,7 @@ package ch.supsi.minigit.backend.dataaccess.properties;
 
 import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
 import ch.supsi.minigit.backend.business.interfaces.PreferencesDataAccessInterface;
+import com.google.inject.Inject;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -26,10 +27,9 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
     private static final String PREFERENCES_DIRECTORY = ".minigit";
     private static final String PREFERENCES_FILE = "preferences.properties";
 
-    private static PreferencesPropertiesDataAccess myself;
-
     private final Path preferencesFilePath;
 
+    @Inject
     protected PreferencesPropertiesDataAccess() {
         this(Path.of(System.getProperty("user.home"), PREFERENCES_DIRECTORY, PREFERENCES_FILE));
     }
@@ -37,14 +37,6 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
     // allows tests to use a temporary file instead of the real one in the user home
     PreferencesPropertiesDataAccess(Path preferencesFilePath) {
         this.preferencesFilePath = preferencesFilePath;
-    }
-
-    public static PreferencesPropertiesDataAccess getInstance() {
-        if (myself == null) {
-            myself = new PreferencesPropertiesDataAccess();
-        }
-
-        return myself;
     }
 
     @Override

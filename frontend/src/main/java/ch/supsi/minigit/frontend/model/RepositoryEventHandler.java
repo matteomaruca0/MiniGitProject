@@ -6,10 +6,20 @@ import java.util.Optional;
 public interface RepositoryEventHandler {
     void newRepository();
     void saveRepository();
-    void saveRepositoryAs(String repositoryName);
+    // overwrite: the user has confirmed to replace the repository already saved there
+    void saveRepositoryAs(String repositoryInfo, boolean overwrite);
     void openRepository(String repositoryInfo);
 
     boolean isOpenRepo();
+
+    // true if the open repository has been opened or saved: otherwise "save" behaves as "save as"
+    boolean isRepositorySaved();
+
+    // true if a repository is already saved there: "save as" asks the user to overwrite it
+    boolean repositoryExists(String repositoryInfo);
+
+    // the saved repositories for the chooser (Q&A 8), none with the file system
+    List<String> listSavedRepositories();
 
     // the name of the open repository, empty if none is open (Q&A 7: the clients start without one)
     Optional<String> getCurrentRepositoryName();

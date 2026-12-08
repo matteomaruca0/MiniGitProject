@@ -1,39 +1,19 @@
 package ch.supsi.minigit.backend.business.model;
 
-import ch.supsi.minigit.backend.application.interfaces.PreferencesBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
-import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
-import ch.supsi.minigit.backend.business.exceptions.PersistenceException;
-import ch.supsi.minigit.backend.business.interfaces.RepositoryDataAccessInterface;
-import ch.supsi.minigit.backend.dataaccess.RepositoryDataAccessFactory;
 
 import java.util.List;
 import java.util.Optional;
 
-// Keep Repo data
+// Keep Repo data: its persistence is in RepositoryService
 public class RepositoryModel implements RepositoryBusinessInterface {
 
-    private static RepositoryModel myself;
-
     private Repository currentRepository;
-    private String destination;
-
-    private final PreferencesBusinessInterface preferencesModel;
-    private final RepositoryDataAccessInterface repositoryDataAccess;
-
 
     protected RepositoryModel() {
-        preferencesModel = PreferencesModel.getInstance();
-        repositoryDataAccess = RepositoryDataAccessFactory.create(preferencesModel.getPersistence());
-    }
-
-    public static RepositoryModel getInstance(){
-        if (myself == null)
-            myself = new RepositoryModel();
-        return myself;
     }
 
     @Override
@@ -47,31 +27,6 @@ public class RepositoryModel implements RepositoryBusinessInterface {
     }
 
     @Override
-    public boolean saveRepositoryAs(String repositoryName) {
-        if (this.currentRepository == null)
-            throw new NoRepositoryOpenException();
-
-        String previousName = this.currentRepository.getNameRepo();
-
-        try {
-
-            //TODO vedere se va bene
-            this.setUpPersistence();
-
-            Repository saved = this.repositoryDataAccess.saveAs(this.currentRepository, repositoryName);
-            if (saved != null) {
-                this.currentRepository.clearUnsavedChanges();
-                this.currentRepository = saved;
-            }
-
-            return saved != null;
-        } catch (Exception e){
-            this.currentRepository.setName(previousName);
-            throw PersistenceException.saveFailed(repositoryName, e);
-        }
-    }
-
-    @Override
     public boolean newRepository() {
         if (this.currentRepository != null) {
             return false;
@@ -80,50 +35,6 @@ public class RepositoryModel implements RepositoryBusinessInterface {
             // a new repository is not saved (user story 1): quitting without saving it loses it
             this.currentRepository.markUnsavedChanges();
             return true;
-        }
-    }
-
-    @Override
-    public boolean saveRepository() {
-        if (this.currentRepository == null)
-            throw new NoRepositoryOpenException();
-
-        //TODO verificare se va bene
-        this.setUpPersistence();
-
-        try {
-            if (this.currentRepository.getNameRepo() != null
-                    && !this.currentRepository.getNameRepo().isBlank()) {
-                Repository saved = this.repositoryDataAccess.save(this.currentRepository);
-                if (saved != null) {
-                    this.currentRepository.clearUnsavedChanges();
-                    this.currentRepository = saved;
-                }
-                return saved != null;
-            }
-        } catch (Exception e) {
-            throw PersistenceException.saveFailed(this.currentRepository.getNameRepo(), e);
-        }
-        return false;
-    }
-
-    private void setUpPersistence(){
-        for (Branch b : this.getCurrentRepository().getBranches()){
-            for (File f : b.getFiles()){
-                f.setCommittedContent(f.getSavedContent());
-            }
-        }
-    }
-
-    @Override
-    public boolean loadRepository(String repositoryInfo) {
-        try {
-            this.currentRepository = this.repositoryDataAccess.load(repositoryInfo);
-            // the repository is as it was saved, also if the persistence kept the flag it had before being saved
-            this.currentRepository.clearUnsavedChanges();
-            return true;
-        } catch (Exception e){
-            throw PersistenceException.loadFailed(repositoryInfo, e);
         }
     }
 

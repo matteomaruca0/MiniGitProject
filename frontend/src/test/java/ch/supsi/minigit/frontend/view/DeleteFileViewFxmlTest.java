@@ -1,12 +1,10 @@
 package ch.supsi.minigit.frontend.view;
 
-import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import ch.supsi.minigit.frontend.BaseFxTest;
 import ch.supsi.minigit.frontend.MainFx;
-import ch.supsi.minigit.frontend.controller.CommandExecutionController;
-import ch.supsi.minigit.frontend.controller.FileController;
-import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.view.GUI.DeleteFileViewFxml;
+import ch.supsi.minigit.frontend.view.GUI.DialogFxView;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -38,22 +36,16 @@ class DeleteFileViewFxmlTest extends BaseFxTest {
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // @Start runs before the @BeforeEach of BaseFxTest: the application must get a new model and new controllers,
-        // and the repository of the backend, shared by all the tests, must be closed as when the GUI starts (Q&A 7)
-        RepositoryModel.getInstance().setCurrentRepository(null);
-        setSingleton(MiniGitModel.class, null);
-        setSingleton(CommandExecutionController.class, null);
-        setSingleton(RepositoryController.class, null);
-        setSingleton(FileController.class, null);
-        this.model = MiniGitModel.getInstance();
-        this.deleteFileView = DeleteFileViewFxml.getInstance();
-        new MainFx().start(stage);
+        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
+        MainFx application = this.newApplication();
+        this.model = instance(MiniGitModel.class);
+        this.deleteFileView = instance(DeleteFileViewFxml.class);
+        application.start(stage);
     }
 
     @AfterEach
-    void closeTheDialogAndTheRepository(FxRobot robot) {
+    void closeTheDialog(FxRobot robot) {
         robot.interact(this.deleteFileView::close);
-        RepositoryModel.getInstance().setCurrentRepository(null);
     }
 
     @Test
@@ -117,11 +109,11 @@ class DeleteFileViewFxmlTest extends BaseFxTest {
         assertFalse(textEditor(robot).isEditable());
     }
 
-    // a new repository with the given files, the last one selected
+    // a new repository with the given files, the last one selected (on the JavaFX thread: the model notifies the views)
     private void newRepositoryWithFiles(FxRobot robot, String... fileNames) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
         for (String fileName : fileNames) {
-            this.model.createFile(fileName);
+            robot.interact(() -> this.model.createFile(fileName));
         }
         executeCommand(robot, "clear");
     }

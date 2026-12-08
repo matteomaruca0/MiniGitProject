@@ -3,8 +3,7 @@ package ch.supsi.minigit.backend.business.interpreter.command;
 import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
-import ch.supsi.minigit.backend.business.model.TranslationsModel;
-import ch.supsi.minigit.backend.business.service.BranchService;
+import com.google.inject.Inject;
 
 import java.util.List;
 
@@ -13,10 +12,7 @@ public class CommitCommand extends RepositoryCommand {
     private final BranchBusinessInterface branchService;
     private final TranslationsBusinessInterface translationsModel;
 
-    public CommitCommand() {
-        this(BranchService.getInstance(), TranslationsModel.getInstance());
-    }
-
+    @Inject
     protected CommitCommand(BranchBusinessInterface branchService, TranslationsBusinessInterface translations) {
         super("commit");
         this.branchService = branchService;

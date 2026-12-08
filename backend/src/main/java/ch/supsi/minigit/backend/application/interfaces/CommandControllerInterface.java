@@ -1,8 +1,9 @@
 package ch.supsi.minigit.backend.application.interfaces;
 
-import java.util.List;
+import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
 
 public interface CommandControllerInterface {
 
-    List<String> executeCommand(String commandLine);
+    // CommandLine
+    FeedbackDTO executeCommand(String commandLine);
 }

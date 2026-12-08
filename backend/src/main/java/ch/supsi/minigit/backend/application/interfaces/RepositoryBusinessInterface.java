@@ -5,14 +5,12 @@ import ch.supsi.minigit.backend.business.entity.Repository;
 import java.util.List;
 import java.util.Optional;
 
+// the open repository: its persistence (open, save, save as) is in RepositoryPersistenceBusinessInterface
 public interface RepositoryBusinessInterface {
 
     void setCurrentRepository(Repository currentRepository);
     Repository getCurrentRepository();
     boolean newRepository();
-    boolean saveRepository();
-    boolean saveRepositoryAs(String repositoryName);
-    boolean loadRepository(String repositoryInfo);
 
     //Getter
     // the name of the open repository, empty if none is open (Q&A 7: the clients start without one)

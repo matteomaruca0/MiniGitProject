@@ -1,13 +1,21 @@
 package ch.supsi.minigit.backend.business.interpreter.command;
 
+import ch.supsi.minigit.backend.application.interfaces.HelpBusinessInterface;
 import ch.supsi.minigit.backend.business.interpreter.InterpreterCommand;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
+import com.google.inject.Inject;
 
 import java.util.List;
 
-// help: the client shows the help (HelpModel), like the help menu of the GUI:
-// the GUI in its help dialog, the CLI on the terminal
+// h: asks the client to show the help (HelpModel)
 public class HelpCommand implements InterpreterCommand {
+
+    private final HelpBusinessInterface helpmodel;
+
+    @Inject
+    public HelpCommand(HelpBusinessInterface helpmodel) {
+        this.helpmodel = helpmodel;
+    }
 
     @Override
     public String getName() {
@@ -21,6 +29,6 @@ public class HelpCommand implements InterpreterCommand {
 
     @Override
     public List<String> execute(ParsedCommand command) {
-        return List.of("get.help");
+        return helpmodel.getHelp();
     }
 }

@@ -1,15 +1,12 @@
 package ch.supsi.minigit.frontend.controller;
 
-import ch.supsi.minigit.frontend.view.DataView;
 import ch.supsi.minigit.frontend.view.DialogView;
-
-import java.util.List;
 
 public interface FileEventController extends EventController {
 
     // the view that asks the name of the new file, the view that asks to save or discard the pending edits,
     // the view that asks to confirm the delete and the views updated after a file is selected, created, edited or deleted
-    void initialize(DialogView newFileView, DialogView unsavedFileView, DialogView deleteFileView, List<DataView> views);
+    void initialize(DialogView newFileView, DialogView unsavedFileView, DialogView deleteFileView);
 
     // the file selected in the file manager, null if none is selected:
     // the pending edits of another file are saved or discarded first

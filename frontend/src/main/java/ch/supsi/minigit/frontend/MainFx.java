@@ -2,9 +2,13 @@ package ch.supsi.minigit.frontend;
 
 import ch.supsi.minigit.frontend.command.*;
 import ch.supsi.minigit.frontend.controller.*;
+import ch.supsi.minigit.frontend.event.*;
 import ch.supsi.minigit.frontend.model.MiniGitEventHandler;
-import ch.supsi.minigit.frontend.model.MiniGitModel;
-import ch.supsi.minigit.frontend.view.*;
+import ch.supsi.minigit.frontend.view.GUI.*;
+import com.google.inject.Guice;
+import com.google.inject.Inject;
+import com.google.inject.Injector;
+import com.google.inject.name.Named;
 import javafx.application.Application;
 import javafx.geometry.Orientation;
 import javafx.scene.Scene;
@@ -15,87 +19,114 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.util.HashMap;
-import java.util.List;
 
 public class MainFx extends Application {
 
     public static final String APP_TITLE = "MiniGit";
 
-    // the concrete classes appear only where the instances are created (getInstance): then they are used through their interfaces
-    final private MiniGitEventHandler miniGitModel;
-    final private ControlledFxView menuBarView;
-    final private ControlledFxView toolBarView;
-    final private ControlledFxView commandLineView;
-    final private UncontrolledFxView currentBranchView;
-    final private ControlledFxView fileManagerView;
-    final private UncontrolledFxView currentFileView;
-    final private ControlledFxView textEditorView;
-    final private UncontrolledFxView userFeedbackView;
-    final private DialogFxView preferencesView;
-    final private DialogFxView saveRepositoryAsView;
-    final private DialogFxView helpView;
-    final private DialogFxView aboutView;
-    final private DialogFxView fileChooserView;
-    final private DialogFxView quitView;
-    final private DialogFxView newFileView;
-    final private DialogFxView unsavedFileView;
-    final private DialogFxView deleteFileView;
-    final private DialogFxView newBranchView;
-    final private ApplicationEventController applicationController;
-    final private CommandEventController commandExecutionController;
-    final private PreferencesEventController preferencesController;
-    final private RepositoryEventController repositoryController;
-    final private FileEventController fileController;
-    final private HelpEventController helpController;
-    final private AboutEventController aboutController;
-    final private QuitEventController quitController;
-    final private BranchEventController branchController;
+    // the concrete classes appear only in the modules of the dependency injection (GuiDiModule):
+    // here the model, the views and the controllers are injected through their interfaces
+    @Inject
+    private MiniGitEventHandler miniGitModel;
+
+    // VIEWS
+    @Inject
+    private MenuBarViewFxml menuBarView;
+
+    @Inject
+    private ToolBarViewFxml toolBarView;
+
+    @Inject  @Named("commandLine")
+    private ControlledFxView commandLineView;
+
+    @Inject
+    private CurrentBranchViewFxml currentBranchView;
+
+    @Inject
+    private FileManagerViewFxml fileManagerView;
+
+    @Inject
+    private CurrentFileViewFxml currentFileView;
+
+    @Inject
+    private TextEditorViewFxml textEditorView;
+
+    @Inject
+    private UserFeedbackViewFxml userFeedbackView;
+
+    @Inject @Named("preferences")
+    private DialogFxView preferencesView;
+
+    // with the factory pattern of the module: db -> dbView / fs -> fsView
+    @Inject @Named("saveRepositoryAs")
+    private DialogFxView saveRepositoryAsView;
+
+    @Inject @Named("help")
+    private DialogFxView helpView;
+
+    @Inject @Named("about")
+    private DialogFxView aboutView;
+
+    @Inject @Named("fileChooser")
+    private DialogFxView fileChooserView;
+
+    @Inject
+    private QuitViewFxml quitView;
+
+    @Inject @Named("newFile")
+    private DialogFxView newFileView;
+
+    @Inject @Named("unsavedFile")
+    private DialogFxView unsavedFileView;
+
+    @Inject @Named("deleteFile")
+    private DialogFxView deleteFileView;
+
+    @Inject @Named("newBranch")
+    private DialogFxView newBranchView;
+
+    // CONTROLLERS
+    @Inject
+    private CommandEventController commandExecutionController;
+
+    @Inject
+    private PreferencesEventController preferencesController;
+
+    @Inject
+    private RepositoryEventController repositoryController;
+
+    @Inject
+    private FileEventController fileController;
+
+    @Inject
+    private HelpEventController helpController;
+
+    @Inject
+    private AboutEventController aboutController;
+
+    @Inject
+    private QuitEventController quitController;
+
+    @Inject
+    private BranchEventController branchController;
 
     // the close button of the window does the same as the quit command and the quit menu
     final private Command quitCommand;
 
     public MainFx() {
-        // MODELS
-        this.miniGitModel = MiniGitModel.getInstance();
+        this(Guice.createInjector(new GuiDiModule()));
+    }
 
-        // VIEWS
-        this.menuBarView = MenuBarViewFxml.getInstance();
-        this.toolBarView = ToolBarViewFxml.getInstance();
-        this.commandLineView = CommandLineViewFxml.getInstance();
-        this.currentBranchView = CurrentBranchViewFxml.getInstance();
-        this.fileManagerView = FileManagerViewFxml.getInstance();
-        this.currentFileView = CurrentFileViewFxml.getInstance();
-        this.textEditorView = TextEditorViewFxml.getInstance();
-        this.userFeedbackView = UserFeedbackViewFxml.getInstance();
-        this.preferencesView = PreferencesViewFxml.getInstance();
-
-        this.helpView = HelpViewFxml.getInstance();
-        this.aboutView = AboutViewFxml.getInstance();
-        this.quitView = QuitViewFxml.getInstance();
-        this.newFileView = NewFileViewFxml.getInstance();
-        this.unsavedFileView = UnsavedFileViewFxml.getInstance();
-        this.deleteFileView = DeleteFileViewFxml.getInstance();
-        this.newBranchView = NewBranchViewFxml.getInstance();
-
-        //creation with the factory pattern (db -> dbView / fs -> fsView)
-        this.fileChooserView = FileChooserFactory.create(miniGitModel.getPersistence());
-        this.saveRepositoryAsView = SaveRepositoryAsFactory.create(miniGitModel.getPersistence());
-
-        // CONTROLLERS
-        this.applicationController = ApplicationController.getInstance();
-        this.commandExecutionController = CommandExecutionController.getInstance();
-        this.preferencesController = PreferencesController.getInstance();
-        this.repositoryController = RepositoryController.getInstance();
-        this.fileController = FileController.getInstance();
-        this.helpController = HelpController.getInstance();
-        this.aboutController = AboutController.getInstance();
-        this.quitController = QuitController.getInstance();
-        this.branchController = BranchController.getInstance();
+    // allows tests to use their own injector, e.g. to get the views or to override a binding.
+    // The members are injected here and not in init() as in the DI tutorial: the views create their JavaFX nodes,
+    // which must be done on the JavaFX application thread, where the Application is constructed (init() is not)
+    public MainFx(Injector injector) {
+        injector.injectMembers(this);
 
         // COMMANDS
         HashMap<String, Command> commands = new HashMap<>();
 
-        Command executeUserCommandCommand = new ExecuteUserCommandCommand(this.commandExecutionController);
+        Command executeUserCommandCommand = new ExecuteVCSCommandCommand(this.commandExecutionController);
         commands.put("executeUserCommandCommand", executeUserCommandCommand);
 
         // help and about: from the menu or from the command line
@@ -213,67 +244,47 @@ public class MainFx extends Application {
         this.deleteFileView.initialize(commands, this.miniGitModel);
         this.newBranchView.initialize(commands, this.miniGitModel);
 
-        this.applicationController.initialize(List.of(
-                this.menuBarView,
-                this.commandLineView,
-                this.fileManagerView,
-                this.userFeedbackView
-        ));
-
-        // the commands change the files and the branch too (touch, rm, checkout)
-        this.commandExecutionController.initialize(List.of(
-                this.menuBarView,
-                this.toolBarView,
-                this.commandLineView,
-                this.currentBranchView,
-                this.fileManagerView,
-                this.currentFileView,
-                this.textEditorView,
-                this.userFeedbackView
-        ));
-
-        this.preferencesController.initialize(this.preferencesView, List.of(
-                this.userFeedbackView
-        ));
+        this.preferencesController.initialize(this.preferencesView);
 
         // the actions of the menu, of the tool bar and the command line are enabled once a repository is open
-        this.repositoryController.initialize(this.saveRepositoryAsView, this.fileChooserView, List.of(
-                this.menuBarView,
-                this.userFeedbackView,
-                this.toolBarView,
-                this.commandLineView,
-                this.currentBranchView,
-                this.fileManagerView,
-                this.currentFileView,
-                this.textEditorView
-        ));
+        this.repositoryController.initialize(this.saveRepositoryAsView, this.fileChooserView);
 
         // the file actions of the menu, of the tool bar and of the file manager work on the selected file,
         // a new file is selected in the file manager with its feedback in the feedback area,
         // the selected file is shown by the text editor, its pending edits are saved or discarded before leaving it
-        this.fileController.initialize(this.newFileView, this.unsavedFileView, this.deleteFileView, List.of(
-                this.menuBarView,
-                this.toolBarView,
-                this.fileManagerView,
-                this.currentFileView,
-                this.textEditorView,
-                this.userFeedbackView
-        ));
+        this.fileController.initialize(this.newFileView, this.unsavedFileView, this.deleteFileView);
 
         this.helpController.initialize(this.helpView);
         this.aboutController.initialize(this.aboutView);
 
         // the quit view also closes the main window when the application quits
-        this.quitController.initialize(this.quitView, List.of(
-                this.quitView
-        ));
+        this.quitController.initialize(this.quitView);
 
-        this.branchController.initialize(this.newBranchView, List.of(
-                this.menuBarView,
-                this.toolBarView,
-                this.currentBranchView,
-                this.userFeedbackView
-        ));
+        this.branchController.initialize(this.newBranchView);
+
+        //Observer bind
+        this.miniGitModel.addObserver(fileManagerView::onFileEditStateChanged, FileEditStateChangeEvent.class);
+        this.miniGitModel.addObserver(fileManagerView::onFileListChanged, FileListChangeEvent.class);
+        this.miniGitModel.addObserver(fileManagerView::onFileSelectedChanged, FileSelectedChangeEvent.class);
+
+        this.miniGitModel.addObserver(userFeedbackView::onNewFeedbackMessage, FeedbackAddEvent.class);
+
+        this.miniGitModel.addObserver(currentBranchView::onChangeBranch, RepositoryChangeEvent.class);
+
+        this.miniGitModel.addObserver(currentFileView::onFileEditStateChange, FileEditStateChangeEvent.class);
+        this.miniGitModel.addObserver(currentFileView::onFileSelectedChange, FileSelectedChangeEvent.class);
+
+        this.miniGitModel.addObserver(textEditorView::onFileContentChange, FileContentChangeEvent.class);
+
+        this.miniGitModel.addObserver(menuBarView::onRepositoryChange, RepositoryChangeEvent.class);
+        this.miniGitModel.addObserver(menuBarView::onFileSelectedChange, FileSelectedChangeEvent.class);
+        this.miniGitModel.addObserver(menuBarView::onFileEditStateChange, FileEditStateChangeEvent.class);
+
+        this.miniGitModel.addObserver(toolBarView::onRepositoryChange, RepositoryChangeEvent.class);
+        this.miniGitModel.addObserver(toolBarView::onFileSelectedChange, FileSelectedChangeEvent.class);
+        this.miniGitModel.addObserver(toolBarView::onFileEditStateChange, FileEditStateChangeEvent.class);
+
+        this.miniGitModel.addObserver(quitView::onQuit, QuitEvent.class);
     }
 
     @Override

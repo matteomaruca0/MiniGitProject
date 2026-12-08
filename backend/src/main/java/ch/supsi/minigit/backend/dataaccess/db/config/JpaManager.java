@@ -1,5 +1,6 @@
 package ch.supsi.minigit.backend.dataaccess.db.config;
 
+import com.google.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
@@ -10,37 +11,26 @@ import java.util.function.Function;
 
 public class JpaManager {
 
-    private static JpaManager instance;
+    private static final String DEFAULT_PERSISTENCE_UNIT_NAME = "minigit-pu";
 
-    private static String persistenceUnitName = "minigit-pu";
+    private final String persistenceUnitName;
 
     // created lazily by getEntityManagerFactory(), so the connection to the
     // database is opened only if the database is really used
     private EntityManagerFactory entityManagerFactory;
 
-    private JpaManager() {
+    // a single instance is shared by the DAOs: it is bound as a singleton in BackendDiModule
+    @Inject
+    protected JpaManager() {
+        this(DEFAULT_PERSISTENCE_UNIT_NAME);
     }
 
-    public static synchronized JpaManager getInstance() {
-        if (instance == null) {
-            instance = new JpaManager();
-        }
-        return instance;
+    // allows tests to use a different persistence unit (e.g. the H2 database of the tests)
+    public JpaManager(String persistenceUnitName) {
+        this.persistenceUnitName = persistenceUnitName;
     }
 
-    /**
-     * Allows configuring a different persistence unit name (e.g., for testing).
-     * Must be called before the first getInstance() or after close().
-     */
-    public static synchronized void setPersistenceUnitName(String name) {
-        if (instance != null) {
-            instance.close();
-            instance = null;
-        }
-        persistenceUnitName = name;
-    }
-
-    public EntityManagerFactory getEntityManagerFactory() {
+    public synchronized EntityManagerFactory getEntityManagerFactory() {
         if (entityManagerFactory == null || !entityManagerFactory.isOpen()) {
             entityManagerFactory = Persistence.createEntityManagerFactory(persistenceUnitName);
         }
@@ -96,6 +86,5 @@ public class JpaManager {
         if (entityManagerFactory != null && entityManagerFactory.isOpen()) {
             entityManagerFactory.close();
         }
-        instance = null;
     }
 }

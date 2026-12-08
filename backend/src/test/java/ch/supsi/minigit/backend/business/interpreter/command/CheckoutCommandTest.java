@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
@@ -33,5 +34,32 @@ class CheckoutCommandTest {
         doThrow(new BranchNotFoundException("dev")).when(service).newBranch("dev");
 
         assertThrows(BranchNotFoundException.class, () -> command.execute(parsed));
+    }
+
+    // the name of the branch is an argument of the translation, not appended to it
+    @Test
+    void checkoutSaysWhichBranchIsTheCurrentOne() {
+        BranchBusinessInterface service = mock(BranchBusinessInterface.class);
+        TranslationsBusinessInterface translations = mock(TranslationsBusinessInterface.class);
+        when(service.checkout("dev")).thenReturn("branch.checkout");
+        when(translations.translate("branch.checkout", "dev")).thenReturn("switched to dev");
+        CheckoutCommand command = new CheckoutCommand(service, translations);
+
+        assertEquals(List.of("switched to dev"),
+                command.execute(new ParsedCommand(CommandSynopsis.CHECKOUT, Map.of(), List.of("dev"))));
+    }
+
+    @Test
+    void checkoutNewBranchSaysThatTheBranchIsCreatedAndCurrent() {
+        BranchBusinessInterface service = mock(BranchBusinessInterface.class);
+        TranslationsBusinessInterface translations = mock(TranslationsBusinessInterface.class);
+        when(service.newBranch("dev")).thenReturn("branch.new");
+        when(service.checkout("dev")).thenReturn("branch.checkout");
+        when(translations.translate("branch.new", "dev")).thenReturn("created dev");
+        when(translations.translate("branch.checkout", "dev")).thenReturn("switched to dev");
+        CheckoutCommand command = new CheckoutCommand(service, translations);
+
+        assertEquals(List.of("created dev", "switched to dev"),
+                command.execute(new ParsedCommand(CommandSynopsis.CHECKOUT_NEW_BRANCH, Map.of(), List.of("dev"))));
     }
 }
