@@ -1,0 +1,176 @@
+package ch.supsi.minigit.frontend.view;
+
+import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
+import ch.supsi.minigit.frontend.BaseFxTest;
+import ch.supsi.minigit.frontend.MainFx;
+import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.view.GUI.DialogFxView;
+import ch.supsi.minigit.frontend.view.GUI.QuitViewFxml;
+import ch.supsi.minigit.frontend.view.GUI.UnsavedFileViewFxml;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.DialogPane;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.stage.Stage;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.testfx.api.FxRobot;
+import org.testfx.framework.junit5.Start;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class UnsavedFileViewFxmlTest extends BaseFxTest {
+
+    private MiniGitModel model;
+
+    private DialogFxView unsavedFileView;
+
+    @Start
+    void start(Stage stage) throws Exception {
+        this.primaryStage = stage;
+        MainFx application = this.newApplication();
+        this.model = instance(MiniGitModel.class);
+        this.unsavedFileView = instance(UnsavedFileViewFxml.class);
+        application.start(stage);
+    }
+
+    @AfterEach
+    void closeTheDialogsAndTheRepository(FxRobot robot) {
+        robot.interact(() -> {
+            this.unsavedFileView.close();
+            instance(QuitViewFxml.class).close();
+        });
+    }
+
+    @Test
+    void switchingFileInEditModeWithoutChangesDoesNotAsk(FxRobot robot) {
+        this.newRepositoryWithFiles(robot, "a.txt", "b.txt");
+        robot.interact(() -> robot.lookup("#editFileButton").queryButton().fire());
+
+        robot.interact(() -> fileManager(robot).getSelectionModel().select("a.txt"));
+
+        assertFalse(this.isAsking());
+        assertEquals(Optional.of("a.txt"), this.model.getSelectedFile());
+        assertFalse(textEditor(robot).isEditable());
+    }
+
+    @Test
+    void switchingFileWithPendingEditsAsksAndKeepsTheEditedFile(FxRobot robot) {
+        this.editWithPendingEdits(robot);
+
+        robot.interact(() -> fileManager(robot).getSelectionModel().select("a.txt"));
+
+        assertTrue(this.isAsking());
+        assertEquals("b.txt", fileManager(robot).getSelectionModel().getSelectedItem());
+        assertEquals("edited", textEditor(robot).getText());
+    }
+
+    @Test
+    void savingSwitchesToTheChosenFile(FxRobot robot) {
+        this.editWithPendingEdits(robot);
+        robot.interact(() -> fileManager(robot).getSelectionModel().select("a.txt"));
+
+        this.answer(robot, ButtonBar.ButtonData.YES);
+
+        assertFalse(this.isAsking());
+        assertEquals(Optional.of("a.txt"), this.model.getSelectedFile());
+        assertEquals("a.txt", fileManager(robot).getSelectionModel().getSelectedItem());
+        assertEquals(Optional.of("edited"), instance(MiniGitControllerFacadeInterface.class).readContent("b.txt"));
+        assertFalse(this.model.hasUnsavedEdits());
+    }
+
+    @Test
+    void discardingSwitchesToTheChosenFile(FxRobot robot) {
+        this.editWithPendingEdits(robot);
+        robot.interact(() -> fileManager(robot).getSelectionModel().select("a.txt"));
+
+        this.answer(robot, ButtonBar.ButtonData.NO);
+
+        assertEquals(Optional.of("a.txt"), this.model.getSelectedFile());
+        assertEquals(Optional.of(""), instance(MiniGitControllerFacadeInterface.class).readContent("b.txt"));
+        assertFalse(this.model.hasUnsavedEdits());
+    }
+
+    @Test
+    void cancellingKeepsEditingTheFile(FxRobot robot) {
+        this.editWithPendingEdits(robot);
+        robot.interact(() -> fileManager(robot).getSelectionModel().select("a.txt"));
+
+        this.answer(robot, ButtonBar.ButtonData.CANCEL_CLOSE);
+
+        assertEquals(Optional.of("b.txt"), this.model.getEditedFile());
+        assertTrue(this.model.hasUnsavedEdits());
+        assertTrue(textEditor(robot).isEditable());
+        assertEquals("edited", textEditor(robot).getText());
+    }
+
+    @Test
+    void aNewRepositoryAsksFirst(FxRobot robot) {
+        this.editWithPendingEdits(robot);
+
+        robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
+        assertTrue(this.isAsking());
+
+        this.answer(robot, ButtonBar.ButtonData.CANCEL_CLOSE);
+        assertTrue(this.model.hasUnsavedEdits());
+    }
+
+    @Test
+    void aNewFileAsksFirst(FxRobot robot) {
+        this.editWithPendingEdits(robot);
+
+        robot.interact(() -> robot.lookup("#newFileButton").queryButton().fire());
+
+        assertTrue(this.isAsking());
+    }
+
+    private void newRepositoryWithFiles(FxRobot robot, String... fileNames) {
+        robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
+        for (String fileName : fileNames) {
+            robot.interact(() -> this.model.createFile(fileName));
+        }
+        executeCommand(robot, "clear");
+    }
+
+    private void editWithPendingEdits(FxRobot robot) {
+        this.newRepositoryWithFiles(robot, "a.txt", "b.txt");
+        robot.interact(() -> robot.lookup("#editFileButton").queryButton().fire());
+        robot.interact(() -> textEditor(robot).setText("edited"));
+    }
+
+    private boolean isAsking() {
+        return isShowing(this.unsavedFileView);
+    }
+
+    private void answer(FxRobot robot, ButtonBar.ButtonData answer) {
+        DialogPane dialogPane = (DialogPane) this.unsavedFileView.getNode();
+        ButtonType buttonType = dialogPane.getButtonTypes().stream()
+                .filter(type -> type.getButtonData() == answer)
+                .findFirst()
+                .orElseThrow();
+        robot.interact(() -> ((Button) dialogPane.lookupButton(buttonType)).fire());
+    }
+
+    private static TextArea textEditor(FxRobot robot) {
+        return robot.lookup("#fileEditor").queryAs(TextArea.class);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static ListView<String> fileManager(FxRobot robot) {
+        return robot.lookup("#fileManagerView").queryAs(ListView.class);
+    }
+
+    private static void executeCommand(FxRobot robot, String command) {
+        robot.interact(() -> {
+            robot.lookup("#commandTextField").queryAs(TextField.class).setText(command);
+            robot.lookup("#enterButton").queryButton().fire();
+        });
+    }
+}

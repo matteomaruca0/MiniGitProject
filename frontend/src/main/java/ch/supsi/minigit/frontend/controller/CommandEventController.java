@@ -1,10 +1,8 @@
 package ch.supsi.minigit.frontend.controller;
 
+import java.util.List;
+
 public interface CommandEventController extends EventController {
-
     void executeCommand(String command);
-
-    // add all the relevant missing behaviours
-    // ...
 
 }

@@ -1,0 +1,46 @@
+package ch.supsi.minigit.backend.business.interpreter;
+
+import com.google.inject.Inject;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+public class CommandRegistry implements CommandRegistryInterface {
+
+    private final Map<String, InterpreterCommand> commands = new LinkedHashMap<>();
+
+    protected CommandRegistry() {}
+
+    @Inject
+    protected CommandRegistry(Set<InterpreterCommand> commands) {
+        commands.forEach(this::register);
+    }
+
+    @Override
+    public void register(InterpreterCommand command) {
+        if (command.getSynopses().isEmpty()) {
+            throw new IllegalArgumentException("The command " + command.getName() + " has no synopsis");
+        }
+        if (this.commands.containsKey(command.getName())) {
+            throw new IllegalArgumentException("The command " + command.getName() + " is already registered");
+        }
+
+        this.commands.put(command.getName(), command);
+    }
+
+    @Override
+    public Optional<InterpreterCommand> get(String name) {
+        return Optional.ofNullable(this.commands.get(name));
+    }
+
+    @Override
+    public List<CommandSynopsis> getSynopses() {
+        return this.commands.values().stream()
+                .flatMap(command -> command.getSynopses().stream())
+                .toList();
+    }
+
+}

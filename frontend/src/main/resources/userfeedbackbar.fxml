@@ -7,5 +7,5 @@
     <padding>
         <Insets top="7" right="11" bottom="7" left="7"/>
     </padding>
-    <TextArea fx:id="userFeedbackBar" text="This is the user feedback area..." editable="false" wrapText="false" prefRowCount="5" />
+    <TextArea fx:id="userFeedbackBar" editable="false" wrapText="false" prefRowCount="5" style="-fx-font-family: monospace;" />
 </ScrollPane>

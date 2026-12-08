@@ -1,0 +1,198 @@
+package ch.supsi.minigit.backend.business.interpreter;
+
+import ch.supsi.minigit.backend.application.BackendDiModule;
+import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
+import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
+import ch.supsi.minigit.backend.business.entity.Repository;
+import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
+import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
+import ch.supsi.minigit.backend.business.interpreter.command.RepositoryCommand;
+import ch.supsi.minigit.backend.business.model.TranslationsModel;
+import ch.supsi.minigit.backend.dataaccess.properties.TranslationsPropertiesDataAccess;
+import com.google.inject.Guice;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+class CommandHandlerTest {
+
+    private static CommandRegistryInterface requiredCommands() {
+        return Guice.createInjector(new BackendDiModule()).getInstance(CommandRegistryInterface.class);
+    }
+
+    private static class RepositoryCommandFake extends RepositoryCommand {
+
+        private final List<ParsedCommand> executions = new ArrayList<>();
+
+        private MiniGitException error;
+
+        RepositoryCommandFake(String name) {
+            super(name);
+        }
+
+        @Override
+        public List<String> execute(ParsedCommand command) {
+            if (this.error != null) {
+                throw this.error;
+            }
+
+            this.executions.add(command);
+            return List.of("None");
+        }
+    }
+
+
+    private RepositoryBusinessInterface repositoryModel;
+
+    private CommandHandler handler;
+
+    private static TranslationsBusinessInterface translations(String language) {
+        return new TranslationsModel(new TranslationsPropertiesDataAccess() {}, language) {};
+    }
+
+    @BeforeEach
+    void setUp() {
+        this.repositoryModel = mock(RepositoryBusinessInterface.class);
+        this.handler = new CommandHandler(new CommandParser(), requiredCommands(), this.repositoryModel, translations("en-US"));
+    }
+
+    private void openRepository() {
+        when(this.repositoryModel.getCurrentRepository()).thenReturn(new Repository("minigit"));
+    }
+
+    private CommandHandler handlerOf(InterpreterCommand command) {
+        CommandRegistry registry = new CommandRegistry();
+        registry.register(command);
+
+        return new CommandHandler(new CommandParser(), registry, this.repositoryModel, translations("en-US"));
+    }
+
+    private List<String> output(String commandLine) {
+        return this.handler.execute(commandLine);
+    }
+
+    private void assertOutput(String expectedLine, String commandLine) {
+        assertEquals(List.of(expectedLine), output(commandLine), commandLine);
+    }
+
+    @Test
+    void anUnknownCommandIsNotFound() {
+        assertOutput("push: command not found", "push origin main");
+        assertOutput("TOUCH: command not found", "TOUCH a.txt");
+    }
+
+    @Test
+    void aWrongSyntaxShowsTheUsage() {
+        assertOutput("usage: touch FILE...", "touch");
+        assertOutput("usage: commit -m \"message\" FILE...", "commit a.txt");
+        assertOutput("usage: branch -l | branch -s | branch -d BRANCH", "branch");
+        assertOutput("usage: checkout -b BRANCH", "checkout -b");
+        assertOutput("usage: clear", "clear now");
+    }
+
+    @Test
+    void anUnterminatedQuoteIsASyntaxError() {
+        assertOutput("syntax error: unclosed quotation marks", "commit -m \"my message a.txt");
+    }
+
+    @Test
+    void aSuccessfulCommandGivesNoFeedback() {
+        RepositoryCommandFake touch = new RepositoryCommandFake("touch");
+        this.openRepository();
+
+        List<String> result = this.handlerOf(touch).execute("touch a.txt \"my file.txt\"");
+
+        assertEquals("None", result.getFirst());
+        assertEquals(List.of("a.txt", "my file.txt"), touch.executions.getFirst().arguments());
+    }
+
+    @Test
+    void aBlankCommandLineGivesNoFeedback() {
+        assertEquals("command.not.found", this.handler.execute("   ").getFirst());
+        assertEquals("command.not.found", this.handler.execute("").getFirst());
+    }
+
+    @Test
+    void theFeedbackIsTranslatedButTheCommandsAreNot() {
+        CommandHandler italianHandler = new CommandHandler(new CommandParser(), requiredCommands(), this.repositoryModel, translations("it-CH"));
+
+        assertEquals(List.of("push: comando non trovato"), italianHandler.execute("push"));
+        assertEquals(List.of("uso: touch FILE..."), italianHandler.execute("touch"));
+        assertEquals(List.of("Nessun repository aperto"), italianHandler.execute("touch a.txt"));
+    }
+
+    @Test
+    void theErrorsOfTheExecutionAreTranslated() {
+        RepositoryCommandFake rm = new RepositoryCommandFake("rm");
+        rm.error = new FileNotFoundException("a.txt");
+        this.openRepository();
+
+        assertEquals(List.of("File 'a.txt' not found"), this.handlerOf(rm).execute("rm a.txt"));
+    }
+
+    @Test
+    void withoutAnOpenRepositoryTheRepositoryCommandsAreNotExecuted() {
+        List.of("touch a.txt", "rm a.txt", "commit -m \"message\" a.txt", "branch -l", "branch -s", "branch -d dev",
+                        "checkout dev", "checkout -b dev", "merge dev")
+                .forEach(commandLine -> assertOutput("No repository is open", commandLine));
+        assertEquals(List.of("No repository is open"), output("ls -l a.txt"));
+    }
+
+    @Test
+    void withoutAnOpenRepositoryTheCommandIsNotExecuted() {
+        RepositoryCommandFake touch = new RepositoryCommandFake("touch");
+
+        this.handlerOf(touch).execute("touch a.txt");
+
+        assertTrue(touch.executions.isEmpty());
+    }
+
+    @Test
+    void theSyntaxIsCheckedBeforeTheOpenRepository() {
+        assertOutput("usage: merge BRANCH", "merge");
+    }
+
+    @Test
+    void blankNamesAreNotValid() {
+        RepositoryCommandFake touch = new RepositoryCommandFake("touch");
+        this.openRepository();
+
+        List<String> result = this.handlerOf(touch).execute("touch a.txt \" \"");
+
+        assertEquals(List.of("Invalid name ' '"), result);
+        assertTrue(touch.executions.isEmpty());
+    }
+
+    @Test
+    void lsIsFoundInBothClients() {
+        assertEquals(List.of("usage: ls [-l] [FILE...]"), output("ls -a"));
+        assertEquals(List.of("usage: ls [-l] [FILE...]"), output("ls -a"));
+    }
+
+    @Test
+    void helpListsTheCommandsWithoutARepository() {
+        List<String> help = this.handler.execute("help");
+
+        assertTrue(help.getFirst().startsWith("touch FILE..."));
+        assertTrue(help.getLast().startsWith("help "));
+        assertEquals(List.of("usage: help"), this.handler.execute("help now"));
+    }
+
+    @Test
+    void clearDoesNotNeedARepository() {
+        assertEquals(List.of("clear"), this.handler.execute("clear"));
+    }
+
+    @Test
+    void theMenuIsNotACommand() {
+        for (String command : List.of("about", "preferences", "quit", "p", "h", "a", "q")) {
+            assertEquals(List.of(command + ": command not found"), this.handler.execute(command), command);
+        }
+    }
+}

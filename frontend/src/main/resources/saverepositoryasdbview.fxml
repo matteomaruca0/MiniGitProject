@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox fx:id="newRepoContainerPane" spacing="11" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1">
+    <padding>
+        <Insets top="11" right="11" bottom="11" left="11"/>
+    </padding>
+
+    <GridPane hgap="11" vgap="7">
+        <Label fx:id="enterLabel" text="%repository.load.name" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+
+        <TextField fx:id="nameRepoTextField" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="200"/>
+    </GridPane>
+
+    <HBox alignment="CENTER_RIGHT" spacing="7">
+        <Button fx:id="cancelButton" mnemonicParsing="false" cancelButton="true" text="%repository.new.cancel" />
+        <Button fx:id="makeRepoButton" mnemonicParsing="false" defaultButton="true" text="%repository.new.create" />
+    </HBox>
+</VBox>

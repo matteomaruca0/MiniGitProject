@@ -1,0 +1,100 @@
+package ch.supsi.minigit.frontend.view;
+
+import ch.supsi.minigit.frontend.BaseFxTest;
+import ch.supsi.minigit.frontend.MainFx;
+import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.view.GUI.QuitViewFxml;
+import javafx.scene.control.Button;
+import javafx.scene.control.MenuBar;
+import javafx.scene.control.MenuItem;
+import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.testfx.api.FxRobot;
+import org.testfx.framework.junit5.Start;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class QuitViewFxmlTest extends BaseFxTest {
+
+    private MiniGitModel model;
+
+    @Start
+    void start(Stage stage) throws Exception {
+        this.primaryStage = stage;
+        MainFx application = this.newApplication();
+        this.model = instance(MiniGitModel.class);
+        application.start(stage);
+    }
+
+    @AfterEach
+    void closeTheDialog(FxRobot robot) {
+        robot.interact(() -> instance(QuitViewFxml.class).close());
+    }
+
+    @Test
+    void theQuitMenuClosesTheWindowWithoutUnsavedChanges(FxRobot robot) {
+        robot.interact(() -> menuItem(robot, "quitMenuItem").fire());
+
+        assertFalse(this.primaryStage.isShowing());
+        assertTrue(this.model.isQuitting());
+    }
+
+    @Test
+    void theCloseButtonClosesTheWindowWithoutUnsavedChanges(FxRobot robot) {
+        robot.interact(this::requestClose);
+
+        assertFalse(this.primaryStage.isShowing());
+    }
+
+    @Test
+    void withUnsavedChangesNoKeepsTheWindowOpen(FxRobot robot) {
+        this.closeWithANewRepository(robot);
+
+        this.answer(robot, "dialog.no");
+
+        assertTrue(this.primaryStage.isShowing());
+        assertFalse(this.model.isQuitting());
+    }
+
+    @Test
+    void withUnsavedChangesYesQuitsWithoutSaving(FxRobot robot) {
+        this.closeWithANewRepository(robot);
+
+        this.answer(robot, "dialog.yes");
+
+        assertFalse(this.primaryStage.isShowing());
+        assertTrue(this.model.isQuitting());
+    }
+
+    private void closeWithANewRepository(FxRobot robot) {
+        robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
+        assertTrue(this.model.hasUnsavedChanges());
+
+        robot.interact(this::requestClose);
+
+        assertTrue(isShowing(instance(QuitViewFxml.class)));
+        assertTrue(this.primaryStage.isShowing());
+    }
+
+    private void answer(FxRobot robot, String buttonKey) {
+        Button button = robot.from(instance(QuitViewFxml.class).getNode()).lookup(this.model.translate(buttonKey)).queryButton();
+        robot.interact(button::fire);
+
+        assertFalse(isShowing(instance(QuitViewFxml.class)));
+    }
+
+    private void requestClose() {
+        this.primaryStage.fireEvent(new WindowEvent(this.primaryStage, WindowEvent.WINDOW_CLOSE_REQUEST));
+    }
+
+    private static MenuItem menuItem(FxRobot robot, String id) {
+        return robot.lookup("#menuBar").queryAs(MenuBar.class).getMenus().stream()
+                .flatMap(menu -> menu.getItems().stream())
+                .filter(item -> id.equals(item.getId()))
+                .findFirst()
+                .orElseThrow();
+    }
+}
