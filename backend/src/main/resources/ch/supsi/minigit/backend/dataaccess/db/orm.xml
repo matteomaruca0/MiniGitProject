@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entity-mappings xmlns="http://www.hibernate.org/xsd/orm/mapping"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 xsi:schemaLocation="http://www.hibernate.org/xsd/orm/mapping
+                                     http://www.hibernate.org/xsd/orm/mapping/mapping-3.1.0.xsd"
+                 version="3.1">
+    <package>ch.supsi.minigit.backend.business.entity</package>
+
+    <entity class="Repository" access="FIELD" metadata-complete="true">
+        <table name="repository"/>
+        <attributes>
+            <id name="id">
+                <generated-value strategy="IDENTITY"/>
+            </id>
+            <basic name="nameRepo">
+                <column name="name" nullable="false" length="50" unique="true"/>
+            </basic>
+            <basic name="currentBranchName">
+                <column name="current_branch_name" length="50"/>
+            </basic>
+            <one-to-many name="branches" mapped-by="repository" fetch="EAGER" orphan-removal="true">
+                <cascade>
+                    <cascade-all/>
+                </cascade>
+            </one-to-many>
+            <transient name="unsavedChanges"/>
+        </attributes>
+    </entity>
+
+    <entity class="Branch" access="FIELD" metadata-complete="true">
+        <table name="branches">
+            <unique-constraint>
+                <column-name>repository_id</column-name>
+                <column-name>name</column-name>
+            </unique-constraint>
+        </table>
+        <attributes>
+            <id name="id">
+                <generated-value strategy="IDENTITY"/>
+            </id>
+            <basic name="nameBranch">
+                <column name="name" nullable="false" length="50"/>
+            </basic>
+            <basic name="lastCommitMessage">
+                <column name="last_commit_message" length="200"/>
+            </basic>
+            <many-to-one name="repository" fetch="EAGER" optional="true">
+                <join-column name="repository_id" nullable="false"/>
+            </many-to-one>
+            <one-to-many name="files" mapped-by="branch" fetch="EAGER" fetch-mode="SUBSELECT" orphan-removal="true">
+                <cascade>
+                    <cascade-all/>
+                </cascade>
+            </one-to-many>
+            <one-to-many name="versions" mapped-by="branch" fetch="EAGER" fetch-mode="SUBSELECT" orphan-removal="true">
+                <cascade>
+                    <cascade-all/>
+                </cascade>
+            </one-to-many>
+            <transient name="deletedFiles"/>
+        </attributes>
+    </entity>
+
+    <entity class="File" access="FIELD" metadata-complete="true">
+        <table name="files"/>
+        <attributes>
+            <id name="id">
+                <generated-value strategy="IDENTITY"/>
+            </id>
+            <basic name="nameFile">
+                <column name="name" nullable="false" length="50"/>
+            </basic>
+            <basic name="contentFile">
+                <column name="content" column-definition="TEXT" nullable="false"/>
+            </basic>
+            <basic name="savedContent">
+                <column name="saved_content" column-definition="TEXT"/>
+            </basic>
+            <basic name="committedContent">
+                <column name="committed_content" column-definition="TEXT"/>
+            </basic>
+            <basic name="lastModified">
+                <column name="last_modified" nullable="false"/>
+            </basic>
+            <basic name="lastCommit">
+                <column name="last_commit"/>
+            </basic>
+            <many-to-one name="branch" fetch="EAGER" optional="true">
+                <join-column name="branch_id" nullable="false"/>
+            </many-to-one>
+        </attributes>
+    </entity>
+
+    <entity class="Version" access="FIELD" metadata-complete="true">
+        <table name="versions">
+            <unique-constraint name="uk_versions_branch_number">
+                <column-name>branch_id</column-name>
+                <column-name>number</column-name>
+            </unique-constraint>
+        </table>
+        <attributes>
+            <id name="id">
+                <generated-value strategy="IDENTITY"/>
+            </id>
+            <basic name="number">
+                <column name="number" nullable="false"/>
+            </basic>
+            <basic name="message">
+                <column name="message" length="200" nullable="false"/>
+            </basic>
+            <basic name="createdAt">
+                <column name="created_at" nullable="false"/>
+            </basic>
+            <many-to-one name="branch" fetch="EAGER" optional="true">
+                <join-column name="branch_id" nullable="false"/>
+            </many-to-one>
+            <element-collection name="files" target-class="java.lang.String" fetch="EAGER">
+                <map-key-column name="file_name"/>
+                <column name="file_content" column-definition="TEXT"/>
+                <collection-table name="version_files">
+                    <join-column name="version_id"/>
+                </collection-table>
+            </element-collection>
+        </attributes>
+    </entity>
+</entity-mappings>

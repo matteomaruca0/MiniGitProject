@@ -2,9 +2,8 @@ package ch.supsi.minigit.frontend.model;
 
 public interface ApplicationEventHandler extends EventHandler {
 
-    boolean save();
+    void quit();
 
-    // add all the relevant missing behaviours
-    // ...
+    boolean isQuitting();
 
 }

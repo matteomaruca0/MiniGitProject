@@ -1,5 +1,6 @@
 package ch.supsi.minigit.backend.dataaccess.db.config;
 
+import com.google.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
@@ -10,35 +11,22 @@ import java.util.function.Function;
 
 public class JpaManager {
 
-    private static JpaManager instance;
+    private static final String DEFAULT_PERSISTENCE_UNIT_NAME = "minigit-pu";
 
-    private static String persistenceUnitName = "minigit-pu";
+    private final String persistenceUnitName;
+
     private EntityManagerFactory entityManagerFactory;
 
-    private JpaManager() {
-        this.entityManagerFactory = Persistence.createEntityManagerFactory(persistenceUnitName);
+    @Inject
+    protected JpaManager() {
+        this(DEFAULT_PERSISTENCE_UNIT_NAME);
     }
 
-    public static synchronized JpaManager getInstance() {
-        if (instance == null) {
-            instance = new JpaManager();
-        }
-        return instance;
+    public JpaManager(String persistenceUnitName) {
+        this.persistenceUnitName = persistenceUnitName;
     }
 
-    /**
-     * Allows configuring a different persistence unit name (e.g., for testing).
-     * Must be called before the first getInstance() or after close().
-     */
-    public static synchronized void setPersistenceUnitName(String name) {
-        if (instance != null) {
-            instance.close();
-            instance = null;
-        }
-        persistenceUnitName = name;
-    }
-
-    public EntityManagerFactory getEntityManagerFactory() {
+    public synchronized EntityManagerFactory getEntityManagerFactory() {
         if (entityManagerFactory == null || !entityManagerFactory.isOpen()) {
             entityManagerFactory = Persistence.createEntityManagerFactory(persistenceUnitName);
         }
@@ -49,9 +37,6 @@ public class JpaManager {
         return getEntityManagerFactory().createEntityManager();
     }
 
-    /**
-     * Executes an operation within a transaction without returning a result.
-     */
     public void executeInTransaction(Consumer<EntityManager> action) {
         EntityManager em = getEntityManager();
         EntityTransaction tx = em.getTransaction();
@@ -69,9 +54,6 @@ public class JpaManager {
         }
     }
 
-    /**
-     * Executes an operation within a transaction and returns a result.
-     */
     public <R> R executeInTransactionWithResult(Function<EntityManager, R> action) {
         EntityManager em = getEntityManager();
         EntityTransaction tx = em.getTransaction();
@@ -94,6 +76,5 @@ public class JpaManager {
         if (entityManagerFactory != null && entityManagerFactory.isOpen()) {
             entityManagerFactory.close();
         }
-        instance = null;
     }
 }
