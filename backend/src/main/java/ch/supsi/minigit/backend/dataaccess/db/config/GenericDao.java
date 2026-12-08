@@ -3,12 +3,6 @@ package ch.supsi.minigit.backend.dataaccess.db.config;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Generic DAO interface providing standard CRUD operations.
- *
- * @param <T>  Entity type
- * @param <ID> Primary key type
- */
 public interface GenericDao<T, ID> {
 
     T save(T entity);

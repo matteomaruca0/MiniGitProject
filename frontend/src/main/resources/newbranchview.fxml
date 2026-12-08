@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<?import javafx.geometry.Insets?>
+<VBox fx:id="newBranchContainerPane" spacing="11" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1">
+    <padding>
+        <Insets top="11" right="11" bottom="11" left="11"/>
+    </padding>
+
+    <GridPane hgap="11" vgap="7">
+        <Label fx:id="branchNameLabel" text="%branch.new.name" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+
+        <TextField fx:id="branchNameTextField" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="200"/>
+    </GridPane>
+
+    <HBox alignment="CENTER_RIGHT" spacing="7">
+        <Button fx:id="cancelButton" mnemonicParsing="false" cancelButton="true" text="%branch.new.cancel" />
+        <Button fx:id="createButton" mnemonicParsing="false" defaultButton="true" text="%branch.new.create" />
+    </HBox>
+</VBox>
