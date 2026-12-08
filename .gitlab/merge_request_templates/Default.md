@@ -1,23 +1,14 @@
 ## Description
 
-<!-- What does this MR do and why? Keep it short. -->
-
 ## Related issue
 
 Closes #
 
-<!-- Use "Closes #N" for every issue this MR completes (the issue is closed automatically when merged into the default branch).
-     Use "Related to #N" for issues that are only partially addressed. -->
-
 ## How to test
-
-<!-- Steps the reviewer can follow to check the change (GUI actions, CLI commands, ...). -->
 
 1.
 
 ## Screenshots
-
-<!-- GUI changes only: before / after. Delete this section otherwise. -->
 
 ## Checklist
 

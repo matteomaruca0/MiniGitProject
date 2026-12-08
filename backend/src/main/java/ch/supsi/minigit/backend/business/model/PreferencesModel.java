@@ -30,13 +30,11 @@ public class PreferencesModel implements PreferencesBusinessInterface {
         this.supportedLanguages = List.copyOf(preferencesDao.getSupportedLanguages());
         this.supportedPersistences = List.copyOf(preferencesDao.getSupportedPersistences());
 
-        // invalid or missing values fall back to the defaults
         Map<String, String> storedPreferences = this.loadStoredPreferences();
         this.userPreferences = Map.of(
                 LANGUAGE_KEY, this.validOrDefault(storedPreferences, LANGUAGE_KEY, this.supportedLanguages),
                 PERSISTENCE_KEY, this.validOrDefault(storedPreferences, PERSISTENCE_KEY, this.supportedPersistences));
 
-        // only the corrupted values are corrected in the file, the valid ones are kept
         if (this.isCorrupted(storedPreferences)) {
             this.repairStoredPreferences();
         }
@@ -77,7 +75,6 @@ public class PreferencesModel implements PreferencesBusinessInterface {
         boolean languageChanged = !Objects.equals(language, this.getLanguage());
         boolean persistenceChanged = !Objects.equals(persistence, this.getPersistence());
 
-        // only the changed preferences are written to the preferences file
         if (languageChanged) {
             this.setLanguage(language);
         }
@@ -88,12 +85,10 @@ public class PreferencesModel implements PreferencesBusinessInterface {
         return languageChanged || persistenceChanged;
     }
 
-    // returns null if the preferences file cannot be read (e.g. corrupted)
     private Map<String, String> loadStoredPreferences() {
         try {
             return this.preferencesDao.getPreferences();
         } catch (PreferencesException e) {
-            // a corrupted or unreadable preferences file must not stop the application: the defaults are used
             return null;
         }
     }
@@ -108,7 +103,6 @@ public class PreferencesModel implements PreferencesBusinessInterface {
         try {
             this.preferencesDao.savePreferences(this.userPreferences);
         } catch (PreferencesException e) {
-            // the file cannot be written: the application keeps working with the corrected values in memory
         }
     }
 
@@ -130,7 +124,6 @@ public class PreferencesModel implements PreferencesBusinessInterface {
         Map<String, String> updatedPreferences = new HashMap<>(this.userPreferences);
         updatedPreferences.put(key, value);
 
-        // the current preferences are updated only if the new ones have been saved
         this.preferencesDao.savePreferences(updatedPreferences);
         this.userPreferences = updatedPreferences;
     }

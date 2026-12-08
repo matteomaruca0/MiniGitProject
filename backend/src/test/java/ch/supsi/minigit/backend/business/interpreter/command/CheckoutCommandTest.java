@@ -36,7 +36,6 @@ class CheckoutCommandTest {
         assertThrows(BranchNotFoundException.class, () -> command.execute(parsed));
     }
 
-    // the name of the branch is an argument of the translation, not appended to it
     @Test
     void checkoutSaysWhichBranchIsTheCurrentOne() {
         BranchBusinessInterface service = mock(BranchBusinessInterface.class);

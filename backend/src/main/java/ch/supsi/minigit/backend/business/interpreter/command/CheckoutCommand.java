@@ -22,7 +22,6 @@ public class CheckoutCommand extends RepositoryCommand{
 
     @Override
     public List<String> execute(ParsedCommand command) {
-        //Il nome del branch in input fa parte del parsed command
         String branchName = command.arguments().stream().findFirst().orElse(null);
 
         if (branchName != null && !branchName.isBlank()) {

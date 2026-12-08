@@ -15,7 +15,7 @@ public class Version {
 
     private LocalDateTime createdAt;
 
-    private Map<String, String> files = new LinkedHashMap<>(); // nomeFile -> contenutoFile
+    private Map<String, String> files = new LinkedHashMap<>();
 
     private Branch branch;
 

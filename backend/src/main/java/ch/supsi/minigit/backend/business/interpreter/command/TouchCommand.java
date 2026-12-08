@@ -7,13 +7,10 @@ import com.google.inject.Inject;
 
 import java.util.List;
 
-// touch FILE...: adds new empty files to the current branch, like "New file" of the GUI, with the same feedback;
-// a file that already exists is not changed and prints <FILE> already exists (Q&A 17)
 public class TouchCommand extends FileCommand {
 
     private static final String CREATED_KEY = "file.new.created";
 
-    // allows tests to use their own models
     @Inject
     protected TouchCommand(FileBusinessInterface fileService, TranslationsBusinessInterface translationsModel) {
         super("touch", fileService, translationsModel);

@@ -35,7 +35,6 @@ public class Branch {
         this.files = new ArrayList<>();
     }
 
-    //Getter
     public Long getId() {
         return id;
     }
@@ -48,7 +47,6 @@ public class Branch {
         return lastCommitMessage;
     }
 
-    // read-only views: the lists are changed only through the methods of the branch
     public List<File> getFiles() {
         return Collections.unmodifiableList(files);
     }
@@ -65,7 +63,6 @@ public class Branch {
         return Collections.unmodifiableList(deletedFiles);
     }
 
-    //Setter
     public void setLastCommitMessage(String lastCommitMessage) {
         this.lastCommitMessage = lastCommitMessage;
     }
@@ -74,8 +71,6 @@ public class Branch {
         this.repository = repository;
     }
 
-    //Methods
-    // a file created again with the name of a deleted one is no longer deleted
     public boolean addFile(File file){
         if (file == null)
             return false;
@@ -84,7 +79,6 @@ public class Branch {
         return this.files.add(file);
     }
 
-    // a removed file that was committed is deleted: the next commit leaves it out of the version
     public boolean removeFile(File file){
         if (file == null || !this.files.remove(file))
             return false;
@@ -148,7 +142,6 @@ public class Branch {
         return copy;
     }
 
-    // a copy of the whole branch (files, versions and last commit) for another repository, without the ids of the database
     public Branch copyFor(Repository newRepository){
         Branch copy = new Branch(this.nameBranch, newRepository);
         copy.lastCommitMessage = this.lastCommitMessage;

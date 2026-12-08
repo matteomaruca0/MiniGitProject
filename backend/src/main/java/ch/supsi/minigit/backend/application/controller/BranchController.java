@@ -50,7 +50,6 @@ public class BranchController implements BranchControllerInterface {
         }
     }
 
-    //TODO vedere se toglierlo non viene usato perche vengono showati dalla CommandLine (comandi VCS)
     @Override
     public List<String> listBranches() {
         return this.branchService.listBranches();

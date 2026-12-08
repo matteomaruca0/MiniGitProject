@@ -4,8 +4,6 @@ import ch.supsi.minigit.frontend.view.DialogView;
 
 public interface RepositoryEventController extends EventController {
 
-    // the view that asks the name of the new repository
-    // and the views updated after the repository is created or saved
     void initialize(DialogView fileChooserView, DialogView newRepositoryView);
 
     void showSaveRepoAsDialog();
@@ -14,7 +12,6 @@ public interface RepositoryEventController extends EventController {
 
     void saveRepository();
 
-    // overwrite: the user has confirmed to replace the repository already saved there
     void saveRepositoryAs(String repositoryInfo, boolean overwrite);
 
     void showFileChooserDialog();

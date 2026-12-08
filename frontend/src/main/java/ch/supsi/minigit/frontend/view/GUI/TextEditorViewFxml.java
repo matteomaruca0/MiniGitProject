@@ -24,10 +24,8 @@ public class TextEditorViewFxml implements ControlledFxView {
 
     private ChangeFileContentCommand changeFileContentCommand;
 
-    // true while update() shows the content of the model: this change is not typed by the user
     private boolean updating;
 
-    // the content typed in the file in edit mode is kept in the model, pending until it is saved
     private final ChangeListener<String> contentListener = (observable, previous, content) -> {
         if (!this.updating && this.fileEditor.isEditable()) {
             this.changeFileContentCommand.setContent(content);
@@ -41,7 +39,6 @@ public class TextEditorViewFxml implements ControlledFxView {
     @FXML
     private TextArea fileEditor;
 
-    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
     @Inject
     protected TextEditorViewFxml(TranslationsEventHandler translations) {
         try {
@@ -63,10 +60,8 @@ public class TextEditorViewFxml implements ControlledFxView {
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
-        // the content is only shown: the editor becomes editable with "Edit file"
         this.fileEditor.setEditable(false);
 
-        // the listener is added once, also if the view is initialized again
         this.changeFileContentCommand = (ChangeFileContentCommand) commands.get("changeFileContentCommand");
         this.fileEditor.textProperty().removeListener(this.contentListener);
         this.fileEditor.textProperty().addListener(this.contentListener);
@@ -78,13 +73,10 @@ public class TextEditorViewFxml implements ControlledFxView {
     }
 
     public void onFileContentChange(FileContentChangeEvent event){
-        // in edit mode the pending content, otherwise the last saved content of the selected file (user story 18),
-        // nothing if no file is selected
         String content = this.fileModel.getEditedContent()
                 .or(this.fileModel::getSelectedFileContent)
                 .orElse("");
 
-        // the typed content is not set again, so the caret stays where it is
         this.updating = true;
         try {
             if (!content.equals(this.fileEditor.getText())) {
@@ -94,7 +86,6 @@ public class TextEditorViewFxml implements ControlledFxView {
             this.updating = false;
         }
 
-        // only the file in edit mode can be changed, its name cannot (user story 10)
         this.fileEditor.setEditable(this.fileModel.getEditedFile().isPresent());
     }
 

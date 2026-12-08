@@ -26,7 +26,6 @@ import java.util.HashMap;
 
 public class SavRepositoryAsDbViewFxml implements SaveRepositoryAsInterface {
 
-    //Value for the translation
     private static final String INSERT_NEW_REPO_KEY = "action.newRepository";
 
 
@@ -41,7 +40,7 @@ public class SavRepositoryAsDbViewFxml implements SaveRepositoryAsInterface {
     private VBox newRepoContainerPane;
 
     @FXML
-    private Label enterLabel; //Enter the name...
+    private Label enterLabel;
 
     @FXML
     private TextField nameRepoTextField;
@@ -53,7 +52,6 @@ public class SavRepositoryAsDbViewFxml implements SaveRepositoryAsInterface {
     private Button makeRepoButton;
 
 
-    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
     @Inject
     protected SavRepositoryAsDbViewFxml(TranslationsEventHandler translations) {
         try {
@@ -82,7 +80,6 @@ public class SavRepositoryAsDbViewFxml implements SaveRepositoryAsInterface {
         this.makeRepoButton.setOnAction(event -> {
             String repositoryName = nameRepoTextField.getText();
 
-            // a repository already saved with that name is replaced only if the user confirms it
             boolean exists = this.repositoryModel.repositoryExists(repositoryName);
             if (exists && !this.confirmOverwrite(repositoryName))
                 return;

@@ -16,7 +16,6 @@ import static org.mockito.Mockito.when;
 
 class TranslationsControllerTest {
 
-    // the models are mocked: the translations are a small bundle of the test
     private TranslationsController controller;
 
     @BeforeEach
@@ -35,7 +34,6 @@ class TranslationsControllerTest {
         this.controller = new TranslationsController(translationsModel, preferencesModel);
     }
 
-    // the ResourceBundle stays in the backend: the frontend gets the language and the texts as they are
     @Test
     void theTranslationsAreTheLanguageAndTheTextsOfTheBundle() {
         assertEquals(

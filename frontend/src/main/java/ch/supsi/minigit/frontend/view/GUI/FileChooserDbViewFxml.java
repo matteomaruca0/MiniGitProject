@@ -42,7 +42,6 @@ public class FileChooserDbViewFxml implements FileChooserInterface {
     @FXML
     private TextField nameRepoTextField;
 
-    // the saved repositories (Q&A 8): choosing one writes its name in the text field
     @FXML
     private ListView<String> savedRepositoriesListView;
 
@@ -52,7 +51,6 @@ public class FileChooserDbViewFxml implements FileChooserInterface {
     @FXML
     private Button loadButton;
 
-    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
     @Inject
     protected FileChooserDbViewFxml(TranslationsEventHandler translations) {
         try {

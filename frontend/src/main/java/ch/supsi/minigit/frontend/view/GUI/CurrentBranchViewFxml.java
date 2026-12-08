@@ -28,7 +28,6 @@ public class CurrentBranchViewFxml implements UncontrolledFxView {
     @FXML
     private Label currentBranchName;
 
-    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
     @Inject
     protected CurrentBranchViewFxml(TranslationsEventHandler translations) {
         try {

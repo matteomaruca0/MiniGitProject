@@ -12,7 +12,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PreferencesModelTest {
 
-    // in-memory data access: the model is tested without touching the file system
     private static class PreferencesDataAccessFake implements PreferencesDataAccessInterface {
 
         private final Map<String, String> storedPreferences;

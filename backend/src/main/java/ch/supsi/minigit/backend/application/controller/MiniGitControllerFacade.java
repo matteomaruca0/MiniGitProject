@@ -9,11 +9,6 @@ import java.util.*;
 
 public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface {
 
-    // this class implements the façade design pattern
-    // it is the backend's façade
-    // it aggregates all backend controllers published methods and provides a unique API to the frontend
-    // that is, all frontend models refer to this controller for their requests
-
     private final PreferencesControllerInterface preferencesController;
     private final TranslationsControllerInterface translationsController;
     private final RepositoryControllerInterface repositoryController;
@@ -23,8 +18,6 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     private final VersionControllerInterface versionController;
     private final BranchControllerInterface branchController;
 
-    // the controllers are singletons (see BackendDiModule): the repository controller and the command handler
-    // share the single repository model, which saves the repositories with the persistence of the preferences at startup
     @Inject
     protected MiniGitControllerFacade(PreferencesControllerInterface preferencesController,
                                       TranslationsControllerInterface translationsController,
@@ -51,15 +44,12 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
 
     private void initPersistence(JpaManager jpaManager) {
         try {
-            // Initializes JPA and connects to PostgreSQL Docker container (applies hbm2ddl.auto = update)
             jpaManager.getEntityManagerFactory();
         } catch (Exception e) {
             System.err.println("[Backend] Unable to connect to PostgreSQL database: " + e.getMessage());
             System.err.println("[Backend] Ensure the Docker container is running with 'docker compose up -d'.");
         }
     }
-
-    // PREFERENCES
 
     @Override
     public PreferencesDTO getPreferences() {
@@ -71,7 +61,6 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         return this.preferencesController.savePreferences(language, persistence);
     }
 
-    // TRANSLATIONS
     @Override
     public String translate(String key, Object... arguments) {
         return this.translationsController.translate(key, arguments);
@@ -82,21 +71,16 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         return this.translationsController.getTranslations();
     }
 
-    // COMMANDS
-
     @Override
     public FeedbackDTO executeCommand(String commandLine) {
         return this.commandController.executeCommand(commandLine);
     }
-
-    // HELP
 
     @Override
     public List<String> getHelp() {
         return this.helpController.getHelp();
     }
 
-    // REPOSITORY
     @Override
     public FeedbackDTO newRepository(){
         return this.repositoryController.newRepository();
@@ -157,7 +141,6 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         return this.repositoryController.hasUnsavedChanges();
     }
 
-    // BRANCHES
     @Override
     public FeedbackDTO checkoutNewBranch(String branchName){
         return this.branchController.checkoutNewBranch(branchName);
@@ -173,14 +156,11 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         return this.branchController.listBranches();
     }
 
-    // VERSION INFO
-
     @Override
     public AboutInfoDTO getAboutInfo() {
         return this.versionController.getAboutInfo();
     }
 
-    // FILES
     @Override
     public FeedbackDTO addFiles(String... names) {
         return fileController.addFiles(names);

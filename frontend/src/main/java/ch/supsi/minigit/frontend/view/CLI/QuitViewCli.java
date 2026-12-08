@@ -10,8 +10,6 @@ import com.google.inject.Inject;
 import java.util.HashMap;
 import java.util.Optional;
 
-// quitting with unsaved changes in the CLI, like the dialog of the GUI: a question answered with y (quit without saving)
-// or n (go back to the terminal); the answers are not translated, like the commands
 public class QuitViewCli implements DialogView {
 
     private static final String YES = "y";
@@ -26,7 +24,6 @@ public class QuitViewCli implements DialogView {
 
     private Command confirmQuitCommand;
 
-    // the single console of the CLI (see CliDiModule): the tests use their own console
     @Inject
     protected QuitViewCli(CliConsoleInterface console) {
         this.console = console;
@@ -43,7 +40,6 @@ public class QuitViewCli implements DialogView {
         this.console.println(this.translationsModel.translate("quit.question"));
         this.console.print(PROMPT);
 
-        // asks the question until the answer is y or n
         for (Optional<String> answer = this.console.readLine(); answer.isPresent(); answer = this.console.readLine()) {
             String choice = answer.get().trim().toLowerCase();
             if (choice.equals(YES)) {
@@ -58,13 +54,11 @@ public class QuitViewCli implements DialogView {
             this.console.print(PROMPT);
         }
 
-        // Ctrl+D does not end the line of the prompt; then the terminal reaches the end of the input too, and ends
         this.console.println();
     }
 
     @Override
     public void close() {
-        // the question stays on the terminal: there is nothing to close
     }
 
 }

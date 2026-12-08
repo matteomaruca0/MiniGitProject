@@ -15,7 +15,6 @@ public class FileChooserFsViewFxml implements FileChooserInterface {
 
     private TranslationsEventHandler translationsModel;
 
-    //Commands (necessary)
     private OpenRepositoryCommand openRepositoryCommand;
 
     private Window owner;
@@ -28,8 +27,6 @@ public class FileChooserFsViewFxml implements FileChooserInterface {
 
     private void createBehaviour(HashMap<String, Command> commands){
         this.openRepositoryCommand = (OpenRepositoryCommand) commands.get("openRepositoryCommand");
-
-        //No buttons
     }
 
     @Override
@@ -57,6 +54,5 @@ public class FileChooserFsViewFxml implements FileChooserInterface {
 
     @Override
     public void close() {
-        //close by itself
     }
 }

@@ -17,14 +17,12 @@
     </properties>
 
     <dependencies>
-        <!-- DEPENDENCY INJECTION -->
         <dependency>
             <groupId>com.google.inject</groupId>
             <artifactId>guice</artifactId>
             <version>7.0.0</version>
         </dependency>
 
-        <!-- PERSISTENCE (JPA / HIBERNATE / POSTGRESQL) -->
         <dependency>
             <groupId>jakarta.persistence</groupId>
             <artifactId>jakarta.persistence-api</artifactId>
@@ -43,7 +41,6 @@
             <version>42.7.3</version>
         </dependency>
 
-        <!-- TEST SCOPE  -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-engine</artifactId>
@@ -84,7 +81,6 @@
 
         <resources>
             <resource>
-                <!-- Abilita la sostituzione delle variabili solo per i file .properties -->
                 <directory>src/main/resources</directory>
                 <filtering>true</filtering>
                 <includes>
@@ -92,7 +88,6 @@
                 </includes>
             </resource>
             <resource>
-                <!-- Copia gli altri file così come sono, escludendo i .properties per non sovrascriverli -->
                 <directory>src/main/resources</directory>
                 <filtering>false</filtering>
                 <excludes>
@@ -108,13 +103,11 @@
                 <version>3.5.4</version>
                 <configuration>
                     <systemPropertyVariables>
-                        <!-- Home temporanea: i test non toccano mai le preferenze (~/.minigit) dell'utente reale -->
                         <user.home>${project.build.directory}/test-home</user.home>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
 
-            <!-- Code coverage: prepare-agent instrumenta i test, report genera target/site/jacoco durante `mvn test` -->
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>

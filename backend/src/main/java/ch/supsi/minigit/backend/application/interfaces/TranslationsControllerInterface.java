@@ -9,6 +9,5 @@ public interface TranslationsControllerInterface {
 
     String translate(MiniGitException exception);
 
-    // the language of the preferences with all its texts (key -> translated text), as data for the frontend
     TranslationsDTO getTranslations();
 }

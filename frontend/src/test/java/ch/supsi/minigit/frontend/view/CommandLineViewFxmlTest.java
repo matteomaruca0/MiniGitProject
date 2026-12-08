@@ -23,13 +23,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CommandLineViewFxmlTest extends BaseFxTest {
 
-    // the model used by the application of this test (a new one for every test)
     private MiniGitModel model;
 
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
         MainFx application = this.newApplication();
         this.model = instance(MiniGitModel.class);
         application.start(stage);
@@ -44,11 +42,8 @@ class CommandLineViewFxmlTest extends BaseFxTest {
         });
     }
 
-    // Q&A 7: the GUI starts without a repository, the commands are enabled once one is created or opened
-
     @Test
     void withoutARepositoryTheCommandsOnTheRepositorySayNoRepositoryIsOpen(FxRobot robot) {
-        // the command line is always enabled: help and clear do not need a repository
         TextField commandTextField = robot.lookup("#commandTextField").queryAs(TextField.class);
         assertFalse(commandTextField.isDisabled());
 
@@ -94,8 +89,6 @@ class CommandLineViewFxmlTest extends BaseFxTest {
         assertEquals("checkout main", this.model.getCurrentCommand());
     }
 
-    // the expected messages are translated in the language of the preferences, the command names are not
-
     @Test
     void anUnknownCommandIsShownInTheFeedbackArea(FxRobot robot) {
         enter(robot, "push origin main");
@@ -103,15 +96,12 @@ class CommandLineViewFxmlTest extends BaseFxTest {
         assertEquals(this.model.translate("command.error.notFound", "push"), feedbackText(robot));
     }
 
-    // the requirements leave ls to the CLI, but the GUI command line offers it too
     @Test
     void lsIsACommandOfTheGuiToo(FxRobot robot) {
         enter(robot, "ls -a");
 
         assertEquals(this.model.translate("command.error.usage", "ls [-l] [FILE...]"), feedbackText(robot));
     }
-
-    // DIALOGS: preferences, about and quit are only in the menu bar, the command line does not offer them
 
     @Test
     void theMenuIsNotACommandOfTheCommandLine(FxRobot robot) {
@@ -127,7 +117,6 @@ class CommandLineViewFxmlTest extends BaseFxTest {
     void helpListsTheCommandsInTheFeedbackArea(FxRobot robot) {
         enter(robot, "help");
 
-        // the help of the backend ends with help itself
         assertEquals(this.model.getHelp().getLast(), feedbackText(robot));
         assertFalse(isShowing(instance(HelpViewFxml.class)));
     }
@@ -143,7 +132,6 @@ class CommandLineViewFxmlTest extends BaseFxTest {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
     }
 
-    // types the command line and presses enter, in a new repository
     private void enter(FxRobot robot, String commandLine) {
         newRepository(robot);
         TextField commandTextField = robot.lookup("#commandTextField").queryAs(TextField.class);
@@ -154,7 +142,6 @@ class CommandLineViewFxmlTest extends BaseFxTest {
         });
     }
 
-    // the feedback area shows the feedback of the new repository too: the one of the command is the last
     private String feedbackText(FxRobot robot) {
         List<String> messages = robot.lookup("#userFeedbackBar").queryAs(TextArea.class).getText().lines().toList();
         return messages.get(messages.size() - 1);

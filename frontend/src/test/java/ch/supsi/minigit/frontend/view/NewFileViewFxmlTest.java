@@ -22,8 +22,6 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// "New file..." asks the name of the file immediately (user story 9): the new empty file appears selected in the file manager,
-// a duplicate name gives an error message in the feedback area
 class NewFileViewFxmlTest extends BaseFxTest {
 
     private MiniGitModel model;
@@ -31,13 +29,11 @@ class NewFileViewFxmlTest extends BaseFxTest {
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
         MainFx application = this.newApplication();
         this.model = instance(MiniGitModel.class);
         application.start(stage);
     }
 
-    // a failed test must not leave the dialog open
     @AfterEach
     void closeTheDialog(FxRobot robot) {
         robot.interact(() -> instance(NewFileViewFxml.class).close());
@@ -65,7 +61,6 @@ class NewFileViewFxmlTest extends BaseFxTest {
 
         assertTrue(isShowing(instance(NewFileViewFxml.class)));
         assertEquals("", fileNameTextField(robot).getText());
-        // an empty name cannot be given
         assertTrue(createButton(robot).isDisabled());
     }
 
@@ -142,7 +137,6 @@ class NewFileViewFxmlTest extends BaseFxTest {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
     }
 
-    // like the user: New file..., then the name and Create
     private void createFile(FxRobot robot, String fileName) {
         robot.interact(() -> robot.lookup("#newFileButton").queryButton().fire());
 
@@ -152,7 +146,6 @@ class NewFileViewFxmlTest extends BaseFxTest {
         });
     }
 
-    // the dialog is a window of its own: its nodes are found from its pane
     private <T extends Node> T dialogNode(FxRobot robot, String query, Class<T> type) {
         return robot.from(instance(NewFileViewFxml.class).getNode()).lookup(query).queryAs(type);
     }
@@ -174,7 +167,6 @@ class NewFileViewFxmlTest extends BaseFxTest {
         return robot.lookup("#userFeedbackBar").queryAs(TextArea.class).getText();
     }
 
-    // the menu items are not nodes: they are found through the menus of the menu bar
     private static MenuItem menuItem(FxRobot robot, String id) {
         return robot.lookup("#menuBar").queryAs(MenuBar.class).getMenus().stream()
                 .flatMap(menu -> menu.getItems().stream())

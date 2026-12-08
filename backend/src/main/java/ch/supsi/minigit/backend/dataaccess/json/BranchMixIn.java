@@ -8,7 +8,6 @@ import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import java.util.List;
 
-// JSON mapping of Branch, applied by EntityMixInModule
 abstract class BranchMixIn {
 
     @JsonManagedReference

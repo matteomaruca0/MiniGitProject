@@ -25,7 +25,6 @@ import java.util.HashMap;
 
 public class PreferencesViewFxml implements DialogFxView {
 
-    // the supported values are shown with their translated name, e.g. preferences.language.en-US=English
     private static final String LANGUAGE_NAME_KEY_PREFIX = "preferences.language.";
     private static final String PERSISTENCE_NAME_KEY_PREFIX = "preferences.persistence.";
 
@@ -35,7 +34,6 @@ public class PreferencesViewFxml implements DialogFxView {
 
     private Window owner;
 
-    // created when the dialog is shown for the first time
     private Stage stage;
 
     @FXML
@@ -59,7 +57,6 @@ public class PreferencesViewFxml implements DialogFxView {
     @FXML
     private Button saveButton;
 
-    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
     @Inject
     protected PreferencesViewFxml(TranslationsEventHandler translations) {
         try {
@@ -93,7 +90,6 @@ public class PreferencesViewFxml implements DialogFxView {
             command.execute();
         });
 
-        // cancel only closes the dialog, like the window close button: the preferences are not touched
         this.cancelButton.setOnAction(event -> this.close());
     }
 
@@ -153,7 +149,6 @@ public class PreferencesViewFxml implements DialogFxView {
     }
 
     private void build(){
-        // get the current preferences from the model, then select them in the combo boxes
         this.languageComboBox.getItems().setAll(this.preferencesModel.getSupportedLanguages());
         this.languageComboBox.setValue(this.preferencesModel.getLanguage());
 

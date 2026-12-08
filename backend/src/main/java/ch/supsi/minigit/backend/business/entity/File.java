@@ -6,7 +6,6 @@ import java.util.Objects;
 
 public class File {
 
-    // the longest name the database can save
     public static final int MAX_NAME_LENGTH = 50;
 
     private Long id;
@@ -21,7 +20,6 @@ public class File {
 
     private LocalDateTime lastModified;
 
-    // null if the file was never committed
     private LocalDateTime lastCommit;
 
     private Branch branch;
@@ -39,7 +37,6 @@ public class File {
         this.branch = branch;
     }
 
-    //Getter
     public Long getId() {
         return id;
     }
@@ -72,7 +69,6 @@ public class File {
         return branch;
     }
 
-    //Setter
     public void setContentFile(String contentFile) {
         this.contentFile = contentFile;
     }
@@ -97,7 +93,6 @@ public class File {
         this.branch = branch;
     }
 
-    //DeepCopy
     public File deepCopy(Branch newBranch){
         File copy = new File();
         copy.nameFile = this.nameFile;

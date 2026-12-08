@@ -16,7 +16,6 @@ import static org.mockito.Mockito.*;
 
 class CommitCommandTest {
 
-    // Verifica che un commit valido venga eseguito sui file indicati e restituisca il messaggio di successo tradotto.
     @Test
     void successfulCommit() {
         BranchBusinessInterface service = mock(BranchBusinessInterface.class);
@@ -31,7 +30,6 @@ class CommitCommandTest {
         verify(translations).translate("commit.success");
     }
 
-    // Verifica che l'eccezione del servizio venga propagata senza essere catturata o tradotta dal comando.
     @Test
     void commitErrors() {
         BranchBusinessInterface service = mock(BranchBusinessInterface.class);

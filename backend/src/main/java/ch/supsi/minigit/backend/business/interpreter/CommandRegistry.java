@@ -10,13 +10,10 @@ import java.util.Set;
 
 public class CommandRegistry implements CommandRegistryInterface {
 
-    // in the order of registration, which is the order shown by help
     private final Map<String, InterpreterCommand> commands = new LinkedHashMap<>();
 
-    // an empty registry
     protected CommandRegistry() {}
 
-    // the registry with the commands of the requirements, in the order they are bound in BackendDiModule
     @Inject
     protected CommandRegistry(Set<InterpreterCommand> commands) {
         commands.forEach(this::register);

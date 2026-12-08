@@ -34,21 +34,17 @@ public class CommandHandler implements CommandBusinessInterface {
     @Override
     public List<String> execute(String commandLine) {
         try {
-            //Tenta di parsare il comando (se esiste)
             Optional<ParsedCommand> parsedCommand = this.parser.parse(commandLine);
 
-            // Se va torna il comando parsato altrimenti non fa nulla
             return parsedCommand.isPresent() ?
                     this.execute(parsedCommand.get()) :
-                    List.of(translationsModel.translate("command.not.found")); //TODO add to i18n
+                    List.of(translationsModel.translate("command.not.found"));
         } catch (MiniGitException e) {
-            // the message is translated, the command names and synopses in it are not
             return List.of(this.translationsModel.translate(e));
         }
     }
 
     private List<String> execute(ParsedCommand parsedCommand) {
-        // the parser knows only the synopses of the registered commands
         InterpreterCommand command = this.registry.get(parsedCommand.synopsis().getCommand()).orElseThrow();
 
         if (command.requiresRepository() && this.repositoryModel.getCurrentRepository() == null) {

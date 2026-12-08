@@ -2,9 +2,6 @@ package ch.supsi.minigit.backend.business.exceptions;
 
 import java.io.Serial;
 
-/**
- * Signals that a repository is already saved with the chosen name ("save as"): the client asks the user to overwrite it.
- */
 public class RepositoryAlreadyExistsException extends MiniGitException {
 
     @Serial

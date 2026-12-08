@@ -12,7 +12,6 @@ import com.google.inject.Inject;
 import java.util.HashMap;
 import java.util.List;
 
-// the application info in the CLI, like the about dialog of the GUI: the name, then a label and its value per line
 public class AboutViewCli implements DialogView {
 
     private static final String DEVELOPERS_KEY = "about.developers";
@@ -21,7 +20,6 @@ public class AboutViewCli implements DialogView {
 
     private static final String BACKEND_VERSION_KEY = "about.backendVersion";
 
-    // a version with its build date, e.g. 1.0 (built on 09-24-2026 at 13:43)
     private static final String VERSION_KEY = "about.versionWithBuildDate";
 
     private final CliConsoleInterface console;
@@ -30,10 +28,8 @@ public class AboutViewCli implements DialogView {
 
     private TranslationsEventHandler translationsModel;
 
-    // the application info shown, read from the model when it is shown
     private List<String> about = List.of();
 
-    // the single console of the CLI (see CliDiModule): the tests use their own console
     @Inject
     protected AboutViewCli(CliConsoleInterface console) {
         this.console = console;
@@ -45,7 +41,6 @@ public class AboutViewCli implements DialogView {
         this.translationsModel = model;
     }
 
-    // e.g. Client version: 1.0 (built on 09-24-2026 at 13:43)
     private String line(String labelKey, String value) {
         return this.translationsModel.translate(labelKey) + ": " + value;
     }
@@ -58,7 +53,6 @@ public class AboutViewCli implements DialogView {
 
     @Override
     public void close() {
-        // the application info stays on the terminal: there is nothing to close
     }
 
     private void build(){

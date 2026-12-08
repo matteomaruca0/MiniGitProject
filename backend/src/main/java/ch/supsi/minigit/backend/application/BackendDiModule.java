@@ -25,13 +25,10 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.google.inject.multibindings.Multibinder;
 
-// the dependency injection of the backend: the only place where its concrete classes are chosen,
-// everywhere else they are used through their interfaces. The frontend installs this module in its own.
 public class BackendDiModule extends AbstractModule {
 
     @Override
     protected void configure() {
-        // DATA ACCESS
         bind(PreferencesPropertiesDataAccess.class).in(Singleton.class);
         bind(PreferencesDataAccessInterface.class).to(PreferencesPropertiesDataAccess.class);
 
@@ -44,7 +41,6 @@ public class BackendDiModule extends AbstractModule {
         bind(JpaManager.class).in(Singleton.class);
         bind(RepositoryDao.class).in(Singleton.class);
 
-        // MODELS
         bind(PreferencesModel.class).in(Singleton.class);
         bind(PreferencesBusinessInterface.class).to(PreferencesModel.class);
 
@@ -60,7 +56,6 @@ public class BackendDiModule extends AbstractModule {
         bind(VersionModel.class).in(Singleton.class);
         bind(VersionBusinessInterface.class).to(VersionModel.class);
 
-        // SERVICES
         bind(RepositoryService.class).in(Singleton.class);
         bind(RepositoryPersistenceBusinessInterface.class).to(RepositoryService.class);
 
@@ -70,7 +65,6 @@ public class BackendDiModule extends AbstractModule {
         bind(BranchService.class).in(Singleton.class);
         bind(BranchBusinessInterface.class).to(BranchService.class);
 
-        // COMMAND INTERPRETER
         bind(CommandParser.class).in(Singleton.class);
         bind(CommandParserInterface.class).to(CommandParser.class);
 
@@ -80,7 +74,6 @@ public class BackendDiModule extends AbstractModule {
         bind(CommandHandler.class).in(Singleton.class);
         bind(CommandBusinessInterface.class).to(CommandHandler.class);
 
-        // the commands of the registry, in the order shown by help
         Multibinder<InterpreterCommand> commands = Multibinder.newSetBinder(binder(), InterpreterCommand.class);
         commands.addBinding().to(TouchCommand.class);
         commands.addBinding().to(RmCommand.class);
@@ -93,7 +86,6 @@ public class BackendDiModule extends AbstractModule {
         commands.addBinding().to(ClearCommand.class);
         commands.addBinding().to(HelpCommand.class);
 
-        // CONTROLLERS
         bind(PreferencesController.class).in(Singleton.class);
         bind(PreferencesControllerInterface.class).to(PreferencesController.class);
 
@@ -118,13 +110,10 @@ public class BackendDiModule extends AbstractModule {
         bind(BranchController.class).in(Singleton.class);
         bind(BranchControllerInterface.class).to(BranchController.class);
 
-        // FACADE: the only entry point of the frontend
         bind(MiniGitControllerFacade.class).in(Singleton.class);
         bind(MiniGitControllerFacadeInterface.class).to(MiniGitControllerFacade.class);
     }
 
-    // the repositories are saved with the persistence of the preferences at startup (cold reload):
-    // the providers create only the data access that is used, so the database is not touched with the file system
     @Provides
     @Singleton
     RepositoryDataAccessInterface provideRepositoryDataAccess(PreferencesBusinessInterface preferencesModel,

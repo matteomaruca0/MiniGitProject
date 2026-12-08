@@ -12,8 +12,6 @@ import javafx.stage.Window;
 
 import java.util.HashMap;
 
-// leaving the edited file with unsaved edits (switching file or repository, or quitting):
-// a dialog asks to save or discard them, cancel goes back to the edited file
 public class UnsavedFileViewFxml implements DialogFxView {
 
     private static final String TITLE_KEY = "action.editFile";
@@ -28,10 +26,8 @@ public class UnsavedFileViewFxml implements DialogFxView {
 
     private Command discardFileEditsCommand;
 
-    // the main window: the dialog is shown over it
     private Window owner;
 
-    // created when the dialog is shown for the first time
     private Alert alert;
 
     private ButtonType saveButtonType;
@@ -46,7 +42,6 @@ public class UnsavedFileViewFxml implements DialogFxView {
         this.discardFileEditsCommand = commands.get("discardFileEditsCommand");
         this.fileModel = model;
         this.translationsModel = model;
-        // the dialog is created again if the view is initialized again
         this.alert = null;
     }
 
@@ -66,7 +61,6 @@ public class UnsavedFileViewFxml implements DialogFxView {
         unsavedAlert.setTitle(this.translationsModel.translate(TITLE_KEY));
         unsavedAlert.setHeaderText(null);
 
-        // Cancel, Esc and the close button of the dialog go back to the edited file
         unsavedAlert.setOnHidden(event -> {
             if (this.saveButtonType.equals(unsavedAlert.getResult())) {
                 this.saveFileEditsCommand.execute();
@@ -84,7 +78,6 @@ public class UnsavedFileViewFxml implements DialogFxView {
             this.alert = this.createAlert();
         }
 
-        // the answer is read when the dialog is hidden, like the quit dialog
         this.alert.setContentText(this.translationsModel.translate(QUESTION_KEY, this.fileModel.getEditedFile().orElse("")));
         this.alert.setResult(null);
         this.alert.show();

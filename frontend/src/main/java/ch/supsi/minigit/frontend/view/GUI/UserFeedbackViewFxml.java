@@ -27,7 +27,6 @@ public class UserFeedbackViewFxml implements UncontrolledFxView {
     @FXML
     private TextArea userFeedbackBar;
 
-    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
     @Inject
     protected UserFeedbackViewFxml(TranslationsEventHandler translations) {
         try {
@@ -62,9 +61,6 @@ public class UserFeedbackViewFxml implements UncontrolledFxView {
             return;
         }
 
-        // appendText (unlike setText) also scrolls to the last message
-        //this.userFeedbackBar.clear();
-        //this.userFeedbackBar.appendText(String.join("\n", feedbackMessages));
         feedbackMessages.forEach(string -> this.userFeedbackBar.appendText(string+"\n"));
     }
 

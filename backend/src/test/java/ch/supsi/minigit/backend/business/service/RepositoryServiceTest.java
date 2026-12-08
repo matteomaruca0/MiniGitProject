@@ -21,7 +21,6 @@ import static org.mockito.Mockito.*;
 
 class RepositoryServiceTest {
 
-    // the data access is mocked: nothing is saved
     private RepositoryDataAccessInterface dataAccess;
     private InMemoryRepositoryModel model;
     private RepositoryService service;
@@ -29,7 +28,6 @@ class RepositoryServiceTest {
     @BeforeEach
     void setUp() throws Exception {
         this.dataAccess = mock(RepositoryDataAccessInterface.class);
-        // the file system saves the same repository
         when(this.dataAccess.save(any(Repository.class), anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         this.model = new InMemoryRepositoryModel();
         this.service = new RepositoryService(this.model, this.dataAccess);
@@ -41,8 +39,6 @@ class RepositoryServiceTest {
         this.model.setCurrentRepository(repository);
         return repository;
     }
-
-    // OPEN
 
     @Test
     void openingReplacesTheOpenRepositoryWithoutUnsavedChanges() throws Exception {
@@ -66,8 +62,6 @@ class RepositoryServiceTest {
         assertThrows(PersistenceException.class, () -> this.service.open("missing"));
         assertSame(open, this.model.getCurrentRepository());
     }
-
-    // SAVE
 
     @Test
     void savingWithoutAnOpenRepositoryIsNotPossible() {
@@ -140,8 +134,6 @@ class RepositoryServiceTest {
         assertFalse(this.service.isRepositorySaved());
     }
 
-    // SAVE AS
-
     @Test
     void saveAsDoesNotOverwriteAnExistingRepositoryWithoutConfirmation() throws Exception {
         openNewRepository();
@@ -170,8 +162,6 @@ class RepositoryServiceTest {
         assertThrows(InvalidNameException.class, () -> this.service.saveAs(" ", false));
     }
 
-    // LIST
-
     @Test
     void theSavedRepositoriesAreTheOnesOfThePersistence() throws Exception {
         when(this.dataAccess.listSaved()).thenReturn(List.of("a", "b"));
@@ -187,7 +177,6 @@ class RepositoryServiceTest {
         assertFalse(this.service.repositoryExists("other"));
     }
 
-    // the open repository, like RepositoryModel
     private static class InMemoryRepositoryModel implements RepositoryBusinessInterface {
         private Repository current;
 

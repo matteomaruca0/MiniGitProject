@@ -42,13 +42,10 @@ public class BranchService implements BranchBusinessInterface {
                 .toList();
     }
 
-    // STATUS (branch -s): the changes of the current branch since its last commit
-
     @Override
     public List<String> addedFiles() {
         List<String> addedFiles = new ArrayList<>();
 
-        // i file mai committati
         for (File file : this.currentBranch().getFiles()) {
             if (file.getCommittedContent() == null) {
                 addedFiles.add(file.getNameFile());
@@ -62,7 +59,6 @@ public class BranchService implements BranchBusinessInterface {
     public List<String> modifiedFiles() {
         List<String> modifiedFiles = new ArrayList<>();
 
-        // i file committati il cui contenuto è cambiato dall'ultimo commit
         for (File file : this.currentBranch().getFiles()) {
             if (file.getCommittedContent() != null && !file.getContentFile().equals(file.getCommittedContent())) {
                 modifiedFiles.add(file.getNameFile());
@@ -74,11 +70,9 @@ public class BranchService implements BranchBusinessInterface {
 
     @Override
     public List<String> deletedFiles() {
-        // i file committati ed eliminati dall'ultimo commit
         return this.currentBranch().getDeletedFiles().stream().sorted().toList();
     }
 
-    // il branch corrente del repository aperto
     private Branch currentBranch() {
         Repository repository = this.repositoryModel.getCurrentRepository();
         if (repository == null || repository.getCurrentBranch() == null) {
@@ -107,7 +101,6 @@ public class BranchService implements BranchBusinessInterface {
         return "branch.checkout";
     }
 
-    //NewBranch
     @Override
     public String newBranch(String branchName) {
         Repository repository = this.repositoryModel.getCurrentRepository();
@@ -168,12 +161,10 @@ public class BranchService implements BranchBusinessInterface {
             throw new NoRepositoryOpenException();
         }
 
-        // Un commit senza file non ha nulla da committare
         if (fileNames == null || fileNames.isEmpty()) {
             throw new NothingToCommitException();
         }
 
-        // Controllo quali file esistono e quali no, se c'è anche solo un file inesistente non faccio il commit
         Branch branch = repository.getCurrentBranch();
         for (String fileName : fileNames) {
             boolean exists = branch.getFiles().stream()
@@ -183,9 +174,7 @@ public class BranchService implements BranchBusinessInterface {
             }
         }
 
-        // Controllo che tutti i file abbiano modifiche, altrimenti annullo l'intero commit
         boolean allFilesHavePendingChanges = fileNames.stream().allMatch(fileName ->
-                // Controllo se il file è stato eliminato o se il contenuto attuale è diverso dal contenuto committato
                 branch.getDeletedFiles().contains(fileName)
                         || branch.getFiles().stream()
                         .filter(file -> file.getNameFile().equals(fileName))
@@ -199,7 +188,6 @@ public class BranchService implements BranchBusinessInterface {
         repository.markUnsavedChanges();
     }
 
-    //hasmodifications
     private boolean hasPendingModifications() throws NoRepositoryOpenException {
         return !(this.addedFiles().isEmpty() && this.deletedFiles().isEmpty() && this.modifiedFiles().isEmpty());
     }

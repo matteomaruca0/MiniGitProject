@@ -2,9 +2,6 @@ package ch.supsi.minigit.backend.business.exceptions;
 
 import java.io.Serial;
 
-/**
- * Signals that a branch with the same name already exists in the repository.
- */
 public class BranchAlreadyExistsException extends MiniGitException {
 
     @Serial

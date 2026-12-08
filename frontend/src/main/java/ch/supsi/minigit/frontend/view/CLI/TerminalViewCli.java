@@ -9,12 +9,8 @@ import com.google.inject.Inject;
 
 import java.util.*;
 
-// the terminal of the CLI: it reads the command lines of the user and shows their output.
-// It starts with the welcome and the menu of the CLI (new, open, save, save as, preferences, help, about, quit),
-// the CLI has neither a menu bar nor a tool bar; once a repository is open, it shows the commands on the repository
 public class TerminalViewCli implements ControlledCliView {
 
-    // the prompt without an open repository, e.g. minigit>; also the name of a new repository never saved, e.g. minigit(main)>
     private static final String NO_REPOSITORY_PROMPT = "minigit";
 
     private static final String PROMPT_END = "> ";
@@ -36,10 +32,8 @@ public class TerminalViewCli implements ControlledCliView {
     private FeedbackEventHandler feedbackModel;
 
     private ExecuteVCSCommandCommand executeVCSCommandCommand;
-    // the Command of every action asked by a command line: clear has none, a terminal is not cleared
     private final Map<CliMenuCommand, Command> menuCliCommands = new EnumMap<>(CliMenuCommand.class);
 
-    // the single console of the CLI (see CliDiModule): the tests use their own console
     @Inject
     protected TerminalViewCli(CliConsoleInterface console) {
         this.console = console;
@@ -59,7 +53,6 @@ public class TerminalViewCli implements ControlledCliView {
 
     @Override
     public void run() {
-        // in the language of the preferences, applied at startup
         this.console.println(this.translationsModel.translate("cli.welcome"));
         this.printMenu();
         this.console.println(this.translationsModel.translate("cli.helpHint"));
@@ -70,7 +63,6 @@ public class TerminalViewCli implements ControlledCliView {
         while (this.running && commandLine.isPresent()) {
             boolean repositoryWasOpen = this.repositoryModel.isOpenRepo();
 
-            //Main loop
             String line = commandLine.get();
             Optional<CliMenuCommand> cliMenuCommand = CliMenuCommand.of(line);
             if (cliMenuCommand.isPresent()){
@@ -96,11 +88,9 @@ public class TerminalViewCli implements ControlledCliView {
     }
 
     public void onQuitEvent(QuitEvent event) {
-        // the application quits: the loop ends after the current command
         this.running = false;
     }
 
-    // e.g. minigit> without an open repository, myrepo(main)> for the repository myrepo on the branch main
     private void printPrompt() {
         String prompt = this.repositoryModel.getCurrentRepositoryName()
                 .or(() -> this.repositoryModel.isOpenRepo() ? Optional.of(NO_REPOSITORY_PROMPT) : Optional.empty())

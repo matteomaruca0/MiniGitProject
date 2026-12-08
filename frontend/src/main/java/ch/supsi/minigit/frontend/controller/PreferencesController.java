@@ -11,7 +11,6 @@ public class PreferencesController implements PreferencesEventController {
 
     private final PreferencesEventHandler preferencesModel;
 
-    // the dialog of the GUI or the questions of the CLI
     private DialogView preferencesView;
 
     @Inject
@@ -26,13 +25,11 @@ public class PreferencesController implements PreferencesEventController {
 
     @Override
     public void showPreferences() {
-        // the dialog always opens with the current preferences
         this.preferencesView.show();
     }
 
     @Override
     public void savePreferences(String language, String persistence) {
-        // the model saves the preferences and produces the feedback for the user (also in case of errors)
         this.preferencesModel.savePreferences(language, persistence);
 
         this.preferencesView.close();

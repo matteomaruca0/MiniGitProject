@@ -37,7 +37,6 @@ class BranchControllerTest {
         verify(this.branchService).listBranches();
     }
 
-    // the name of the branch is an argument of the translation, not appended to it
     @Test
     void theFeedbackSaysThatTheNewBranchHasBeenCreatedAndCheckedOut() {
         when(this.branchService.newBranch("dev")).thenReturn("branch.new");

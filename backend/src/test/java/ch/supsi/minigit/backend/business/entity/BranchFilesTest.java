@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class BranchFilesTest {
 
-    // Verifica che le liste restituite dai getter non permettano di modificare il branch
     @Test
     void theListsOfTheGettersAreReadOnly() {
         Repository repository = new Repository("repo");
@@ -23,7 +22,6 @@ class BranchFilesTest {
         assertEquals(1, repository.getBranches().size());
     }
 
-    // Verifica che i getter mostrino lo stato attuale del branch
     @Test
     void theListsOfTheGettersFollowTheChangesOfTheBranch() {
         Repository repository = new Repository("repo");
@@ -35,7 +33,6 @@ class BranchFilesTest {
         assertEquals(1, files.size());
     }
 
-    // Verifica che ricreare un file cancellato lo tolga dai file cancellati.
     @Test
     void aDeletedFileAddedAgainIsNoLongerDeleted() {
         Repository repository = new Repository("repo");
