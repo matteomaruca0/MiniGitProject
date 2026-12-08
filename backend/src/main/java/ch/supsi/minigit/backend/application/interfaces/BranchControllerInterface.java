@@ -1,6 +1,6 @@
 package ch.supsi.minigit.backend.application.interfaces;
 
-import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
+import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
 
 import java.util.List;
 
@@ -8,9 +8,7 @@ public interface BranchControllerInterface {
 
     List<String> listBranches();
 
-    BranchStatusDTO branchStatus();
+    FeedbackDTO checkoutNewBranch(String branchName);
 
-    List<String> checkoutNewBranch(String branchName);
-
-    String checkoutBranch(String branchName);
+    FeedbackDTO checkoutBranch(String branchName);
 }

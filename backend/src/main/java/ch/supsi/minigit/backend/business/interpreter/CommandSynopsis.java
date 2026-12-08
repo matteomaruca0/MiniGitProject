@@ -4,13 +4,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * The synopses of the commands of the GUI command line and of the CLI, as written in the requirements.
- * <p>
- * A command can have more than one synopsis (e.g. {@code checkout BRANCH} and {@code checkout -b BRANCH}):
- * the parser picks the one followed by the command line.
- * The commands are the same for both clients, except the ones {@link #isCliOnly() for the CLI only} (none at the moment).
- */
 public enum CommandSynopsis {
 
     // FILESYSTEM
@@ -32,14 +25,7 @@ public enum CommandSynopsis {
 
     // GENERAL PURPOSE
     CLEAR("clear", null),
-    HELP("help", null),
-    ABOUT("about", null),
-
-    // PREFERENCES
-    PREFERENCES("preferences", null),
-
-    // APPLICATION
-    QUIT("quit", null);
+    HELP("help", null);
 
     private static final String VARIADIC = "...";
 
@@ -78,11 +64,6 @@ public enum CommandSynopsis {
         return this.flags.stream()
                 .filter(flag -> flag.name().equals(name))
                 .findFirst();
-    }
-
-    // the requirements leave ls to the CLI, but the GUI command line offers it too: no command is for the CLI only
-    public boolean isCliOnly() {
-        return false;
     }
 
     // the key of the description shown by help, e.g. help.checkout.new.branch for checkout -b BRANCH

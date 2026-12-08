@@ -7,6 +7,7 @@ import ch.supsi.minigit.backend.business.exceptions.CommandSyntaxException;
 import ch.supsi.minigit.backend.business.exceptions.FileAlreadyExistsException;
 import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
+import ch.supsi.minigit.backend.business.exceptions.MergeIntoItselfException;
 import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.exceptions.NothingToCommitException;
@@ -95,8 +96,8 @@ class TranslationsModelTest {
     void instantsAreShownWithTheDateFormatOfTheLanguageInTheTimeZoneOfTheUser() {
         Instant buildDate = LocalDateTime.of(2026, 9, 24, 13, 43).atZone(ZoneId.systemDefault()).toInstant();
 
-        TranslationsModel english = new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), "en-US");
-        TranslationsModel italian = new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), "it-CH");
+        TranslationsModel english = new TranslationsModel(new TranslationsPropertiesDataAccess() {}, "en-US");
+        TranslationsModel italian = new TranslationsModel(new TranslationsPropertiesDataAccess() {}, "it-CH");
 
         assertEquals("1.0 (built on 09-24-2026 at 13:43)", english.translate("about.versionWithBuildDate", "1.0", buildDate));
         assertEquals("1.0 (build del 24-09-2026 alle 13:43)", italian.translate("about.versionWithBuildDate", "1.0", buildDate));
@@ -138,8 +139,8 @@ class TranslationsModelTest {
         // the keys thrown by the preferences must exist in the real bundles
         PreferencesException exception = new PreferencesException("preferences.error.unsupportedLanguage", "fr", "en-US, it-CH");
 
-        TranslationsModel english = new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), "en-US");
-        TranslationsModel italian = new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), "it-CH");
+        TranslationsModel english = new TranslationsModel(new TranslationsPropertiesDataAccess() {}, "en-US");
+        TranslationsModel italian = new TranslationsModel(new TranslationsPropertiesDataAccess() {}, "it-CH");
 
         assertEquals("Unsupported language 'fr'. Supported languages: en-US, it-CH", english.translate(exception));
         assertEquals("Lingua 'fr' non supportata. Lingue supportate: en-US, it-CH", italian.translate(exception));
@@ -148,8 +149,8 @@ class TranslationsModelTest {
     @Test
     void realCommandExceptionsAreTranslatedAsTheRequirementsSay() {
         // <command>: command not found and usage: <command synopsis>, the command and the synopsis are never translated
-        TranslationsModel english = new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), "en-US");
-        TranslationsModel italian = new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), "it-CH");
+        TranslationsModel english = new TranslationsModel(new TranslationsPropertiesDataAccess() {}, "en-US");
+        TranslationsModel italian = new TranslationsModel(new TranslationsPropertiesDataAccess() {}, "it-CH");
 
         CommandNotFoundException notFound = new CommandNotFoundException("push");
         CommandSyntaxException usage = CommandSyntaxException.usage(List.of("commit -m \"message\" FILE..."));
@@ -172,6 +173,7 @@ class TranslationsModelTest {
                 new FileAlreadyExistsException("a.txt"),
                 new BranchNotFoundException("dev"),
                 new BranchAlreadyExistsException("dev"),
+                new MergeIntoItselfException("dev"),
                 new UncommittedChangesException(List.of("a.txt", "b.txt")),
                 new NothingToCommitException(),
                 new InvalidNameException("a/b"),
@@ -183,7 +185,7 @@ class TranslationsModelTest {
         );
 
         for (String language : List.of("en-US", "it-CH")) {
-            TranslationsModel model = new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), language);
+            TranslationsModel model = new TranslationsModel(new TranslationsPropertiesDataAccess() {}, language);
 
             for (MiniGitException exception : exceptions) {
                 String key = exception.getMessageKey();

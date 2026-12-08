@@ -4,8 +4,7 @@ import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.interpreter.CommandSynopsis;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
-import ch.supsi.minigit.backend.business.model.TranslationsModel;
-import ch.supsi.minigit.backend.business.service.BranchService;
+import com.google.inject.Inject;
 
 import java.util.List;
 
@@ -14,10 +13,7 @@ public class MergeCommand extends RepositoryCommand{
     private final BranchBusinessInterface branchService;
     private final TranslationsBusinessInterface translationModel;
 
-    public MergeCommand(){
-        this(BranchService.getInstance(), TranslationsModel.getInstance());
-    }
-
+    @Inject
     protected MergeCommand(BranchBusinessInterface branchService, TranslationsBusinessInterface translationModel) {
         super("merge");
         this.branchService = branchService;

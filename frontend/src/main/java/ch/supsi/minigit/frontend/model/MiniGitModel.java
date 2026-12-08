@@ -1,31 +1,28 @@
 package ch.supsi.minigit.frontend.model;
 
-import ch.supsi.minigit.backend.application.controller.MiniGitControllerFacade;
+import ch.supsi.minigit.backend.application.dto.FeedbackDTO;
+import ch.supsi.minigit.backend.application.dto.FeedbackType;
+import ch.supsi.minigit.backend.application.dto.FileContentDTO;
 import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
-import ch.supsi.minigit.frontend.version.ClientVersionInfo;
+import ch.supsi.minigit.frontend.event.*;
 import ch.supsi.minigit.frontend.version.ClientVersionInfoInterface;
+import com.google.inject.Inject;
 
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.ResourceBundle;
+import java.util.*;
 
 public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
-
-    private static MiniGitModel myself;
 
     // the backend is used only through the interface of its facade
     final private MiniGitControllerFacadeInterface backend;
 
     final private ClientVersionInfoInterface clientVersion;
 
+    private ResourceBundle resourceBundle;
+
     private String currentCommand;
 
     private List<String> currentCommandOutput = List.of();
-
-    private CommandAction commandAction = CommandAction.NONE;
 
     private boolean quitting;
 
@@ -40,29 +37,13 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     // messages for the user feedback area, in the order they were produced
     private final List<String> feedbackMessages = new ArrayList<>();
 
-    protected MiniGitModel() {
-        // the backend loads the preferences when it is created: the language and the persistence are applied at startup
-        this(MiniGitControllerFacade.getInstance());
-    }
-
-    // allows tests to use a mocked backend
-    protected MiniGitModel(MiniGitControllerFacadeInterface backend) {
-        this(backend, ClientVersionInfo.getInstance());
-    }
-
-    // allows tests to use a mocked backend and a mocked version of the client
+    // the backend loads the preferences when it is created: the language and the persistence are applied at startup;
+    // the tests use a mocked backend and a mocked version of the client
+    @Inject
     protected MiniGitModel(MiniGitControllerFacadeInterface backend, ClientVersionInfoInterface clientVersion) {
         super();
         this.backend = backend;
         this.clientVersion = clientVersion;
-    }
-
-    public static MiniGitModel getInstance() {
-        if (myself == null) {
-            myself = new MiniGitModel();
-        }
-
-        return myself;
     }
 
     @Override
@@ -76,38 +57,12 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     }
 
     @Override
-    public boolean hasClearedOutput() {
-        return this.commandAction == CommandAction.CLEAR_OUTPUT;
-    }
-
-    @Override
-    public boolean hasRequestedPreferences() {
-        return this.commandAction == CommandAction.OPEN_PREFERENCES;
-    }
-
-    @Override
-    public boolean hasRequestedHelp() {
-        return this.commandAction == CommandAction.OPEN_HELP;
-    }
-
-    @Override
-    public boolean hasRequestedAbout() {
-        return this.commandAction == CommandAction.OPEN_ABOUT;
-    }
-
-    @Override
-    public boolean hasRequestedQuit() {
-        return this.commandAction == CommandAction.QUIT;
-    }
-
-    @Override
     public List<String> getHelp() {
         // built by the backend, already translated
         return this.backend.getHelp();
     }
 
     // REPOSITORY
-
     @Override
     public Optional<String> getCurrentRepositoryName() {
         return this.backend.getCurrentRepositoryName();
@@ -124,7 +79,6 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     }
 
     // FILES
-
     @Override
     public List<String> getCurrentBranchFiles() {
         // always the ones of the backend: they change also with the commands (touch, rm, checkout) and with the repository
@@ -133,11 +87,18 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public void selectFile(String fileName) {
-        // another file is only shown, until "Edit file"
-        if (!Objects.equals(fileName, this.editedFile)) {
-            this.exitEditMode();
+        // another file is only shown, until "Edit file": if the pending edits cannot be discarded,
+        // the edited file stays selected and in edit mode, and only the error is shown
+        if (!Objects.equals(fileName, this.editedFile) && this.exitEditMode() == FeedbackType.ERROR) {
+            return;
         }
         this.selectedFile = fileName;
+
+        // the file actions are enabled only when a file is selected;
+        // while the user is asked, the file manager keeps the edited file selected
+        //FileSelectChangedEvent
+        fireEvent(new FileSelectedChangeEvent());
+        fireEvent(new FileContentChangeEvent());
     }
 
     @Override
@@ -150,27 +111,39 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     @Override
     public Optional<String> getSelectedFileContent() {
         // always the one of the backend: the selected file is in the current branch, so the backend has its content
-        return this.getSelectedFile().map(this.backend::readContent);
+        return this.getSelectedFile().flatMap(this.backend::readContent);
     }
 
     @Override
     public void createFile(String fileName) {
-        // the backend creates the file and gives the feedback for the user, also in case of errors (e.g. a file with the same name)
-        this.feedbackMessages.add(this.backend.addFiles(fileName));
+        FeedbackDTO feedbackDTO = this.backend.addFiles(fileName);
 
-        // the new file is selected in the file manager
-        if (this.getCurrentBranchFiles().contains(fileName)) {
-            this.selectFile(fileName);
+
+        if (feedbackDTO.feedbackType() == FeedbackType.INFO) {
+            // the new file is selected in the file manager
+            if (this.getCurrentBranchFiles().contains(fileName)) {
+                // the new file appears selected in the file manager, the feedback (or the error) in the feedback area
+                //FileListChangedEvent + FileSelectChangedEvent
+                fireEvent(new FileListChangeEvent());
+                this.selectFile(fileName);
+            }
         }
+
+        // the backend creates the file and gives the feedback for the user, also in case of errors (e.g. a file with the same name)
+        this.addFeedbackMessage(feedbackDTO.messages());
     }
 
     @Override
     public void editFile() {
         // the edit starts from the last saved content of the file
-        this.getSelectedFile().ifPresent(fileName -> {
-            this.editedFile = fileName;
-            this.editedContent = this.backend.readContent(fileName);
-        });
+        // without a content (e.g. the file is not in the backend anymore) the file is not edited
+        this.getSelectedFile().ifPresent(fileName ->
+                this.backend.readContent(fileName).ifPresent(content -> {
+                    this.editedFile = fileName;
+                    this.editedContent = content;
+                    fireEvent(new FileEditStateChangeEvent());
+                    fireEvent(new FileContentChangeEvent());
+                }));
     }
 
     @Override
@@ -187,18 +160,25 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public void changeEditedContent(String content) {
+        boolean wasUnsaved = this.hasUnsavedEdits();
+
         this.getEditedFile().ifPresent(fileName -> {
             this.editedContent = content;
             // the backend knows the pending edits too: ls -l shows the file as unsaved (*), like the file manager
-            this.backend.changeFileContent(fileName, content);
+            this.backend.changeFileContent(new FileContentDTO(fileName, content));
         });
+
+        if (wasUnsaved != this.hasUnsavedEdits()) {
+            fireEvent(new FileEditStateChangeEvent());
+        }
     }
 
     @Override
     public boolean hasUnsavedEdits() {
         // typing back the last saved content leaves no unsaved edits
         return this.getEditedFile()
-                .map(editedFile -> !Objects.equals(this.editedContent, this.backend.readContent(editedFile)))
+                .flatMap(this.backend::readContent)
+                .map(savedContent -> !Objects.equals(this.editedContent, savedContent))
                 .orElse(false);
     }
 
@@ -206,8 +186,15 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     public void saveFile() {
         // the backend saves the content and gives the feedback for the user, also in case of errors
         this.getEditedFile().ifPresent(fileName -> {
-            this.feedbackMessages.add(this.backend.saveFile(fileName, this.editedContent));
-            this.exitEditMode();
+            FeedbackDTO feedbackDTO = this.backend.saveFile(new FileContentDTO(fileName, this.editedContent));
+
+            if (feedbackDTO.feedbackType() == FeedbackType.INFO) {
+                this.forgetEditedFile();
+                fireEvent(new FileEditStateChangeEvent());
+                fireEvent(new FileContentChangeEvent());
+            }
+
+            this.addFeedbackMessage(feedbackDTO.messages());
         });
     }
 
@@ -215,8 +202,15 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     public void resetFile() {
         // the backend gives the file its last saved content, shown again by the text editor, and the feedback for the user
         this.getEditedFile().ifPresent(fileName -> {
-            this.feedbackMessages.add(this.backend.resetFile(fileName));
-            this.exitEditMode();
+            FeedbackDTO feedbackDTO = this.backend.resetFile(fileName);
+
+            if (feedbackDTO.feedbackType() == FeedbackType.INFO) {
+                this.forgetEditedFile();
+                fireEvent(new FileEditStateChangeEvent());
+                fireEvent(new FileContentChangeEvent());
+            }
+
+            this.addFeedbackMessage(feedbackDTO.messages());
         });
     }
 
@@ -224,18 +218,34 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     public void deleteFile() {
         // the backend removes the file and gives the feedback for the user, also in case of errors
         this.getSelectedFile().ifPresent(fileName -> {
-            this.feedbackMessages.add(this.backend.removeFiles(fileName));
+            FeedbackDTO feedbackDTO = this.backend.removeFiles(fileName);
+
             // the text editor does not show the deleted file anymore
-            this.selectFile(null);
+
+            if (feedbackDTO.feedbackType() == FeedbackType.INFO) {
+                this.selectFile(null);
+                fireEvent(new FileListChangeEvent());
+                fireEvent(new FileSelectedChangeEvent());
+                fireEvent(new FileEditStateChangeEvent());
+            }
+
+            this.addFeedbackMessage(feedbackDTO.messages());
         });
     }
 
-    private void exitEditMode() {
-        // pending edits that were neither saved nor reset are lost: the backend goes back to the last saved content too
+    private FeedbackType exitEditMode() {
         if (this.editedFile != null && this.hasUnsavedEdits()) {
-            this.backend.resetFileContent(this.editedFile);
+            FeedbackDTO feedbackDTO = this.backend.resetFile(this.editedFile);
+            this.addFeedbackMessage(feedbackDTO.messages());
+            if (feedbackDTO.feedbackType() == FeedbackType.ERROR) {
+                return FeedbackType.ERROR;
+            }
         }
+        this.forgetEditedFile();
+        return FeedbackType.INFO;
+    }
 
+    private void forgetEditedFile() {
         this.editedFile = null;
         this.editedContent = null;
     }
@@ -245,6 +255,7 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     @Override
     public void quit() {
         this.quitting = true;
+        this.fireEvent(new QuitEvent());
     }
 
     @Override
@@ -261,7 +272,22 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public ResourceBundle getResourceBundle() {
-        return this.backend.getResourceBundle();
+        if (this.resourceBundle == null) {
+            Map<String, String> messages = this.backend.getTranslations().messages();
+
+            this.resourceBundle = new ResourceBundle() {
+                @Override
+                protected Object handleGetObject(String key) {
+                    return messages.get(key);
+                }
+
+                @Override
+                public Enumeration<String> getKeys() {
+                    return Collections.enumeration(messages.keySet());
+                }
+            };
+        }
+        return this.resourceBundle;
     }
 
     // FEEDBACK
@@ -275,28 +301,33 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public String getLanguage() {
-        return this.backend.getLanguage();
+        // the backend gives all the preferences in one DTO: the views keep asking the model for each value
+        return this.backend.getPreferences().language();
     }
 
     @Override
     public String getPersistence() {
-        return this.backend.getPersistence();
+        return this.backend.getPreferences().persistence();
     }
 
     @Override
     public List<String> getSupportedLanguages() {
-        return this.backend.getSupportedLanguages();
+        return this.backend.getPreferences().supportedLanguages();
     }
 
     @Override
     public List<String> getSupportedPersistences() {
-        return this.backend.getSupportedPersistences();
+        return this.backend.getPreferences().supportedPersistences();
     }
 
     @Override
     public void savePreferences(String language, String persistence) {
         // the backend saves only the changed preferences and gives the feedback for the user, also in case of errors
-        this.feedbackMessages.add(this.backend.savePreferences(language, persistence));
+        FeedbackDTO feedbackDTO = this.backend.savePreferences(language, persistence);
+
+        //No event cold restart preferences
+
+        this.addFeedbackMessage(feedbackDTO.messages());
     }
 
     @Override
@@ -305,26 +336,30 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     }
 
     // COMMANDS
+    // (we dont check if is INFO because its managed by the backend if it's an error (the only one error is for the synopsis))
     @Override
     public void executeCommand(String command) {
-        this.showResult(command, this.backend.executeCommand(command));
-    }
+        FeedbackDTO feedbackDTO = this.backend.executeCommand(command);
 
-    @Override
-    public void executeCliCommand(String command) {
-        this.showResult(command, this.backend.executeCommand(command));
+        Optional<String> branchBefore = this.getCurrentBranchName();
+        this.showResult(command, feedbackDTO.messages(), feedbackDTO.feedbackType() == FeedbackType.CLEAR);
+        if (!branchBefore.equals(this.getCurrentBranchName())) {
+            this.editedFile = null;
+            this.editedContent = null;
+        }
+        this.fireAll();
     }
 
     // the backend parses and executes the command, its output (already translated) goes to the feedback area
-    private void showResult(String command, List<String> result) {
+    private void showResult(String command, List<String> result, boolean clear) {
         this.currentCommand = command;
         this.currentCommandOutput = List.copyOf(result);
 
-        if(!result.isEmpty() && result.getFirst().equals("clear")) {
-            this.commandAction = CommandAction.CLEAR_OUTPUT;
+        if(clear) {
             this.feedbackMessages.clear();
+            fireEvent(new FeedbackAddEvent(feedbackMessages));
         } else {
-            this.feedbackMessages.addAll(result);
+            this.addFeedbackMessage(result);
         }
 
         this.forgetRemovedFiles();
@@ -341,43 +376,83 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
         }
     }
 
+    //Repository
+
     @Override
     public void newRepository() {
-        // a file with the same name in another repository is not the edited one
-        this.exitEditMode();
+        // a file with the same name in another repository is not the edited one:
+        // if its pending edits cannot be discarded, the repository is not changed
+        if (this.exitEditMode() == FeedbackType.ERROR) {
+            return;
+        }
+
+        FeedbackDTO feedbackDTO = this.backend.newRepository();
+        if (feedbackDTO.feedbackType() == FeedbackType.INFO)
+            this.fireAll();
 
         // the backend creates the repository and gives the feedback for the user, also in case of errors
-        this.feedbackMessages.add(this.backend.newRepository());
+        this.addFeedbackMessage(feedbackDTO.messages());
     }
 
     @Override
     public void saveRepository() {
+        FeedbackDTO feedbackDTO = this.backend.saveRepository();
         // the backend saves the repository and gives the feedback for the user, also in case of errors
-        this.feedbackMessages.add(this.backend.saveRepository());
+        this.addFeedbackMessage(feedbackDTO.messages());
     }
 
     @Override
-    public void saveRepositoryAs(String repositoryName) {
-        this.feedbackMessages.add(this.backend.saveRepositoryAs(repositoryName));
+    public void saveRepositoryAs(String repositoryInfo, boolean overwrite) {
+        FeedbackDTO feedbackDTO = this.backend.saveRepositoryAs(repositoryInfo, overwrite);
+
+        if (feedbackDTO.feedbackType() == FeedbackType.INFO)
+            this.fireEvent(new RepositoryChangeEvent());
+
+        this.addFeedbackMessage(feedbackDTO.messages());
+    }
+
+    @Override
+    public boolean isRepositorySaved() {
+        return this.backend.isRepositorySaved();
+    }
+
+    @Override
+    public boolean repositoryExists(String repositoryInfo) {
+        return this.backend.repositoryExists(repositoryInfo);
+    }
+
+    @Override
+    public List<String> listSavedRepositories() {
+        return this.backend.listSavedRepositories();
     }
 
     //Open repo method
     @Override
     public void openRepository(String repositoryInfo) {
-        this.exitEditMode();
-        this.feedbackMessages.add(this.backend.loadRepository(repositoryInfo));
+        // if the pending edits of the edited file cannot be discarded, the repository is not changed
+        if (this.exitEditMode() == FeedbackType.ERROR) {
+            return;
+        }
+
+        FeedbackDTO feedbackDTO = this.backend.loadRepository(repositoryInfo);
+
+        if (feedbackDTO.feedbackType() == FeedbackType.INFO)
+            this.fireAll();
+
+        this.addFeedbackMessage(feedbackDTO.messages());
     }
 
     // ABOUT
 
     @Override
     public String getApplicationName() {
-        return this.backend.getApplicationName();
+        // the backend gives the information of the about in one DTO: the views keep asking the model for each value
+        return this.backend.getAboutInfo().applicationName();
     }
 
     @Override
     public List<String> getDevelopers() {
-        return this.backend.getDevelopers();
+        return this.backend.getAboutInfo().developers();
     }
 
     @Override
@@ -392,22 +467,47 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
 
     @Override
     public String getBackendVersion() {
-        return this.backend.getBackendVersion();
+        return this.backend.getAboutInfo().backendVersion();
     }
 
     @Override
     public Instant getBackendBuildDate() {
-        return this.backend.getBackendBuildDate();
+        return this.backend.getAboutInfo().backendBuildDate();
     }
 
     //Branch //TODO non esiste un bottone per cambiare branch ma solo da commandLine (New Branch ne crea uno nuovo) (mi sa da rimuovere)
     @Override
     public void checkoutBranch(String branchName) {
-        this.feedbackMessages.add(backend.checkoutBranch(branchName));
+        FeedbackDTO feedbackDTO = backend.checkoutBranch(branchName);
+
+        if (feedbackDTO.feedbackType() == FeedbackType.INFO)
+            fireAll();
+
+        this.addFeedbackMessage(feedbackDTO.messages());
     }
 
     @Override
     public void checkoutNewBranch(String branchName) {
-       this.feedbackMessages.addAll(backend.checkoutNewBranch(branchName));
+        FeedbackDTO feedbackDTO = backend.checkoutNewBranch(branchName);
+
+        if (feedbackDTO.feedbackType() == FeedbackType.INFO)
+            fireAll();
+
+        this.addFeedbackMessage(feedbackDTO.messages());
+    }
+
+    // ========== Support methods ==========
+    private void addFeedbackMessage(List<String> messages){
+        this.feedbackMessages.addAll(messages);
+        fireEvent(new FeedbackAddEvent(messages));
+    }
+
+    private void fireAll() {
+        // order: repository -> file list -> selection -> edit state -> content
+        this.fireEvent(new RepositoryChangeEvent());
+        this.fireEvent(new FileListChangeEvent());
+        this.fireEvent(new FileSelectedChangeEvent());
+        this.fireEvent(new FileEditStateChangeEvent());
+        this.fireEvent(new FileContentChangeEvent());
     }
 }

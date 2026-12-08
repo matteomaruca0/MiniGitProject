@@ -62,16 +62,41 @@ java -jar frontend/target/minigit-cli-jar-with-dependencies.jar   # CLI
 
 Both clients start with all functionalities disabled: create a new repository or open a saved one to begin.
 
-The CLI prompt shows the open repository and its current branch (e.g. `myrepo(main)> `, or `minigit> ` without a repository).
+The CLI prompt shows the open repository and its current branch (e.g. `myrepo(main)> `, `minigit(main)> ` for a new
+repository never saved, or `minigit> ` without a repository).
 Press `Ctrl+D` to quit the CLI.
+
+### CLI menu
+
+The CLI has neither a menu bar nor a tool bar: when it starts, it prints a welcome message followed by its menu,
+CLI-only commands that do what the GUI menus do.
+
+| Command | Description |
+|---|---|
+| `n` | Create a new repository (*File > New repository...*) |
+| `o` | Open a saved repository (*File > Open repository...*) |
+| `s` | Save the repository (*File > Save repository*); a repository never saved is saved as (`sa`) |
+| `sa` | Save the repository with a name (*File > Save repository as...*) |
+| `p` | Change the preferences (*Edit > Preferences...*) |
+| `h` | Show the available commands (*Help > Help*) |
+| `a` | Show the application info (*Help > About*) |
+| `q` | Quit the application, asking first if there are unsaved changes (*File > Quit*) |
+
+The repository name or path is asked after the command (Q&A 8):
+
+- `o` lists the saved repositories numbered (database): type the number of one, or the name/path of the repository
+  (with the file system there is no list, type the path of the JSON file, the `.json` extension can be left out)
+- `sa` asks the name of the repository (with the file system a path, e.g. `myrepo` saves `myrepo.json` in the current
+  directory); a repository already saved there is overwritten only if you answer `y`, `n` asks another name
+
+Typing nothing goes back to the prompt without opening or saving anything.
+Once a repository is open, the CLI prints the commands on the repository (below).
 
 ### Commands
 
-Commands are the same in the CLI and in the GUI command line, except `ls`, CLI only: the GUI already provides a file manager.
-
-`help`, `about` and `preferences` open in the GUI the same dialogs as the menu (*Help > Help*, *Help > About*,
-*Edit > Preferences...*), while the CLI shows them on the terminal. `help` lists every command in both clients,
-also the CLI only ones (marked as such).
+The GUI command line offers only the filesystem and VCS commands below (and `clear`): preferences, help, about and quit
+are in the GUI menus, and in the CLI menu above (CLI only). `ls` is offered by both, although the GUI already provides
+a file manager. The help lists every command in both clients, also the CLI only ones (marked as such).
 
 Command names are never translated, their output is.
 
@@ -87,10 +112,7 @@ Command names are never translated, their output is.
 | `checkout BRANCH` | Switch to an existing branch |
 | `checkout -b BRANCH` | Create a new branch and switch to it |
 | `merge BRANCH` | Merge the given branch into the current one |
-| `clear` | Clear the output area |
-| `help` | Show the available commands with their synopsis and a short description |
-| `about` | Show the application info |
-| `preferences` | Change the preferences |
+| `clear` | Clear the output area of the GUI (does nothing in the CLI) |
 
 Command feedback:
 
@@ -118,7 +140,7 @@ Preferences are saved as a human-readable file in the user home directory and ar
 | `language` | `en-US`, `it-CH` |
 | `persistence` | `filesystem`, `database` |
 
-They are changed in the GUI with *Edit > Preferences...*, in the CLI with `preferences`: it asks the language and then the persistence,
+They are changed in the GUI with *Edit > Preferences...*, in the CLI with `p`: it asks the language and then the persistence,
 showing the supported values numbered and the current one marked. Type the number of a value, or nothing to keep the current one;
 a wrong answer asks the question again.
 

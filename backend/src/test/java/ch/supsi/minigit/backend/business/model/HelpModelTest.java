@@ -1,12 +1,15 @@
 package ch.supsi.minigit.backend.business.model;
 
+import ch.supsi.minigit.backend.application.BackendDiModule;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.interpreter.CommandRegistry;
+import ch.supsi.minigit.backend.business.interpreter.CommandRegistryInterface;
 import ch.supsi.minigit.backend.business.interpreter.CommandSynopsis;
 import ch.supsi.minigit.backend.business.interpreter.command.ClearCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.HelpCommand;
 import ch.supsi.minigit.backend.business.interpreter.command.NotImplementedCommand;
 import ch.supsi.minigit.backend.dataaccess.properties.TranslationsPropertiesDataAccess;
+import com.google.inject.Guice;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -15,18 +18,25 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HelpModelTest {
 
+    // the registry with the commands of the requirements, wired as in the application
+    private static CommandRegistryInterface requiredCommands() {
+        return Guice.createInjector(new BackendDiModule()).getInstance(CommandRegistryInterface.class);
+    }
+
     // the real translations, to check the exact descriptions;
     // the protected constructor is reached through an anonymous subclass
     private static TranslationsBusinessInterface translations(String language) {
-        return new TranslationsModel(TranslationsPropertiesDataAccess.getInstance(), language) {};
+        return new TranslationsModel(new TranslationsPropertiesDataAccess() {}, language) {};
     }
 
-    // the help of a registry that knows only clear, help and ls, in the given language (no command is for the CLI only);
+    // the help of a registry that knows only clear, help and ls, in the given language;
     // the protected constructor of the empty registry is reached through an anonymous subclass
     private static HelpModel helpModel(String language) {
+        HelpModel helpModel = new HelpModel(requiredCommands(), translations("en-US"));
+
         CommandRegistry registry = new CommandRegistry() {};
         registry.register(new ClearCommand());
-        registry.register(new HelpCommand());
+        registry.register(new HelpCommand(helpModel));
         registry.register(new NotImplementedCommand("ls"));
 
         return new HelpModel(registry, translations(language));
@@ -34,7 +44,7 @@ class HelpModelTest {
 
     @Test
     void theHelpShowsEveryCommand() {
-        HelpModel helpModel = new HelpModel(CommandRegistry.getInstance(), translations("en-US"));
+        HelpModel helpModel = new HelpModel(requiredCommands(), translations("en-US"));
 
         // the synopses at the start of the lines, without the padding before the descriptions
         List<String> synopses = helpModel.getHelp().stream()
@@ -43,7 +53,7 @@ class HelpModelTest {
 
         assertEquals(List.of("touch FILE...", "rm FILE...", "ls [-l] [FILE...]", "cat FILE...", "commit -m \"message\" FILE...",
                 "branch -l", "branch -s", "branch -d BRANCH", "checkout BRANCH", "checkout -b BRANCH", "merge BRANCH",
-                "clear", "help", "about", "preferences", "quit"), synopses);
+                "clear", "help"), synopses);
     }
 
     @Test

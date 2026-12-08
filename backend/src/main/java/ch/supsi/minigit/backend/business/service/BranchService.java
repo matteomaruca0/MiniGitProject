@@ -2,17 +2,18 @@ package ch.supsi.minigit.backend.business.service;
 
 import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
-import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.exceptions.BranchAlreadyExistsException;
 import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
+import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
+import ch.supsi.minigit.backend.business.exceptions.MergeIntoItselfException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.exceptions.NothingToCommitException;
 import ch.supsi.minigit.backend.business.exceptions.UncommittedChangesException;
-import ch.supsi.minigit.backend.business.model.RepositoryModel;
+import com.google.inject.Inject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,22 +21,11 @@ import java.util.Objects;
 
 public class BranchService implements BranchBusinessInterface {
 
-    private static BranchService myself;
     private final RepositoryBusinessInterface repositoryModel;
 
+    @Inject
     protected BranchService(RepositoryBusinessInterface repositoryModel) {
         this.repositoryModel = repositoryModel;
-    }
-
-    private BranchService() {
-        this(RepositoryModel.getInstance());
-    }
-
-    public static BranchService getInstance() {
-        if (myself == null) {
-            myself = new BranchService();
-        }
-        return myself;
     }
 
     @Override
@@ -52,36 +42,50 @@ public class BranchService implements BranchBusinessInterface {
                 .toList();
     }
 
+    // STATUS (branch -s): the changes of the current branch since its last commit
+
     @Override
-    public BranchStatusDTO branchStatus() {
+    public List<String> addedFiles() {
+        List<String> addedFiles = new ArrayList<>();
+
+        // i file mai committati
+        for (File file : this.currentBranch().getFiles()) {
+            if (file.getCommittedContent() == null) {
+                addedFiles.add(file.getNameFile());
+            }
+        }
+
+        return addedFiles.stream().sorted().toList();
+    }
+
+    @Override
+    public List<String> modifiedFiles() {
+        List<String> modifiedFiles = new ArrayList<>();
+
+        // i file committati il cui contenuto è cambiato dall'ultimo commit
+        for (File file : this.currentBranch().getFiles()) {
+            if (file.getCommittedContent() != null && !file.getContentFile().equals(file.getCommittedContent())) {
+                modifiedFiles.add(file.getNameFile());
+            }
+        }
+
+        return modifiedFiles.stream().sorted().toList();
+    }
+
+    @Override
+    public List<String> deletedFiles() {
+        // i file committati ed eliminati dall'ultimo commit
+        return this.currentBranch().getDeletedFiles().stream().sorted().toList();
+    }
+
+    // il branch corrente del repository aperto
+    private Branch currentBranch() {
         Repository repository = this.repositoryModel.getCurrentRepository();
         if (repository == null || repository.getCurrentBranch() == null) {
             throw new NoRepositoryOpenException();
         }
 
-        Branch currentBranch = repository.getCurrentBranch();
-
-        List<String> addedFiles = new ArrayList<>();
-        List<String> modifiedFiles = new ArrayList<>();
-
-        // Scansiono dei file presenti nel branch
-        for (File file : currentBranch.getFiles()) {
-            if (file.getCommittedContent() == null) { //qui si controlla se la repository abbia quel file già (quindi si loada dalla persistenza la repo e si vede se ha quel file)
-                addedFiles.add(file.getNameFile());
-            } else if (!file.getContentFile().equals(file.getCommittedContent())) {
-                modifiedFiles.add(file.getNameFile());
-            }
-        }
-
-        // Scansiono i file eliminati nel branch
-        List<String> deletedFiles = new ArrayList<>(currentBranch.getDeletedFiles());
-
-        // Creo il DTO
-        return new BranchStatusDTO(
-                addedFiles.stream().sorted().toList(),
-                modifiedFiles.stream().sorted().toList(),
-                deletedFiles.stream().sorted().toList()
-        );
+        return repository.getCurrentBranch();
     }
 
     @Override
@@ -110,6 +114,10 @@ public class BranchService implements BranchBusinessInterface {
 
         if (repository == null) {
             throw new NoRepositoryOpenException();
+        }
+
+        if (branchName == null || branchName.isBlank() || branchName.length() > Branch.MAX_NAME_LENGTH) {
+            throw new InvalidNameException(branchName);
         }
 
         if (this.hasPendingModifications()) {
@@ -144,6 +152,10 @@ public class BranchService implements BranchBusinessInterface {
 
         Branch targetBranch = repository.getCurrentBranch();
 
+        if (sourceBranch == targetBranch) {
+            throw new MergeIntoItselfException(branchName);
+        }
+
         targetBranch.mergeFrom(sourceBranch);
 
         return "branch.merge";
@@ -154,6 +166,11 @@ public class BranchService implements BranchBusinessInterface {
         Repository repository = this.repositoryModel.getCurrentRepository();
         if (repository == null || repository.getCurrentBranch() == null) {
             throw new NoRepositoryOpenException();
+        }
+
+        // Un commit senza file non ha nulla da committare
+        if (fileNames == null || fileNames.isEmpty()) {
+            throw new NothingToCommitException();
         }
 
         // Controllo quali file esistono e quali no, se c'è anche solo un file inesistente non faccio il commit
@@ -184,8 +201,6 @@ public class BranchService implements BranchBusinessInterface {
 
     //hasmodifications
     private boolean hasPendingModifications() throws NoRepositoryOpenException {
-        BranchStatusDTO branchStatusDTO = this.branchStatus();
-
-        return !(branchStatusDTO.addedFiles().isEmpty() && branchStatusDTO.deletedFiles().isEmpty() && branchStatusDTO.modifiedFiles().isEmpty());
+        return !(this.addedFiles().isEmpty() && this.deletedFiles().isEmpty() && this.modifiedFiles().isEmpty());
     }
 }

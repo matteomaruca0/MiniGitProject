@@ -2,6 +2,7 @@ package ch.supsi.minigit.frontend.command;
 
 import ch.supsi.minigit.frontend.controller.BranchEventController;
 
+//No usage because to switch we use only command line (can be removed)
 public class CheckoutBranchCommand implements Command{
 
     private final BranchEventController receiver;

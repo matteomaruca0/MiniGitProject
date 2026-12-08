@@ -4,8 +4,7 @@ import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.interpreter.CommandSynopsis;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
-import ch.supsi.minigit.backend.business.model.TranslationsModel;
-import ch.supsi.minigit.backend.business.service.BranchService;
+import com.google.inject.Inject;
 
 import java.util.List;
 
@@ -14,10 +13,7 @@ public class CheckoutCommand extends RepositoryCommand{
     private final BranchBusinessInterface branchService;
     private final TranslationsBusinessInterface translationModel;
 
-    public CheckoutCommand() {
-        this(BranchService.getInstance(), TranslationsModel.getInstance());
-    }
-
+    @Inject
     protected CheckoutCommand(BranchBusinessInterface branchService, TranslationsBusinessInterface translationModel){
         super("checkout");
         this.branchService = branchService;
@@ -31,11 +27,11 @@ public class CheckoutCommand extends RepositoryCommand{
 
         if (branchName != null && !branchName.isBlank()) {
             if (command.synopsis() == CommandSynopsis.CHECKOUT){
-                return List.of(this.translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName);
+                return List.of(this.translationModel.translate(this.branchService.checkout(branchName), branchName));
             }
 
             if (command.synopsis() == CommandSynopsis.CHECKOUT_NEW_BRANCH){
-                return List.of(this.translationModel.translate(this.branchService.newBranch(branchName)) + " " + branchName, this.translationModel.translate(this.branchService.checkout(branchName)) + " " + branchName);
+                return List.of(this.translationModel.translate(this.branchService.newBranch(branchName), branchName), this.translationModel.translate(this.branchService.checkout(branchName), branchName));
             }
 
         }

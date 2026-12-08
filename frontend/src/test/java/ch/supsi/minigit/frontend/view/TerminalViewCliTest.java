@@ -1,18 +1,13 @@
 package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.command.Command;
-import ch.supsi.minigit.frontend.command.ExecuteCliCommandCommand;
-import ch.supsi.minigit.frontend.command.QuitCommand;
-import ch.supsi.minigit.frontend.command.ShowAboutCommand;
-import ch.supsi.minigit.frontend.command.ShowHelpCommand;
-import ch.supsi.minigit.frontend.command.ShowPreferencesCommand;
+import ch.supsi.minigit.frontend.command.ExecuteVCSCommandCommand;
 import ch.supsi.minigit.frontend.console.CliConsole;
-import ch.supsi.minigit.frontend.controller.AboutEventController;
 import ch.supsi.minigit.frontend.controller.CommandEventController;
-import ch.supsi.minigit.frontend.controller.HelpEventController;
-import ch.supsi.minigit.frontend.controller.PreferencesEventController;
-import ch.supsi.minigit.frontend.controller.QuitEventController;
+import ch.supsi.minigit.frontend.event.QuitEvent;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.view.CLI.CliMenuCommand;
+import ch.supsi.minigit.frontend.view.CLI.TerminalViewCli;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
@@ -21,8 +16,10 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,152 +28,151 @@ import static org.mockito.Mockito.*;
 
 class TerminalViewCliTest {
 
+    // the lines printed by println end with the line separator of the system (\r\n on Windows)
+    private static final String NL = System.lineSeparator();
+
+    // what the terminal prints when it starts, before the first prompt: the welcome, the menu of the CLI
+    // (the translations are mocked: every description is its key), the hint and an empty line
+    private static final String START = lines("cli.welcome",
+            "n  -> help.new.repository",
+            "o  -> help.open.repository",
+            "s  -> help.save.repository",
+            "sa -> help.save.repository.as",
+            "p  -> help.preferences",
+            "a  -> help.about",
+            "q  -> help.quit",
+            "cli.helpHint",
+            "");
+
     // the model and the controller are mocked: the view is tested alone
     private MiniGitModel model;
 
     private CommandEventController controller;
 
-    private PreferencesEventController preferencesController;
+    // the mocked Command of every entry of the menu of the CLI
+    private Map<CliMenuCommand, Command> menuCommands;
 
-    private HelpEventController helpController;
-
-    private AboutEventController aboutController;
-
-    private QuitEventController quitController;
+    // the terminal of the last run, e.g. to notify it the quit
+    private TerminalViewCli view;
 
     @BeforeEach
     void setUp() {
         this.model = mock(MiniGitModel.class);
-        when(this.model.translate("cli.welcome")).thenReturn("welcome");
+        when(this.model.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(this.model.getCurrentRepositoryName()).thenReturn(Optional.empty());
         when(this.model.getCurrentBranchName()).thenReturn(Optional.empty());
-        when(this.model.getCurrentCommandOutput()).thenReturn(List.of());
+        // the feedback of the previous commands: the terminal is not cleared
+        when(this.model.getFeedbackMessages()).thenReturn(List.of("feedback"));
 
         this.controller = mock(CommandEventController.class);
-        this.preferencesController = mock(PreferencesEventController.class);
-        this.helpController = mock(HelpEventController.class);
-        this.aboutController = mock(AboutEventController.class);
-        this.quitController = mock(QuitEventController.class);
+
+        this.menuCommands = new EnumMap<>(CliMenuCommand.class);
+        for (CliMenuCommand menuCommand : CliMenuCommand.values()) {
+            this.menuCommands.put(menuCommand, mock(Command.class));
+        }
     }
 
     // runs the terminal on the given input lines and returns what it printed
     private String run(String... lines) {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         ByteArrayInputStream input = new ByteArrayInputStream(String.join("\n", lines).getBytes(StandardCharsets.UTF_8));
-        // the protected constructor of the console is reached through an anonymous subclass
-        TerminalViewCli view = new TerminalViewCli(new CliConsole(input, new PrintStream(output, true, StandardCharsets.UTF_8)) {});
+        // the protected constructors of the console and of the view are reached through anonymous subclasses
+        this.view = new TerminalViewCli(new CliConsole(input, new PrintStream(output, true, StandardCharsets.UTF_8)) {}) {};
 
         HashMap<String, Command> commands = new HashMap<>();
-        commands.put("executeCliCommandCommand", new ExecuteCliCommandCommand(this.controller));
-        commands.put("showPreferencesCommand", new ShowPreferencesCommand(this.preferencesController));
-        commands.put("showHelpCommand", new ShowHelpCommand(this.helpController));
-        commands.put("showAboutCommand", new ShowAboutCommand(this.aboutController));
-        commands.put("quitCommand", new QuitCommand(this.quitController));
-        view.initialize(commands, this.model);
+        commands.put("executeVCSCommandCommand", new ExecuteVCSCommandCommand(this.controller));
+        this.menuCommands.forEach((menuCommand, command) -> commands.put(menuCommand.getCommandName(), command));
+        this.view.initialize(commands, this.model);
 
-        // like the real controller, the mocked one updates the view after every command
-        doAnswer(invocation -> {
-            view.update();
-            return null;
-        }).when(this.controller).executeCliCommand(anyString());
-
-        view.run();
+        this.view.run();
 
         return output.toString(StandardCharsets.UTF_8);
     }
 
-    // the lines printed by println end with the line separator of the system (\r\n on Windows)
     private static String lines(String... lines) {
-        return String.join(System.lineSeparator(), lines);
+        return String.join(NL, lines) + NL;
     }
 
+    private Command menuCommand(CliMenuCommand menuCommand) {
+        return this.menuCommands.get(menuCommand);
+    }
+
+    // START
+
     @Test
-    void theTerminalStartsWithTheWelcomeAndThePrompt() {
-        assertTrue(run().startsWith(lines("welcome", "minigit> ")));
+    void theTerminalStartsWithTheWelcomeTheMenuOfTheCliTheHintAndThePrompt() {
+        assertTrue(run().startsWith(START + "minigit> "));
     }
 
     @Test
     void theEndOfTheInputEndsTheTerminalOnANewLine() {
         // Ctrl+D: no command is executed
-        assertEquals(lines("welcome", "minigit> ", ""), run());
+        assertEquals(START + "minigit> " + NL, run());
         verifyNoInteractions(this.controller);
     }
 
+    // VCS COMMANDS
+
     @Test
-    void everyLineIsSentToTheControllerInOrder() {
+    void everyOtherLineIsSentToTheControllerInOrder() {
         run("touch a.txt", "ls -l a.txt");
 
         InOrder inOrder = inOrder(this.controller);
-        inOrder.verify(this.controller).executeCliCommand("touch a.txt");
-        inOrder.verify(this.controller).executeCliCommand("ls -l a.txt");
+        inOrder.verify(this.controller).executeCommand("touch a.txt");
+        inOrder.verify(this.controller).executeCommand("ls -l a.txt");
     }
 
     @Test
-    void aSuccessfulCommandPrintsOnlyTheNextPrompt() {
-        assertEquals(lines("welcome", "minigit> minigit> ", ""), run("touch a.txt"));
+    void aCommandIsFollowedByAnEmptyLineAndTheNextPrompt() {
+        // the output of the command is printed by the user feedback view, notified by the model
+        assertEquals(START + "minigit> " + NL + "minigit> " + NL, run("touch a.txt"));
     }
 
     @Test
-    void theOutputOfACommandIsPrintedOneLinePerLineBeforeTheNextPrompt() {
-        when(this.model.getCurrentCommandOutput()).thenReturn(List.of("push: command not found"), List.of("main", "dev"));
+    void theLinesOfTheMenuAreNotSentToTheController() {
+        run("n", "o", "s", "sa", "p", "a");
 
-        assertEquals(lines("welcome", "minigit> push: command not found", "minigit> main", "dev", "minigit> ", ""),
-                run("push", "branch -l"));
+        verifyNoInteractions(this.controller);
+    }
+
+    // MENU OF THE CLI: it does what the menus of the GUI do
+
+    @Test
+    void everyLetterOfTheMenuExecutesItsCommand() {
+        run("n", "o", "s", "sa", "p", "a");
+
+        for (CliMenuCommand menuCommand : List.of(CliMenuCommand.NEW_REPOSITORY, CliMenuCommand.OPEN_REPOSITORY,
+                CliMenuCommand.SAVE_REPOSITORY, CliMenuCommand.SAVE_REPOSITORY_AS, CliMenuCommand.PREFERENCES,
+                CliMenuCommand.ABOUT)) {
+            verify(menuCommand(menuCommand)).execute();
+        }
+        verify(menuCommand(CliMenuCommand.QUIT), never()).execute();
     }
 
     @Test
-    void clearClearsTheScreen() {
-        when(this.model.hasClearedOutput()).thenReturn(true);
+    void theLettersOfTheMenuIgnoreTheSpacesAround() {
+        run("  sa ");
 
-        assertEquals(lines("welcome", "minigit> \033[H\033[2Jminigit> ", ""), run("clear"));
+        verify(menuCommand(CliMenuCommand.SAVE_REPOSITORY_AS)).execute();
+        verify(menuCommand(CliMenuCommand.SAVE_REPOSITORY), never()).execute();
     }
 
     @Test
-    void preferencesShowsThePreferencesAfterTheCommand() {
-        when(this.model.hasRequestedPreferences()).thenReturn(true);
+    void theLettersOfTheMenuAreCaseSensitive() {
+        run("N");
 
-        run("preferences");
-
-        InOrder inOrder = inOrder(this.controller, this.preferencesController);
-        inOrder.verify(this.controller).executeCliCommand("preferences");
-        inOrder.verify(this.preferencesController).showPreferences();
+        verify(menuCommand(CliMenuCommand.NEW_REPOSITORY), never()).execute();
+        verify(this.controller).executeCommand("N");
     }
 
-    @Test
-    void helpShowsTheHelpAfterTheCommand() {
-        when(this.model.hasRequestedHelp()).thenReturn(true);
-
-        run("help");
-
-        InOrder inOrder = inOrder(this.controller, this.helpController);
-        inOrder.verify(this.controller).executeCliCommand("help");
-        inOrder.verify(this.helpController).showHelp();
-    }
-
-    @Test
-    void aboutShowsTheApplicationInfoAfterTheCommand() {
-        when(this.model.hasRequestedAbout()).thenReturn(true);
-
-        run("about");
-
-        InOrder inOrder = inOrder(this.controller, this.aboutController);
-        inOrder.verify(this.controller).executeCliCommand("about");
-        inOrder.verify(this.aboutController).showAbout();
-    }
-
-    @Test
-    void theOtherCommandsDoNotShowAnything() {
-        run("touch a.txt", "clear");
-
-        verifyNoInteractions(this.preferencesController, this.helpController, this.aboutController, this.quitController);
-    }
+    // PROMPT
 
     @Test
     void thePromptShowsTheOpenRepositoryAndItsCurrentBranch() {
         when(this.model.getCurrentRepositoryName()).thenReturn(Optional.of("myrepo"));
         when(this.model.getCurrentBranchName()).thenReturn(Optional.of("main"));
 
-        assertEquals(lines("welcome", "myrepo(main)> ", ""), run());
+        assertEquals(START + "myrepo(main)> " + NL, run());
     }
 
     @Test
@@ -184,41 +180,47 @@ class TerminalViewCliTest {
         when(this.model.getCurrentRepositoryName()).thenReturn(Optional.of("myrepo"));
         when(this.model.getCurrentBranchName()).thenReturn(Optional.of("main"), Optional.of("dev"));
 
-        assertEquals(lines("welcome", "myrepo(main)> myrepo(dev)> ", ""), run("checkout dev"));
+        assertEquals(START + "myrepo(main)> " + NL + "myrepo(dev)> " + NL, run("checkout dev"));
+    }
+
+    @Test
+    void thePromptOfANewRepositoryShowsItsCurrentBranch() {
+        // a new repository has a name only once it is saved
+        when(this.model.isOpenRepo()).thenReturn(true);
+        when(this.model.getCurrentBranchName()).thenReturn(Optional.of("main"));
+
+        assertEquals(START + "minigit(main)> " + NL, run());
     }
 
     @Test
     void thePromptShowsOnlyTheRepositoryWithoutACurrentBranch() {
         when(this.model.getCurrentRepositoryName()).thenReturn(Optional.of("myrepo"));
 
-        assertEquals(lines("welcome", "myrepo> ", ""), run());
+        assertEquals(START + "myrepo> " + NL, run());
     }
 
     // QUIT
 
     @Test
     void quitEndsTheTerminalWithoutReadingTheNextLines() {
-        when(this.model.hasRequestedQuit()).thenReturn(true);
-        // the quit controller quits: there are no unsaved changes, or the user confirmed
+        // the quit command quits (no unsaved changes, or the user confirmed): the model notifies the terminal
         doAnswer(invocation -> {
-            when(this.model.isQuitting()).thenReturn(true);
+            this.view.onQuitEvent(new QuitEvent());
             return null;
-        }).when(this.quitController).quit();
+        }).when(menuCommand(CliMenuCommand.QUIT)).execute();
 
         // the line of the prompt was ended by the Enter of quit
-        assertEquals(lines("welcome", "minigit> "), run("quit", "touch a.txt"));
-        verify(this.controller).executeCliCommand("quit");
-        verify(this.controller, never()).executeCliCommand("touch a.txt");
+        assertEquals(START + "minigit> ", run("q", "touch a.txt"));
+        verify(menuCommand(CliMenuCommand.QUIT)).execute();
+        verifyNoInteractions(this.controller);
     }
 
     @Test
     void theTerminalGoesOnIfTheUserDoesNotQuit() {
-        // the user did not quit without saving
-        when(this.model.hasRequestedQuit()).thenReturn(true, false);
+        // the user did not quit without saving: no quit event
+        run("q", "touch a.txt");
 
-        run("quit", "touch a.txt");
-
-        verify(this.quitController).quit();
-        verify(this.controller).executeCliCommand("touch a.txt");
+        verify(menuCommand(CliMenuCommand.QUIT)).execute();
+        verify(this.controller).executeCommand("touch a.txt");
     }
 }

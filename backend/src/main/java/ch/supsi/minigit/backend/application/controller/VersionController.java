@@ -1,47 +1,27 @@
 package ch.supsi.minigit.backend.application.controller;
 
+import ch.supsi.minigit.backend.application.dto.AboutInfoDTO;
 import ch.supsi.minigit.backend.application.interfaces.VersionBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.VersionControllerInterface;
-import ch.supsi.minigit.backend.business.model.VersionModel;
-
-import java.time.Instant;
-import java.util.List;
+import com.google.inject.Inject;
 
 public class VersionController implements VersionControllerInterface {
 
-    private static VersionController myself;
-
     private final VersionBusinessInterface versionModel;
 
+    @Inject
     protected VersionController(VersionBusinessInterface versionModel) {
         this.versionModel = versionModel;
     }
 
-    public static VersionController getInstance() {
-        if (myself == null) {
-            myself = new VersionController(VersionModel.getInstance());
-        }
-
-        return myself;
-    }
-
     @Override
-    public String getApplicationName() {
-        return this.versionModel.getApplicationName();
-    }
-
-    @Override
-    public String getVersion() {
-        return this.versionModel.getVersion();
-    }
-
-    @Override
-    public Instant getBuildDate() {
-        return this.versionModel.getBuildDate();
-    }
-
-    @Override
-    public List<String> getDevelopers() {
-        return this.versionModel.getDevelopers();
+    public AboutInfoDTO getAboutInfo() {
+        // il business restituisce i singoli valori, il controller li mette in un DTO per il frontend
+        return new AboutInfoDTO(
+                this.versionModel.getApplicationName(),
+                this.versionModel.getVersion(),
+                this.versionModel.getBuildDate(),
+                this.versionModel.getDevelopers()
+        );
     }
 }

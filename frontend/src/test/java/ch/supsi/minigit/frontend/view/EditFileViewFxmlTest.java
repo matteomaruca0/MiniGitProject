@@ -1,12 +1,8 @@
 package ch.supsi.minigit.frontend.view;
 
-import ch.supsi.minigit.backend.application.controller.MiniGitControllerFacade;
-import ch.supsi.minigit.backend.business.model.RepositoryModel;
+import ch.supsi.minigit.backend.application.interfaces.MiniGitControllerFacadeInterface;
 import ch.supsi.minigit.frontend.BaseFxTest;
 import ch.supsi.minigit.frontend.MainFx;
-import ch.supsi.minigit.frontend.controller.CommandExecutionController;
-import ch.supsi.minigit.frontend.controller.FileController;
-import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -14,7 +10,6 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.Start;
@@ -35,20 +30,10 @@ class EditFileViewFxmlTest extends BaseFxTest {
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // @Start runs before the @BeforeEach of BaseFxTest: the application must get a new model and new controllers,
-        // and the repository of the backend, shared by all the tests, must be closed as when the GUI starts (Q&A 7)
-        RepositoryModel.getInstance().setCurrentRepository(null);
-        setSingleton(MiniGitModel.class, null);
-        setSingleton(CommandExecutionController.class, null);
-        setSingleton(RepositoryController.class, null);
-        setSingleton(FileController.class, null);
-        this.model = MiniGitModel.getInstance();
-        new MainFx().start(stage);
-    }
-
-    @AfterEach
-    void closeTheRepository() {
-        RepositoryModel.getInstance().setCurrentRepository(null);
+        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
+        MainFx application = this.newApplication();
+        this.model = instance(MiniGitModel.class);
+        application.start(stage);
     }
 
     @Test
@@ -92,7 +77,7 @@ class EditFileViewFxmlTest extends BaseFxTest {
         robot.interact(() -> textEditor(robot).setText("hello"));
 
         assertEquals(Optional.of("hello"), this.model.getEditedContent());
-        assertEquals("", MiniGitControllerFacade.getInstance().readContent("a.txt"));
+        assertEquals(Optional.of(""), instance(MiniGitControllerFacadeInterface.class).readContent("a.txt"));
     }
 
     @Test
@@ -103,7 +88,7 @@ class EditFileViewFxmlTest extends BaseFxTest {
 
         robot.interact(() -> robot.lookup("#saveFileButton").queryButton().fire());
 
-        assertEquals("hello", MiniGitControllerFacade.getInstance().readContent("a.txt"));
+        assertEquals(Optional.of("hello"), instance(MiniGitControllerFacadeInterface.class).readContent("a.txt"));
         assertFalse(textEditor(robot).isEditable());
         assertEquals("hello", textEditor(robot).getText());
         assertTrue(robot.lookup("#saveFileButton").queryButton().isDisabled());
@@ -188,7 +173,7 @@ class EditFileViewFxmlTest extends BaseFxTest {
         robot.interact(() -> robot.lookup("#resetButton").queryButton().fire());
 
         assertEquals("saved", textEditor(robot).getText());
-        assertEquals("saved", MiniGitControllerFacade.getInstance().readContent("a.txt"));
+        assertEquals(Optional.of("saved"), instance(MiniGitControllerFacadeInterface.class).readContent("a.txt"));
         assertFalse(textEditor(robot).isEditable());
         assertEquals(Optional.empty(), this.model.getEditedFile());
         assertTrue(robot.lookup("#resetButton").queryButton().isDisabled());
@@ -222,11 +207,11 @@ class EditFileViewFxmlTest extends BaseFxTest {
                 .toList();
     }
 
-    // a new repository with the given files, the last one selected
+    // a new repository with the given files, the last one selected (on the JavaFX thread: the model notifies the views)
     private void newRepositoryWithFiles(FxRobot robot, String... fileNames) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
         for (String fileName : fileNames) {
-            this.model.createFile(fileName);
+            robot.interact(() -> this.model.createFile(fileName));
         }
         executeCommand(robot, "clear");
     }

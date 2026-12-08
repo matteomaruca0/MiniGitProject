@@ -2,6 +2,7 @@ package ch.supsi.minigit.frontend.view;
 
 import ch.supsi.minigit.frontend.console.CliConsole;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.view.CLI.AboutViewCli;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -41,15 +42,14 @@ class AboutViewCliTest {
         when(this.model.translate("about.versionWithBuildDate", "1.0", BACKEND_BUILD_DATE)).thenReturn("1.0 (backend build)");
     }
 
-    // updates and shows the view, like the controller does, and returns what it printed
+    // shows the view, like the controller does, and returns what it printed
     private String show() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
-        // the protected constructor of the console is reached through an anonymous subclass
+        // the protected constructors of the console and of the view are reached through anonymous subclasses
         AboutViewCli view = new AboutViewCli(new CliConsole(new ByteArrayInputStream(new byte[0]),
-                new PrintStream(output, true, StandardCharsets.UTF_8)) {});
+                new PrintStream(output, true, StandardCharsets.UTF_8)) {}) {};
         view.initialize(new HashMap<>(), this.model);
 
-        view.update();
         view.show();
 
         return output.toString(StandardCharsets.UTF_8);

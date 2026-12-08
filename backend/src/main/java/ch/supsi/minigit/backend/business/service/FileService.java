@@ -2,8 +2,6 @@ package ch.supsi.minigit.backend.business.service;
 
 import ch.supsi.minigit.backend.application.interfaces.FileBusinessInterface;
 import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
-import ch.supsi.minigit.backend.business.dto.FileItemDTO;
-import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
@@ -11,7 +9,7 @@ import ch.supsi.minigit.backend.business.exceptions.FileAlreadyExistsException;
 import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
-import ch.supsi.minigit.backend.business.model.RepositoryModel;
+import com.google.inject.Inject;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -22,18 +20,11 @@ import java.util.stream.Collectors;
 
 //Chiedere se i metodi vanno lasciati al file anche se in realta li aggiungiamo al branch
 public class FileService implements FileBusinessInterface {
-    private static FileService myself;
     private final RepositoryBusinessInterface repositoryModel;
 
-    private FileService() {
-        this.repositoryModel = RepositoryModel.getInstance();
-    }
-
-    public static FileService getInstance() {
-        if (myself == null) {
-            myself = new FileService();
-        }
-        return myself;
+    @Inject
+    protected FileService(RepositoryBusinessInterface repositoryModel) {
+        this.repositoryModel = repositoryModel;
     }
 
     @Override
@@ -44,7 +35,6 @@ public class FileService implements FileBusinessInterface {
             File file = findFile(branch, name);
             if (file == null) {
                 branch.addFile(new File(name, "", branch));
-                branch.getDeletedFiles().remove(name);
                 branch.getRepository().markUnsavedChanges();
             } else {
                 throw new FileAlreadyExistsException(name);
@@ -60,23 +50,18 @@ public class FileService implements FileBusinessInterface {
             if (file == null) {
                 throw new FileNotFoundException(name);
             }
-            // TODO (branch status): a removed file that was committed must appear as deleted in branch -s
-            branch.getFiles().remove(file);
-            if (file.getCommittedContent() != null) {
-                branch.getDeletedFiles().add(name);
-            }
+            branch.removeFile(file);
             branch.getRepository().markUnsavedChanges();
         }
     }
 
     @Override
-    public List<FileItemDTO> listFiles(String... names) {
+    public List<File> listFiles(String... names) {
         Branch branch = currentBranch();
         Set<String> requestedNames = Arrays.stream(names).collect(Collectors.toSet());
         return branch.getFiles().stream()
                 .filter(file -> requestedNames.isEmpty() || requestedNames.contains(file.getNameFile()))
                 .sorted(Comparator.comparing(File::getNameFile))
-                .map(this::toDto)
                 .toList();
     }
 
@@ -112,9 +97,10 @@ public class FileService implements FileBusinessInterface {
         file.setContentFile(file.getSavedContent());
     }
 
-    private FileItemDTO toDto(File file) {
-        boolean unsaved = !file.getContentFile().equals(file.getSavedContent());
-        return new FileItemDTO(file.getNameFile(), unsaved, file.getLastCommit());
+    @Override
+    public boolean hasPendingEdits(File file) {
+        // modifiche scritte nell'editor ma né salvate né annullate
+        return !file.getContentFile().equals(file.getSavedContent());
     }
 
     private Branch currentBranch() {
@@ -140,16 +126,16 @@ public class FileService implements FileBusinessInterface {
     }
 
     @Override
-    public boolean saveFileContent(SaveFileRequest request) {
+    public boolean saveFileContent(String name, String content) {
         Branch branch = currentBranch();
-        File file = findFile(branch, request.name());
+        File file = findFile(branch, name);
 
         if (file == null) {
-            throw new FileNotFoundException(request.name());
+            throw new FileNotFoundException(name);
         }
 
-        file.setContentFile(request.content());
-        file.setSavedContent(request.content());
+        file.setContentFile(content);
+        file.setSavedContent(content);
         file.setLastModified(LocalDateTime.now());
         branch.getRepository().markUnsavedChanges();
 
