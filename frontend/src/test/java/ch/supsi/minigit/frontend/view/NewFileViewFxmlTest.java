@@ -1,12 +1,9 @@
 package ch.supsi.minigit.frontend.view;
 
-import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import ch.supsi.minigit.frontend.BaseFxTest;
 import ch.supsi.minigit.frontend.MainFx;
-import ch.supsi.minigit.frontend.controller.CommandExecutionController;
-import ch.supsi.minigit.frontend.controller.FileController;
-import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
+import ch.supsi.minigit.frontend.view.GUI.NewFileViewFxml;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
@@ -34,22 +31,16 @@ class NewFileViewFxmlTest extends BaseFxTest {
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // @Start runs before the @BeforeEach of BaseFxTest: the application must get a new model and new controllers,
-        // and the repository of the backend, shared by all the tests, must be closed as when the GUI starts (Q&A 7)
-        RepositoryModel.getInstance().setCurrentRepository(null);
-        setSingleton(MiniGitModel.class, null);
-        setSingleton(CommandExecutionController.class, null);
-        setSingleton(RepositoryController.class, null);
-        setSingleton(FileController.class, null);
-        this.model = MiniGitModel.getInstance();
-        new MainFx().start(stage);
+        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
+        MainFx application = this.newApplication();
+        this.model = instance(MiniGitModel.class);
+        application.start(stage);
     }
 
     // a failed test must not leave the dialog open
     @AfterEach
-    void closeTheDialogAndTheRepository(FxRobot robot) {
-        robot.interact(() -> NewFileViewFxml.getInstance().close());
-        RepositoryModel.getInstance().setCurrentRepository(null);
+    void closeTheDialog(FxRobot robot) {
+        robot.interact(() -> instance(NewFileViewFxml.class).close());
     }
 
     @Test
@@ -72,7 +63,7 @@ class NewFileViewFxmlTest extends BaseFxTest {
 
         robot.interact(() -> robot.lookup("#newFileButton").queryButton().fire());
 
-        assertTrue(isShowing(NewFileViewFxml.getInstance()));
+        assertTrue(isShowing(instance(NewFileViewFxml.class)));
         assertEquals("", fileNameTextField(robot).getText());
         // an empty name cannot be given
         assertTrue(createButton(robot).isDisabled());
@@ -84,7 +75,7 @@ class NewFileViewFxmlTest extends BaseFxTest {
 
         robot.interact(() -> menuItem(robot, "newFileMenuItem").fire());
 
-        assertTrue(isShowing(NewFileViewFxml.getInstance()));
+        assertTrue(isShowing(instance(NewFileViewFxml.class)));
     }
 
     @Test
@@ -93,7 +84,7 @@ class NewFileViewFxmlTest extends BaseFxTest {
 
         createFile(robot, "a.txt");
 
-        assertFalse(isShowing(NewFileViewFxml.getInstance()));
+        assertFalse(isShowing(instance(NewFileViewFxml.class)));
         assertEquals(List.of("a.txt"), fileManager(robot).getItems());
         assertEquals("a.txt", fileManager(robot).getSelectionModel().getSelectedItem());
         assertEquals(Optional.of("a.txt"), this.model.getSelectedFile());
@@ -108,8 +99,8 @@ class NewFileViewFxmlTest extends BaseFxTest {
 
         createFile(robot, "a.txt");
 
-        assertFalse(isShowing(NewFileViewFxml.getInstance()));
-        assertTrue(feedback(robot).endsWith(this.model.translate("file.error.alreadyExists", "a.txt")));
+        assertFalse(isShowing(instance(NewFileViewFxml.class)));
+        assertTrue(feedback(robot).endsWith(this.model.translate("file.error.alreadyExists", "a.txt")+ "\n"));
         assertEquals(List.of("a.txt"), fileManager(robot).getItems());
     }
 
@@ -119,7 +110,7 @@ class NewFileViewFxmlTest extends BaseFxTest {
 
         createFile(robot, "   ");
 
-        assertTrue(feedback(robot).endsWith(this.model.translate("name.error.invalid", "   ")));
+        assertTrue(feedback(robot).endsWith(this.model.translate("name.error.invalid", "   ")+ "\n"));
         assertEquals(List.of(), fileManager(robot).getItems());
     }
 
@@ -143,7 +134,7 @@ class NewFileViewFxmlTest extends BaseFxTest {
             dialogNode(robot, "#cancelButton", Button.class).fire();
         });
 
-        assertFalse(isShowing(NewFileViewFxml.getInstance()));
+        assertFalse(isShowing(instance(NewFileViewFxml.class)));
         assertEquals(List.of(), fileManager(robot).getItems());
     }
 
@@ -152,7 +143,7 @@ class NewFileViewFxmlTest extends BaseFxTest {
     }
 
     // like the user: New file..., then the name and Create
-    private static void createFile(FxRobot robot, String fileName) {
+    private void createFile(FxRobot robot, String fileName) {
         robot.interact(() -> robot.lookup("#newFileButton").queryButton().fire());
 
         robot.interact(() -> {
@@ -162,15 +153,15 @@ class NewFileViewFxmlTest extends BaseFxTest {
     }
 
     // the dialog is a window of its own: its nodes are found from its pane
-    private static <T extends Node> T dialogNode(FxRobot robot, String query, Class<T> type) {
-        return robot.from(NewFileViewFxml.getInstance().getNode()).lookup(query).queryAs(type);
+    private <T extends Node> T dialogNode(FxRobot robot, String query, Class<T> type) {
+        return robot.from(instance(NewFileViewFxml.class).getNode()).lookup(query).queryAs(type);
     }
 
-    private static TextField fileNameTextField(FxRobot robot) {
+    private TextField fileNameTextField(FxRobot robot) {
         return dialogNode(robot, "#fileNameTextField", TextField.class);
     }
 
-    private static Button createButton(FxRobot robot) {
+    private Button createButton(FxRobot robot) {
         return dialogNode(robot, "#createButton", Button.class);
     }
 

@@ -38,8 +38,7 @@ class BranchVersionTest {
 
         branch.addFile(file);
         branch.commit("add file", List.of("a.txt"));
-        branch.getFiles().remove(file);
-        branch.getDeletedFiles().add("a.txt");
+        branch.removeFile(file);
         branch.commit("delete file", List.of("a.txt"));
 
         assertEquals(Map.of(), branch.getVersions().get(1).getFiles());

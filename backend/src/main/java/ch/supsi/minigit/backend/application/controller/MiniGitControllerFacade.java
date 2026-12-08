@@ -1,15 +1,11 @@
 package ch.supsi.minigit.backend.application.controller;
 
+import ch.supsi.minigit.backend.application.dto.*;
 import ch.supsi.minigit.backend.application.interfaces.*;
-import ch.supsi.minigit.backend.business.dto.BranchStatusDTO;
-import ch.supsi.minigit.backend.business.dto.FileItemDTO;
-import ch.supsi.minigit.backend.business.dto.SaveFileRequest;
 import ch.supsi.minigit.backend.dataaccess.db.config.JpaManager;
+import com.google.inject.Inject;
 
-import java.time.Instant;
-import java.util.List;
-import java.util.Optional;
-import java.util.ResourceBundle;
+import java.util.*;
 
 public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface {
 
@@ -17,8 +13,6 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     // it is the backend's façade
     // it aggregates all backend controllers published methods and provides a unique API to the frontend
     // that is, all frontend models refer to this controller for their requests
-
-    private static MiniGitControllerFacade myself;
 
     private final PreferencesControllerInterface preferencesController;
     private final TranslationsControllerInterface translationsController;
@@ -29,66 +23,51 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     private final VersionControllerInterface versionController;
     private final BranchControllerInterface branchController;
 
+    // the controllers are singletons (see BackendDiModule): the repository controller and the command handler
+    // share the single repository model, which saves the repositories with the persistence of the preferences at startup
+    @Inject
+    protected MiniGitControllerFacade(PreferencesControllerInterface preferencesController,
+                                      TranslationsControllerInterface translationsController,
+                                      RepositoryControllerInterface repositoryController,
+                                      CommandControllerInterface commandController,
+                                      HelpControllerInterface helpController,
+                                      VersionControllerInterface versionController,
+                                      FileControllerInterface fileController,
+                                      BranchControllerInterface branchController,
+                                      JpaManager jpaManager) {
+        this.preferencesController = preferencesController;
+        this.translationsController = translationsController;
+        this.repositoryController = repositoryController;
+        this.commandController = commandController;
+        this.helpController = helpController;
+        this.versionController = versionController;
+        this.fileController = fileController;
+        this.branchController = branchController;
 
-    protected MiniGitControllerFacade() {
-        this.preferencesController = PreferencesController.getInstance();
-        this.translationsController = TranslationsController.getInstance();
-        // the repository controller and the command handler share the single repository model,
-        // which saves the repositories with the persistence of the preferences at startup
-        this.repositoryController = RepositoryController.getInstance();
-        this.commandController = CommandController.getInstance();
-        this.helpController = HelpController.getInstance();
-        this.versionController = VersionController.getInstance();
-        this.fileController = FileController.getInstance();
-        this.branchController = BranchController.getInstance();
-
-        String startupPersistence = this.preferencesController.getPersistence();
+        String startupPersistence = this.preferencesController.getPreferences().persistence();
         if (startupPersistence.equals("database"))
-            this.initPersistence();
+            this.initPersistence(jpaManager);
     }
 
-    private void initPersistence() {
+    private void initPersistence(JpaManager jpaManager) {
         try {
             // Initializes JPA and connects to PostgreSQL Docker container (applies hbm2ddl.auto = update)
-            JpaManager.getInstance().getEntityManagerFactory();
+            jpaManager.getEntityManagerFactory();
         } catch (Exception e) {
             System.err.println("[Backend] Unable to connect to PostgreSQL database: " + e.getMessage());
             System.err.println("[Backend] Ensure the Docker container is running with 'docker compose up -d'.");
         }
     }
 
-    public static MiniGitControllerFacade getInstance() {
-        if (myself == null) {
-            myself = new MiniGitControllerFacade();
-        }
-
-        return myself;
-    }
-
     // PREFERENCES
 
     @Override
-    public String getLanguage() {
-        return this.preferencesController.getLanguage();
+    public PreferencesDTO getPreferences() {
+        return this.preferencesController.getPreferences();
     }
 
     @Override
-    public String getPersistence() {
-        return this.preferencesController.getPersistence();
-    }
-
-    @Override
-    public List<String> getSupportedLanguages() {
-        return this.preferencesController.getSupportedLanguages();
-    }
-
-    @Override
-    public List<String> getSupportedPersistences() {
-        return this.preferencesController.getSupportedPersistences();
-    }
-
-    @Override
-    public String savePreferences(String language, String persistence) {
+    public FeedbackDTO savePreferences(String language, String persistence) {
         return this.preferencesController.savePreferences(language, persistence);
     }
 
@@ -99,26 +78,14 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public ResourceBundle getResourceBundle() {
-        return this.translationsController.getResourceBundle();
+    public TranslationsDTO getTranslations() {
+        return this.translationsController.getTranslations();
     }
 
     // COMMANDS
 
-    // the client of the command line stays in the backend: the frontend chooses the method of its client
-
-//    @Override
-//    public CommandResultInterface executeGuiCommand(String commandLine) {
-//        return this.commandController.executeCommand(commandLine, Client.GUI);
-//    }
-//
-//    @Override
-//    public CommandResultInterface executeCliCommand(String commandLine) {
-//        return this.commandController.executeCommand(commandLine, Client.CLI);
-//    }
-
     @Override
-    public List<String> executeCommand(String commandLine) {
+    public FeedbackDTO executeCommand(String commandLine) {
         return this.commandController.executeCommand(commandLine);
     }
 
@@ -131,18 +98,18 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
 
     // REPOSITORY
     @Override
-    public String newRepository(){
+    public FeedbackDTO newRepository(){
         return this.repositoryController.newRepository();
     }
 
     @Override
-    public String saveRepository(){
+    public FeedbackDTO saveRepository(){
         return this.repositoryController.saveRepository();
     }
 
     @Override
-    public String saveRepositoryAs(String repositoryName) {
-        return this.repositoryController.saveRepositoryAs(repositoryName);
+    public FeedbackDTO saveRepositoryAs(String repositoryInfo, boolean overwrite) {
+        return this.repositoryController.saveRepositoryAs(repositoryInfo, overwrite);
     }
 
     @Override
@@ -151,8 +118,23 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
-    public String loadRepository(String repositoryInfo) {
+    public FeedbackDTO loadRepository(String repositoryInfo) {
         return this.repositoryController.loadRepository(repositoryInfo);
+    }
+
+    @Override
+    public boolean isRepositorySaved() {
+        return this.repositoryController.isRepositorySaved();
+    }
+
+    @Override
+    public boolean repositoryExists(String repositoryInfo) {
+        return this.repositoryController.repositoryExists(repositoryInfo);
+    }
+
+    @Override
+    public List<String> listSavedRepositories() {
+        return this.repositoryController.listSavedRepositories();
     }
 
     @Override
@@ -177,12 +159,12 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
 
     // BRANCHES
     @Override
-    public List<String> checkoutNewBranch(String branchName){
+    public FeedbackDTO checkoutNewBranch(String branchName){
         return this.branchController.checkoutNewBranch(branchName);
     }
 
     @Override
-    public String checkoutBranch(String branchName) {
+    public FeedbackDTO checkoutBranch(String branchName) {
         return this.branchController.checkoutBranch(branchName);
     }
 
@@ -191,77 +173,41 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
         return this.branchController.listBranches();
     }
 
-    @Override
-    public BranchStatusDTO branchStatus() {
-        return this.branchController.branchStatus();
-    }
-
     // VERSION INFO
 
     @Override
-    public String getApplicationName() {
-        return this.versionController.getApplicationName();
-    }
-
-    @Override
-    public String getBackendVersion() {
-        return this.versionController.getVersion();
-    }
-
-    @Override
-    public Instant getBackendBuildDate() {
-        return this.versionController.getBuildDate();
-    }
-
-    @Override
-    public List<String> getDevelopers() {
-        return this.versionController.getDevelopers();
+    public AboutInfoDTO getAboutInfo() {
+        return this.versionController.getAboutInfo();
     }
 
     // FILES
-
     @Override
-    public String addFiles(String... names) {
+    public FeedbackDTO addFiles(String... names) {
         return fileController.addFiles(names);
     }
 
     @Override
-    public String removeFiles(String... names) {
+    public FeedbackDTO removeFiles(String... names) {
         return fileController.removeFiles(names);
     }
 
     @Override
-    public List<FileItemDTO> listFiles(String... names) {
-        return fileController.listFiles(names);
-    }
-
-    @Override
-    public String readContent(String name) {
+    public Optional<String> readContent(String name) {
         return fileController.readContent(name);
     }
 
     @Override
-    public void changeFileContent(String name, String content) {
-        fileController.changeFileContent(name, content);
+    public void changeFileContent(FileContentDTO fileContentDTO) {
+        fileController.changeFileContent(fileContentDTO);
     }
 
     @Override
-    public boolean saveFileContent(SaveFileRequest request) {
-        return fileController.saveFileContent(request);
+    public FeedbackDTO saveFile(FileContentDTO fileContentDTO) {
+        return fileController.saveFile(fileContentDTO);
     }
 
     @Override
-    public void resetFileContent(String name) {
-        fileController.resetFileContent(name);
-    }
-
-    @Override
-    public String saveFile(String name, String content) {
-        return fileController.saveFile(name, content);
-    }
-
-    @Override
-    public String resetFile(String name) {
+    public FeedbackDTO resetFile(String name) {
         return fileController.resetFile(name);
     }
 

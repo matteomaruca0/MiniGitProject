@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CommandParserTest {
 
-    private final CommandParser parser = CommandParser.getInstance();
+    private final CommandParser parser = new CommandParser();
 
     // parses a command line that must be valid
     private ParsedCommand parse(String commandLine) {
@@ -45,9 +45,6 @@ class CommandParserTest {
         examples.put("merge dev", CommandSynopsis.MERGE);
         examples.put("clear", CommandSynopsis.CLEAR);
         examples.put("help", CommandSynopsis.HELP);
-        examples.put("about", CommandSynopsis.ABOUT);
-        examples.put("preferences", CommandSynopsis.PREFERENCES);
-        examples.put("quit", CommandSynopsis.QUIT);
 
         // a new synopsis needs an example here
         assertEquals(Set.of(CommandSynopsis.values()), Set.copyOf(examples.values()));
@@ -303,19 +300,17 @@ class CommandParserTest {
     // GENERAL PURPOSE COMMANDS
 
     @Test
-    void clearHelpAndAboutTakeNothing() {
+    void clearAndHelpTakeNothing() {
         assertUsage("clear all", "clear");
         assertUsage("help touch", "help");
         assertUsage("help -l", "help");
-        assertUsage("about minigit", "about");
     }
 
-    // PREFERENCES
-
     @Test
-    void preferencesTakesNothing() {
-        // the values of the preferences are asked by the client, not given on the command line
-        assertUsage("preferences language it-CH", "preferences");
-        assertUsage("preferences -l", "preferences");
+    void theMenuIsNotACommand() {
+        // about, preferences and quit: the GUI has its menu bar, the CLI its own menu
+        for (String command : List.of("about", "preferences", "quit", "p", "h", "a", "q")) {
+            assertThrows(CommandNotFoundException.class, () -> this.parser.parse(command), command);
+        }
     }
 }

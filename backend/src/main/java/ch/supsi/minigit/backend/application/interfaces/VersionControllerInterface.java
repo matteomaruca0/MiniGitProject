@@ -1,15 +1,9 @@
 package ch.supsi.minigit.backend.application.interfaces;
 
-import java.time.Instant;
-import java.util.List;
+import ch.supsi.minigit.backend.application.dto.AboutInfoDTO;
 
 public interface VersionControllerInterface {
 
-    String getApplicationName();
-
-    String getVersion();
-
-    Instant getBuildDate();
-
-    List<String> getDevelopers();
+    // the name of the application, the version and the build date of the backend and the developers, in one DTO
+    AboutInfoDTO getAboutInfo();
 }

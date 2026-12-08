@@ -1,47 +1,29 @@
 package ch.supsi.minigit.backend.business.entity;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
-import jakarta.persistence.*;
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.time.LocalDateTime;
 import java.util.Map;
 
-@Entity
-@Table(name = "branches", uniqueConstraints = @UniqueConstraint(columnNames = {"repository_id", "name"}))
 public class Branch {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "name", length = 50, nullable = false)
+    public static final int MAX_NAME_LENGTH = 50;
+
     private String nameBranch;
 
-    @Column(name = "last_commit_message", length = 200)
     private String lastCommitMessage;
 
-    @OneToMany(mappedBy = "branch", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    @Fetch(FetchMode.SUBSELECT) //visto che è una lista annidata potrebbe dare MultipleBagFetchException
-    @JsonManagedReference
     private List<File> files = new ArrayList<>();
 
-    @OneToMany(mappedBy = "branch", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    @Fetch(FetchMode.SUBSELECT)
-    @JsonManagedReference
     private List<Version> versions = new ArrayList<>();
 
-    @ManyToOne
-    @JoinColumn(name = "repository_id", nullable = false)
-    @JsonBackReference
     private Repository repository;
 
-    @Transient
     private List<String> deletedFiles = new ArrayList<>();
 
     public Branch() {
@@ -66,12 +48,13 @@ public class Branch {
         return lastCommitMessage;
     }
 
+    // read-only views: the lists are changed only through the methods of the branch
     public List<File> getFiles() {
-        return files;
+        return Collections.unmodifiableList(files);
     }
 
     public List<Version> getVersions() {
-        return versions;
+        return Collections.unmodifiableList(versions);
     }
 
     public Repository getRepository() {
@@ -79,7 +62,7 @@ public class Branch {
     }
 
     public List<String> getDeletedFiles() {
-        return deletedFiles;
+        return Collections.unmodifiableList(deletedFiles);
     }
 
     //Setter
@@ -92,11 +75,23 @@ public class Branch {
     }
 
     //Methods
+    // a file created again with the name of a deleted one is no longer deleted
     public boolean addFile(File file){
-        if (file != null)
-            return this.files.add(file);
-        else
+        if (file == null)
             return false;
+
+        this.deletedFiles.remove(file.getNameFile());
+        return this.files.add(file);
+    }
+
+    // a removed file that was committed is deleted: the next commit leaves it out of the version
+    public boolean removeFile(File file){
+        if (file == null || !this.files.remove(file))
+            return false;
+
+        if (file.getCommittedContent() != null && !this.deletedFiles.contains(file.getNameFile()))
+            this.deletedFiles.add(file.getNameFile());
+        return true;
     }
 
     public boolean addVersion(Version version) {
@@ -148,8 +143,24 @@ public class Branch {
     public Branch deepCopy(String newName){
         Branch copy = new Branch(newName, this.repository);
         for (File f : this.files) {
-            copy.getFiles().add(f.deepCopy(copy));
+            copy.files.add(f.deepCopy(copy));
         }
+        return copy;
+    }
+
+    // a copy of the whole branch (files, versions and last commit) for another repository, without the ids of the database
+    public Branch copyFor(Repository newRepository){
+        Branch copy = new Branch(this.nameBranch, newRepository);
+        copy.lastCommitMessage = this.lastCommitMessage;
+        for (File f : this.files) {
+            copy.files.add(f.deepCopy(copy));
+        }
+        for (Version v : this.versions) {
+            Version versionCopy = v.copy();
+            versionCopy.setBranch(copy);
+            copy.versions.add(versionCopy);
+        }
+        copy.deletedFiles.addAll(this.deletedFiles);
         return copy;
     }
 

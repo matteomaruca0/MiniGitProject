@@ -17,6 +17,13 @@
     </properties>
 
     <dependencies>
+        <!-- DEPENDENCY INJECTION -->
+        <dependency>
+            <groupId>com.google.inject</groupId>
+            <artifactId>guice</artifactId>
+            <version>7.0.0</version>
+        </dependency>
+
         <!-- PERSISTENCE (JPA / HIBERNATE / POSTGRESQL) -->
         <dependency>
             <groupId>jakarta.persistence</groupId>
@@ -105,6 +112,27 @@
                         <user.home>${project.build.directory}/test-home</user.home>
                     </systemPropertyVariables>
                 </configuration>
+            </plugin>
+
+            <!-- Code coverage: prepare-agent instrumenta i test, report genera target/site/jacoco durante `mvn test` -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.14</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

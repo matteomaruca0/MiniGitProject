@@ -1,17 +1,13 @@
 package ch.supsi.minigit.backend.dataaccess;
 
-import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterface;
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.Repository;
-import ch.supsi.minigit.backend.business.interfaces.PreferencesDataAccessInterface;
-import ch.supsi.minigit.backend.business.interfaces.RepositoryDataAccessInterface;
-import ch.supsi.minigit.backend.business.model.RepositoryModel;
-import ch.supsi.minigit.backend.dataaccess.properties.PreferencesPropertiesDataAccess;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -20,59 +16,50 @@ public class RepositoryFsDataAccessTest {
     @TempDir
     Path tmpDir;
 
-    private RepositoryFsDataAccess repositoryFsDataAccess = RepositoryFsDataAccess.getInstance();
+    private final RepositoryFsDataAccess repositoryFsDataAccess = new RepositoryFsDataAccess();
 
-    //saveAs
+    // the name of the repository is the one of the file
     @Test
-    public void saveAsTest() throws Exception {
+    public void saveTest() throws Exception {
         Path repositoryPath = tmpDir.resolve("repo.json");
-
-        //new Repo
         Repository repository = new Repository(null);
 
-        //save as
-        assertNotNull(repositoryFsDataAccess.saveAs(repository, repositoryPath.toString()));
+        assertNotNull(repositoryFsDataAccess.save(repository, repositoryPath.toString()));
 
-        //verify the repo's name
+        assertEquals("repo", repository.getNameRepo());
+        assertTrue(Files.exists(repositoryPath));
+    }
+
+    @Test
+    public void theExtensionIsAddedIfMissing() throws Exception {
+        Repository repository = new Repository(null);
+
+        repositoryFsDataAccess.save(repository, tmpDir.resolve("repo").toString());
+
+        assertTrue(Files.exists(tmpDir.resolve("repo.json")));
         assertEquals("repo", repository.getNameRepo());
     }
 
-    //save
     @Test
-    public void saveTest() throws Exception{
-        Path repositoryPath = tmpDir.resolve("repo.json");
+    public void existsTest() throws Exception {
+        assertFalse(repositoryFsDataAccess.exists(tmpDir.resolve("repo.json").toString()));
 
-        //new repo
-        Repository repository = new Repository(null);
+        repositoryFsDataAccess.save(new Repository(null), tmpDir.resolve("repo.json").toString());
 
-        //save as
-        assertNotNull(repositoryFsDataAccess.saveAs(repository, repositoryPath.toString()));
-
-        //modify
-        repository.addBranch(new Branch("sprint/01", repository));
-
-        //save
-        assertNotNull(repositoryFsDataAccess.save(repository));
+        assertTrue(repositoryFsDataAccess.exists(tmpDir.resolve("repo.json").toString()));
+        assertTrue(repositoryFsDataAccess.exists(tmpDir.resolve("repo").toString()));
     }
 
-    //load
+    // saving again at the same path overwrites the file
     @Test
-    public void loadTest() throws Exception{
+    public void loadTest() throws Exception {
         Path repositoryPath = tmpDir.resolve("repo.json");
-
-        //new repo
         Repository repository = new Repository(null);
+        repositoryFsDataAccess.save(repository, repositoryPath.toString());
 
-        //save as
-        assertNotNull(repositoryFsDataAccess.saveAs(repository, repositoryPath.toString()));
-
-        //modify
         repository.addBranch(new Branch("sprint/01", repository));
+        repositoryFsDataAccess.save(repository, repositoryPath.toString());
 
-        //save
-        assertNotNull(repositoryFsDataAccess.save(repository));
-
-        //load
         Repository loaded = repositoryFsDataAccess.load(repositoryPath.toString());
 
         assertNotNull(loaded);
@@ -80,4 +67,28 @@ public class RepositoryFsDataAccessTest {
         assertTrue(loaded.getBranches().contains(new Branch("sprint/01", loaded)));
     }
 
+    // like save and exists: the CLI opens with the same name/path it saved with
+    @Test
+    public void theExtensionCanBeLeftOutWhenLoading() throws Exception {
+        repositoryFsDataAccess.save(new Repository(null), tmpDir.resolve("repo").toString());
+
+        Repository loaded = repositoryFsDataAccess.load(tmpDir.resolve("repo").toString());
+
+        assertEquals("repo", loaded.getNameRepo());
+    }
+
+    @Test
+    public void aFailedSaveKeepsTheNameOfTheRepository() {
+        Repository repository = new Repository("old");
+        String destination = tmpDir.resolve("missing-dir").resolve("repo.json").toString();
+
+        assertThrows(Exception.class, () -> repositoryFsDataAccess.save(repository, destination));
+        assertEquals("old", repository.getNameRepo());
+    }
+
+    // Q&A 8: with the file system the GUI chooses the file
+    @Test
+    public void thereIsNoListOfTheSavedRepositories() {
+        assertEquals(List.of(), repositoryFsDataAccess.listSaved());
+    }
 }

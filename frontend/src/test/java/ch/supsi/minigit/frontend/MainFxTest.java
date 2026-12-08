@@ -17,7 +17,9 @@ class MainFxTest extends BaseFxTest {
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        new MainFx().start(stage);
+        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
+        MainFx application = this.newApplication();
+        application.start(stage);
     }
 
     @Test
@@ -32,7 +34,7 @@ class MainFxTest extends BaseFxTest {
     @Test
     void guiTextsAreInTheLanguageOfThePreferences(FxRobot robot) {
         // Le view caricano gli FXML con il bundle della lingua scelta nelle preferenze
-        ResourceBundle translations = MiniGitModel.getInstance().getResourceBundle();
+        ResourceBundle translations = instance(MiniGitModel.class).getResourceBundle();
 
         robot.interact(() -> {
             assertEquals(translations.getString("commandLine.label"), robot.lookup("#commandLabel").queryAs(Label.class).getText());

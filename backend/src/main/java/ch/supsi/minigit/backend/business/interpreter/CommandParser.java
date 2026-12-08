@@ -26,17 +26,7 @@ public class CommandParser implements CommandParserInterface {
 
     private static final String FLAG_PREFIX = "-";
 
-    private static CommandParser myself;
-
     protected CommandParser() {}
-
-    public static CommandParser getInstance() {
-        if (myself == null) {
-            myself = new CommandParser();
-        }
-
-        return myself;
-    }
 
     @Override
     public Optional<ParsedCommand> parse(String commandLine) {

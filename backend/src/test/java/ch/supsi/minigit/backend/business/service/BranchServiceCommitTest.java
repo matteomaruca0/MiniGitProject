@@ -172,4 +172,26 @@ class BranchServiceCommitTest {
         assertNull(branch.getLastCommitMessage());
         assertFalse(repository.hasUnsavedChanges());
     }
+
+    // Verifica che un commit senza file venga rifiutato senza creare versioni.
+    @Test
+    void rejectsCommitWithoutFiles() {
+        RepositoryBusinessInterface model = mock(RepositoryBusinessInterface.class);
+        Repository repository = new Repository("repo");
+        Branch branch = repository.getCurrentBranch();
+        File file = new File("a.txt", "new content", branch);
+        BranchService service = new BranchService(model);
+
+        // anche con modifiche pendenti, un commit senza file non committa nulla
+        branch.addFile(file);
+        when(model.getCurrentRepository()).thenReturn(repository);
+
+        assertThrows(NothingToCommitException.class, () -> service.commit("x", List.of()));
+        assertThrows(NothingToCommitException.class, () -> service.commit("x", null));
+
+        assertTrue(branch.getVersions().isEmpty());
+        assertNull(file.getCommittedContent());
+        assertNull(branch.getLastCommitMessage());
+        assertFalse(repository.hasUnsavedChanges());
+    }
 }

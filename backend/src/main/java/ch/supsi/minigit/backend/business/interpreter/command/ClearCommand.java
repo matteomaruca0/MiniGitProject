@@ -3,9 +3,8 @@ package ch.supsi.minigit.backend.business.interpreter.command;
 import ch.supsi.minigit.backend.business.interpreter.InterpreterCommand;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 
+import java.util.ArrayList;
 import java.util.List;
-
-//TODO vedere se da tenere (Maru non la terrebbe inutile e ridondante)
 
 // clear: clears the output area of the client
 public class ClearCommand implements InterpreterCommand {

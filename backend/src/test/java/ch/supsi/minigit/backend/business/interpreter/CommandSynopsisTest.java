@@ -26,10 +26,7 @@ class CommandSynopsisTest {
                 "checkout -b BRANCH",
                 "merge BRANCH",
                 "clear",
-                "help",
-                "about",
-                "preferences",
-                "quit"
+                "help"
         ), synopses);
     }
 
@@ -41,18 +38,10 @@ class CommandSynopsisTest {
     }
 
     @Test
-    void noCommandIsForTheCliOnly() {
-        // the requirements leave ls to the CLI, but the GUI command line offers it too
-        List<CommandSynopsis> cliOnly = Arrays.stream(CommandSynopsis.values()).filter(CommandSynopsis::isCliOnly).toList();
-
-        assertTrue(cliOnly.isEmpty());
-    }
-
-    @Test
     void theDescriptionOfASynopsisIsNamedAfterIt() {
         assertEquals("help.touch", CommandSynopsis.TOUCH.getDescriptionKey());
         assertEquals("help.checkout.new.branch", CommandSynopsis.CHECKOUT_NEW_BRANCH.getDescriptionKey());
-        assertEquals("help.preferences", CommandSynopsis.PREFERENCES.getDescriptionKey());
+        assertEquals("help.help", CommandSynopsis.HELP.getDescriptionKey());
     }
 
     @Test

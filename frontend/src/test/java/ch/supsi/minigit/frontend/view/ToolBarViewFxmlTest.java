@@ -3,14 +3,10 @@ package ch.supsi.minigit.frontend.view;
 import ch.supsi.minigit.backend.business.model.RepositoryModel;
 import ch.supsi.minigit.frontend.BaseFxTest;
 import ch.supsi.minigit.frontend.MainFx;
-import ch.supsi.minigit.frontend.controller.CommandExecutionController;
-import ch.supsi.minigit.frontend.controller.FileController;
-import ch.supsi.minigit.frontend.controller.RepositoryController;
 import ch.supsi.minigit.frontend.model.MiniGitModel;
 import javafx.event.ActionEvent;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.Start;
@@ -28,20 +24,10 @@ class ToolBarViewFxmlTest extends BaseFxTest {
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // @Start runs before the @BeforeEach of BaseFxTest: the application must get a new model and new controllers,
-        // and the repository of the backend, shared by all the tests, must be closed as when the GUI starts (Q&A 7)
-        RepositoryModel.getInstance().setCurrentRepository(null);
-        setSingleton(MiniGitModel.class, null);
-        setSingleton(CommandExecutionController.class, null);
-        setSingleton(RepositoryController.class, null);
-        setSingleton(FileController.class, null);
-        this.model = MiniGitModel.getInstance();
-        new MainFx().start(stage);
-    }
-
-    @AfterEach
-    void closeTheRepository() {
-        RepositoryModel.getInstance().setCurrentRepository(null);
+        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
+        MainFx application = this.newApplication();
+        this.model = instance(MiniGitModel.class);
+        application.start(stage);
     }
 
     @Test
@@ -72,7 +58,7 @@ class ToolBarViewFxmlTest extends BaseFxTest {
     @Test
     void saveAsIsStillEnabledForARepositoryWithAName(FxRobot robot) {
         newRepository(robot);
-        RepositoryModel.getInstance().getCurrentRepository().setName("minigit");
+        instance(RepositoryModel.class).getCurrentRepository().setName("minigit");
         executeCommand(robot, "clear");
 
         assertFalse(isDisabled(robot, "#saveButton"));
@@ -82,7 +68,7 @@ class ToolBarViewFxmlTest extends BaseFxTest {
     @Test
     void aSelectedFileEnablesEditAndDelete(FxRobot robot) {
         newRepository(robot);
-        this.model.createFile("a.txt");
+        robot.interact(() -> this.model.createFile("a.txt"));
         executeCommand(robot, "clear");
 
         assertFalse(isDisabled(robot, "#editFileButton"));
@@ -95,7 +81,7 @@ class ToolBarViewFxmlTest extends BaseFxTest {
     @Test
     void theFileInEditModeEnablesSaveAndReset(FxRobot robot) {
         newRepository(robot);
-        this.model.createFile("a.txt");
+        robot.interact(() -> this.model.createFile("a.txt"));
         executeCommand(robot, "clear");
 
         robot.interact(() -> robot.lookup("#editFileButton").queryButton().fire());
