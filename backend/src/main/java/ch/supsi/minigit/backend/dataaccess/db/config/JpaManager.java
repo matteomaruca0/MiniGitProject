@@ -15,17 +15,13 @@ public class JpaManager {
 
     private final String persistenceUnitName;
 
-    // created lazily by getEntityManagerFactory(), so the connection to the
-    // database is opened only if the database is really used
     private EntityManagerFactory entityManagerFactory;
 
-    // a single instance is shared by the DAOs: it is bound as a singleton in BackendDiModule
     @Inject
     protected JpaManager() {
         this(DEFAULT_PERSISTENCE_UNIT_NAME);
     }
 
-    // allows tests to use a different persistence unit (e.g. the H2 database of the tests)
     public JpaManager(String persistenceUnitName) {
         this.persistenceUnitName = persistenceUnitName;
     }
@@ -41,9 +37,6 @@ public class JpaManager {
         return getEntityManagerFactory().createEntityManager();
     }
 
-    /**
-     * Executes an operation within a transaction without returning a result.
-     */
     public void executeInTransaction(Consumer<EntityManager> action) {
         EntityManager em = getEntityManager();
         EntityTransaction tx = em.getTransaction();
@@ -61,9 +54,6 @@ public class JpaManager {
         }
     }
 
-    /**
-     * Executes an operation within a transaction and returns a result.
-     */
     public <R> R executeInTransactionWithResult(Function<EntityManager, R> action) {
         EntityManager em = getEntityManager();
         EntityTransaction tx = em.getTransaction();

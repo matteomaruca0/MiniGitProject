@@ -21,7 +21,6 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.HashMap;
 
-// "New file..." of the edit menu and of the tool bar: the dialog asks the name of the new file immediately (user story 9)
 public class NewFileViewFxml implements DialogFxView {
 
     private static final String TITLE_KEY = "action.newFile";
@@ -30,7 +29,6 @@ public class NewFileViewFxml implements DialogFxView {
 
     private Window owner;
 
-    // created when the dialog is shown for the first time
     private Stage stage;
 
     @FXML
@@ -48,7 +46,6 @@ public class NewFileViewFxml implements DialogFxView {
     @FXML
     private Button createButton;
 
-    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
     @Inject
     protected NewFileViewFxml(TranslationsEventHandler translations) {
         try {
@@ -73,7 +70,6 @@ public class NewFileViewFxml implements DialogFxView {
     private void createBehaviour(HashMap<String, Command> commands) {
         NewFileCommand newFileCommand = (NewFileCommand) commands.get("newFileCommand");
 
-        // the backend checks the name (Q&A 12: every artifact has a name): an empty one is not even sent
         this.createButton.disableProperty().bind(this.fileNameTextField.textProperty().isEmpty());
         this.createButton.setOnAction(event -> {
             newFileCommand.setFileName(this.fileNameTextField.getText());
@@ -104,7 +100,6 @@ public class NewFileViewFxml implements DialogFxView {
             this.stage = this.createStage();
         }
 
-        // every new file starts from an empty name
         this.fileNameTextField.clear();
 
         this.stage.show();

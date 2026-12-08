@@ -8,7 +8,6 @@ import ch.supsi.minigit.backend.business.entity.Repository;
 import java.util.List;
 import java.util.Optional;
 
-// Keep Repo data: its persistence is in RepositoryService
 public class RepositoryModel implements RepositoryBusinessInterface {
 
     private Repository currentRepository;
@@ -32,13 +31,11 @@ public class RepositoryModel implements RepositoryBusinessInterface {
             return false;
         } else {
             this.currentRepository = new Repository(null);
-            // a new repository is not saved (user story 1): quitting without saving it loses it
             this.currentRepository.markUnsavedChanges();
             return true;
         }
     }
 
-    //Getter of the repository
     @Override
     public Optional<String> getCurrentRepositoryName() {
         return Optional.ofNullable(this.currentRepository).map(Repository::getNameRepo);

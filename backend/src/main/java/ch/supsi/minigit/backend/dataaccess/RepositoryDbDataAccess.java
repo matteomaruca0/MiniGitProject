@@ -16,7 +16,6 @@ public class RepositoryDbDataAccess implements RepositoryDataAccessInterface {
         this.repositoryDao = repositoryDao;
     }
 
-    // the location is the name of the repository
     @Override
     public Repository save(Repository repository, String repositoryName) throws Exception {
         return this.repositoryDao.saveAs(repository, repositoryName);

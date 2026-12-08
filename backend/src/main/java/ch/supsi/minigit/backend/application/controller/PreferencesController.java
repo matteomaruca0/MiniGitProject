@@ -17,7 +17,6 @@ public class PreferencesController implements PreferencesControllerInterface {
 
     private final TranslationsBusinessInterface translationsModel;
 
-    // allows tests to use mocked models
     @Inject
     protected PreferencesController(PreferencesBusinessInterface preferencesModel, TranslationsBusinessInterface translationsModel) {
         this.preferencesModel = preferencesModel;
@@ -26,7 +25,6 @@ public class PreferencesController implements PreferencesControllerInterface {
 
     @Override
     public PreferencesDTO getPreferences() {
-        // il business restituisce i singoli valori, il controller li mette in un DTO per il frontend
         return new PreferencesDTO(
                 this.preferencesModel.getLanguage(),
                 this.preferencesModel.getPersistence(),
@@ -38,7 +36,6 @@ public class PreferencesController implements PreferencesControllerInterface {
     @Override
     public FeedbackDTO savePreferences(String language, String persistence) {
         try {
-            // the preferences are cold reloaded: the running application keeps using the old ones
             boolean saved = this.preferencesModel.savePreferences(language, persistence);
             return new FeedbackDTO(
                     List.of(this.translationsModel.translate(saved ? "preferences.saved" : "preferences.unchanged")),

@@ -20,7 +20,6 @@ import static org.mockito.Mockito.*;
 
 class FileControllerTest {
 
-    // the models are mocked: no repository is needed
     private FileBusinessInterface fileService;
 
     private FileController controller;
@@ -126,7 +125,6 @@ class FileControllerTest {
         assertEquals(Optional.of("hello"), this.controller.readContent("a.txt"));
     }
 
-    // e.g. a file loaded from an incomplete JSON: no content, never a NullPointerException
     @Test
     void aFileWithoutContentHasNoContent() {
         when(this.fileService.readContent("a.txt")).thenReturn(null);
@@ -134,7 +132,6 @@ class FileControllerTest {
         assertEquals(Optional.empty(), this.controller.readContent("a.txt"));
     }
 
-    // an error is never shown as the content of the file
     @Test
     void aMissingFileHasNoContent() {
         when(this.fileService.readContent("a.txt")).thenThrow(new FileNotFoundException("a.txt"));

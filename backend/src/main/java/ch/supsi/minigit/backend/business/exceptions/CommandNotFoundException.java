@@ -2,9 +2,6 @@ package ch.supsi.minigit.backend.business.exceptions;
 
 import java.io.Serial;
 
-/**
- * Signals that the command of a command line (GUI command line or CLI) does not exist, e.g. {@code push}.
- */
 public class CommandNotFoundException extends MiniGitException {
 
     @Serial

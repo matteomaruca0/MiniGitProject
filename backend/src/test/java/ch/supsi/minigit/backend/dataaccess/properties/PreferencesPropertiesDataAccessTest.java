@@ -30,7 +30,6 @@ class PreferencesPropertiesDataAccessTest {
 
     @Test
     void testsRunWithATemporaryUserHome() {
-        // set by surefire (pom.xml): the other tests must not touch the real user home
         assertTrue(Path.of(System.getProperty("user.home")).endsWith(Path.of("target", "test-home")));
     }
 
@@ -132,7 +131,6 @@ class PreferencesPropertiesDataAccessTest {
 
     @Test
     void savePreferencesThrowsWhenFolderCannotBeCreated() throws IOException {
-        // a regular file where the preferences folder should be
         Files.writeString(preferencesFile.getParent(), "not a folder");
         Map<String, String> defaults = dao.getDefaultPreferences();
 

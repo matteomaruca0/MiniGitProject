@@ -12,9 +12,6 @@ import com.google.inject.Inject;
 import java.util.HashMap;
 import java.util.Optional;
 
-// save repository as in the CLI, like the dialog of the GUI: the user types the name of the repository (its path with the
-// file system); a repository already saved there is replaced only if the user confirms it with y, n asks another name.
-// Nothing goes back to the terminal without saving, like closing the dialog; the answers y and n are not translated
 public class SaveRepositoryAsViewCli implements DialogView {
 
     private static final String QUESTION_KEY = "repository.saveAs.question";
@@ -39,7 +36,6 @@ public class SaveRepositoryAsViewCli implements DialogView {
 
     private SaveRepositoryAsCommand saveRepositoryAsCommand;
 
-    // the single console of the CLI (see CliDiModule): the tests use their own console
     @Inject
     protected SaveRepositoryAsViewCli(CliConsoleInterface console) {
         this.console = console;
@@ -54,14 +50,12 @@ public class SaveRepositoryAsViewCli implements DialogView {
 
     @Override
     public void show() {
-        // asks the name until the user saves or goes back
         while (true) {
             Optional<String> name = this.askName();
             if (name.isEmpty()) {
                 return;
             }
 
-            // a repository already saved there is replaced only if the user confirms it
             boolean exists = this.repositoryModel.repositoryExists(name.get());
             if (exists) {
                 Optional<Boolean> overwrite = this.confirmOverwrite(name.get());
@@ -82,29 +76,24 @@ public class SaveRepositoryAsViewCli implements DialogView {
 
     @Override
     public void close() {
-        // the question stays on the terminal: there is nothing to close
     }
 
-    // the name typed by the user, empty if nothing is typed or at the end of the input
     private Optional<String> askName() {
         this.console.println(this.translationsModel.translate(QUESTION_KEY));
         this.console.print(PROMPT);
 
         Optional<String> answer = this.console.readLine();
         if (answer.isEmpty()) {
-            // Ctrl+D does not end the line of the prompt
             this.console.println();
         }
 
         return answer.map(String::trim).filter(name -> !name.isEmpty());
     }
 
-    // true to overwrite (y), false to choose another name (n), empty at the end of the input
     private Optional<Boolean> confirmOverwrite(String name) {
         this.console.println(this.translationsModel.translate(OVERWRITE_KEY, name));
         this.console.print(CONFIRM_PROMPT);
 
-        // asks the question until the answer is y or n
         for (Optional<String> answer = this.console.readLine(); answer.isPresent(); answer = this.console.readLine()) {
             String choice = answer.get().trim().toLowerCase();
             if (choice.equals(YES) || choice.equals(NO)) {

@@ -16,7 +16,6 @@ public class RepositoryDao extends AbstractJpaDao<Repository, Long> {
         super(Repository.class, jpaManager);
     }
 
-    //Add search methods for the DB
     public Optional<Repository> findByName(String name) {
         EntityManager em = jpaManager.getEntityManager();
         try {
@@ -26,7 +25,6 @@ public class RepositoryDao extends AbstractJpaDao<Repository, Long> {
         }
     }
 
-    // the names of the saved repositories, in alphabetical order (Q&A 8: the GUI shows them in the chooser)
     public List<String> findAllNames() {
         EntityManager em = jpaManager.getEntityManager();
         try {
@@ -37,16 +35,6 @@ public class RepositoryDao extends AbstractJpaDao<Repository, Long> {
         }
     }
 
-    /**
-     * Saves the repository under the given name, in a single transaction:
-     * <ul>
-     *     <li>if it is the repository already saved under that name, it is updated;</li>
-     *     <li>otherwise a copy of it is saved under that name, replacing the repository saved with the same name, if any
-     *     (the client has asked the user to overwrite it): the repository saved under the old name is not renamed.</li>
-     * </ul>
-     *
-     * @return the saved repository, with the ids of the database
-     */
     public Repository saveAs(Repository repository, String name) {
         return jpaManager.executeInTransactionWithResult(em -> {
             Optional<Repository> existing = findByName(em, name);
@@ -58,7 +46,6 @@ public class RepositoryDao extends AbstractJpaDao<Repository, Long> {
 
             existing.ifPresent(saved -> {
                 em.remove(saved);
-                // the name is unique: the old repository is deleted before the new one is inserted
                 em.flush();
             });
 

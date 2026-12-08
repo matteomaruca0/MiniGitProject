@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 class BranchVersionTest {
 
-    // Verifica che commit consecutivi producano snapshot separati.
     @Test
     void consecutiveCommitsCreateSeparateSnapshots() {
         Repository repository = new Repository("repo");
@@ -29,7 +28,6 @@ class BranchVersionTest {
         assertEquals("second", branch.getVersions().get(1).getFiles().get("a.txt"));
     }
 
-    // Verifica che un file cancellato sia escluso dalla versione successiva.
     @Test
     void deletedFileIsAbsentFromNextSnapshot() {
         Repository repository = new Repository("repo");

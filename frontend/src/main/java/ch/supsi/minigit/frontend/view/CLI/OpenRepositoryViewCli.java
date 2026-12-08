@@ -13,9 +13,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
-// open repository in the CLI, like the chooser of the GUI (Q&A 8): the saved repositories numbered, the user types the
-// number of one or its name/path; with the file system there is no list, the user types the path of the file.
-// Nothing goes back to the terminal without opening anything, like closing the chooser
 public class OpenRepositoryViewCli implements DialogView {
 
     private static final String LIST_QUESTION_KEY = "repository.open.question.list";
@@ -32,10 +29,8 @@ public class OpenRepositoryViewCli implements DialogView {
 
     private OpenRepositoryCommand openRepositoryCommand;
 
-    // the saved repositories, read from the model when the question is shown
     private List<String> savedRepositories = List.of();
 
-    // the single console of the CLI (see CliDiModule): the tests use their own console
     @Inject
     protected OpenRepositoryViewCli(CliConsoleInterface console) {
         this.console = console;
@@ -55,7 +50,6 @@ public class OpenRepositoryViewCli implements DialogView {
 
         Optional<String> answer = this.console.readLine();
         if (answer.isEmpty()) {
-            // Ctrl+D does not end the line of the prompt
             this.console.println();
             return;
         }
@@ -69,10 +63,8 @@ public class OpenRepositoryViewCli implements DialogView {
 
     @Override
     public void close() {
-        // the question stays on the terminal: there is nothing to close
     }
 
-    // e.g. 1. myrepo, then the prompt [1-2]>; only the prompt > without saved repositories
     private void printQuestion() {
         if (this.savedRepositories.isEmpty()) {
             this.console.println(this.translationsModel.translate(NAME_QUESTION_KEY));
@@ -87,8 +79,6 @@ public class OpenRepositoryViewCli implements DialogView {
         this.console.print("[1-" + this.savedRepositories.size() + "]" + PROMPT_END);
     }
 
-    // the saved repository of the number typed by the user, otherwise what the user typed is its name/path:
-    // a wrong one is not found by the backend, which gives the feedback of the error
     private String chosenRepository(String answer) {
         try {
             int number = Integer.parseInt(answer);

@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 class BranchMergeTest {
 
-    // Il merge sostituisce i file del branch corrente con copie di quelli del branch sorgente
     @Test
     void mergeFromReplacesTheFilesWithCopiesOfTheSourceOnes() {
         Repository repository = new Repository("repo");
@@ -31,12 +30,10 @@ class BranchMergeTest {
         assertNotSame(sourceFile, merged);
         assertSame(target, merged.getBranch());
         assertEquals("dev commit", target.getLastCommitMessage());
-        // il branch sorgente resta invariato
         assertEquals(List.of("a.txt"), source.getFiles().stream().map(File::getNameFile).toList());
         assertSame(sourceFile, source.getFiles().getFirst());
     }
 
-    // Il merge di un branch in se stesso non modifica i file
     @Test
     void mergeFromItselfKeepsTheFiles() {
         Repository repository = new Repository("repo");

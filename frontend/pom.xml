@@ -17,7 +17,6 @@
     </properties>
 
     <dependencies>
-        <!-- SRC SCOPE  -->
         <dependency>
             <groupId>ch.supsi.minitgit</groupId>
             <artifactId>backend</artifactId>
@@ -42,7 +41,6 @@
             <version>21.0.9</version>
         </dependency>
 
-        <!-- TEST SCOPE  -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-engine</artifactId>
@@ -78,7 +76,6 @@
 
         <resources>
             <resource>
-                <!-- Abilita la sostituzione delle variabili solo per i file .properties -->
                 <directory>src/main/resources</directory>
                 <filtering>true</filtering>
                 <includes>
@@ -86,7 +83,6 @@
                 </includes>
             </resource>
             <resource>
-                <!-- Copia gli altri file così come sono, escludendo i .properties per non sovrascriverli -->
                 <directory>src/main/resources</directory>
                 <filtering>false</filtering>
                 <excludes>
@@ -108,13 +104,11 @@
                 <version>3.5.4</version>
                 <configuration>
                     <systemPropertyVariables>
-                        <!-- Home temporanea: i test non toccano mai le preferenze (~/.minigit) dell'utente reale -->
                         <user.home>${project.build.directory}/test-home</user.home>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
 
-            <!-- Code coverage: prepare-agent instrumenta i test, report genera target/site/jacoco durante `mvn test` -->
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
@@ -138,7 +132,6 @@
     </build>
 
     <profiles>
-        <!-- GUI profile -->
         <profile>
             <id>gui</id>
             <build>
@@ -172,7 +165,6 @@
             </build>
         </profile>
 
-        <!-- CLI profile -->
         <profile>
             <id>cli</id>
             <build>

@@ -19,7 +19,6 @@ public class RepositoryController implements RepositoryControllerInterface {
 
     private final TranslationsBusinessInterface translationsModel;
 
-    // allows tests to use mocked models
     @Inject
     protected RepositoryController(RepositoryBusinessInterface repositoryModel,
                                    RepositoryPersistenceBusinessInterface repositoryService,
@@ -29,10 +28,8 @@ public class RepositoryController implements RepositoryControllerInterface {
         this.translationsModel = translationsModel;
     }
 
-    //Method to create a new Repo
     @Override
     public FeedbackDTO newRepository(){
-        // the model does not create a new repository over the open one
         boolean created = this.repositoryModel.newRepository();
         return new FeedbackDTO(
                 List.of(this.translationsModel.translate(created ? "repository.new.created" : "repository.error.alreadyOpen")),
@@ -46,7 +43,6 @@ public class RepositoryController implements RepositoryControllerInterface {
             return new FeedbackDTO(List.of(this.translationsModel.translate("repository.save")),
                     FeedbackType.INFO);
         } catch (MiniGitException e) {
-            // no repository open, never saved, or an error of the persistence: the errors do not reach the frontend
             return new FeedbackDTO(List.of(this.translationsModel.translate(e)),
                     FeedbackType.ERROR);
         }
@@ -98,7 +94,6 @@ public class RepositoryController implements RepositoryControllerInterface {
         try {
             return this.repositoryService.repositoryExists(repositoryInfo);
         } catch (MiniGitException e) {
-            // the persistence cannot tell: saving will give the feedback of the error
             return false;
         }
     }

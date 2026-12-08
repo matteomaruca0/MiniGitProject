@@ -17,12 +17,10 @@ public class LsCommand extends FileCommand {
 
     private static final String LONG_FLAG = "-l";
 
-    // the same marker of the file manager of the GUI
     private static final String UNSAVED_MARKER = " *";
 
     private static final String COLUMN_SEPARATOR = "  ";
 
-    // allows tests to use their own models
     @Inject
     protected LsCommand(FileBusinessInterface fileService, TranslationsBusinessInterface translationsModel) {
         super("ls", fileService, translationsModel);
@@ -33,7 +31,6 @@ public class LsCommand extends FileCommand {
         List<String> names = command.arguments();
         List<File> files = this.fileService.listFiles(names.toArray(String[]::new));
 
-        // like in a terminal, the errors come before the listed files
         Set<String> found = files.stream().map(File::getNameFile).collect(Collectors.toSet());
         List<String> output = new ArrayList<>(names.stream()
                 .distinct()
@@ -47,7 +44,6 @@ public class LsCommand extends FileCommand {
         return output;
     }
 
-    // the dates are aligned in a column, also if "never committed" is longer or shorter than a date in the language of the user
     private List<String> longFormat(List<File> files) {
         List<String> lastCommits = files.stream().map(this::lastCommit).toList();
         int width = lastCommits.stream().mapToInt(String::length).max().orElse(0);
@@ -63,7 +59,6 @@ public class LsCommand extends FileCommand {
         return lines;
     }
 
-    // the date of the last commit in the time zone of the user, translated like the other dates
     private String lastCommit(File file) {
         if (file.getLastCommit() == null) {
             return this.translationsModel.translate("file.list.neverCommitted");

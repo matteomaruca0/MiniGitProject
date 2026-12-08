@@ -48,7 +48,6 @@ public class ToolBarViewFxml implements ControlledFxView {
     @FXML
     private Button preferencesButton;
 
-    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
     @Inject
     protected ToolBarViewFxml(TranslationsEventHandler translations) {
         try {
@@ -74,26 +73,19 @@ public class ToolBarViewFxml implements ControlledFxView {
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
-        // new
-        //this.newButton.setOnAction(event -> commands.get("showNewRepoCommand").execute());
         this.newButton.setOnAction(event -> commands.get("newRepositoryCommand").execute());
 
-        //branch
         this.newBranchButton.setOnAction(event -> commands.get("showNewBranchCommand").execute());
 
-        // save
         this.saveButton.setOnAction(event -> commands.get("saveRepositoryCommand").execute());
         this.saveAsButton.setOnAction(event -> commands.get("showSaveRepoAsCommand").execute());
 
-        // new file: the dialog asks its name
         this.newFileButton.setOnAction(event -> commands.get("showNewFileCommand").execute());
 
-        // edit, save and reset file: the same as the items of the edit menu and of the context menu of the file manager
         this.editFileButton.setOnAction(event -> commands.get("editFileCommand").execute());
         this.saveFileButton.setOnAction(event -> commands.get("saveFileCommand").execute());
         this.resetButton.setOnAction(event -> commands.get("resetFileCommand").execute());
 
-        // delete file: the dialog asks to confirm first
         this.deleteFileButton.setOnAction(event -> commands.get("showDeleteFileCommand").execute());
     }
 
@@ -117,11 +109,9 @@ public class ToolBarViewFxml implements ControlledFxView {
     private void showRepository() {
         boolean openRepo = repositoryModel.isOpenRepo();
 
-        // save needs the name of the repository, given by save as
         this.saveButton.setDisable(!openRepo || repositoryModel.getCurrentRepositoryName().isEmpty());
         this.saveAsButton.setDisable(!openRepo);
 
-        // a new repository already has its main branch: branches and files can be created right away
         this.newBranchButton.setDisable(!openRepo);
         this.newFileButton.setDisable(!openRepo);
     }
@@ -130,12 +120,10 @@ public class ToolBarViewFxml implements ControlledFxView {
         boolean noFileSelected = fileModel.getSelectedFile().isEmpty();
         boolean editMode = fileModel.getEditedFile().isPresent();
 
-        // the selected file can be edited, then saved or reset only in edit mode
         this.editFileButton.setDisable(noFileSelected || editMode);
         this.saveFileButton.setDisable(!editMode);
         this.resetButton.setDisable(!editMode);
 
-        // a file is deleted only when it is selected (user story 12)
         this.deleteFileButton.setDisable(noFileSelected);
     }
 

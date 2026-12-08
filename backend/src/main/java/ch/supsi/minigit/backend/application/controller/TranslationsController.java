@@ -34,7 +34,6 @@ public class TranslationsController implements TranslationsControllerInterface {
         return this.translationsModel.translate(exception);
     }
 
-    // the ResourceBundle stays in the backend: the frontend gets only its texts, as a map
     @Override
     public TranslationsDTO getTranslations() {
         ResourceBundle bundle = this.translationsModel.getResourceBundle();

@@ -14,14 +14,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CommandRegistryTest {
 
-    // the registry with the commands of the requirements, wired as in the application
     private static CommandRegistryInterface requiredCommands() {
         return Guice.createInjector(new BackendDiModule()).getInstance(CommandRegistryInterface.class);
     }
 
     @Test
     void everyCommandOfTheRequirementsIsRegistered() {
-        // every synopsis is offered by at least one client
         Set<CommandSynopsis> offered = new HashSet<>(requiredCommands().getSynopses());
 
         assertEquals(Set.of(CommandSynopsis.values()), offered);
@@ -29,13 +27,11 @@ class CommandRegistryTest {
 
     @Test
     void theCliOffersEveryCommand() {
-        // in the order of the requirements
         assertEquals(List.of(CommandSynopsis.values()), requiredCommands().getSynopses());
     }
 
     @Test
     void allTheSynopsesDoNotDependOnTheClient() {
-        // e.g. for help, which shows also the commands for the CLI only in the GUI
         assertEquals(List.of(CommandSynopsis.values()), requiredCommands().getSynopses());
     }
 

@@ -11,6 +11,4 @@ public class FileDao extends AbstractJpaDao<File, Long> {
     public FileDao(JpaManager jpaManager) {
         super(File.class, jpaManager);
     }
-
-    //Add search methods for the DB
 }

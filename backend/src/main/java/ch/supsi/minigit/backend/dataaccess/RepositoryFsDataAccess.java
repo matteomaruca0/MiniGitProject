@@ -14,7 +14,6 @@ public class RepositoryFsDataAccess implements RepositoryDataAccessInterface {
 
     protected RepositoryFsDataAccess() {}
 
-    // the location is the path of the JSON file, the name of the repository is the one of the file
     @Override
     public Repository save(Repository repository, String destination) throws Exception {
         Path path = toJsonPath(destination);
@@ -30,7 +29,6 @@ public class RepositoryFsDataAccess implements RepositoryDataAccessInterface {
         }
     }
 
-    // like save and exists, the extension can be left out: the CLI opens with the same name/path it saved with
     @Override
     public Repository load(String repositoryInfo) throws Exception {
         String serialized = Files.readString(toJsonPath(repositoryInfo));
@@ -42,7 +40,6 @@ public class RepositoryFsDataAccess implements RepositoryDataAccessInterface {
         return Files.exists(toJsonPath(repositoryInfo));
     }
 
-    // Q&A 8: the user remembers where the repository was saved, the GUI chooses the file with the file chooser
     @Override
     public List<String> listSaved() {
         return List.of();
@@ -57,7 +54,6 @@ public class RepositoryFsDataAccess implements RepositoryDataAccessInterface {
         return path;
     }
 
-    //Only in this repo because we pass an info (the path) and we want the name
     private static String extractName(Path path) {
         return path.getFileName().toString().replaceFirst("(?i)\\.json$", "");
     }

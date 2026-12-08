@@ -15,7 +15,6 @@ public class SaveRepositoryAsCommand implements Command{
         this.repositoryName = repositoryName;
     }
 
-    // true if the user has confirmed to replace the repository already saved with that name
     public void setOverwrite(boolean overwrite) {
         this.overwrite = overwrite;
     }

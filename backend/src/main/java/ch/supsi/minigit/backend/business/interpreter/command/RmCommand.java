@@ -7,13 +7,10 @@ import com.google.inject.Inject;
 
 import java.util.List;
 
-// rm FILE...: removes files from the current branch, like "Delete file" of the GUI with the same feedback, but without
-// asking to confirm, like in a terminal; a file that is not in the current branch prints File '<FILE>' not found
 public class RmCommand extends FileCommand {
 
     private static final String DELETED_KEY = "file.deleted";
 
-    // allows tests to use their own models
     @Inject
     protected RmCommand(FileBusinessInterface fileService, TranslationsBusinessInterface translationsModel) {
         super("rm", fileService, translationsModel);

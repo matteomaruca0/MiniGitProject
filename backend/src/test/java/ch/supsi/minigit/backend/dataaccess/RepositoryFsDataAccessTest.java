@@ -18,7 +18,6 @@ public class RepositoryFsDataAccessTest {
 
     private final RepositoryFsDataAccess repositoryFsDataAccess = new RepositoryFsDataAccess();
 
-    // the name of the repository is the one of the file
     @Test
     public void saveTest() throws Exception {
         Path repositoryPath = tmpDir.resolve("repo.json");
@@ -50,7 +49,6 @@ public class RepositoryFsDataAccessTest {
         assertTrue(repositoryFsDataAccess.exists(tmpDir.resolve("repo").toString()));
     }
 
-    // saving again at the same path overwrites the file
     @Test
     public void loadTest() throws Exception {
         Path repositoryPath = tmpDir.resolve("repo.json");
@@ -67,7 +65,6 @@ public class RepositoryFsDataAccessTest {
         assertTrue(loaded.getBranches().contains(new Branch("sprint/01", loaded)));
     }
 
-    // like save and exists: the CLI opens with the same name/path it saved with
     @Test
     public void theExtensionCanBeLeftOutWhenLoading() throws Exception {
         repositoryFsDataAccess.save(new Repository(null), tmpDir.resolve("repo").toString());
@@ -86,7 +83,6 @@ public class RepositoryFsDataAccessTest {
         assertEquals("old", repository.getNameRepo());
     }
 
-    // Q&A 8: with the file system the GUI chooses the file
     @Test
     public void thereIsNoListOfTheSavedRepositories() {
         assertEquals(List.of(), repositoryFsDataAccess.listSaved());

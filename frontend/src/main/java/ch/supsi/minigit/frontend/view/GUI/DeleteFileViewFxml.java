@@ -13,7 +13,6 @@ import javafx.stage.Window;
 
 import java.util.HashMap;
 
-// "Delete file" (user story 12): a dialog asks to confirm the delete of the selected file
 public class DeleteFileViewFxml implements DialogFxView {
 
     private static final String TITLE_KEY = "action.deleteFile";
@@ -26,10 +25,8 @@ public class DeleteFileViewFxml implements DialogFxView {
 
     private Command deleteFileCommand;
 
-    // the main window: the dialog is shown over it
     private Window owner;
 
-    // created when the dialog is shown for the first time
     private Alert alert;
 
     private ButtonType yesButtonType;
@@ -41,7 +38,6 @@ public class DeleteFileViewFxml implements DialogFxView {
         this.deleteFileCommand = commands.get("deleteFileCommand");
         this.fileModel = model;
         this.translationsModel = model;
-        // the dialog is created again if the view is initialized again
         this.alert = null;
     }
 
@@ -59,11 +55,9 @@ public class DeleteFileViewFxml implements DialogFxView {
         deleteAlert.setTitle(this.translationsModel.translate(TITLE_KEY));
         deleteAlert.setHeaderText(null);
 
-        // Enter keeps the file: deleting it must be chosen explicitly
         ((Button) deleteAlert.getDialogPane().lookupButton(this.yesButtonType)).setDefaultButton(false);
         ((Button) deleteAlert.getDialogPane().lookupButton(noButtonType)).setDefaultButton(true);
 
-        // No, Esc and the close button of the dialog keep the file
         deleteAlert.setOnHidden(event -> {
             if (this.yesButtonType.equals(deleteAlert.getResult())) {
                 this.deleteFileCommand.execute();
@@ -79,7 +73,6 @@ public class DeleteFileViewFxml implements DialogFxView {
             this.alert = this.createAlert();
         }
 
-        // the answer is read when the dialog is hidden, like the quit dialog
         this.alert.setContentText(this.translationsModel.translate(QUESTION_KEY, this.fileModel.getSelectedFile().orElse("")));
         this.alert.setResult(null);
         this.alert.show();

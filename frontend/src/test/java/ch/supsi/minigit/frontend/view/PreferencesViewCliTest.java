@@ -24,7 +24,6 @@ import static org.mockito.Mockito.*;
 
 class PreferencesViewCliTest {
 
-    // the model and the controller are mocked: the view is tested alone
     private MiniGitModel model;
 
     private PreferencesEventController controller;
@@ -44,14 +43,11 @@ class PreferencesViewCliTest {
         this.controller = mock(PreferencesEventController.class);
     }
 
-    // shows the questions, like the real controller does, answers them with the given lines and returns what it printed
     private String answer(String... lines) {
-        // every answer is ended by Enter, also the empty ones
         String typed = Arrays.stream(lines).map(line -> line + "\n").reduce("", String::concat);
 
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         ByteArrayInputStream input = new ByteArrayInputStream(typed.getBytes(StandardCharsets.UTF_8));
-        // the protected constructors of the console and of the view are reached through anonymous subclasses
         PreferencesViewCli view = new PreferencesViewCli(new CliConsole(input, new PrintStream(output, true, StandardCharsets.UTF_8)) {}) {};
 
         HashMap<String, Command> commands = new HashMap<>();
@@ -63,7 +59,6 @@ class PreferencesViewCliTest {
         return output.toString(StandardCharsets.UTF_8);
     }
 
-    // the lines printed by println end with the line separator of the system (\r\n on Windows)
     private static String lines(String... lines) {
         return String.join(System.lineSeparator(), lines);
     }
@@ -74,7 +69,6 @@ class PreferencesViewCliTest {
 
     @Test
     void theQuestionsShowTheSupportedValuesNumberedWithTheCurrentOneMarked() {
-        // the typed answers are not printed: the prompt is followed by the next question
         assertEquals(lines("Language?", "1. en-US (current)", "2. it-CH", "[1-2]> Persistence?",
                 "1. filesystem (current)", "2. database", "[1-2]> "), answer("", ""));
     }
@@ -95,7 +89,6 @@ class PreferencesViewCliTest {
 
     @Test
     void theCurrentValuesAreSavedAlsoIfNothingChanges() {
-        // the backend tells the user that the preferences have not changed
         answer("", "");
 
         verify(this.controller).savePreferences("en-US", "filesystem");
@@ -120,7 +113,6 @@ class PreferencesViewCliTest {
 
     @Test
     void theEndOfTheInputSavesNothing() {
-        // Ctrl+D after the language, then before any answer
         assertTrue(answer("2").endsWith("[1-2]> " + System.lineSeparator()));
         answer();
 

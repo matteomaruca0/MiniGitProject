@@ -15,7 +15,6 @@ class CommandParserTest {
 
     private final CommandParser parser = new CommandParser();
 
-    // parses a command line that must be valid
     private ParsedCommand parse(String commandLine) {
         return this.parser.parse(commandLine).orElseThrow();
     }
@@ -26,8 +25,6 @@ class CommandParserTest {
         assertEquals("command.error.usage", exception.getMessageKey());
         assertArrayEquals(new Object[]{expectedUsage}, exception.getMessageArguments(), commandLine);
     }
-
-    // SYNOPSES
 
     @Test
     void everySynopsisIsParsed() {
@@ -46,14 +43,12 @@ class CommandParserTest {
         examples.put("clear", CommandSynopsis.CLEAR);
         examples.put("help", CommandSynopsis.HELP);
 
-        // a new synopsis needs an example here
         assertEquals(Set.of(CommandSynopsis.values()), Set.copyOf(examples.values()));
         examples.forEach((commandLine, synopsis) -> assertEquals(synopsis, parse(commandLine).synopsis(), commandLine));
     }
 
     @Test
     void lsIsParsedInBothClients() {
-        // the parser is the same for both clients: refusing a command in a client is up to the execution of the commands
         assertEquals(CommandSynopsis.LS, parse("ls a.txt").synopsis());
     }
 
@@ -69,7 +64,6 @@ class CommandParserTest {
     void aCommandThatIsNotAvailableIsNotFound() {
         List<CommandSynopsis> withoutLs = List.of(CommandSynopsis.TOUCH, CommandSynopsis.HELP);
 
-        // also with a wrong syntax: its usage is not known
         assertThrows(CommandNotFoundException.class, () -> this.parser.parse("ls a.txt", withoutLs));
         assertThrows(CommandNotFoundException.class, () -> this.parser.parse("ls", withoutLs));
         assertEquals(CommandSynopsis.TOUCH, this.parser.parse("touch a.txt", withoutLs).orElseThrow().synopsis());
@@ -93,8 +87,6 @@ class CommandParserTest {
         assertTrue(this.parser.parse("").isEmpty());
         assertTrue(this.parser.parse(" \t  ").isEmpty());
     }
-
-    // SPLITTING
 
     @Test
     void wordsAreSplitByWhitespace() {
@@ -138,8 +130,6 @@ class CommandParserTest {
         assertEquals(0, exception.getMessageArguments().length);
     }
 
-    // FLAGS
-
     @Test
     void flagsCanFollowTheArguments() {
         assertTrue(parse("ls a.txt -l").hasFlag("-l"));
@@ -176,8 +166,6 @@ class CommandParserTest {
         assertThrows(UnsupportedOperationException.class, () -> command.flags().put("-x", ""));
     }
 
-    // FILESYSTEM COMMANDS
-
     @Test
     void touchAndRmTakeOneOrMoreFiles() {
         assertEquals(List.of("a.txt"), parse("touch a.txt").arguments());
@@ -203,7 +191,6 @@ class CommandParserTest {
 
     @Test
     void lsWithoutFilesIsRight() {
-        // without files ls lists all of them, like in a terminal
         assertTrue(parse("ls").arguments().isEmpty());
         assertTrue(parse("ls -l").hasFlag("-l"));
     }
@@ -213,8 +200,6 @@ class CommandParserTest {
         assertEquals(List.of("a.txt", "b.txt"), parse("cat a.txt b.txt").arguments());
         assertUsage("cat", "cat FILE...");
     }
-
-    // VCS COMMANDS
 
     @Test
     void commitTakesAMessageAndOneOrMoreFiles() {
@@ -247,7 +232,6 @@ class CommandParserTest {
 
     @Test
     void branchNeedsExactlyOneOfItsFlags() {
-        // the flags do not tell which synopsis the user meant: the usage shows all of them
         String usage = "branch -l | branch -s | branch -d BRANCH";
 
         assertUsage("branch", usage);
@@ -258,7 +242,6 @@ class CommandParserTest {
 
     @Test
     void onlyBranchDeleteTakesABranch() {
-        // the flag tells which synopsis the user meant, only the arguments are wrong
         assertUsage("branch -l dev", "branch -l");
         assertUsage("branch -s dev", "branch -s");
         assertUsage("branch -d", "branch -d BRANCH");
@@ -297,8 +280,6 @@ class CommandParserTest {
         assertUsage("merge -b dev", "merge BRANCH");
     }
 
-    // GENERAL PURPOSE COMMANDS
-
     @Test
     void clearAndHelpTakeNothing() {
         assertUsage("clear all", "clear");
@@ -308,7 +289,6 @@ class CommandParserTest {
 
     @Test
     void theMenuIsNotACommand() {
-        // about, preferences and quit: the GUI has its menu bar, the CLI its own menu
         for (String command : List.of("about", "preferences", "quit", "p", "h", "a", "q")) {
             assertThrows(CommandNotFoundException.class, () -> this.parser.parse(command), command);
         }

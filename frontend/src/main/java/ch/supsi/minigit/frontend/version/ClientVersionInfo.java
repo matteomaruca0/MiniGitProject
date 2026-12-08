@@ -9,7 +9,6 @@ import java.util.Properties;
 
 public class ClientVersionInfo implements ClientVersionInfoInterface {
 
-    // filled by Maven at build time with the project version and the build timestamp
     private static final String RESOURCE = "frontend/version.properties";
 
     private final Properties properties;
@@ -28,7 +27,6 @@ public class ClientVersionInfo implements ClientVersionInfoInterface {
         String buildDate = getRequired("application.build.date");
 
         try {
-            // the format of maven.build.timestamp.format in the pom, e.g. 2026-09-24T11:43:00Z
             return OffsetDateTime.parse(buildDate).toInstant();
         } catch (DateTimeParseException e) {
             throw new IllegalStateException("Invalid build date '" + buildDate + "' in " + RESOURCE, e);
