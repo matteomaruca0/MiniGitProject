@@ -1,6 +1,7 @@
 package ch.supsi.minigit.backend.business.interpreter.command;
 
 import ch.supsi.minigit.backend.application.interfaces.BranchBusinessInterface;
+import ch.supsi.minigit.backend.application.interfaces.TranslationsBusinessInterface;
 import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
 import ch.supsi.minigit.backend.business.interpreter.CommandSynopsis;
 import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
@@ -16,12 +17,14 @@ import static org.mockito.Mockito.*;
 class BranchCommandTest {
 
     private BranchBusinessInterface branchService;
+    private TranslationsBusinessInterface translationModel;
     private BranchCommand command;
 
     @BeforeEach
     void setUp() {
         this.branchService = mock(BranchBusinessInterface.class);
-        this.command = new BranchCommand(this.branchService);
+        this.translationModel = mock(TranslationsBusinessInterface.class);
+        this.command = new BranchCommand(this.branchService, this.translationModel);
     }
 
     @Test
@@ -73,9 +76,14 @@ class BranchCommandTest {
     }
 
     @Test
-    void executeBranchDeleteThrowsUnsupportedOperation() {
+    void executeBranchDeleteReturnsTranslatedMessage() {
+        when(this.branchService.deleteBranch("dev")).thenReturn("branch.delete");
+        when(this.translationModel.translate("branch.delete", "dev")).thenReturn("Deleted the branch 'dev'");
         ParsedCommand parsed = new ParsedCommand(CommandSynopsis.BRANCH_DELETE, Map.of(), List.of("dev"));
 
-        assertThrows(UnsupportedOperationException.class, () -> this.command.execute(parsed));
+        List<String> result = this.command.execute(parsed);
+
+        assertEquals(List.of("Deleted the branch 'dev'"), result);
+        verify(this.branchService).deleteBranch("dev");
     }
 }

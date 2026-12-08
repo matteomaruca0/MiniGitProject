@@ -80,11 +80,18 @@ public class Repository {
     }
 
     //Methods
-    public boolean addBranch(Branch branch){
+    public void addBranch(Branch branch){
         if (branch == null || branch.getRepository() != this)
-            return false;
+            return;
 
-        return this.branches.add(branch);
+        this.branches.add(branch);
+    }
+
+    public void removeBranch(Branch branch) {
+        if (branch == null || branch.getRepository() != this)
+            return;
+
+        this.branches.remove(branch);
     }
 
     // a copy of the whole repository under another name, without the ids of the database:
@@ -117,4 +124,6 @@ public class Repository {
     public int hashCode() {
         return Objects.hashCode(nameRepo);
     }
+
+
 }
