@@ -113,7 +113,8 @@ public class MiniGitFacadeControllerTest {
         assertEquals(List.of("* main"), miniGitControllerFacade.listBranches());
 
         miniGitControllerFacade.addFiles("file1.txt");
-        assertEquals(List.of("Added file1.txt"), miniGitControllerFacade.executeCommand("branch -s").messages());
+        assertEquals(List.of(miniGitControllerFacade.translate("branch.status.added", "file1.txt")),
+                miniGitControllerFacade.executeCommand("branch -s").messages());
     }
 
     // the clear command reaches the client as an action, never as the text "clear"

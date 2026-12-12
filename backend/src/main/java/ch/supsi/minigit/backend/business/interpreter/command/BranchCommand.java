@@ -30,9 +30,9 @@ public class BranchCommand extends RepositoryCommand {
 
         if (command.synopsis() == CommandSynopsis.BRANCH_STATUS) {
             List<String> list = new ArrayList<>();
-            this.branchService.addedFiles().forEach(file -> list.add("Added " + file));
-            this.branchService.modifiedFiles().forEach(file -> list.add("Modified " + file));
-            this.branchService.deletedFiles().forEach(file -> list.add("Deleted " + file));
+            this.branchService.addedFiles().forEach(file -> list.add(this.translationModel.translate("branch.status.added", file)));
+            this.branchService.modifiedFiles().forEach(file -> list.add(this.translationModel.translate("branch.status.modified", file)));
+            this.branchService.deletedFiles().forEach(file -> list.add(this.translationModel.translate("branch.status.deleted", file)));
             return list;
         }
 
