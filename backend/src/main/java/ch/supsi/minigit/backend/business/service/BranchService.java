@@ -5,14 +5,7 @@ import ch.supsi.minigit.backend.application.interfaces.RepositoryBusinessInterfa
 import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
-import ch.supsi.minigit.backend.business.exceptions.BranchAlreadyExistsException;
-import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
-import ch.supsi.minigit.backend.business.exceptions.FileNotFoundException;
-import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
-import ch.supsi.minigit.backend.business.exceptions.MergeIntoItselfException;
-import ch.supsi.minigit.backend.business.exceptions.NoRepositoryOpenException;
-import ch.supsi.minigit.backend.business.exceptions.NothingToCommitException;
-import ch.supsi.minigit.backend.business.exceptions.UncommittedChangesException;
+import ch.supsi.minigit.backend.business.exceptions.*;
 import com.google.inject.Inject;
 
 import java.util.ArrayList;
@@ -127,6 +120,31 @@ public class BranchService implements BranchBusinessInterface {
 
         repository.addBranch(newBranch);
         return "branch.new";
+    }
+
+    //DeleteBranch
+    @Override
+    public String deleteBranch(String branchName) {
+        Repository repository = this.repositoryModel.getCurrentRepository();
+
+        if (repository == null) {
+            throw new NoRepositoryOpenException();
+        }
+
+        if (branchName == null || branchName.isBlank() || branchName.length() > Branch.MAX_NAME_LENGTH) {
+            throw new InvalidNameException(branchName);
+        }
+
+        if (branchName.equals(this.repositoryModel.getCurrentRepository().getCurrentBranchName())) {
+            throw new BranchDeleteItselfException(branchName);
+        }
+
+        // Se il branch non esiste throw di BranchNotFoundException
+        Branch branchToDelete = repository.findBranchByName(branchName).orElseThrow(() -> new BranchNotFoundException(branchName));
+
+        repository.removeBranch(branchToDelete);
+        repository.markUnsavedChanges();
+        return "branch.delete";
     }
 
     public String mergeBranch(String branchName){

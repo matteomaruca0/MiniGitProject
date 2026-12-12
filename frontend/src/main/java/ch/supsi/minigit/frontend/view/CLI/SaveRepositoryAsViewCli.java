@@ -50,6 +50,12 @@ public class SaveRepositoryAsViewCli implements DialogView {
 
     @Override
     public void show() {
+        if (!repositoryModel.isOpenRepo()) {
+            this.saveRepositoryAsCommand.execute();
+            return;
+        }
+
+        // asks the name until the user saves or goes back
         while (true) {
             Optional<String> name = this.askName();
             if (name.isEmpty()) {
