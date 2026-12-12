@@ -33,6 +33,10 @@ public class BranchCommand extends RepositoryCommand {
             this.branchService.addedFiles().forEach(file -> list.add(this.translationModel.translate("branch.status.added", file)));
             this.branchService.modifiedFiles().forEach(file -> list.add(this.translationModel.translate("branch.status.modified", file)));
             this.branchService.deletedFiles().forEach(file -> list.add(this.translationModel.translate("branch.status.deleted", file)));
+            // like git status: without changes the user gets a message, never an empty output (a blank line)
+            if (list.isEmpty()) {
+                return List.of(this.translationModel.translate("branch.status.clean"));
+            }
             return list;
         }
 

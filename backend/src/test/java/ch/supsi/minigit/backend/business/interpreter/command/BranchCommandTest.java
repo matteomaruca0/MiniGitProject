@@ -63,6 +63,18 @@ class BranchCommandTest {
         verify(this.branchService).deletedFiles();
     }
 
+    // without changes the output is a message, never empty (the client would show a blank line)
+    @Test
+    void executeBranchStatusWithoutChangesReturnsTheCleanMessage() {
+        when(this.branchService.addedFiles()).thenReturn(List.of());
+        when(this.branchService.modifiedFiles()).thenReturn(List.of());
+        when(this.branchService.deletedFiles()).thenReturn(List.of());
+        when(this.translationModel.translate("branch.status.clean")).thenReturn("Niente da committare");
+        ParsedCommand parsed = new ParsedCommand(CommandSynopsis.BRANCH_STATUS, Map.of(), List.of());
+
+        assertEquals(List.of("Niente da committare"), this.command.execute(parsed));
+    }
+
     @Test
     void executeBranchListPropagatesRepositoryErrors() {
         when(this.branchService.listBranches()).thenThrow(new NoRepositoryOpenException());
