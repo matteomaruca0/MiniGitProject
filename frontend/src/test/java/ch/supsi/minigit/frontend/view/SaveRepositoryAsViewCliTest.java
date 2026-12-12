@@ -34,6 +34,7 @@ class SaveRepositoryAsViewCliTest {
         when(this.model.translate("repository.saveAs.question")).thenReturn("Name?");
         when(this.model.translate("repository.overwrite.confirm", "myrepo")).thenReturn("Overwrite myrepo?");
         when(this.model.translate("repository.overwrite.invalidAnswer")).thenReturn("y or n");
+        when(this.model.isOpenRepo()).thenReturn(true);
 
         this.controller = mock(RepositoryEventController.class);
     }

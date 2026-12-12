@@ -144,6 +144,15 @@ class MainCliTest {
         assertEquals(session(translate("repository.error.notOpen"), translate("repository.error.notOpen")), output);
     }
 
+    @Test
+    void saveAsWithoutAnOpenRepositoryPrintsThatNoRepositoryIsOpenWithoutAskingTheName() {
+        // the name is not asked: the next line is read as a command, not as the name of the repository
+        String output = run("sa", "myrepo");
+
+        assertEquals(session(translate("repository.error.notOpen"), translate("command.error.notFound", "myrepo")), output);
+        assertFalse(output.contains(translate("repository.saveAs.question")));
+    }
+
     //TODO change because this command is not anymore a VCS command managed from the backend
     @Test
     void helpListsEveryCommandWithItsDescription() {
