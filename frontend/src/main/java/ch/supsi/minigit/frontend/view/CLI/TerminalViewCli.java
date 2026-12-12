@@ -19,8 +19,6 @@ public class TerminalViewCli implements ControlledCliView {
 
     private static final String PROMPT_END = "> ";
 
-    private static final String CLEAR_SCREEN = "\033[H\033[2J";
-
     private boolean running = true;
 
     private final CliConsoleInterface console;
@@ -32,8 +30,6 @@ public class TerminalViewCli implements ControlledCliView {
     private RepositoryEventHandler repositoryModel;
 
     private TranslationsEventHandler translationsModel;
-
-    private FeedbackEventHandler feedbackModel;
 
     private ExecuteVCSCommandCommand executeVCSCommandCommand;
     // the Command of every action asked by a command line: clear has none, a terminal is not cleared
@@ -51,7 +47,6 @@ public class TerminalViewCli implements ControlledCliView {
         this.applicationModel = model;
         this.repositoryModel = model;
         this.translationsModel = model;
-        this.feedbackModel = model;
         this.executeVCSCommandCommand = (ExecuteVCSCommandCommand) commands.get("executeVCSCommandCommand");
         for (CliMenuCommand cliMenuCommand : CliMenuCommand.values())
             this.menuCliCommands.put(cliMenuCommand, commands.get(cliMenuCommand.getCommandName()));
@@ -80,9 +75,8 @@ public class TerminalViewCli implements ControlledCliView {
                 this.executeVCSCommandCommand.execute();
             }
 
-            if (this.feedbackModel.getFeedbackMessages().isEmpty()){
-                this.console.print(CLEAR_SCREEN);
-            }
+            // the terminal is cleared only by the clear command (see UserFeedbackViewCli): the output of about,
+            // help and preferences, printed directly on the console, stays visible
 
             if (!this.running) {
                 return;

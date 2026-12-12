@@ -108,6 +108,17 @@ class MiniGitModelTest {
         assertEquals(List.of("main"), this.model.getFeedbackMessages());
     }
 
+    // an empty feedback means clear for the views: a command without output must not send one
+    @Test
+    void aCommandWithoutOutputDoesNotNotifyTheViews() {
+        List<List<String>> feedbacks = new ArrayList<>();
+        this.model.addObserver(event -> feedbacks.add(List.copyOf(event.getFeedbackMessages())), FeedbackAddEvent.class);
+
+        this.model.executeCommand("ls");
+
+        assertTrue(feedbacks.isEmpty());
+    }
+
     @Test
     void theQuitIsNotifiedToTheViews() {
         List<QuitEvent> events = new ArrayList<>();
