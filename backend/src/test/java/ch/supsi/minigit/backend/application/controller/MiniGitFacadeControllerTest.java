@@ -104,9 +104,13 @@ public class MiniGitFacadeControllerTest {
         miniGitControllerFacade.newRepository();
 
         assertEquals(List.of("* main"), miniGitControllerFacade.listBranches());
+        // a new repository has no changes: a message, not an empty output
+        assertEquals(List.of(miniGitControllerFacade.translate("branch.status.clean")),
+                miniGitControllerFacade.executeCommand("branch -s").messages());
 
         miniGitControllerFacade.addFiles("file1.txt");
-        assertEquals(List.of("Added file1.txt"), miniGitControllerFacade.executeCommand("branch -s").messages());
+        assertEquals(List.of(miniGitControllerFacade.translate("branch.status.added", "file1.txt")),
+                miniGitControllerFacade.executeCommand("branch -s").messages());
     }
 
     @Test
