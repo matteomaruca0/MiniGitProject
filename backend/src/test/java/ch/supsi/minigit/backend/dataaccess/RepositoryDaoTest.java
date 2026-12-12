@@ -41,6 +41,23 @@ public class RepositoryDaoTest {
         }
     }
 
+    // the unsaved changes are a state of the open repository only: they are never a column of the table
+    @Test
+    void theUnsavedChangesAreNotPersisted() {
+        List<?> columns = jpaManager.executeInTransactionWithResult(em -> em.createNativeQuery(
+                "SELECT LOWER(COLUMN_NAME) FROM INFORMATION_SCHEMA.COLUMNS WHERE LOWER(TABLE_NAME) = 'repository'")
+                .getResultList());
+
+        assertTrue(columns.contains("name"));
+        assertFalse(columns.stream().anyMatch(column -> column.toString().contains("unsaved")));
+
+        Repository entity = new Repository("minigit");
+        entity.markUnsavedChanges();
+        Repository saved = repositoryDao.save(entity);
+
+        assertFalse(repositoryDao.findById(saved.getId()).orElseThrow().hasUnsavedChanges());
+    }
+
     @Test
     void testSaveAndFindById() {
         Repository entity = new Repository("minigit");

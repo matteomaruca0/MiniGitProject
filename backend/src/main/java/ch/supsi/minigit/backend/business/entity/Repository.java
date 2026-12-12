@@ -10,7 +10,9 @@ public class Repository {
     private Long id;
     private String nameRepo;
 
-    private boolean unsavedChanges;
+    // never persisted: JPA skips transient fields. Not listed in orm.xml as <transient>: Hibernate looks for a
+    // get/is method of the property and, since hasUnsavedChanges is not one, warns that it is not found
+    private transient boolean unsavedChanges;
 
     private String currentBranchName;
 
