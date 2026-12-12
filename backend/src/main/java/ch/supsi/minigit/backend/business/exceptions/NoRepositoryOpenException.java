@@ -2,9 +2,6 @@ package ch.supsi.minigit.backend.business.exceptions;
 
 import java.io.Serial;
 
-/**
- * Signals that an operation needs a repository, but no repository has been created or opened.
- */
 public class NoRepositoryOpenException extends MiniGitException {
 
     @Serial

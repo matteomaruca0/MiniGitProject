@@ -23,7 +23,6 @@ import static org.mockito.Mockito.*;
 
 class SaveRepositoryAsViewCliTest {
 
-    // the model and the controller are mocked: the view is tested alone
     private MiniGitModel model;
 
     private RepositoryEventController controller;
@@ -39,13 +38,11 @@ class SaveRepositoryAsViewCliTest {
         this.controller = mock(RepositoryEventController.class);
     }
 
-    // shows the question, like the real controller does, answers it with the given lines and returns what it printed
     private String answer(String... lines) {
         String typed = Arrays.stream(lines).map(line -> line + "\n").reduce("", String::concat);
 
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         ByteArrayInputStream input = new ByteArrayInputStream(typed.getBytes(StandardCharsets.UTF_8));
-        // the protected constructors of the console and of the view are reached through anonymous subclasses
         SaveRepositoryAsViewCli view = new SaveRepositoryAsViewCli(new CliConsole(input, new PrintStream(output, true, StandardCharsets.UTF_8)) {}) {};
 
         HashMap<String, Command> commands = new HashMap<>();
@@ -57,14 +54,12 @@ class SaveRepositoryAsViewCliTest {
         return output.toString(StandardCharsets.UTF_8);
     }
 
-    // the lines printed by println end with the line separator of the system (\r\n on Windows)
     private static String lines(String... lines) {
         return String.join(System.lineSeparator(), lines);
     }
 
     @Test
     void aNewNameSavesTheRepositoryThere() {
-        // the typed answer is not printed
         assertEquals(lines("Name?", "> "), answer(" myrepo "));
         verify(this.controller).saveRepositoryAs("myrepo", false);
     }
@@ -107,7 +102,6 @@ class SaveRepositoryAsViewCliTest {
 
     @Test
     void theEndOfTheInputDoesNotSave() {
-        // Ctrl+D: the terminal ends right after, at the end of its input
         assertEquals(lines("Name?", "> ", ""), answer());
         verifyNoInteractions(this.controller);
     }

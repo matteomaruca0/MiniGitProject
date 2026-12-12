@@ -48,12 +48,6 @@ public abstract class Observable implements IObservable {
             return;
         }
 
-        // the event is forwarded only if old and new values of an actual property differ
-        // TODO: this can be, and should be, made more robust
-//        if (event.getPropertyName() != null && Objects.equals(event.getOldValue(), event.getNewValue())) {
-//            return;
-//        }
-
 
         List<EventObserver<?>> registered = this.observers.get(event.getClass());
         if (registered != null) {

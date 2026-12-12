@@ -18,7 +18,6 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// the file manager shows the files of the current branch of the backend, refreshed after every change
 class FileManagerViewFxmlTest extends BaseFxTest {
 
     private MiniGitModel model;
@@ -26,7 +25,6 @@ class FileManagerViewFxmlTest extends BaseFxTest {
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
         MainFx application = this.newApplication();
         this.model = instance(MiniGitModel.class);
         application.start(stage);
@@ -61,7 +59,6 @@ class FileManagerViewFxmlTest extends BaseFxTest {
         this.createFiles(robot, "a.txt", "b.txt");
         executeCommand(robot, "clear");
 
-        // the last new file is selected: the user selects another one
         robot.interact(() -> fileManager(robot).getSelectionModel().select("a.txt"));
 
         assertEquals(Optional.of("a.txt"), this.model.getSelectedFile());
@@ -81,12 +78,9 @@ class FileManagerViewFxmlTest extends BaseFxTest {
         assertEquals(null, fileManager(robot).getSelectionModel().getSelectedItem());
     }
 
-    // FILESYSTEM COMMANDS of the command line
-
     @Test
     void touchShowsTheNewFilesWithTheirFeedback(FxRobot robot) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
-        //executeCommand(robot, "clear");
 
         executeCommand(robot, "touch b.txt a.txt");
 
@@ -114,7 +108,6 @@ class FileManagerViewFxmlTest extends BaseFxTest {
     void lsListsTheFilesInTheFeedbackArea(FxRobot robot) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
         executeCommand(robot, "touch b.txt a.txt");
-        //executeCommand(robot, "clear"); TODO we dont have this VCS commands
 
         executeCommand(robot, "ls");
 
@@ -143,7 +136,6 @@ class FileManagerViewFxmlTest extends BaseFxTest {
                 feedbackText(robot));
     }
 
-    // through the model, as the new file dialog does: on the JavaFX thread, the model notifies the views
     private void createFiles(FxRobot robot, String... fileNames) {
         for (String fileName : fileNames) {
             robot.interact(() -> this.model.createFile(fileName));

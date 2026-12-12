@@ -22,7 +22,6 @@ public class Repository {
 
     }
 
-    //Constructor used to create a new repo (Chiediamo se è possibile creare un metodo senza parametri che fa da costruttore perche il costruttore senza parametri serve ad h2)
     public Repository(String nameRepo) {
         this.nameRepo = nameRepo;
 
@@ -32,7 +31,6 @@ public class Repository {
         this.currentBranchName = branchMain.getNameBranch();
     }
 
-    //Getter
     public Long getId() {
         return id;
     }
@@ -60,7 +58,6 @@ public class Repository {
         return Collections.unmodifiableList(branches);
     }
 
-    //Setter
     public void setCurrentBranch(Branch currentBranch) {
         this.currentBranchName = currentBranch == null ? null : currentBranch.getNameBranch();
     }
@@ -96,8 +93,6 @@ public class Repository {
         this.branches.remove(branch);
     }
 
-    // a copy of the whole repository under another name, without the ids of the database:
-    // "save as" saves the copy, so the repository saved under the old name is not renamed
     public Repository copyAs(String repositoryName){
         Repository copy = new Repository();
         copy.nameRepo = repositoryName;

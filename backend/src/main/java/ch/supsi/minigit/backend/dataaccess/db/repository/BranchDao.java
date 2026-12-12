@@ -10,6 +10,4 @@ public class BranchDao extends AbstractJpaDao<Branch, Long> {
     public BranchDao(JpaManager jpaManager) {
         super(Branch.class, jpaManager);
     }
-
-    //Add search methods for the DB
 }

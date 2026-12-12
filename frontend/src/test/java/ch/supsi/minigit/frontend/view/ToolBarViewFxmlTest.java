@@ -16,7 +16,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// the buttons of the tool bar are enabled only when their action makes sense (Q&A 7, user stories 10 and 12)
 class ToolBarViewFxmlTest extends BaseFxTest {
 
     private MiniGitModel model;
@@ -24,7 +23,6 @@ class ToolBarViewFxmlTest extends BaseFxTest {
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
         MainFx application = this.newApplication();
         this.model = instance(MiniGitModel.class);
         application.start(stage);
@@ -43,13 +41,10 @@ class ToolBarViewFxmlTest extends BaseFxTest {
     void aNewRepositoryEnablesSaveAsNewBranchAndNewFile(FxRobot robot) {
         newRepository(robot);
 
-        // the new repository has no name yet: save as gives it one
         assertTrue(isDisabled(robot, "#saveButton"));
         assertFalse(isDisabled(robot, "#saveAsButton"));
-        // it is already in its main branch
         assertFalse(isDisabled(robot, "#newBranchButton"));
         assertFalse(isDisabled(robot, "#newFileButton"));
-        // no file is selected
         for (String button : List.of("#editFileButton", "#saveFileButton", "#resetButton", "#deleteFileButton")) {
             assertTrue(isDisabled(robot, button), button);
         }
@@ -73,7 +68,6 @@ class ToolBarViewFxmlTest extends BaseFxTest {
 
         assertFalse(isDisabled(robot, "#editFileButton"));
         assertFalse(isDisabled(robot, "#deleteFileButton"));
-        // save and reset only in edit mode
         assertTrue(isDisabled(robot, "#saveFileButton"));
         assertTrue(isDisabled(robot, "#resetButton"));
     }
@@ -95,7 +89,6 @@ class ToolBarViewFxmlTest extends BaseFxTest {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
     }
 
-    // a command refreshes the views with the changes made directly on the model
     private static void executeCommand(FxRobot robot, String commandLine) {
         TextField commandTextField = robot.lookup("#commandTextField").queryAs(TextField.class);
 

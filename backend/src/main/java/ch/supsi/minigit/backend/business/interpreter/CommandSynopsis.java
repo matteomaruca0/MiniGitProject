@@ -6,15 +6,11 @@ import java.util.Optional;
 
 public enum CommandSynopsis {
 
-    // FILESYSTEM
     TOUCH("touch", "FILE..."),
     RM("rm", "FILE..."),
-    // the requirements give ls [-l] FILE..., but without files it lists all of them, like in a terminal
     LS("ls", "[FILE...]", Flag.optional("-l")),
-    // not in the requirements: the CLI shows the content of a file like the text editor of the GUI
     CAT("cat", "FILE..."),
 
-    // VCS
     COMMIT("commit", "FILE...", Flag.of("-m", "\"message\"")),
     BRANCH_LIST("branch", null, Flag.of("-l")),
     BRANCH_STATUS("branch", null, Flag.of("-s")),
@@ -23,7 +19,6 @@ public enum CommandSynopsis {
     CHECKOUT_NEW_BRANCH("checkout", "BRANCH", Flag.of("-b")),
     MERGE("merge", "BRANCH"),
 
-    // GENERAL PURPOSE
     CLEAR("clear", null),
     HELP("help", null);
 
@@ -33,8 +28,6 @@ public enum CommandSynopsis {
 
     private final String command;
 
-    // the name of the arguments, null if there are none: NAME... stands for one or more arguments, NAME for exactly one,
-    // [NAME...] for zero or more
     private final String arguments;
 
     private final List<Flag> flags;
@@ -45,7 +38,6 @@ public enum CommandSynopsis {
         this.flags = List.of(flags);
     }
 
-    // the synopses of the given command in the order of the requirements, none if the command does not exist
     public static List<CommandSynopsis> of(String command) {
         return Arrays.stream(values())
                 .filter(synopsis -> synopsis.command.equals(command))
@@ -66,7 +58,6 @@ public enum CommandSynopsis {
                 .findFirst();
     }
 
-    // the key of the description shown by help, e.g. help.checkout.new.branch for checkout -b BRANCH
     public String getDescriptionKey() {
         return "help." + this.name().toLowerCase().replace('_', '.');
     }
@@ -83,7 +74,6 @@ public enum CommandSynopsis {
         return this.arguments.endsWith(VARIADIC) ? count >= 1 : count == 1;
     }
 
-    // the synopsis as written in the requirements, e.g. commit -m "message" FILE...
     @Override
     public String toString() {
         StringBuilder synopsis = new StringBuilder(this.command);
@@ -95,13 +85,6 @@ public enum CommandSynopsis {
         return synopsis.toString();
     }
 
-    /**
-     * A flag of a synopsis.
-     *
-     * @param name     the flag as it is typed, e.g. {@code -m}
-     * @param value    the name of the value that follows the flag, e.g. {@code "message"}; null if the flag has no value
-     * @param required false if the flag can be left out, e.g. {@code [-l]}
-     */
     public record Flag(String name, String value, boolean required) {
 
         static Flag of(String name) {

@@ -34,7 +34,6 @@ public class CommandLineViewFxml implements ControlledFxView {
     @FXML
     private Button enterButton;
 
-    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
     @Inject
     protected CommandLineViewFxml(TranslationsEventHandler translations) {
         try {
@@ -55,11 +54,9 @@ public class CommandLineViewFxml implements ControlledFxView {
         this.createBehaviour(commands);
 
         this.repositoryModel = model;
-        // the view is a singleton, initialized again by every application (e.g. in the tests): it starts from the model
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
-        // only the filesystem and VCS commands (and clear): preferences, help, about and quit are in the menu bar
         ExecuteVCSCommandCommand command = (ExecuteVCSCommandCommand) commands.get("executeUserCommandCommand");
 
         this.enterButton.setOnAction(event -> this.execute(command));
@@ -69,7 +66,7 @@ public class CommandLineViewFxml implements ControlledFxView {
     private void execute(ExecuteVCSCommandCommand command) {
         command.setUserCommand(this.commandTextField.getText());
         command.execute();
-        this.commandTextField.clear(); // faq 18
+        this.commandTextField.clear();
     }
 
     @Override

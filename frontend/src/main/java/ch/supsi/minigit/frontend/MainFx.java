@@ -24,12 +24,9 @@ public class MainFx extends Application {
 
     public static final String APP_TITLE = "MiniGit";
 
-    // the concrete classes appear only in the modules of the dependency injection (GuiDiModule):
-    // here the model, the views and the controllers are injected through their interfaces
     @Inject
     private MiniGitEventHandler miniGitModel;
 
-    // VIEWS
     @Inject
     private MenuBarViewFxml menuBarView;
 
@@ -57,7 +54,6 @@ public class MainFx extends Application {
     @Inject @Named("preferences")
     private DialogFxView preferencesView;
 
-    // with the factory pattern of the module: db -> dbView / fs -> fsView
     @Inject @Named("saveRepositoryAs")
     private DialogFxView saveRepositoryAsView;
 
@@ -85,7 +81,6 @@ public class MainFx extends Application {
     @Inject @Named("newBranch")
     private DialogFxView newBranchView;
 
-    // CONTROLLERS
     @Inject
     private CommandEventController commandExecutionController;
 
@@ -110,26 +105,20 @@ public class MainFx extends Application {
     @Inject
     private BranchEventController branchController;
 
-    // the close button of the window does the same as the quit command and the quit menu
     final private Command quitCommand;
 
     public MainFx() {
         this(Guice.createInjector(new GuiDiModule()));
     }
 
-    // allows tests to use their own injector, e.g. to get the views or to override a binding.
-    // The members are injected here and not in init() as in the DI tutorial: the views create their JavaFX nodes,
-    // which must be done on the JavaFX application thread, where the Application is constructed (init() is not)
     public MainFx(Injector injector) {
         injector.injectMembers(this);
 
-        // COMMANDS
         HashMap<String, Command> commands = new HashMap<>();
 
         Command executeUserCommandCommand = new ExecuteVCSCommandCommand(this.commandExecutionController);
         commands.put("executeUserCommandCommand", executeUserCommandCommand);
 
-        // help and about: from the menu or from the command line
         Command showHelpCommand = new ShowHelpCommand(this.helpController);
         commands.put("showHelpCommand", showHelpCommand);
 
@@ -142,25 +131,19 @@ public class MainFx extends Application {
         Command savePreferencesCommand = new SavePreferencesCommand(this.preferencesController);
         commands.put("savePreferencesCommand", savePreferencesCommand);
 
-        //Show the dialog
         Command showSaveRepoAsCommand = new ShowSaveRepoAsCommand(this.repositoryController);
         commands.put("showSaveRepoAsCommand", showSaveRepoAsCommand);
 
-        //Create the repo
-        // the pending edits of the edited file are saved or discarded before leaving the repository
         Command newRepositoryCommand = new AfterPendingEditsCommand(this.fileController,
                 new NewRepositoryCommand(this.repositoryController));
         commands.put("newRepositoryCommand", newRepositoryCommand);
 
-        //Save the repository with name
         Command saveRepositoryAsCommand = new SaveRepositoryAsCommand(this.repositoryController);
         commands.put("saveRepositoryAsCommand", saveRepositoryAsCommand);
 
-        //Save the current repo
         Command saveRepositoryCommand = new SaveRepositoryCommand(this.repositoryController);
         commands.put("saveRepositoryCommand", saveRepositoryCommand);
 
-        //Commands for the filechooser
         Command openRepositoryCommand = new OpenRepositoryCommand(this.repositoryController);
         commands.put("openRepositoryCommand", openRepositoryCommand);
 
@@ -168,18 +151,15 @@ public class MainFx extends Application {
                 new ShowOpenRepositoryCommand(this.repositoryController));
         commands.put("showOpenRepositoryCommand", showOpenRepositoryCommand);
 
-        // the file selected in the file manager, on which the file actions work
         Command selectFileCommand = new SelectFileCommand(this.fileController);
         commands.put("selectFileCommand", selectFileCommand);
 
-        // new file: from the edit menu or from the tool bar, the dialog asks its name
         Command showNewFileCommand = new ShowNewFileCommand(this.fileController);
         commands.put("showNewFileCommand", showNewFileCommand);
 
         Command newFileCommand = new NewFileCommand(this.fileController);
         commands.put("newFileCommand", newFileCommand);
 
-        // edit and save file: from the edit menu, from the tool bar or from the file manager
         Command editFileCommand = new EditFileCommand(this.fileController);
         commands.put("editFileCommand", editFileCommand);
 
@@ -189,42 +169,34 @@ public class MainFx extends Application {
         Command saveFileCommand = new SaveFileCommand(this.fileController);
         commands.put("saveFileCommand", saveFileCommand);
 
-        // reset file: the pending edits are discarded
         Command resetFileCommand = new ResetFileCommand(this.fileController);
         commands.put("resetFileCommand", resetFileCommand);
 
-        // delete file: from the edit menu, from the tool bar or from the file manager, the dialog asks to confirm first
         Command showDeleteFileCommand = new ShowDeleteFileCommand(this.fileController);
         commands.put("showDeleteFileCommand", showDeleteFileCommand);
 
         Command deleteFileCommand = new DeleteFileCommand(this.fileController);
         commands.put("deleteFileCommand", deleteFileCommand);
 
-        // the answers of the dialog shown when leaving the edited file with unsaved edits
         Command saveFileEditsCommand = new SaveFileEditsCommand(this.fileController);
         commands.put("saveFileEditsCommand", saveFileEditsCommand);
 
         Command discardFileEditsCommand = new DiscardFileEditsCommand(this.fileController);
         commands.put("discardFileEditsCommand", discardFileEditsCommand);
 
-        // quit: from the menu, from the command line or from the close button of the window,
-        // once the pending edits of the edited file are saved or discarded
         this.quitCommand = new AfterPendingEditsCommand(this.fileController, new QuitCommand(this.quitController));
         commands.put("quitCommand", this.quitCommand);
 
         Command confirmQuitCommand = new ConfirmQuitCommand(this.quitController);
         commands.put("confirmQuitCommand", confirmQuitCommand);
 
-        //Show the newBranch dialog
         Command showNewBranchCommand = new ShowNewBranchCommand(this.branchController);
         commands.put("showNewBranchCommand", showNewBranchCommand);
 
-        //Checkout new Branch
         Command checkoutNewBranchCommand = new CheckoutNewBranchCommand(this.branchController);
         commands.put("checkoutNewBranchCommand", checkoutNewBranchCommand);
 
 
-        // SCAFFOLDING of M-V-C
         this.menuBarView.initialize(commands, this.miniGitModel);
         this.toolBarView.initialize(commands, this.miniGitModel);
         this.commandLineView.initialize(commands, this.miniGitModel);
@@ -246,23 +218,17 @@ public class MainFx extends Application {
 
         this.preferencesController.initialize(this.preferencesView);
 
-        // the actions of the menu, of the tool bar and the command line are enabled once a repository is open
         this.repositoryController.initialize(this.saveRepositoryAsView, this.fileChooserView);
 
-        // the file actions of the menu, of the tool bar and of the file manager work on the selected file,
-        // a new file is selected in the file manager with its feedback in the feedback area,
-        // the selected file is shown by the text editor, its pending edits are saved or discarded before leaving it
         this.fileController.initialize(this.newFileView, this.unsavedFileView, this.deleteFileView);
 
         this.helpController.initialize(this.helpView);
         this.aboutController.initialize(this.aboutView);
 
-        // the quit view also closes the main window when the application quits
         this.quitController.initialize(this.quitView);
 
         this.branchController.initialize(this.newBranchView);
 
-        //Observer bind
         this.miniGitModel.addObserver(fileManagerView::onFileEditStateChanged, FileEditStateChangeEvent.class);
         this.miniGitModel.addObserver(fileManagerView::onFileListChanged, FileListChangeEvent.class);
         this.miniGitModel.addObserver(fileManagerView::onFileSelectedChanged, FileSelectedChangeEvent.class);
@@ -289,53 +255,43 @@ public class MainFx extends Application {
 
     @Override
     public void start(Stage primaryStage) throws Exception {
-        // the close button of the window: the quit controller asks the user first if there are unsaved changes
         primaryStage.setOnCloseRequest(
                 windowEvent -> {
-                    // consume the window event (the main window would be closed otherwise no matter what)
                     windowEvent.consume();
 
                     this.quitCommand.execute();
                 }
         );
 
-        // MENU, TOOL, and COMMAND BARS
         VBox topVBox = new VBox();
         topVBox.getChildren().add(this.menuBarView.getNode());
         topVBox.getChildren().add(this.toolBarView.getNode());
         topVBox.getChildren().add(this.commandLineView.getNode());
 
-        // FILE MANAGER
         VBox fileManagerVBox = new VBox();
         fileManagerVBox.getChildren().add(this.currentBranchView.getNode());
         fileManagerVBox.getChildren().add(this.fileManagerView.getNode());
 
-        // TEXT EDITOR
         VBox textEditorVBox = new VBox();
         textEditorVBox.getChildren().add(this.currentFileView.getNode());
         textEditorVBox.getChildren().add(this.textEditorView.getNode());
         VBox.setVgrow(this.textEditorView.getNode(), Priority.ALWAYS);
 
-        // CENTER PANE
         SplitPane splitPane = new SplitPane();
         splitPane.setOrientation(Orientation.HORIZONTAL);
         splitPane.getItems().addAll(fileManagerVBox, textEditorVBox);
 
-        // MAIN PANE
         BorderPane mainBorderPane = new BorderPane();
         mainBorderPane.setTop(topVBox);
         mainBorderPane.setCenter(splitPane);
         mainBorderPane.setBottom(this.userFeedbackView.getNode());
 
-        // SCENE
         Scene scene = new Scene(mainBorderPane);
 
-        // PRIMARY STAGE
         primaryStage.setTitle(MainFx.APP_TITLE);
         primaryStage.setResizable(false);
         primaryStage.setScene(scene);
 
-        // DIALOGS are shown over the main window
         this.preferencesView.initOwner(primaryStage);
         this.saveRepositoryAsView.initOwner(primaryStage);
         this.helpView.initOwner(primaryStage);

@@ -9,8 +9,6 @@ public interface BranchBusinessInterface {
 
     List<String> listBranches();
 
-    // STATUS (branch -s): the changes of the current branch since its last commit, each in alphabetical order
-
     List<String> addedFiles();
 
     List<String> modifiedFiles();

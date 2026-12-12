@@ -16,7 +16,6 @@ public class SaveRepositoryAsFsViewFxml implements SaveRepositoryAsInterface {
 
     private TranslationsEventHandler translationModel;
 
-    //Commands
     SaveRepositoryAsCommand saveRepositoryAsCommand;
 
     private Window owner;
@@ -29,8 +28,6 @@ public class SaveRepositoryAsFsViewFxml implements SaveRepositoryAsInterface {
 
     private void createBehaviour(HashMap<String, Command> commands){
         this.saveRepositoryAsCommand = (SaveRepositoryAsCommand) commands.get("saveRepositoryAsCommand");
-
-        //No buttons
     }
 
     @Override
@@ -60,7 +57,6 @@ public class SaveRepositoryAsFsViewFxml implements SaveRepositoryAsInterface {
             String destination = selectedFile.getAbsolutePath();
 
             this.saveRepositoryAsCommand.setRepositoryName(destination);
-            // the file chooser has already asked the user to replace an existing file
             this.saveRepositoryAsCommand.setOverwrite(true);
             this.saveRepositoryAsCommand.execute();
         }
@@ -68,6 +64,5 @@ public class SaveRepositoryAsFsViewFxml implements SaveRepositoryAsInterface {
 
     @Override
     public void close() {
-        //close by itself
     }
 }

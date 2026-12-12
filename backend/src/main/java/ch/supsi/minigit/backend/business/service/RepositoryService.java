@@ -13,17 +13,14 @@ import com.google.inject.Inject;
 
 import java.util.List;
 
-// open, save and save as of the open repository (user stories 2 and 3), with the persistence of the preferences
 public class RepositoryService implements RepositoryPersistenceBusinessInterface {
 
     private final RepositoryBusinessInterface repositoryModel;
     private final RepositoryDataAccessInterface repositoryDataAccess;
 
-    // the repository opened or saved last and its location: "save" saves it there
     private Repository savedRepository;
     private String savedLocation;
 
-    // the data access is the one of the persistence in the preferences at startup (see BackendDiModule)
     @Inject
     protected RepositoryService(RepositoryBusinessInterface repositoryModel, RepositoryDataAccessInterface repositoryDataAccess) {
         this.repositoryModel = repositoryModel;
@@ -60,11 +57,9 @@ public class RepositoryService implements RepositoryPersistenceBusinessInterface
         try {
             loaded = this.repositoryDataAccess.load(location);
         } catch (Exception e) {
-            // the open repository stays open
             throw PersistenceException.loadFailed(location, e);
         }
 
-        // the repository is as it was saved, also if the persistence kept the flag it had before being saved
         loaded.clearUnsavedChanges();
         this.repositoryModel.setCurrentRepository(loaded);
         this.remember(loaded, location);
@@ -104,7 +99,6 @@ public class RepositoryService implements RepositoryPersistenceBusinessInterface
             throw PersistenceException.saveFailed(location, null);
         }
 
-        // the database saves a copy (save as) or a merged repository: the saved one becomes the open one
         saved.clearUnsavedChanges();
         current.clearUnsavedChanges();
         this.repositoryModel.setCurrentRepository(saved);

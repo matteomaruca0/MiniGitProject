@@ -10,7 +10,6 @@ import static org.mockito.Mockito.*;
 
 class QuitControllerTest {
 
-    // the model and the view are mocked: the controller is tested alone
     private MiniGitModel model;
 
     private DialogView quitView;
@@ -50,7 +49,6 @@ class QuitControllerTest {
     void theConfirmationQuitsWithoutSaving() {
         this.controller.confirmQuit();
 
-        // the model fires the quit event: the views listening to it close the application
         InOrder inOrder = inOrder(this.model, this.quitView);
         inOrder.verify(this.model).quit();
         inOrder.verify(this.quitView).close();

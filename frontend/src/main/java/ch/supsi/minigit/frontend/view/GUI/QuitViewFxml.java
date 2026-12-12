@@ -14,8 +14,6 @@ import javafx.stage.Window;
 
 import java.util.HashMap;
 
-// quitting in the GUI, from the quit command, the quit menu or the close button of the window:
-// with unsaved changes a dialog asks to quit without saving; when the application quits, its window is closed
 public class QuitViewFxml implements DialogFxView {
 
     private static final String TITLE_KEY = "action.quit";
@@ -28,10 +26,8 @@ public class QuitViewFxml implements DialogFxView {
 
     private Command confirmQuitCommand;
 
-    // the main window: the dialog is shown over it, and it is closed when the application quits
     private Window owner;
 
-    // created when the dialog is shown for the first time
     private Alert alert;
 
     private ButtonType yesButtonType;
@@ -60,11 +56,9 @@ public class QuitViewFxml implements DialogFxView {
         quitAlert.setTitle(this.translationsModel.translate(TITLE_KEY));
         quitAlert.setHeaderText(null);
 
-        // Enter keeps the unsaved changes: losing them must be chosen explicitly
         ((Button) quitAlert.getDialogPane().lookupButton(this.yesButtonType)).setDefaultButton(false);
         ((Button) quitAlert.getDialogPane().lookupButton(noButtonType)).setDefaultButton(true);
 
-        // No, Esc and the close button of the dialog go back to the application
         quitAlert.setOnHidden(event -> {
             if (this.yesButtonType.equals(quitAlert.getResult())) {
                 this.confirmQuitCommand.execute();
@@ -80,8 +74,6 @@ public class QuitViewFxml implements DialogFxView {
             this.alert = this.createAlert();
         }
 
-        // the answer is read when the dialog is hidden: it does not block the thread of JavaFX while it waits for it,
-        // but it is modal over the main window, like the other dialogs
         this.alert.setResult(null);
         this.alert.show();
     }
@@ -99,7 +91,6 @@ public class QuitViewFxml implements DialogFxView {
     }
 
     public void onQuit(QuitEvent event) {
-        // the application quits by closing its window, which is not closed by the close request of the user
         if (this.owner != null) {
             this.owner.hide();
         }

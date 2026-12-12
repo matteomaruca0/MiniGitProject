@@ -21,7 +21,6 @@ public class RepositoryController implements RepositoryEventController {
         this.saveRepoAsView = saveRepoAsView;
     }
 
-    //Show dialog
     @Override
     public void showSaveRepoAsDialog() {
         this.saveRepoAsView.show();
@@ -32,7 +31,6 @@ public class RepositoryController implements RepositoryEventController {
         this.fileChooserView.show();
     }
 
-    //Method called from commands
     @Override
     public void newRepository() {
         repositoryModel.newRepository();
@@ -40,7 +38,6 @@ public class RepositoryController implements RepositoryEventController {
 
     @Override
     public void saveRepository() {
-        // a repository never saved does not know where to be saved: save behaves as save as
         if (this.repositoryModel.isOpenRepo() && !this.repositoryModel.isRepositorySaved()) {
             this.showSaveRepoAsDialog();
             return;

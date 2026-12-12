@@ -6,7 +6,6 @@ import ch.supsi.minigit.backend.business.interpreter.ParsedCommand;
 import java.util.ArrayList;
 import java.util.List;
 
-// clear: clears the output area of the client
 public class ClearCommand implements InterpreterCommand {
 
     @Override

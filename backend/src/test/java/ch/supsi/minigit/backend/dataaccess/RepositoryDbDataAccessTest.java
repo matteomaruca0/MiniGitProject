@@ -31,7 +31,6 @@ public class RepositoryDbDataAccessTest {
         jpaManager.close();
     }
 
-    // the repositories are deleted with their branches, files and versions (cascade)
     @BeforeEach
     void cleanDatabase() {
         RepositoryDao repositoryDao = new RepositoryDao(jpaManager);
@@ -40,7 +39,6 @@ public class RepositoryDbDataAccessTest {
         }
     }
 
-    // a new repository is saved under the given name
     @Test
     public void saveTest() throws Exception {
         Repository saved = repositoryDbDataAccess.save(new Repository(null), "repo-save");
@@ -50,7 +48,6 @@ public class RepositoryDbDataAccessTest {
         assertTrue(repositoryDbDataAccess.exists("repo-save"));
     }
 
-    // saving again under the same name updates the same repository
     @Test
     public void saveAgainTest() throws Exception {
         Repository repository = repositoryDbDataAccess.save(new Repository(null), "repo-save");
@@ -77,7 +74,6 @@ public class RepositoryDbDataAccessTest {
         assertTrue(loaded.getBranches().contains(new Branch("sprint/01", loaded)));
     }
 
-    // save as: the repository saved under the old name is not renamed (Q&A: no rename)
     @Test
     public void saveAsAnotherNameSavesACopy() throws Exception {
         Repository original = repositoryDbDataAccess.save(new Repository(null), "original");
@@ -95,7 +91,6 @@ public class RepositoryDbDataAccessTest {
         assertEquals(1, loadedCopy.getCurrentBranch().getVersions().size());
     }
 
-    // save as over an existing repository, confirmed by the user: it is replaced
     @Test
     public void saveAsAnExistingNameReplacesIt() throws Exception {
         Repository existing = new Repository(null);

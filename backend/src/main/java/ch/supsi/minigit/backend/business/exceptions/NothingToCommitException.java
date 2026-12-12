@@ -2,9 +2,6 @@ package ch.supsi.minigit.backend.business.exceptions;
 
 import java.io.Serial;
 
-/**
- * Signals that a commit was requested, but the files have no changes since the last commit.
- */
 public class NothingToCommitException extends MiniGitException {
 
     @Serial

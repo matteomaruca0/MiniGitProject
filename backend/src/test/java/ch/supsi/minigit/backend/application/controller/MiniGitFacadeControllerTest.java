@@ -27,12 +27,10 @@ public class MiniGitFacadeControllerTest {
 
     private RepositoryDao repositoryDao;
 
-    // the backend wired as in the application, every test with its own models
     private Injector injector;
 
     @BeforeEach
     void setUp() {
-        // in-memory H2 database, so the test doesn't need the PostgreSQL Docker container
         this.jpaManager = new JpaManager("minigit-test-pu");
         this.repositoryDao = new RepositoryDao(this.jpaManager);
         this.injector = Guice.createInjector(Modules.override(new BackendDiModule())
@@ -55,26 +53,22 @@ public class MiniGitFacadeControllerTest {
         assertNull(rpmodel.getCurrentRepository().getNameRepo());
         assertEquals("main", rpmodel.getCurrentRepository().getBranches().getFirst().getNameBranch());
 
-        //Has to be created not stored
         Optional<Repository> notFound = repositoryDao.findByName("default");
         assertTrue(notFound.isEmpty());
     }
 
-    // the command handler and the repository controller must share the same repository model
     @Test
     public void theCommandsSeeTheRepositoryCreatedThroughTheFacade(){
         MiniGitControllerFacade miniGitControllerFacade = this.injector.getInstance(MiniGitControllerFacade.class);
 
         miniGitControllerFacade.newRepository();
 
-        // touch "" gets to the check of the file name only if the command handler sees the open repository
         FeedbackDTO result = miniGitControllerFacade.executeCommand("touch \"\"");
         assertEquals(List.of(miniGitControllerFacade.translate("name.error.invalid", "")), result.messages());
         assertEquals(Optional.empty(), miniGitControllerFacade.getCurrentRepositoryName());
         assertEquals(Optional.of("main"), miniGitControllerFacade.getCurrentBranchName());
     }
 
-    // the new file dialog of the GUI (user story 9): a file with the same name is an error for the user, not an exception
     @Test
     public void aNewFileIsCreatedOnlyOnceInTheCurrentBranch(){
         MiniGitControllerFacade miniGitControllerFacade = this.injector.getInstance(MiniGitControllerFacade.class);
@@ -96,7 +90,6 @@ public class MiniGitFacadeControllerTest {
                 miniGitControllerFacade.addFiles("a.txt"));
     }
 
-    // the help command gives the same help of the facade (the GUI shows it also from its menu)
     @Test
     public void theHelpCommandGivesTheHelpOfTheFacade(){
         MiniGitControllerFacade miniGitControllerFacade = this.injector.getInstance(MiniGitControllerFacade.class);
@@ -120,7 +113,6 @@ public class MiniGitFacadeControllerTest {
                 miniGitControllerFacade.executeCommand("branch -s").messages());
     }
 
-    // the clear command reaches the client as an action, never as the text "clear"
     @Test
     public void theClearCommandIsAnActionForTheClient() {
         MiniGitControllerFacade miniGitControllerFacade = this.injector.getInstance(MiniGitControllerFacade.class);
@@ -128,7 +120,6 @@ public class MiniGitFacadeControllerTest {
         assertEquals(new FeedbackDTO(List.of(), FeedbackType.CLEAR), miniGitControllerFacade.executeCommand("clear"));
     }
 
-    // the texts of the FXML (%key) come from the translations of the backend
     @Test
     public void theTranslationsHaveTheTextsOfTheBundle() {
         MiniGitControllerFacade miniGitControllerFacade = this.injector.getInstance(MiniGitControllerFacade.class);

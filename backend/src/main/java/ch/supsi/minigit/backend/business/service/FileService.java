@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-//Chiedere se i metodi vanno lasciati al file anche se in realta li aggiungiamo al branch
 public class FileService implements FileBusinessInterface {
     private final RepositoryBusinessInterface repositoryModel;
 
@@ -71,7 +70,6 @@ public class FileService implements FileBusinessInterface {
         if (file == null) {
             throw new FileNotFoundException(name);
         }
-        // the last saved content, without the pending edits
         return file.getSavedContent();
     }
 
@@ -82,7 +80,6 @@ public class FileService implements FileBusinessInterface {
             throw new FileNotFoundException(name);
         }
 
-        // pending edits only: the repository state changes when the file is saved
         file.setContentFile(content);
     }
 
@@ -99,7 +96,6 @@ public class FileService implements FileBusinessInterface {
 
     @Override
     public boolean hasPendingEdits(File file) {
-        // modifiche scritte nell'editor ma né salvate né annullate
         return !file.getContentFile().equals(file.getSavedContent());
     }
 
@@ -111,7 +107,6 @@ public class FileService implements FileBusinessInterface {
         return repository.getCurrentBranch();
     }
 
-    // Q&A 12: every artifact has a name, which the database can save
     private void validateName(String name) {
         if (name == null || name.isBlank() || name.length() > File.MAX_NAME_LENGTH) {
             throw new InvalidNameException(name);

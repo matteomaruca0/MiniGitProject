@@ -17,7 +17,6 @@ public class UserFeedbackViewCli implements UncontrolledView {
 
     private final CliConsoleInterface console;
 
-    // the single console of the CLI (see CliDiModule): the tests use their own console
     @Inject
     protected UserFeedbackViewCli(CliConsoleInterface console) {
         this.console = console;

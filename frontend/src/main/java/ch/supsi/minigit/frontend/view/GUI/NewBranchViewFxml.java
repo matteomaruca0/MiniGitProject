@@ -29,7 +29,6 @@ public class NewBranchViewFxml implements DialogFxView {
 
     private Window owner;
 
-    // created when the dialog is shown for the first time
     private Stage stage;
 
     @FXML
@@ -47,7 +46,6 @@ public class NewBranchViewFxml implements DialogFxView {
     @FXML
     private Button createButton;
 
-    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
     @Inject
     protected NewBranchViewFxml(TranslationsEventHandler translations) {
         try {

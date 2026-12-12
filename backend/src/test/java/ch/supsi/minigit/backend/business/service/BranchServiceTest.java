@@ -29,7 +29,6 @@ class BranchServiceTest {
 
     @BeforeEach
     void setUp() {
-        // the services share the model, as in the application
         repositoryModel = new RepositoryModel() {};
         branchService = new BranchService(repositoryModel);
         fileService = new FileService(repositoryModel);
@@ -75,10 +74,8 @@ class BranchServiceTest {
         repositoryModel.setCurrentRepository(repository);
 
         fileService.addFiles("file1.txt");
-        // commit changes
         repository.getCurrentBranch().commit("Initial commit", List.of("file1.txt"));
 
-        // now modify file1.txt
         fileService.saveFileContent("file1.txt", "new content");
 
         assertTrue(branchService.addedFiles().isEmpty());
@@ -92,10 +89,8 @@ class BranchServiceTest {
         repositoryModel.setCurrentRepository(repository);
 
         fileService.addFiles("file1.txt");
-        // commit changes
         repository.getCurrentBranch().commit("Initial commit", List.of("file1.txt"));
 
-        // remove file1.txt
         fileService.removeFiles("file1.txt");
 
         assertTrue(branchService.addedFiles().isEmpty());
@@ -108,11 +103,9 @@ class BranchServiceTest {
         Repository repository = new Repository("minigit");
         repositoryModel.setCurrentRepository(repository);
 
-        // Add 2 files and commit
         fileService.addFiles("a.txt", "b.txt");
         repository.getCurrentBranch().commit("Commit 1", List.of("a.txt", "b.txt"));
 
-        // Modify a.txt, delete b.txt, add c.txt
         fileService.saveFileContent("a.txt", "modified content");
         fileService.removeFiles("b.txt");
         fileService.addFiles("c.txt");
@@ -121,10 +114,8 @@ class BranchServiceTest {
         assertEquals(List.of("a.txt"), branchService.modifiedFiles());
         assertEquals(List.of("b.txt"), branchService.deletedFiles());
 
-        // Commit all changes
         repository.getCurrentBranch().commit("Commit all changes", List.of("a.txt", "b.txt", "c.txt"));
 
-        // Acceptance criteria: Status is empty right after a commit of all changes
         assertTrue(branchService.addedFiles().isEmpty());
         assertTrue(branchService.modifiedFiles().isEmpty());
         assertTrue(branchService.deletedFiles().isEmpty());
@@ -274,7 +265,6 @@ class BranchServiceTest {
 
     @Test
     void newBranchThrowsForAnExistingBranchWithoutAddingIt() {
-        // creare un branch con un nome già esistente da errore
         RepositoryBusinessInterface repositoryModel = mock(RepositoryBusinessInterface.class);
         BranchService service = new BranchService(repositoryModel);
 
@@ -295,7 +285,6 @@ class BranchServiceTest {
 
     @Test
     void mergeBranchDoesNotShareFilesWithTheSourceBranch() {
-        // se un file non è committato il merge non va
         RepositoryBusinessInterface repositoryModel = mock(RepositoryBusinessInterface.class);
         BranchService service = new BranchService(repositoryModel);
 
@@ -314,7 +303,6 @@ class BranchServiceTest {
         assertNotSame(dev.getFiles().getFirst(), merged);
         assertSame(main, merged.getBranch());
 
-        // a change on main after the merge does not touch dev
         merged.setContentFile("changed on main");
         assertEquals("dev content", contentOf(dev, "a.txt"));
     }
@@ -322,7 +310,6 @@ class BranchServiceTest {
 
     @Test
     void mergeBranchThrowsForAnUnknownBranch() {
-        // merge in un branch che non esiste da errore
         RepositoryBusinessInterface repositoryModel = mock(RepositoryBusinessInterface.class);
         BranchService service = new BranchService(repositoryModel);
 
@@ -339,7 +326,6 @@ class BranchServiceTest {
 
     @Test
     void newBranchThrowsForBlankOrTooLongNamesWithoutAddingThem() {
-        // creare branch con nomi vuoti o lunghi da errore
         RepositoryBusinessInterface repositoryModel = mock(RepositoryBusinessInterface.class);
         BranchService service = new BranchService(repositoryModel);
 
@@ -358,7 +344,6 @@ class BranchServiceTest {
 
     @Test
     void mergeBranchThrowsWhenMergingTheCurrentBranchIntoItself() {
-        // non puoi mergiare dentro te stesso
         RepositoryBusinessInterface repositoryModel = mock(RepositoryBusinessInterface.class);
         BranchService service = new BranchService(repositoryModel);
 
@@ -382,7 +367,6 @@ class BranchServiceTest {
 
     @Test
     void mergeBranchThrowsWhenNoRepositoryIsOpen() {
-        //merge senza repo aperta da errore
         RepositoryBusinessInterface repositoryModel = mock(RepositoryBusinessInterface.class);
         BranchService service = new BranchService(repositoryModel);
 

@@ -35,7 +35,6 @@ public class RepositoryDaoTest {
     void setUp() {
         repositoryDao = new RepositoryDao(jpaManager);
 
-        //clean the db
         for (Repository r : repositoryDao.findAll()) {
             repositoryDao.delete(r);
         }
@@ -103,7 +102,6 @@ public class RepositoryDaoTest {
 
     @Test
     void testSaveAndLoadBranchVersions() {
-        // Verifica che un commit valido crei una versione con i dati richiesti e che sia possibile salvarla e recuperarla dal database.
         Repository entity = new Repository("minigit");
         Branch branch = entity.getCurrentBranch();
         Version version = new Version(

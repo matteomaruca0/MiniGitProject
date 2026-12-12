@@ -20,7 +20,6 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.HashMap;
 
-// the help in the GUI, opened by the help menu and by the help command: every command with its description
 public class HelpViewFxml implements DialogFxView {
 
     private static final String TITLE_KEY = "action.help";
@@ -31,7 +30,6 @@ public class HelpViewFxml implements DialogFxView {
 
     private Window owner;
 
-    // created when the dialog is shown for the first time
     private Stage stage;
 
     @FXML
@@ -43,7 +41,6 @@ public class HelpViewFxml implements DialogFxView {
     @FXML
     private Button closeButton;
 
-    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
     @Inject
     protected HelpViewFxml(TranslationsEventHandler translations) {
         try {

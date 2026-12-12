@@ -22,7 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// user stories 10 and 11: "Edit file" makes the text editor editable, "Save file" saves its content into the repository state
 class EditFileViewFxmlTest extends BaseFxTest {
 
     private MiniGitModel model;
@@ -30,7 +29,6 @@ class EditFileViewFxmlTest extends BaseFxTest {
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
         MainFx application = this.newApplication();
         this.model = instance(MiniGitModel.class);
         application.start(stage);
@@ -109,7 +107,6 @@ class EditFileViewFxmlTest extends BaseFxTest {
         assertEquals("hello", textEditor(robot).getText());
     }
 
-    // user story 13: the edited file with unsaved edits is marked with an asterisk
     @Test
     void typingAddsTheAsteriskAndSavingRemovesIt(FxRobot robot) {
         this.newRepositoryWithFiles(robot, "a.txt", "b.txt");
@@ -126,7 +123,6 @@ class EditFileViewFxmlTest extends BaseFxTest {
         assertEquals(List.of("a.txt", "b.txt"), fileManagerTexts(robot));
     }
 
-    // ls -l in the command line marks the edited file with unsaved edits like the file manager
     @Test
     void lsLongShowsTheAsteriskOfTheEditedFileUntilItIsSaved(FxRobot robot) {
         this.newRepositoryWithFiles(robot, "a.txt", "b.txt");
@@ -137,11 +133,10 @@ class EditFileViewFxmlTest extends BaseFxTest {
 
         String neverCommitted = this.model.translate("file.list.neverCommitted");
         assertEquals(List.of(neverCommitted + "  a.txt", neverCommitted + "  b.txt *"), this.model.getCurrentCommandOutput());
-        // the command does not leave the edit mode
         assertEquals(Optional.of("hello"), this.model.getEditedContent());
 
         robot.interact(() -> robot.lookup("#saveFileButton").queryButton().fire());
-        executeCommand(robot, "clear"); //TODO we dont have clear anymore from the backend
+        executeCommand(robot, "clear");
         executeCommand(robot, "ls -l b.txt");
 
         assertEquals(List.of(neverCommitted + "  b.txt"), this.model.getCurrentCommandOutput());
@@ -160,7 +155,6 @@ class EditFileViewFxmlTest extends BaseFxTest {
         assertEquals(List.of("a.txt"), fileManagerTexts(robot));
     }
 
-    // Q&A: reset goes back to the last saved version, not to the last committed one
     @Test
     void resetShowsTheLastSavedVersionAndExitsTheEditMode(FxRobot robot) {
         this.newRepositoryWithFiles(robot, "a.txt");
@@ -197,7 +191,6 @@ class EditFileViewFxmlTest extends BaseFxTest {
         return robot.lookup("#currentFileName").queryAs(Label.class);
     }
 
-    // the texts of the cells of the file manager, as the user sees them
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static List<String> fileManagerTexts(FxRobot robot) {
         return robot.lookup("#fileManagerView .list-cell").queryAllAs(ListCell.class).stream()
@@ -207,7 +200,6 @@ class EditFileViewFxmlTest extends BaseFxTest {
                 .toList();
     }
 
-    // a new repository with the given files, the last one selected (on the JavaFX thread: the model notifies the views)
     private void newRepositoryWithFiles(FxRobot robot, String... fileNames) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
         for (String fileName : fileNames) {

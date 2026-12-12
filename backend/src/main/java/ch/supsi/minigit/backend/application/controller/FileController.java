@@ -17,7 +17,6 @@ public class FileController implements FileControllerInterface {
 
     private final TranslationsBusinessInterface translationsModel;
 
-    // allows tests to use mocked models
     @Inject
     protected FileController(FileBusinessInterface fileService, TranslationsBusinessInterface translationsModel) {
         this.fileService = fileService;
@@ -32,7 +31,6 @@ public class FileController implements FileControllerInterface {
                     List.of(this.translationsModel.translate("file.new.created", String.join(", ", names))),
                     FeedbackType.INFO);
         } catch (MiniGitException e) {
-            // no repository open, an invalid name or a file with the same name: the errors do not reach the frontend
             return new FeedbackDTO(
                     List.of(this.translationsModel.translate(e)),
                     FeedbackType.ERROR);
@@ -46,7 +44,6 @@ public class FileController implements FileControllerInterface {
             return new FeedbackDTO(List.of(this.translationsModel.translate("file.deleted", String.join(", ", names))),
                     FeedbackType.INFO);
         } catch (MiniGitException e) {
-            // no repository open or a file that is not in the current branch: the errors do not reach the frontend
             return new FeedbackDTO(List.of(this.translationsModel.translate(e)),
                     FeedbackType.ERROR);
         }
@@ -66,7 +63,6 @@ public class FileController implements FileControllerInterface {
         try {
             fileService.changeFileContent(fileContentDTO.fileName(), fileContentDTO.content());
         } catch (MiniGitException e){
-            // nothing because is a void method... //TODO vedere
         }
     }
 
@@ -78,7 +74,6 @@ public class FileController implements FileControllerInterface {
                     List.of(this.translationsModel.translate("file.saved", fileContentDTO.fileName())),
                     FeedbackType.INFO);
         } catch (MiniGitException e) {
-            // no repository open or a file that is not in the current branch: the errors do not reach the frontend
             return new FeedbackDTO(
                     List.of(this.translationsModel.translate(e)),
                     FeedbackType.ERROR);

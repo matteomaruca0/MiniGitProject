@@ -20,7 +20,6 @@ public class CommandController implements CommandControllerInterface {
     @Override
     public FeedbackDTO executeCommand(String commandLine) {
         List<String> output = this.commandHandler.execute(commandLine);
-        // the marker of the clear command becomes an action: the client clears its output, nothing is shown
         if (output.equals(List.of("clear"))) {
             return new FeedbackDTO(List.of(), FeedbackType.CLEAR);
         }

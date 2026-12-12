@@ -13,12 +13,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class RepositoryModelTest {
 
-    // a new model for every test: no repository is open
     private static RepositoryModel newRepositoryModel() {
         return new RepositoryModel();
     }
 
-    //Has to create a new Repo with the initial main branch
     @Test
     public void newRepoTest(){
         RepositoryModel rpmodel = newRepositoryModel();
@@ -30,7 +28,6 @@ public class RepositoryModelTest {
         assertEquals("main", rpmodel.getCurrentRepository().getBranches().getFirst().getNameBranch());
     }
 
-    // Q&A 7: the clients start without a repository
     @Test
     public void withoutAnOpenRepositoryThereIsNoRepositoryNorBranchName(){
         RepositoryModel rpmodel = newRepositoryModel();
@@ -49,7 +46,6 @@ public class RepositoryModelTest {
         assertEquals(Optional.of("main"), rpmodel.getCurrentBranchName());
     }
 
-    // user story 4: quitting asks the user only if some work would be lost
     @Test
     public void withoutAnOpenRepositoryThereAreNoUnsavedChanges(){
         assertFalse(newRepositoryModel().hasUnsavedChanges());
@@ -61,7 +57,6 @@ public class RepositoryModelTest {
 
         rpmodel.newRepository();
 
-        // user story 1: a new repository is not saved
         assertTrue(rpmodel.hasUnsavedChanges());
     }
 
@@ -77,7 +72,6 @@ public class RepositoryModelTest {
         assertTrue(rpmodel.hasUnsavedChanges());
     }
 
-    // Q&A 7: without a repository the file manager is empty
     @Test
     public void withoutAnOpenRepositoryThereAreNoFiles(){
         assertEquals(List.of(), newRepositoryModel().getCurrentBranchFileNames());

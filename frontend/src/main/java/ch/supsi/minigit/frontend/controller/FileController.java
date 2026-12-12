@@ -18,7 +18,6 @@ public class FileController extends Observable implements FileEventController {
 
     private DialogView deleteFileView;
 
-    // the action waiting for the pending edits to be saved or discarded, null if none is waiting
     private Runnable afterPendingEdits;
 
     @Inject
@@ -44,7 +43,6 @@ public class FileController extends Observable implements FileEventController {
 
     @Override
     public void showNewFileDialog() {
-        // the new file is selected once created: the edited file is left first
         this.runAfterPendingEdits(this.newFileView::show);
     }
 
@@ -72,7 +70,6 @@ public class FileController extends Observable implements FileEventController {
 
     @Override
     public void showDeleteFileDialog() {
-        // the action is enabled only when a file is selected
         if (this.fileModel.getSelectedFile().isPresent()) {
             this.deleteFileView.show();
         }
@@ -97,7 +94,6 @@ public class FileController extends Observable implements FileEventController {
             return;
         }
 
-        // the dialog answers with the save or discard file edits command, or does nothing to go back to the edited file
         this.afterPendingEdits = action;
         this.unsavedFileView.show();
     }

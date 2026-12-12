@@ -6,8 +6,6 @@ import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.entity.Version;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 
-// Registers the JSON mapping of the entities (the mix-ins) on an ObjectMapper:
-// the Jackson counterpart of orm.xml, so the business entities stay free of framework annotations
 public class EntityMixInModule extends SimpleModule {
 
     public EntityMixInModule() {

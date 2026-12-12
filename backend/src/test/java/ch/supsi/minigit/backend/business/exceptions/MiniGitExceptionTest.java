@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class MiniGitExceptionTest {
 
-    // MiniGitException is abstract: it is tested through a minimal domain exception
     private static class DomainException extends MiniGitException {
 
         DomainException(String messageKey, Object... messageArguments) {

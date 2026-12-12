@@ -23,7 +23,6 @@ class AboutViewCliTest {
 
     private static final Instant BACKEND_BUILD_DATE = Instant.parse("2026-09-20T08:00:00Z");
 
-    // the model is mocked: the view is tested alone
     private MiniGitModel model;
 
     @BeforeEach
@@ -42,10 +41,8 @@ class AboutViewCliTest {
         when(this.model.translate("about.versionWithBuildDate", "1.0", BACKEND_BUILD_DATE)).thenReturn("1.0 (backend build)");
     }
 
-    // shows the view, like the controller does, and returns what it printed
     private String show() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
-        // the protected constructors of the console and of the view are reached through anonymous subclasses
         AboutViewCli view = new AboutViewCli(new CliConsole(new ByteArrayInputStream(new byte[0]),
                 new PrintStream(output, true, StandardCharsets.UTF_8)) {}) {};
         view.initialize(new HashMap<>(), this.model);
@@ -55,7 +52,6 @@ class AboutViewCliTest {
         return output.toString(StandardCharsets.UTF_8);
     }
 
-    // the lines printed by println end with the line separator of the system (\r\n on Windows)
     private static String lines(String... lines) {
         return String.join(System.lineSeparator(), lines) + System.lineSeparator();
     }

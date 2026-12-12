@@ -14,7 +14,6 @@ import static org.mockito.Mockito.when;
 
 class CommandControllerTest {
 
-    // the command handler is mocked: only the conversion of its output into the DTO is tested
     private CommandBusinessInterface commandHandler;
 
     private CommandController controller;
@@ -32,7 +31,6 @@ class CommandControllerTest {
         assertEquals(new FeedbackDTO(List.of("a.txt", "b.txt"), FeedbackType.INFO), this.controller.executeCommand("ls"));
     }
 
-    // the marker of the clear command is an action for the client, never a text to show
     @Test
     void theClearCommandAsksTheClientToClearItsOutput() {
         when(this.commandHandler.execute("clear")).thenReturn(List.of("clear"));
@@ -40,7 +38,6 @@ class CommandControllerTest {
         assertEquals(new FeedbackDTO(List.of(), FeedbackType.CLEAR), this.controller.executeCommand("clear"));
     }
 
-    // e.g. ls in a branch without files, or branch -s without changes: nothing to show, the output is not cleared
     @Test
     void aCommandWithoutOutputDoesNotClearTheOutput() {
         when(this.commandHandler.execute("ls")).thenReturn(List.of());
@@ -48,7 +45,6 @@ class CommandControllerTest {
         assertEquals(new FeedbackDTO(List.of(), FeedbackType.INFO), this.controller.executeCommand("ls"));
     }
 
-    // only the marker alone is the clear action: e.g. cat of a file with the text "clear" is shown
     @Test
     void theWordClearAmongOtherLinesIsShown() {
         when(this.commandHandler.execute("cat a.txt")).thenReturn(List.of("clear", "more text"));

@@ -26,8 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// Q&A: the edits of a file are saved or discarded before leaving it (another file or repository, or quitting),
-// so that no two files have pending edits at the same time
 class UnsavedFileViewFxmlTest extends BaseFxTest {
 
     private MiniGitModel model;
@@ -37,7 +35,6 @@ class UnsavedFileViewFxmlTest extends BaseFxTest {
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
-        // a new application for every test, with no repository open as when the GUI starts (Q&A 7)
         MainFx application = this.newApplication();
         this.model = instance(MiniGitModel.class);
         this.unsavedFileView = instance(UnsavedFileViewFxml.class);
@@ -134,7 +131,6 @@ class UnsavedFileViewFxmlTest extends BaseFxTest {
         assertTrue(this.isAsking());
     }
 
-    // a new repository with the given files, the last one selected (on the JavaFX thread: the model notifies the views)
     private void newRepositoryWithFiles(FxRobot robot, String... fileNames) {
         robot.interact(() -> robot.lookup("#newButton").queryButton().fire());
         for (String fileName : fileNames) {
@@ -143,7 +139,6 @@ class UnsavedFileViewFxmlTest extends BaseFxTest {
         executeCommand(robot, "clear");
     }
 
-    // b.txt is edited and has pending edits
     private void editWithPendingEdits(FxRobot robot) {
         this.newRepositoryWithFiles(robot, "a.txt", "b.txt");
         robot.interact(() -> robot.lookup("#editFileButton").queryButton().fire());

@@ -7,7 +7,6 @@ import com.google.inject.Inject;
 
 import java.util.List;
 
-// h: asks the client to show the help (HelpModel)
 public class HelpCommand implements InterpreterCommand {
 
     private final HelpBusinessInterface helpmodel;

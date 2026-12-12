@@ -2,9 +2,6 @@ package ch.supsi.minigit.backend.business.exceptions;
 
 import java.io.Serial;
 
-/**
- * Signals that a file with the same name already exists in the current branch.
- */
 public class FileAlreadyExistsException extends MiniGitException {
 
     @Serial

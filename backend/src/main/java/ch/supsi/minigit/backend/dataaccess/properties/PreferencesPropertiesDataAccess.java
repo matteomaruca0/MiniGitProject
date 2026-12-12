@@ -34,7 +34,6 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
         this(Path.of(System.getProperty("user.home"), PREFERENCES_DIRECTORY, PREFERENCES_FILE));
     }
 
-    // allows tests to use a temporary file instead of the real one in the user home
     PreferencesPropertiesDataAccess(Path preferencesFilePath) {
         this.preferencesFilePath = preferencesFilePath;
     }
@@ -42,7 +41,6 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
     @Override
     public Map<String, String> getPreferences() {
         if (Files.notExists(this.preferencesFilePath)) {
-            // first start: create the file with the default preferences
             Map<String, String> defaultPreferences = this.getDefaultPreferences();
             this.savePreferences(defaultPreferences);
             return defaultPreferences;
@@ -53,7 +51,6 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
             preferences.load(reader);
             return toMap(preferences);
         } catch (IOException | IllegalArgumentException e) {
-            // IllegalArgumentException: malformed unicode escape sequence in the file
             throw new PreferencesException("preferences.error.fileRead", e, this.preferencesFilePath.toString());
         }
     }
@@ -90,7 +87,6 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
         }
     }
 
-    // Properties is only the format of the files: the business layer gets the preferences as a map
     private static Map<String, String> toMap(Properties properties) {
         return properties.stringPropertyNames().stream()
                 .collect(Collectors.toUnmodifiableMap(key -> key, properties::getProperty));
@@ -116,7 +112,6 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
         }
     }
 
-    // the values are returned in the order of their keys (e.g. l1, l2, ...)
     private List<String> loadSupportedValues(String resourcePath) {
         Properties properties = this.loadResource(resourcePath);
 

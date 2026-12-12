@@ -4,7 +4,6 @@ import ch.supsi.minigit.frontend.view.DialogView;
 
 public class AboutController implements AboutEventController {
 
-    // the dialog of the GUI or the terminal of the CLI
     private DialogView aboutView;
 
     protected AboutController() {}

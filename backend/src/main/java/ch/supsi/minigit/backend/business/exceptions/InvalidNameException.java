@@ -2,9 +2,6 @@ package ch.supsi.minigit.backend.business.exceptions;
 
 import java.io.Serial;
 
-/**
- * Signals that the name of a repository, branch or file is not valid (e.g. empty).
- */
 public class InvalidNameException extends MiniGitException {
 
     @Serial

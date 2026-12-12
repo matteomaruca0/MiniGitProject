@@ -43,7 +43,6 @@ class TranslationsPropertiesDataAccessTest {
     void missingLanguageThrowsInsteadOfFallingBackToTheDefaultLocale() {
         Locale defaultLocale = Locale.getDefault();
         try {
-            // a JVM in Italian must not answer with the Italian translations for an unsupported language
             Locale.setDefault(Locale.ITALIAN);
 
             TranslationsException exception = assertThrows(TranslationsException.class,
@@ -62,7 +61,6 @@ class TranslationsPropertiesDataAccessTest {
 
     @Test
     void everySupportedLanguageHasAllTheKeys() {
-        // the supported languages are the ones the user can choose in the preferences
         List<String> supportedLanguages = new PreferencesPropertiesDataAccess(tempDir.resolve("preferences.properties")).getSupportedLanguages();
         ResourceBundle english = dao.getTranslations(Locale.forLanguageTag("en-US"));
 

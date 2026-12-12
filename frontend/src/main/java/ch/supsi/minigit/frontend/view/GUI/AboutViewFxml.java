@@ -20,12 +20,10 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.HashMap;
 
-// the application info in the GUI, opened by the about menu and by the about command
 public class AboutViewFxml implements DialogFxView {
 
     private static final String TITLE_KEY = "action.about";
 
-    // a version with its build date, e.g. 1.0 (build del 24-09-2026 alle 13:43)
     private static final String VERSION_KEY = "about.versionWithBuildDate";
 
     private AboutEventHandler aboutModel;
@@ -34,7 +32,6 @@ public class AboutViewFxml implements DialogFxView {
 
     private Window owner;
 
-    // created when the dialog is shown for the first time
     private Stage stage;
 
     @FXML
@@ -55,7 +52,6 @@ public class AboutViewFxml implements DialogFxView {
     @FXML
     private Button closeButton;
 
-    // the FXML is loaded with the translations of the language in the preferences, so that it can use %key texts
     @Inject
     protected AboutViewFxml(TranslationsEventHandler translations) {
         try {

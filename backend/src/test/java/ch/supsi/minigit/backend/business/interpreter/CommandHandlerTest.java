@@ -22,12 +22,10 @@ import static org.mockito.Mockito.when;
 
 class CommandHandlerTest {
 
-    // the registry with the commands of the requirements, wired as in the application
     private static CommandRegistryInterface requiredCommands() {
         return Guice.createInjector(new BackendDiModule()).getInstance(CommandRegistryInterface.class);
     }
 
-    // a repository command that records its executions, or fails with the given error
     private static class RepositoryCommandFake extends RepositoryCommand {
 
         private final List<ParsedCommand> executions = new ArrayList<>();
@@ -50,14 +48,10 @@ class CommandHandlerTest {
     }
 
 
-    // no repository is open until a test opens one
     private RepositoryBusinessInterface repositoryModel;
 
-    // the handler with the commands of the requirements
     private CommandHandler handler;
 
-    // the real translations, to check the exact messages of the requirements;
-    // the protected constructor is reached through an anonymous subclass
     private static TranslationsBusinessInterface translations(String language) {
         return new TranslationsModel(new TranslationsPropertiesDataAccess() {}, language) {};
     }
@@ -72,7 +66,6 @@ class CommandHandlerTest {
         when(this.repositoryModel.getCurrentRepository()).thenReturn(new Repository("minigit"));
     }
 
-    // a handler that knows only the given command
     private CommandHandler handlerOf(InterpreterCommand command) {
         CommandRegistry registry = new CommandRegistry();
         registry.register(command);
@@ -87,8 +80,6 @@ class CommandHandlerTest {
     private void assertOutput(String expectedLine, String commandLine) {
         assertEquals(List.of(expectedLine), output(commandLine), commandLine);
     }
-
-    // FEEDBACK RULES
 
     @Test
     void anUnknownCommandIsNotFound() {
@@ -145,8 +136,6 @@ class CommandHandlerTest {
         assertEquals(List.of("File 'a.txt' not found"), this.handlerOf(rm).execute("rm a.txt"));
     }
 
-    // REPOSITORY
-
     @Test
     void withoutAnOpenRepositoryTheRepositoryCommandsAreNotExecuted() {
         List.of("touch a.txt", "rm a.txt", "commit -m \"message\" a.txt", "branch -l", "branch -s", "branch -d dev",
@@ -169,20 +158,6 @@ class CommandHandlerTest {
         assertOutput("usage: merge BRANCH", "merge");
     }
 
-    //TODO change if we keep this type of commands through the VCS Commands
-//    @Test
-//    void theGeneralPurposeCommandsAndPreferencesDoNotNeedARepository() {
-//        for (Client client : Client.values()) {
-//            assertEquals(CommandAction.CLEAR_OUTPUT, this.handler.execute("clear"), "clear in the " + client);
-//            assertEquals(CommandAction.OPEN_HELP, this.handler.execute("help", client).action(), "help in the " + client);
-//            assertEquals(CommandAction.OPEN_ABOUT, this.handler.execute("about", client).action(), "about in the " + client);
-//            assertEquals(CommandAction.OPEN_PREFERENCES, this.handler.execute("preferences", client).action(), "preferences in the " + client);
-//            assertEquals(CommandAction.QUIT, this.handler.execute("quit", client).action(), "quit in the " + client);
-//        }
-//    }
-
-    // ARGUMENTS
-
     @Test
     void blankNamesAreNotValid() {
         RepositoryCommandFake touch = new RepositoryCommandFake("touch");
@@ -194,11 +169,8 @@ class CommandHandlerTest {
         assertTrue(touch.executions.isEmpty());
     }
 
-    // CLI ONLY
-
     @Test
     void lsIsFoundInBothClients() {
-        // the requirements leave ls to the CLI, but the GUI command line offers it too
         assertEquals(List.of("usage: ls [-l] [FILE...]"), output("ls -a"));
         assertEquals(List.of("usage: ls [-l] [FILE...]"), output("ls -a"));
     }
@@ -219,58 +191,8 @@ class CommandHandlerTest {
 
     @Test
     void theMenuIsNotACommand() {
-        // about, preferences and quit: the GUI has its menu bar, the CLI its own menu
         for (String command : List.of("about", "preferences", "quit", "p", "h", "a", "q")) {
             assertEquals(List.of(command + ": command not found"), this.handler.execute(command), command);
         }
     }
-
-    //TODO change if we keep this type of commands through the VCS Commands
-    // GENERAL PURPOSE COMMANDS
-
-//    @Test
-//    void clearClearsTheOutputWithoutShowingAnything() {
-//        List<String> result = this.handler.execute("clear");
-//
-//        assertEquals(CommandAction.CLEAR_OUTPUT, result.action());
-//        assertTrue(result.output().isEmpty());
-//    }
-
-    // DIALOGS: each client shows them in its own way, the GUI in a dialog, the CLI on the terminal
-
-//    @Test
-//    void helpAboutAndPreferencesOnlyAskTheClientToShowThemInBothClients() {
-//        for (Client client : Client.values()) {
-//            assertEquals(CommandResult.openHelp(), this.handler.execute("help", client), "help in the " + client);
-//            assertEquals(CommandResult.openAbout(), this.handler.execute("about", client), "about in the " + client);
-//            assertEquals(CommandResult.openPreferences(), this.handler.execute("preferences", client), "preferences in the " + client);
-//        }
-//    }
-
-    // QUIT: the client asks the user first if there are unsaved changes
-
-//    @Test
-//    void quitOnlyAsksTheClientToQuitInBothClients() {
-//        for (Client client : Client.values()) {
-//            assertEquals(CommandResult.quit(), this.handler.execute("quit", client), "quit in the " + client);
-//        }
-//    }
-
-//    @Test
-//    void quitHasNoArguments() {
-//        assertOutput("usage: quit", "quit now");
-//    }
-
-//    @Test
-//    void theOtherCommandsDoNotAskForADialog() {
-//        CommandResult clear = this.handler.execute("clear", Client.GUI);
-//        CommandResult wrongHelp = this.handler.execute("help touch", Client.GUI);
-//
-//        for (CommandResult result : List.of(clear, wrongHelp)) {
-//            assertNotEquals(CommandAction.OPEN_HELP, result.action());
-//            assertNotEquals(CommandAction.OPEN_ABOUT, result.action());
-//            assertNotEquals(CommandAction.OPEN_PREFERENCES, result.action());
-//            assertNotEquals(CommandAction.QUIT, result.action());
-//        }
-//    }
 }

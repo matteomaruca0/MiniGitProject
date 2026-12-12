@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class VersionModelTest {
 
-    // the version information of a build, as the data access gives it
     private static VersionModel versionModel(Map<String, String> versionInfo) {
         return new VersionModel(() -> versionInfo);
     }
@@ -60,14 +59,12 @@ class VersionModelTest {
         assertThrows(IllegalStateException.class, versionModel::getDevelopers);
     }
 
-    // the values of the resource are filled by Maven when the backend is built
     @Test
     void theResourceOfTheBuildHasEveryValue() {
         VersionModel versionModel = new VersionModel(new VersionPropertiesDataAccess() {});
 
         assertEquals("MiniGit", versionModel.getApplicationName());
         assertFalse(versionModel.getVersion().contains("${"));
-        // it would not be parsed if Maven had not filled it
         assertDoesNotThrow(versionModel::getBuildDate);
         assertEquals(List.of("Matteo Maruca", "Andrea Pezzolla", "Giovanni Davide Russo"), versionModel.getDevelopers());
     }
