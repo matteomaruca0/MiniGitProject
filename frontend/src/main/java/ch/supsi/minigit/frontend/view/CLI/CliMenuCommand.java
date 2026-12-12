@@ -7,7 +7,7 @@ public enum CliMenuCommand {
     NEW_REPOSITORY("n", "help.new.repository", "newRepositoryCommand"),
     OPEN_REPOSITORY("o", "help.open.repository", "showOpenRepositoryCommand"),
     SAVE_REPOSITORY("s", "help.save.repository", "saveRepositoryCommand"),
-    SAVE_REPOSITORY_AS("sa", "help.save.repository.as", "saveRepositoryAsCommand"),
+    SAVE_REPOSITORY_AS("sa", "help.save.repository.as", "showSaveRepoAsCommand"),
     PREFERENCES("p", "help.preferences", "showPreferencesCommand"),
     ABOUT("a", "help.about", "showAboutCommand"),
     QUIT("q", "help.quit", "quitCommand");

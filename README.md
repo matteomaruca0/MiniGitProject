@@ -64,7 +64,7 @@ Both clients start with all functionalities disabled: create a new repository or
 
 The CLI prompt shows the open repository and its current branch (e.g. `myrepo(main)> `, `minigit(main)> ` for a new
 repository never saved, or `minigit> ` without a repository).
-Press `Ctrl+D` to quit the CLI.
+Type `q` or press `Ctrl+D` to quit the CLI.
 
 ### CLI menu
 
@@ -78,7 +78,6 @@ CLI-only commands that do what the GUI menus do.
 | `s` | Save the repository (*File > Save repository*); a repository never saved is saved as (`sa`) |
 | `sa` | Save the repository with a name (*File > Save repository as...*) |
 | `p` | Change the preferences (*Edit > Preferences...*) |
-| `h` | Show the available commands (*Help > Help*) |
 | `a` | Show the application info (*Help > About*) |
 | `q` | Quit the application, asking first if there are unsaved changes (*File > Quit*) |
 
@@ -90,21 +89,22 @@ The repository name or path is asked after the command (Q&A 8):
   directory); a repository already saved there is overwritten only if you answer `y`, `n` asks another name
 
 Typing nothing goes back to the prompt without opening or saving anything.
-Once a repository is open, the CLI prints the commands on the repository (below).
+To list the commands on the repository (below), type `help`.
 
 ### Commands
 
-The GUI command line offers only the filesystem and VCS commands below (and `clear`): preferences, help, about and quit
-are in the GUI menus, and in the CLI menu above (CLI only). `ls` is offered by both, although the GUI already provides
-a file manager. The help lists every command in both clients, also the CLI only ones (marked as such).
+The commands below are the same in the CLI and in the command line embedded in the GUI. Preferences, about and quit
+are not commands: they are in the GUI menus and in the CLI menu above. `ls` and `cat` are offered by both clients,
+although the GUI already provides a file manager and a text editor. `help` lists the commands below.
 
 Command names are never translated, their output is.
 
 | Command | Description |
 |---|---|
-| `touch FILE...` | Add file(s) to the repository (`<FILE> already exists` if the file exists) |
+| `touch FILE...` | Add file(s) to the repository (`File '<FILE>' already exists` if the file exists) |
 | `rm FILE...` | Remove file(s) from the repository |
-| `ls [-l] FILE...` | List file(s) in the repository (CLI only); `-l` adds the last commit date and `*` if unsaved |
+| `ls [-l] [FILE...]` | List the files in the repository, or the given ones; `-l` adds the last commit date and `*` if unsaved |
+| `cat FILE...` | Show the content of file(s) |
 | `commit -m "message" FILE...` | Create a snapshot of the staged changes |
 | `branch -l` | List existing branches |
 | `branch -s` | Show the current branch status (files to commit) |
@@ -112,11 +112,12 @@ Command names are never translated, their output is.
 | `checkout BRANCH` | Switch to an existing branch |
 | `checkout -b BRANCH` | Create a new branch and switch to it |
 | `merge BRANCH` | Merge the given branch into the current one |
-| `clear` | Clear the output area of the GUI (does nothing in the CLI) |
+| `clear` | Clear the output area of the GUI, or the terminal in the CLI |
+| `help` | Show the available commands |
 
 Command feedback:
 
-- no output after a successful command
+- a message after every command, e.g. `File 'a.txt' created`, `Commit completed successfully`
 - `<command>: command not found` for unknown commands
 - `usage: <command synopsis>` for wrong syntax
 
@@ -126,8 +127,8 @@ Arguments with spaces go between double quotes, e.g. `commit -m "my message" a.t
 
 Rules:
 
-- switching branch is not possible with uncommitted changes
-- a merge never produces conflicts: the last version always overwrites
+- switching branch, creating a branch and merging are not possible with uncommitted changes
+- a merge never produces conflicts: the files of the current branch are replaced by the ones of the merged branch
 - file edits must be saved or discarded before editing another file
 - repositories, branches and files cannot be renamed
 
@@ -148,7 +149,7 @@ a wrong answer asks the question again.
 
 - **MVC** with separated `backend` and `frontend` Maven modules
 - **Backend**, layered:
-    - `application`: `MiniGitControllerFacadeTest`, the single entry point used by the frontend
+    - `application`: `MiniGitControllerFacade`, the single entry point used by the frontend
     - `business`: entities, services and the command interpreter shared by the CLI and the GUI command line
     - `dataaccess`: filesystem and JPA/Hibernate persistence
 - **Frontend**: JavaFX GUI (FXML views, models, controllers, commands) and CLI, both sending the command lines to the backend
@@ -174,13 +175,15 @@ Coverage reports are generated in `backend/target/site/jacoco/` and `frontend/ta
 |---|---|---|
 | `main` | Stable, released code | Protected. Only receives merges from `dev` when releasing. No direct push. |
 | `dev` | Integration branch, default branch | Protected. Receives merges from work branches through MRs. No direct push. |
-| `feature/<issue>-<short-name>` | New functionality | Created from `dev`, merged back into `dev` |
-| `bugfix/<issue>-<short-name>` | Bug fixes | Created from `dev`, merged back into `dev` |
-| `test/<issue>-<short-name>` | Test-only work | Created from `dev`, merged back into `dev` |
-| `docs/<issue>-<short-name>` | Documentation | Created from `dev`, merged back into `dev` |
+| `feature/#<issue>-<short-name>` | New functionality | Created from `dev`, merged back into `dev` |
+| `bugfix/#<issue>-<short-name>` | Bug fixes | Created from `dev`, merged back into `dev` |
+| `test/#<issue>-<short-name>` | Test-only work | Created from `dev`, merged back into `dev` |
+| `docs/#<issue>-<short-name>` | Documentation | Created from `dev`, merged back into `dev` |
+| `refactor/#<issue>-<short-name>` | Refactoring without new functionality | Created from `dev`, merged back into `dev` |
+| `sprint/NN` | Integration branch of sprint NN | Merged into `dev` through an MR at the end of the sprint |
 
 `<issue>` is the GitLab issue number, `<short-name>` is lowercase with dashes.
-Example: `feature/35-touch-rm-ls`.
+Example: `feature/#35-touch-rm-ls`.
 
 ### Workflow
 
@@ -189,14 +192,14 @@ Example: `feature/35-touch-rm-ls`.
    ```bash
    git checkout dev
    git pull
-   git checkout -b feature/35-touch-rm-ls
+   git checkout -b "feature/#35-touch-rm-ls"
    ```
 3. Commit often with clear messages that reference the issue:
    ```
    #35 Add touch command to the interpreter
    ```
 4. Before opening the MR, update your branch with the latest `dev` and run the tests locally
-   (the CI pipeline runs only on `dev`, `main`, `release/*` and version tags, not on work branches):
+   (the CI pipeline runs only on `dev`, `main`, `release/*`, `sprint/*` and version tags, not on work branches):
    ```bash
    git fetch
    git merge origin/dev
@@ -220,7 +223,7 @@ Example: `feature/35-touch-rm-ls`.
 - Do not merge your own MR without a review.
 - Do not merge an MR if the tests fail locally or the pipeline on `dev` is red.
 - Every user-visible text goes in `messages_en.properties` and `messages_it.properties`.
-- The frontend talks to the backend only through `MiniGitControllerFacadeTest`.
+- The frontend talks to the backend only through `MiniGitControllerFacade`.
 
 ## Authors
 
