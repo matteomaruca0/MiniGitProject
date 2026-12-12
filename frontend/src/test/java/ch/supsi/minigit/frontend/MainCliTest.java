@@ -121,11 +121,34 @@ class MainCliTest {
     }
 
     @Test
+    void saveAsWithoutAnOpenRepositoryPrintsThatNoRepositoryIsOpenWithoutAskingTheName() {
+        // the name is not asked: the next line is read as a command, not as the name of the repository
+        String output = run("sa", "myrepo");
+
+        assertEquals(session(translate("repository.error.notOpen"), translate("command.error.notFound", "myrepo")), output);
+        assertFalse(output.contains(translate("repository.saveAs.question")));
+    }
+
+    //TODO change because this command is not anymore a VCS command managed from the backend
+    @Test
     void helpListsEveryCommandWithItsDescription() {
     }
 
+    // a (about) prints on the console without any feedback message: its output stays, the terminal is not cleared
     @Test
     void aboutShowsTheApplicationInfo() {
+        String output = run(CliMenuCommand.ABOUT.getKey());
+
+        // the name, the developers and the client and backend versions with their build date, like the about dialog
+        MiniGitModel model = model();
+        List<String> lines = List.of(
+                model.getApplicationName(),
+                translate("about.developers") + ": " + String.join(", ", model.getDevelopers()),
+                translate("about.clientVersion") + ": "
+                        + translate("about.versionWithBuildDate", model.getClientVersion(), model.getClientBuildDate()),
+                translate("about.backendVersion") + ": "
+                        + translate("about.versionWithBuildDate", model.getBackendVersion(), model.getBackendBuildDate()));
+        assertEquals(session(String.join(System.lineSeparator(), lines)), output);
     }
 
     @Test
@@ -158,8 +181,14 @@ class MainCliTest {
         assertEquals(session(translate("command.error.usage", "touch FILE...")), output);
     }
 
+    // only the clear command clears the terminal
     @Test
     void clearClearsTheTerminal() {
+        String output = run("push", "clear");
+
+        assertEquals(1, count(output, "\033[H\033[2J"));
+        assertTrue(output.endsWith("minigit> \033[H\033[2J" + System.lineSeparator()
+                + "minigit> " + System.lineSeparator()));
     }
 
     @Test

@@ -437,6 +437,10 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     }
 
     private void addFeedbackMessage(List<String> messages){
+        // nothing to show: no event, an empty feedback is only the clear of the output area (see showResult)
+        if (messages.isEmpty()) {
+            return;
+        }
         this.feedbackMessages.addAll(messages);
         fireEvent(new FeedbackAddEvent(messages));
     }

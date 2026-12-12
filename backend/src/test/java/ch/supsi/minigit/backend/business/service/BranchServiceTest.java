@@ -5,6 +5,7 @@ import ch.supsi.minigit.backend.business.entity.Branch;
 import ch.supsi.minigit.backend.business.entity.File;
 import ch.supsi.minigit.backend.business.entity.Repository;
 import ch.supsi.minigit.backend.business.exceptions.BranchAlreadyExistsException;
+import ch.supsi.minigit.backend.business.exceptions.BranchDeleteItselfException;
 import ch.supsi.minigit.backend.business.exceptions.BranchNotFoundException;
 import ch.supsi.minigit.backend.business.exceptions.InvalidNameException;
 import ch.supsi.minigit.backend.business.exceptions.MergeIntoItselfException;
@@ -372,6 +373,52 @@ class BranchServiceTest {
         when(repositoryModel.getCurrentRepository()).thenReturn(null);
 
         assertThrows(NoRepositoryOpenException.class, () -> service.mergeBranch("dev"));
+    }
+
+    @Test
+    void deleteBranchRemovesTheBranchAndMarksUnsavedChanges() {
+        Repository repository = new Repository("minigit");
+        repository.addBranch(new Branch("dev", repository));
+        repositoryModel.setCurrentRepository(repository);
+        repository.clearUnsavedChanges();
+
+        String result = branchService.deleteBranch("dev");
+
+        assertEquals("branch.delete", result);
+        assertTrue(repository.findBranchByName("dev").isEmpty());
+        assertEquals(List.of("* main"), branchService.listBranches());
+        assertTrue(repository.hasUnsavedChanges());
+    }
+
+    @Test
+    void deleteBranchThrowsWhenDeletingTheCurrentBranch() {
+        Repository repository = new Repository("minigit");
+        repositoryModel.setCurrentRepository(repository);
+
+        assertThrows(BranchDeleteItselfException.class, () -> branchService.deleteBranch("main"));
+        assertTrue(repository.findBranchByName("main").isPresent());
+    }
+
+    @Test
+    void deleteBranchThrowsForAnUnknownBranch() {
+        Repository repository = new Repository("minigit");
+        repositoryModel.setCurrentRepository(repository);
+
+        assertThrows(BranchNotFoundException.class, () -> branchService.deleteBranch("ghost"));
+    }
+
+    @Test
+    void deleteBranchThrowsForBlankOrTooLongNames() {
+        Repository repository = new Repository("minigit");
+        repositoryModel.setCurrentRepository(repository);
+
+        assertThrows(InvalidNameException.class, () -> branchService.deleteBranch(" "));
+        assertThrows(InvalidNameException.class, () -> branchService.deleteBranch("a".repeat(Branch.MAX_NAME_LENGTH + 1)));
+    }
+
+    @Test
+    void deleteBranchThrowsWhenNoRepositoryIsOpen() {
+        assertThrows(NoRepositoryOpenException.class, () -> branchService.deleteBranch("dev"));
     }
 
     private static String contentOf(Branch branch, String fileName) {

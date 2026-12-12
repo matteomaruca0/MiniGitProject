@@ -12,6 +12,9 @@ import java.util.List;
 
 public class UserFeedbackViewCli implements UncontrolledView {
 
+    // ANSI escape codes: cursor to the top left corner, then erase the screen
+    private static final String CLEAR_SCREEN = "\033[H\033[2J";
+
     private final CliConsoleInterface console;
 
     @Inject
@@ -25,9 +28,13 @@ public class UserFeedbackViewCli implements UncontrolledView {
     public void onNewFeedbackMessage(FeedbackAddEvent event){
         List<String> feedbackMessages = event.getFeedbackMessages();
 
-        if (!feedbackMessages.isEmpty()) {
-            feedbackMessages.forEach(this.console::println);
+        // an empty feedback is the clear command: the terminal is cleared, like the output area of the GUI
+        if (feedbackMessages.isEmpty()) {
+            this.console.print(CLEAR_SCREEN);
+            return;
         }
+
+        feedbackMessages.forEach(this.console::println);
     }
 
 }
