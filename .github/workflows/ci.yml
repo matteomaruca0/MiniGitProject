@@ -1,0 +1,90 @@
+name: compile_test_package_and_publish
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+      - 'release/**'
+      - 'sprint/**'
+    tags:
+      - 'v[0-9]+.[0-9]+'
+
+env:
+  MAVEN_CLI_OPTS: >-
+    --batch-mode
+    --errors
+    --fail-at-end
+    --show-version
+    --no-transfer-progress
+    --no-snapshot-updates
+  MAVEN_OPTS: -Dorg.slf4j.simpleLogger.showDateTime=true
+
+jobs:
+  compile_test_package_and_publish:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # necessario per creare la release sui tag
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21 (con cache Maven)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: '**/pom.xml'
+
+      - name: Installa Xvfb e librerie per i test GUI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgtk-3-0t64 libx11-6 libxext6 libxrender1 libxtst6 libfreetype6
+
+      - name: Backend - test e install
+        working-directory: backend
+        run: |
+          mvn $MAVEN_CLI_OPTS clean test
+          mvn $MAVEN_CLI_OPTS -DskipTests install
+
+      - name: Avvia Xvfb
+        run: |
+          Xvfb :99 -screen 0 1920x1080x16 &
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+
+      - name: Frontend - test e package (GUI e CLI)
+        working-directory: frontend
+        run: |
+          mvn $MAVEN_CLI_OPTS clean test
+          mvn $MAVEN_CLI_OPTS -DskipTests package -Pgui
+          mvn $MAVEN_CLI_OPTS -DskipTests package -Pcli
+
+      - name: Coverage totale (JaCoCo)
+        run: |
+          COVERAGE=$(awk -F',' 'FNR > 1 { missed += $4; covered += $5 }
+            END { if (missed + covered > 0) printf "%.2f", 100 * covered / (missed + covered) }' \
+            backend/target/site/jacoco/jacoco.csv frontend/target/site/jacoco/jacoco.csv)
+          echo "Total coverage: ${COVERAGE}%"
+          echo "### Total coverage: ${COVERAGE}%" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Carica artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ github.ref_name }}
+          retention-days: 1
+          path: |
+            backend/target/*-backend.jar
+            frontend/target/*-jar-with-dependencies.jar
+            backend/target/site/jacoco/
+            frontend/target/site/jacoco/
+
+      - name: Crea release con i JAR (solo sui tag vX.Y)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            backend/target/*-backend.jar
+            frontend/target/*-jar-with-dependencies.jar
