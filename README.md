@@ -233,4 +233,4 @@ Example: `feature/#35-touch-rm-ls`.
 
 ## Project status
 
-In development. 
+Done!
