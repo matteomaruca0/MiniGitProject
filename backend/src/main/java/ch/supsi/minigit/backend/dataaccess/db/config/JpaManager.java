@@ -8,10 +8,19 @@ import jakarta.persistence.Persistence;
 
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class JpaManager {
 
     private static final String DEFAULT_PERSISTENCE_UNIT_NAME = "minigit-pu";
+
+    // Kept in a static field: JUL holds loggers only weakly, so the level could otherwise be lost.
+    private static final Logger HIBERNATE_LOGGER = Logger.getLogger("org.hibernate");
+
+    static {
+        HIBERNATE_LOGGER.setLevel(Level.OFF);
+    }
 
     private final String persistenceUnitName;
 

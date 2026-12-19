@@ -11,6 +11,8 @@ public interface MiniGitControllerFacadeInterface {
 
     FeedbackDTO savePreferences(String language, String persistence);
 
+    FeedbackDTO getErrorsLoadingPreferences();
+
     String translate(String key, Object... arguments);
 
     TranslationsDTO getTranslations();

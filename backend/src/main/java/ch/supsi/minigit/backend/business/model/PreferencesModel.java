@@ -1,10 +1,13 @@
 package ch.supsi.minigit.backend.business.model;
 
 import ch.supsi.minigit.backend.application.interfaces.PreferencesBusinessInterface;
+import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
 import ch.supsi.minigit.backend.business.interfaces.PreferencesDataAccessInterface;
 import com.google.inject.Inject;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +24,8 @@ public class PreferencesModel implements PreferencesBusinessInterface {
     private final List<String> supportedLanguages;
     private final List<String> supportedPersistences;
 
+    private final List<MiniGitException> loadErrorsList;
+
     private Map<String, String> userPreferences;
 
     @Inject
@@ -29,11 +34,14 @@ public class PreferencesModel implements PreferencesBusinessInterface {
         this.defaultPreferences = preferencesDao.getDefaultPreferences();
         this.supportedLanguages = List.copyOf(preferencesDao.getSupportedLanguages());
         this.supportedPersistences = List.copyOf(preferencesDao.getSupportedPersistences());
+        this.loadErrorsList = new ArrayList<>();
 
         Map<String, String> storedPreferences = this.loadStoredPreferences();
         this.userPreferences = Map.of(
-                LANGUAGE_KEY, this.validOrDefault(storedPreferences, LANGUAGE_KEY, this.supportedLanguages),
-                PERSISTENCE_KEY, this.validOrDefault(storedPreferences, PERSISTENCE_KEY, this.supportedPersistences));
+                LANGUAGE_KEY, this.validOrDefault(storedPreferences, LANGUAGE_KEY, this.supportedLanguages,
+                        "preferences.error.unsupportedLanguage"),
+                PERSISTENCE_KEY, this.validOrDefault(storedPreferences, PERSISTENCE_KEY, this.supportedPersistences,
+                        "preferences.error.unsupportedPersistence"));
 
         if (this.isCorrupted(storedPreferences)) {
             this.repairStoredPreferences();
@@ -58,6 +66,11 @@ public class PreferencesModel implements PreferencesBusinessInterface {
     @Override
     public List<String> getSupportedPersistences() {
         return this.supportedPersistences;
+    }
+
+    @Override
+    public List<MiniGitException> getErrorsLoadingPreferences() {
+        return Collections.unmodifiableList(this.loadErrorsList);
     }
 
     @Override
@@ -89,6 +102,7 @@ public class PreferencesModel implements PreferencesBusinessInterface {
         try {
             return this.preferencesDao.getPreferences();
         } catch (PreferencesException e) {
+            this.loadErrorsList.add(e);
             return null;
         }
     }
@@ -103,16 +117,24 @@ public class PreferencesModel implements PreferencesBusinessInterface {
         try {
             this.preferencesDao.savePreferences(this.userPreferences);
         } catch (PreferencesException e) {
+            this.loadErrorsList.add(e);
         }
     }
 
-    private String validOrDefault(Map<String, String> preferences, String key, List<String> supportedValues) {
+    private String validOrDefault(Map<String, String> preferences, String key, List<String> supportedValues,
+                                  String unsupportedValueMessageKey) {
         String value = preferences == null ? null : preferences.get(key);
 
-        if (value != null && supportedValues.contains(value.trim())) {
+        if (value == null) {
+            return this.defaultPreferences.get(key);
+        }
+
+        if (supportedValues.contains(value.trim())) {
             return value.trim();
         }
 
+        this.loadErrorsList.add(new PreferencesException(
+                unsupportedValueMessageKey, value, String.join(", ", supportedValues)));
         return this.defaultPreferences.get(key);
     }
 

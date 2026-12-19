@@ -38,7 +38,8 @@ class PreferencesPropertiesDataAccessTest {
         String userHome = System.getProperty("user.home");
         System.setProperty("user.home", tempDir.toString());
         try {
-            new PreferencesPropertiesDataAccess().getPreferences();
+            PreferencesPropertiesDataAccess defaultDao = new PreferencesPropertiesDataAccess();
+            defaultDao.savePreferences(defaultDao.getDefaultPreferences());
         } finally {
             System.setProperty("user.home", userHome);
         }
@@ -47,16 +48,12 @@ class PreferencesPropertiesDataAccessTest {
     }
 
     @Test
-    void getPreferencesCreatesFolderAndFileWithDefaultsWhenMissing() throws IOException {
-        Map<String, String> preferences = dao.getPreferences();
+    void getPreferencesThrowsWhenFileIsMissing() {
+        PreferencesException exception = assertThrows(PreferencesException.class, () -> dao.getPreferences());
 
-        assertEquals("en-US", preferences.get("language"));
-        assertEquals("filesystem", preferences.get("persistence"));
-        assertTrue(Files.isRegularFile(preferencesFile));
-
-        String content = Files.readString(preferencesFile, StandardCharsets.UTF_8);
-        assertTrue(content.contains("language=en-US"));
-        assertTrue(content.contains("persistence=filesystem"));
+        assertEquals("preferences.error.fileMissing", exception.getMessageKey());
+        assertArrayEquals(new Object[]{preferencesFile.toString()}, exception.getMessageArguments());
+        assertFalse(Files.exists(preferencesFile));
     }
 
     @Test
@@ -139,13 +136,6 @@ class PreferencesPropertiesDataAccessTest {
         assertNotNull(exception.getCause());
         assertEquals("preferences.error.fileWrite", exception.getMessageKey());
         assertArrayEquals(new Object[]{preferencesFile.toString()}, exception.getMessageArguments());
-    }
-
-    @Test
-    void getPreferencesThrowsWhenFileCannotBeCreated() throws IOException {
-        Files.writeString(preferencesFile.getParent(), "not a folder");
-
-        assertThrows(PreferencesException.class, () -> dao.getPreferences());
     }
 
     @Test

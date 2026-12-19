@@ -22,12 +22,17 @@ class FileManagerViewFxmlTest extends BaseFxTest {
 
     private MiniGitModel model;
 
+    // the feedback of the preferences loading, shown at the start: it depends on the state of the preferences file
+    private String startupFeedback;
+
     @Start
     void start(Stage stage) throws Exception {
         this.primaryStage = stage;
         MainFx application = this.newApplication();
         this.model = instance(MiniGitModel.class);
         application.start(stage);
+        this.startupFeedback = this.model.getFeedbackMessages().stream().map(message -> message + "\n")
+                .reduce("", String::concat);
     }
 
     @Test
@@ -85,7 +90,7 @@ class FileManagerViewFxmlTest extends BaseFxTest {
         executeCommand(robot, "touch b.txt a.txt");
 
         assertEquals(List.of("a.txt", "b.txt"), fileManager(robot).getItems());
-        assertEquals(this.model.translate("userFeedback.placeholder")+ "\n" +
+        assertEquals(this.model.translate("userFeedback.placeholder")+ "\n" + this.startupFeedback +
                         this.model.translate("repository.new.created")+ "\n" +
                         this.model.translate("file.new.created", "b.txt") + "\n" +
                         this.model.translate("file.new.created", "a.txt") + "\n",
@@ -111,7 +116,7 @@ class FileManagerViewFxmlTest extends BaseFxTest {
 
         executeCommand(robot, "ls");
 
-        assertEquals(this.model.translate("userFeedback.placeholder")+ "\n" +
+        assertEquals(this.model.translate("userFeedback.placeholder")+ "\n" + this.startupFeedback +
                 this.model.translate("repository.new.created")+ "\n" +
                 this.model.translate("file.new.created", "b.txt") + "\n" +
                 this.model.translate("file.new.created", "a.txt") + "\n" +
@@ -126,7 +131,7 @@ class FileManagerViewFxmlTest extends BaseFxTest {
         executeCommand(robot, "rm a.txt missing.txt");
 
         assertEquals(List.of("b.txt", "c.txt"), fileManager(robot).getItems());
-        assertEquals(this.model.translate("userFeedback.placeholder")+ "\n"
+        assertEquals(this.model.translate("userFeedback.placeholder")+ "\n" + this.startupFeedback
                         + this.model.translate("repository.new.created")+ "\n"
                         + this.model.translate("file.new.created", "a.txt") + "\n"
                         + this.model.translate("file.new.created", "b.txt") + "\n"

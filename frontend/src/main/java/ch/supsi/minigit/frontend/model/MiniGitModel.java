@@ -288,6 +288,13 @@ public class MiniGitModel extends AbstractModel implements MiniGitEventHandler {
     }
 
     @Override
+    public void showPreferencesLoadingFeedback() {
+        FeedbackDTO feedbackDTO = this.backend.getErrorsLoadingPreferences();
+
+        this.addFeedbackMessage(feedbackDTO.messages());
+    }
+
+    @Override
     public boolean isOpenRepo() {
         return backend.isOpenRepo();
     }

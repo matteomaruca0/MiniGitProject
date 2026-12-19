@@ -1,5 +1,6 @@
 package ch.supsi.minigit.backend.business.model;
 
+import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
 import ch.supsi.minigit.backend.business.interfaces.PreferencesDataAccessInterface;
 import org.junit.jupiter.api.Test;
@@ -288,5 +289,75 @@ class PreferencesModelTest {
         assertEquals(0, dao.saveCount);
         assertEquals("en-US", model.getLanguage());
         assertEquals("filesystem", model.getPersistence());
+    }
+
+    @Test
+    void validStoredValuesProduceNoLoadingErrors() {
+        PreferencesModel model = new PreferencesModel(new PreferencesDataAccessFake(preferences("it-CH", "database")));
+
+        assertTrue(model.getErrorsLoadingPreferences().isEmpty());
+    }
+
+    @Test
+    void missingStoredValuesAreNotReportedAsErrors() {
+        PreferencesModel model = new PreferencesModel(new PreferencesDataAccessFake(preferences("it-CH", null)));
+
+        assertTrue(model.getErrorsLoadingPreferences().isEmpty());
+    }
+
+    @Test
+    void unsupportedStoredValuesAreReported() {
+        PreferencesModel model = new PreferencesModel(new PreferencesDataAccessFake(preferences("fr", "cloud")));
+
+        List<MiniGitException> errors = model.getErrorsLoadingPreferences();
+
+        assertEquals(2, errors.size());
+        assertEquals("preferences.error.unsupportedLanguage", errors.get(0).getMessageKey());
+        assertArrayEquals(new Object[]{"fr", "en-US, it-CH"}, errors.get(0).getMessageArguments());
+        assertEquals("preferences.error.unsupportedPersistence", errors.get(1).getMessageKey());
+        assertArrayEquals(new Object[]{"cloud", "filesystem, database"}, errors.get(1).getMessageArguments());
+    }
+
+    @Test
+    void unreadableFileIsReported() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(null);
+        dao.readSucceeds = false;
+
+        PreferencesModel model = new PreferencesModel(dao);
+
+        assertEquals(List.of("preferences.error.fileRead"), messageKeys(model.getErrorsLoadingPreferences()));
+    }
+
+    @Test
+    void failedRepairIsReported() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(preferences("it-CH", "abcd"));
+        dao.saveSucceeds = false;
+
+        PreferencesModel model = new PreferencesModel(dao);
+
+        assertEquals(List.of("preferences.error.unsupportedPersistence", "preferences.error.fileWrite"),
+                messageKeys(model.getErrorsLoadingPreferences()));
+    }
+
+    @Test
+    void missingFileThatCannotBeCreatedIsReportedOnce() {
+        PreferencesDataAccessFake dao = new PreferencesDataAccessFake(Map.of());
+        dao.saveSucceeds = false;
+
+        PreferencesModel model = new PreferencesModel(dao);
+
+        assertEquals(1, dao.saveCount);
+        assertEquals(List.of("preferences.error.fileWrite"), messageKeys(model.getErrorsLoadingPreferences()));
+    }
+
+    @Test
+    void loadingErrorsCannotBeModifiedFromOutside() {
+        PreferencesModel model = new PreferencesModel(new PreferencesDataAccessFake(preferences("fr", "database")));
+
+        assertThrows(UnsupportedOperationException.class, () -> model.getErrorsLoadingPreferences().clear());
+    }
+
+    private static List<String> messageKeys(List<MiniGitException> errors) {
+        return errors.stream().map(MiniGitException::getMessageKey).toList();
     }
 }

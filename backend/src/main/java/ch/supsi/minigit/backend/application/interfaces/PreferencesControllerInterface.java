@@ -8,4 +8,6 @@ public interface PreferencesControllerInterface {
     PreferencesDTO getPreferences();
 
     FeedbackDTO savePreferences(String language, String persistence);
+
+    FeedbackDTO getErrorsLoadingPreferences();
 }

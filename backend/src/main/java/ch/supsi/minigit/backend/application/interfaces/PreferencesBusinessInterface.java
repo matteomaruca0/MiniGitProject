@@ -1,6 +1,6 @@
 package ch.supsi.minigit.backend.application.interfaces;
 
-import ch.supsi.minigit.backend.business.exceptions.PreferencesException;
+import ch.supsi.minigit.backend.business.exceptions.MiniGitException;
 
 import java.util.List;
 
@@ -13,6 +13,8 @@ public interface PreferencesBusinessInterface {
     List<String> getSupportedLanguages();
 
     List<String> getSupportedPersistences();
+
+    List<MiniGitException> getErrorsLoadingPreferences();
 
     void setLanguage(String language);
 
