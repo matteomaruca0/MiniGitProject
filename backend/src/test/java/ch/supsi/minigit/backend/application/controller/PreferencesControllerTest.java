@@ -18,18 +18,20 @@ class PreferencesControllerTest {
 
     private PreferencesBusinessInterface preferencesModel;
 
+    private TranslationsBusinessInterface translationsModel;
+
     private PreferencesController controller;
 
     @BeforeEach
     void setUp() {
         this.preferencesModel = mock(PreferencesBusinessInterface.class);
 
-        TranslationsBusinessInterface translationsModel = mock(TranslationsBusinessInterface.class);
-        when(translationsModel.translate("preferences.saved")).thenReturn("saved");
-        when(translationsModel.translate("preferences.unchanged")).thenReturn("unchanged");
-        when(translationsModel.translate(any(PreferencesException.class))).thenReturn("write error");
+        this.translationsModel = mock(TranslationsBusinessInterface.class);
+        when(this.translationsModel.translate("preferences.saved")).thenReturn("saved");
+        when(this.translationsModel.translate("preferences.unchanged")).thenReturn("unchanged");
+        when(this.translationsModel.translate(any(PreferencesException.class))).thenReturn("write error");
 
-        this.controller = new PreferencesController(this.preferencesModel, translationsModel);
+        this.controller = new PreferencesController(this.preferencesModel, this.translationsModel);
     }
 
     @Test
@@ -65,6 +67,34 @@ class PreferencesControllerTest {
                 .thenThrow(new PreferencesException("preferences.error.fileWrite", "preferences.properties"));
 
         assertEquals(error("write error"), this.controller.savePreferences("it-CH", "database"));
+    }
+
+    @Test
+    void withoutLoadingErrorsTheFeedbackSaysThatThePreferencesWereLoaded() {
+        when(this.preferencesModel.getErrorsLoadingPreferences()).thenReturn(List.of());
+        when(this.translationsModel.translate("preferences.load.correctly")).thenReturn("loaded");
+
+        assertEquals(info("loaded"), this.controller.getErrorsLoadingPreferences());
+    }
+
+    @Test
+    void everyLoadingErrorIsTranslatedAndFollowedByThePreferencesInUse() {
+        PreferencesException readError = new PreferencesException("preferences.error.fileRead", "preferences.properties");
+        PreferencesException writeError = new PreferencesException("preferences.error.fileWrite", "preferences.properties");
+        when(this.preferencesModel.getErrorsLoadingPreferences()).thenReturn(List.of(readError, writeError));
+        when(this.preferencesModel.getLanguage()).thenReturn("en-US");
+        when(this.preferencesModel.getPersistence()).thenReturn("filesystem");
+        when(this.translationsModel.translate(readError)).thenReturn("read error");
+        when(this.translationsModel.translate(writeError)).thenReturn("write error");
+        when(this.translationsModel.translate("preferences.language.en-US")).thenReturn("English");
+        when(this.translationsModel.translate("preferences.persistence.filesystem")).thenReturn("File system");
+        when(this.translationsModel.translate("preferences.load.inUse", "English", "File system"))
+                .thenReturn("in use: English, File system");
+
+        assertEquals(
+                new FeedbackDTO(List.of("read error", "write error", "in use: English, File system"), FeedbackType.ERROR),
+                this.controller.getErrorsLoadingPreferences()
+        );
     }
 
     private static FeedbackDTO info(String message) {

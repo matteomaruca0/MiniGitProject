@@ -4,13 +4,17 @@ import ch.supsi.minigit.frontend.model.MiniGitModel;
 import ch.supsi.minigit.frontend.view.CLI.CliMenuCommand;
 import com.google.inject.Guice;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,6 +28,16 @@ class MainCliTest {
     private final InputStream systemIn = System.in;
 
     private final PrintStream systemOut = System.out;
+
+    // a valid preferences file, so the CLI starts with "Preferences loaded correctly" also from an empty test home
+    @BeforeEach
+    void createValidPreferencesFile() throws IOException {
+        Path preferencesFile = Path.of(System.getProperty("user.home"), ".minigit", "preferences.properties");
+        if (Files.notExists(preferencesFile)) {
+            Files.createDirectories(preferencesFile.getParent());
+            Files.writeString(preferencesFile, "language=en-US\npersistence=filesystem\n", StandardCharsets.UTF_8);
+        }
+    }
 
     @AfterEach
     void restoreSystemStreams() {
@@ -45,7 +59,8 @@ class MainCliTest {
     }
 
     private static String start() {
-        StringBuilder start = new StringBuilder(translate("cli.welcome")).append(System.lineSeparator());
+        StringBuilder start = new StringBuilder(translate("preferences.load.correctly")).append(System.lineSeparator())
+                .append(translate("cli.welcome")).append(System.lineSeparator());
         int width = Arrays.stream(CliMenuCommand.values()).mapToInt(command -> command.getKey().length()).max().orElse(0);
         for (CliMenuCommand command : CliMenuCommand.values()) {
             start.append(String.format("%-" + width + "s", command.getKey())).append(" -> ")

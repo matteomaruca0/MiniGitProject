@@ -62,6 +62,11 @@ public class MiniGitControllerFacade implements MiniGitControllerFacadeInterface
     }
 
     @Override
+    public FeedbackDTO getErrorsLoadingPreferences() {
+        return this.preferencesController.getErrorsLoadingPreferences();
+    }
+
+    @Override
     public String translate(String key, Object... arguments) {
         return this.translationsController.translate(key, arguments);
     }

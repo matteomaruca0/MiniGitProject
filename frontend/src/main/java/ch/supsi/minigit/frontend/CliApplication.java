@@ -131,6 +131,8 @@ public class CliApplication {
         this.miniGitModel.addObserver(this.userFeedbackView::onNewFeedbackMessage, FeedbackAddEvent.class);
         this.miniGitModel.addObserver(this.terminalView::onQuitEvent, QuitEvent.class);
 
+        // after the FeedbackAddEvent observer is registered, otherwise nobody receives the message
+        this.miniGitModel.showPreferencesLoadingFeedback();
     }
 
     public void start() {

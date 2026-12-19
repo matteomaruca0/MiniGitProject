@@ -41,9 +41,7 @@ public class PreferencesPropertiesDataAccess implements PreferencesDataAccessInt
     @Override
     public Map<String, String> getPreferences() {
         if (Files.notExists(this.preferencesFilePath)) {
-            Map<String, String> defaultPreferences = this.getDefaultPreferences();
-            this.savePreferences(defaultPreferences);
-            return defaultPreferences;
+            throw new PreferencesException("preferences.error.fileMissing", this.preferencesFilePath.toString());
         }
 
         try (Reader reader = Files.newBufferedReader(this.preferencesFilePath, StandardCharsets.UTF_8)) {

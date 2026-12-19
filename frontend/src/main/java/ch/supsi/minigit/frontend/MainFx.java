@@ -251,6 +251,9 @@ public class MainFx extends Application {
         this.miniGitModel.addObserver(toolBarView::onFileEditStateChange, FileEditStateChangeEvent.class);
 
         this.miniGitModel.addObserver(quitView::onQuit, QuitEvent.class);
+
+        // after the FeedbackAddEvent observer is registered, otherwise nobody receives the message
+        this.miniGitModel.showPreferencesLoadingFeedback();
     }
 
     @Override
